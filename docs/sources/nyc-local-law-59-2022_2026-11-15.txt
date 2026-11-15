@@ -1,0 +1,92 @@
+Title: New York City Local Law 59 of 2022 (amends Admin. Code 8-107(32))
+Source URL: https://nyc.gov/assets/cchr/downloads/pdf/amendments/Local-Law-59.pdf
+Retrieved: 2026-11-15
+Method: curl with Accept-Encoding: gzip, deflate; text extracted with PyMuPDF.
+Raw file: nyc-local-law-59-2022_2026-11-15.pdf (sha256 be3b51e9509893ccb47198986e8d3b9224d6b06b41486b62ccc99605789ff05d)
+Notes: This is the enacted local law as certified by the City Clerk, which restates subdivision 32 of section 8-107 in full. It is not the consolidated Administrative Code. In the original, bracketed text is deleted and underlined text is added; underlining is lost in this text extraction.
+------------------------------------------------------------------------
+
+[page 1]
+LOCAL LAWS 
+OF 
+THE CITY OF NEW YORK 
+FOR THE YEAR 2022 
+ 
+______________________ 
+ 
+No. 59 
+______________________ 
+ 
+Introduced by Council Members Williams, Brannan, Farías, Abreu, Richardson Jordan, Brewer, 
+Brooks-Powers and Narcisse. 
+ 
+A LOCAL LAW 
+ 
+To amend the administrative code of the city of New York, in relation to the employers 
+required to post minimum and maximum salary information 
+ 
+Be it enacted by the Council as follows: 
+Section 1. Subdivision 32 of section 8-107 of the administrative code of the city of New York, 
+as added by local law 32 for the year 2022, is amended to read as follows: 
+32. Employment; minimum and maximum salary in job listings. a. It shall be an unlawful 
+discriminatory practice for an employment agency, employer, or employee or agent thereof to 
+advertise a job, promotion or transfer opportunity without stating the minimum and maximum 
+annual salary or hourly wage for such position in such advertisement. In stating the minimum and 
+maximum annual salary or hourly wage for a position, the range may extend from the lowest to the 
+highest annual salary or hourly wage the employer in good faith believes at the time of the posting 
+it would pay for the advertised job, promotion or transfer opportunity. 
+b. This subdivision does not apply to:  
+(1) A job advertisement for temporary employment at a temporary help firm as such term is 
+defined by subdivision 5 of section 916 of article 31 of the labor law[.]; and 
+(2) Positions that cannot or will not be performed, at least in part, in the city of New York. 
+
+[page 2]
+2 
+ 
+ 
+c. No person shall have a cause of action pursuant to section 8-502 for an alleged violation of 
+this subdivision, except that an employee may bring such an action against their current employer 
+for an alleged violation of this subdivision in relation to an advertisement by their employer for a 
+job, promotion or transfer opportunity with such employer. 
+d. Notwithstanding the penalties outlined in section 8-126, an employment agency, employer, 
+or employee or agent thereof shall be subject to a civil penalty of $0 for a first violation of this 
+subdivision, or any rule promulgated thereunder, if such employment agency, employer, employee 
+or agent thereof proves to the satisfaction of the commission, within 30 days of the service of a 
+copy of the applicable complaint pursuant to section 8-109, that the violation of this subdivision 
+has been cured. The submission of proof of a cure, if accepted by the commission as proof that the 
+violation has been cured, shall be deemed an admission of liability for all purposes. The option of 
+presenting proof that the violation has been cured shall be offered as part of any service of a copy 
+of an applicable complaint pursuant to section 8-109 to an employment agency, employer, or 
+employee or agent thereof for the violation of this subdivision, or any rule promulgated 
+thereunder, for the first time. The commission shall permit such proof to be submitted 
+electronically or in person. An employment agency, employer, or employee or agent thereunder 
+may seek review with the commission of the determination that proof of a cure has not been 
+submitted within 15 days of receiving written notice of such determination. 
+§ 2. Section 3 of local law 32 for the year 2022 is amended to read as follows: This local law 
+takes effect [120 days after it becomes law] on November 1, 2022, except that the commission may 
+take such actions as are necessary to implement this local law, including the promulgation of rules, 
+before such date. 
+
+[page 3]
+3 
+ 
+ 
+§ 3. Section 1 of this local law takes effect on the same date as local law 32 for the year 2022. 
+Section 2 of this local law takes effect immediately. 
+ 
+ 
+THE CITY OF NEW YORK, OFFICE OF THE CITY CLERK, s.s.: 
+     I hereby certify that the foregoing is a true copy of a local law of The City of New York, passed by the Council      
+on April 28, 2022 and approved by the Mayor on May 12, 2022. 
+ 
+MICHAEL M. McSWEENEY, City Clerk, Clerk of the Council. 
+ 
+ 
+ 
+CERTIFICATION OF CORPORATION COUNSEL 
+ 
+ 
+     I hereby certify that the form of the enclosed local law (Local Law No. 59 of 2022, Council Int. No. 134-A of 
+2022) to be filed with the Secretary of State contains the correct text of the local law passed by the New York City 
+Council and approved by the Mayor. 
+                                               STEPHEN LOUIS, Acting Corporation Counsel.  

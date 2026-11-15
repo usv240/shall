@@ -1,0 +1,47 @@
+---
+inclusion: fileMatch
+fileMatchPattern: ["amplify/**", "**/amplify/**", "**/amplify.yml", "infra/**", "**/infra/**", "**/cdk.json", "**/*.tf", "**/template.yaml", "**/template.yml", "**/buildspec.yml"]
+---
+
+# AWS
+
+## Services
+
+- Each app is hosted separately on AWS Amplify Hosting: two apps, two URLs, one repo.
+- Extraction uses one model on Amazon Bedrock, including for photos.
+- Add no other AWS service without a stated reason in the spec's design.
+
+## Look things up, do not guess
+
+- Look up the current Bedrock model ID and its regional availability in the AWS documentation or with the AWS MCP tools before writing it into code or config. Record where you found it and when.
+- The same goes for Amplify build image versions, Node.js runtime versions and quotas.
+- Keep the model ID and region in configuration, not scattered in code.
+
+## Credentials and secrets
+
+- No secrets, keys or account IDs in code, config files, logs or commits.
+- Server-side code gets AWS access through the Amplify compute role or an IAM role, not long-lived access keys.
+- Use environment variables or AWS Secrets Manager for anything secret. Commit only `.env.example` with placeholder names.
+
+## Least privilege
+
+- The role that calls Bedrock may invoke only the one model it uses, by ARN, in the one region it uses. No `bedrock:*`, no `Resource: "*"`.
+- No role needs S3 write access to user documents, because user documents are not stored.
+
+## Privacy
+
+- Do not store uploaded documents beyond the request or session. No S3 bucket for uploads.
+- Do not log document text, extracted fields, images or personal data. Log counts, timings, model ID and error codes only.
+- Turn off or avoid Bedrock model invocation logging that would capture prompts or outputs.
+
+## Cost and limits
+
+- Each call to Bedrock is made by a request the user started. No background jobs call the model.
+- Set an upper bound on document size and image size before calling the model, and say so in the UI.
+- Handle throttling with a plain error message and a retry the user can trigger.
+
+## Deployment
+
+- Ask the user before any deploy, any change to IAM, or any change to a live Amplify app.
+- Each app's Amplify build points at its own folder under `apps/`.
+- The headline pay-range scan reads public job boards. It runs on demand from a script, not on a schedule, and its company list and run date are recorded.
