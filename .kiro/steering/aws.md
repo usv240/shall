@@ -8,7 +8,8 @@ fileMatchPattern: ["amplify/**", "**/amplify/**", "**/amplify.yml", "infra/**", 
 ## Services
 
 - Each app is hosted separately on AWS Amplify Hosting: two apps, two URLs, one repo.
-- Extraction uses one model on Amazon Bedrock, including for photos.
+- Amazon Textract transcribes photos and scanned PDFs into text with word confidences and bounding boxes. Use the synchronous `DetectDocumentText` API only, one page per call, so no document goes to S3.
+- Field extraction uses one model on Amazon Bedrock, reading text. The model never transcribes images.
 - Add no other AWS service without a stated reason in the spec's design.
 
 ## Look things up, do not guess
@@ -25,19 +26,20 @@ fileMatchPattern: ["amplify/**", "**/amplify/**", "**/amplify.yml", "infra/**", 
 
 ## Least privilege
 
-- The role that calls Bedrock may invoke only the one model it uses, by ARN, in the one region it uses. No `bedrock:*`, no `Resource: "*"`.
+- The server role may invoke only the one Bedrock model it uses, by ARN, in the one region it uses. No `bedrock:*`, no `Resource: "*"`.
+- The same role may call `textract:DetectDocumentText` and no other Textract action. If the Service Authorization Reference confirms that this action has no resource-level permissions, `Resource: "*"` is allowed for this one action only. Check before writing the policy.
 - No role needs S3 write access to user documents, because user documents are not stored.
 
 ## Privacy
 
 - Do not store uploaded documents beyond the request or session. No S3 bucket for uploads.
-- Do not log document text, extracted fields, images or personal data. Log counts, timings, model ID and error codes only.
+- Do not log document text, OCR output, extracted fields, images or personal data. Log counts, timings, model ID and error codes only.
 - Turn off or avoid Bedrock model invocation logging that would capture prompts or outputs.
 
 ## Cost and limits
 
-- Each call to Bedrock is made by a request the user started. No background jobs call the model.
-- Set an upper bound on document size and image size before calling the model, and say so in the UI.
+- Each call to Bedrock or Textract is made by a request the user started. No background jobs call either.
+- Set an upper bound on document size, page count and image size before calling either service, and say so in the UI. Look up Textract's synchronous limits rather than assuming them.
 - Handle throttling with a plain error message and a retry the user can trigger.
 
 ## Deployment

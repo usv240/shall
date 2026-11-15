@@ -26,7 +26,8 @@ If any of the three is missing, the verdict cannot be "possible violation". It b
 
 - Any field the extraction marked unsure feeds the check.
 - The verdict would rest on model judgment alone, with no verbatim passage and no plain absence.
-- A scope fact cannot be confirmed from the document, such as an employer's headcount against a size threshold, or whether a remote job reports to a covered office.
+- A scope fact cannot be confirmed from the document, such as an employer's headcount or whether a remote job reports to a covered office. An unclear location is such a fact.
+- An OCR word in the evidence is below the confidence threshold.
 
 Never guess an unsure value. Never upgrade "needs human review" to "possible violation" because it seems likely.
 
@@ -40,12 +41,12 @@ The app never sends email, submits forms, calls APIs of agencies or businesses o
 
 ## Information, not legal advice
 
-The app says once, plainly, on each results screen and on each pre-filled deed: "This is information, not legal advice." Do not repeat it on every line. Do not suggest what a court or agency will decide.
+The app says once, plainly, on each results screen and on each pre-filled deed: "This is information, not legal advice." Do not suggest what a court or agency will decide.
 
 ## Sources
 
-- Clause text comes only from the files listed in `docs/sources.md`, with their retrieval dates.
-- Never write or paraphrase clause text from memory. If a source is missing, say so and stop.
+- Clause text comes only from the files listed in `docs/sources.md`, with their retrieval dates. Never write it from memory. If a source is missing, say so and stop.
+- Guidance (agency FAQs, policies, proposed rules, files named `guidance-*`) may be quoted as a reason for "needs human review". It never supports "possible violation".
 - Show the retrieval date next to the clause in the UI.
 
 ## Privacy

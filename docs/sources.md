@@ -1,34 +1,102 @@
 # Sources
 
-Every rule text in this repo comes from the source below, fetched on the stated date. None of it was written from memory. Each `.txt` file in `docs/sources/` starts with a header that gives its URL, retrieval date, method and any changes made to whitespace.
+Every rule text in this repo comes from the source below, fetched on the stated date. None of it was written from memory. Each `.txt` file in `docs/sources/` starts with a header that gives its URL, retrieval date, method and any changes made to whitespace. Guidance files also start with `Kind: GUIDANCE`.
 
 All retrievals: November 15, 2026.
 
-## Fetched
+## Kinds
 
-| Law | Saved as | URL | Method |
-|---|---|---|---|
-| 16 CFR Part 453, sections 453.1 to 453.9 | `sources/16-cfr-453_2026-11-15.xml` (raw), `.txt` (derived) | https://www.ecfr.gov/api/versioner/v1/full/2026-11-12/title-16.xml?part=453 | curl with `Accept-Encoding: gzip, deflate`. HTTP 200, `application/xml`. |
-| California Labor Code 432.3 (as amended by SB 642, effective Jan 1, 2026) | `sources/ca-lab-432.3_2026-11-15.txt` | https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3 | Kiro web_fetch tool. curl and Invoke-WebRequest got HTTP 403. No raw HTML saved. |
-| New York Labor Law 194-b (revision of 2023-09-22) | `sources/ny-lab-194-b_2026-11-15.txt` | https://www.nysenate.gov/legislation/laws/LAB/194-B | Kiro web_fetch tool. curl got a JavaScript shell page. No raw HTML saved. |
-| New York City Local Law 59 of 2022, restating Admin. Code 8-107(32) | `sources/nyc-local-law-59-2022_2026-11-15.pdf` (raw), `.txt` (derived) | https://nyc.gov/assets/cchr/downloads/pdf/amendments/Local-Law-59.pdf | curl. HTTP 200, `application/pdf`. |
-| Washington RCW 49.58.110 (history: 2025 c 383 s 1; 2022 c 242 s 1; 2019 c 345 s 3) | `sources/wa-rcw-49.58.110_2026-11-15.html` (raw), `.txt` (derived) | https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110 | curl. HTTP 200. |
-| Colorado Session Laws 2023, ch. 347 (SB 23-105), amending C.R.S. 8-5-201 | `sources/co-session-law-2023-ch347-sb23-105_2026-11-15.pdf` (raw), `.txt` (derived) | https://leg.colorado.gov/laws/session-laws/SB23-105/347/download | curl. HTTP 200, `application/pdf`. |
-| Colorado Session Laws 2019, ch. 247 (SB 19-085), Equal Pay for Equal Work Act | `sources/co-session-law-2019-ch247-sb19-085_2026-11-15.pdf` (raw), `.txt` (derived) | https://leg.colorado.gov/laws/session-laws/SB19-085/247/download | curl. HTTP 200, `application/pdf`. |
+- **law**: a statute, regulation in force, or enacted local law. A Clause of kind law may support any Verdict.
+- **guidance**: agency FAQs, fact sheets, policies, proposed rules, and in this version also the Washington Administrative Code, by project decision (revision 1 of spec 01). Guidance may be quoted as a reason for Needs_Human_Review. It never supports Possible_Violation. File names start with `guidance-`.
+
+## Scope of this version
+
+| Jurisdiction | Status | Reason |
+|---|---|---|
+| Federal, 16 CFR Part 453 | in scope | Funeral app. |
+| California | in scope | First pay-range pack. |
+| New York State | in scope | First pay-range pack. |
+| Washington | in scope | First pay-range pack. |
+| New York City | **out of scope for this version** | New York State's law (Labor Law 194-b) already covers postings for jobs performed in New York City. The city's consolidated code text could not be fetched. The saved file is kept. |
+| Colorado | **out of scope for this version** | Colorado's current consolidated statute text is not fetchable; only session laws are saved, and their struck-through text is lost in extraction. The saved files are kept. |
+
+## Laws fetched
+
+| Law | Kind | Saved as | URL | Method |
+|---|---|---|---|---|
+| 16 CFR Part 453, sections 453.1 to 453.9 | law | `sources/16-cfr-453_2026-11-15.xml` (raw), `.txt` (derived) | https://www.ecfr.gov/api/versioner/v1/full/2026-11-12/title-16.xml?part=453 | curl with `Accept-Encoding: gzip, deflate`. HTTP 200, `application/xml`. |
+| California Labor Code 432.3 (as amended by SB 642, effective Jan 1, 2026) | law | `sources/ca-lab-432.3_2026-11-15.txt` | https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3 | Kiro web_fetch tool. curl and Invoke-WebRequest got HTTP 403. No raw HTML saved. |
+| New York Labor Law 194-b (revision of 2023-09-22) | law | `sources/ny-lab-194-b_2026-11-15.txt` | https://www.nysenate.gov/legislation/laws/LAB/194-B | Kiro web_fetch tool. curl got a JavaScript shell page. No raw HTML saved. |
+| Washington RCW 49.58.110 (history: 2025 c 383 s 1; 2022 c 242 s 1; 2019 c 345 s 3) | law | `sources/wa-rcw-49.58.110_2026-11-15.html` (raw), `.txt` (derived) | https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110 | curl. HTTP 200. |
+| New York City Local Law 59 of 2022, restating Admin. Code 8-107(32) | law, out of scope | `sources/nyc-local-law-59-2022_2026-11-15.pdf` (raw), `.txt` (derived) | https://nyc.gov/assets/cchr/downloads/pdf/amendments/Local-Law-59.pdf | curl. HTTP 200, `application/pdf`. |
+| Colorado Session Laws 2023, ch. 347 (SB 23-105), amending C.R.S. 8-5-201 | law, out of scope | `sources/co-session-law-2023-ch347-sb23-105_2026-11-15.pdf` (raw), `.txt` (derived) | https://leg.colorado.gov/laws/session-laws/SB23-105/347/download | curl. HTTP 200, `application/pdf`. |
+| Colorado Session Laws 2019, ch. 247 (SB 19-085), Equal Pay for Equal Work Act | law, out of scope | `sources/co-session-law-2019-ch247-sb19-085_2026-11-15.pdf` (raw), `.txt` (derived) | https://leg.colorado.gov/laws/session-laws/SB19-085/247/download | curl. HTTP 200, `application/pdf`. |
 
 The eCFR versioner reported Title 16 as up to date as of 2026-11-12 (https://www.ecfr.gov/api/versioner/v1/titles.json), so that is the point-in-time date in the request.
 
+## Guidance fetched
+
+All by curl with `Accept-Encoding: gzip, deflate`, HTTP 200. Each has a raw file and a derived `.txt`.
+
+| Jurisdiction | Document | Saved as (`sources/` + name) | URL | Notes |
+|---|---|---|---|---|
+| California | Labor Commissioner's Office, California Equal Pay Act and Pay Transparency Law FAQ | `guidance-ca-dlse-equal-pay-and-pay-transparency-faq_2026-11-15.html` | https://www.dir.ca.gov/dlse/california_equal_pay_act.htm | Page dated August 24, 2026. Covers remote positions ("if the position may ever be filled in California"), how employees are counted, and what a pay scale must include. |
+| New York State | DOL, Pay Transparency Law FAQs (P689) | `guidance-ny-dol-p689-pay-transparency-faqs_2026-11-15.pdf` | https://dol.ny.gov/pay-transparency-law-faqs-p689 | Covers remote positions and what counts as a range. |
+| New York State | DOL, Pay Transparency Law for Employers (P687) | `guidance-ny-dol-p687-pay-transparency-employers_2026-11-15.pdf` | https://dol.ny.gov/system/files/documents/2023/10/p687-pay-transparency-law-for-employers_0.pdf | Fact sheet. |
+| New York State | DOL, proposed 12 NYCRR Subpart 194-2 | `guidance-ny-dol-proposed-12-nycrr-194-2_2026-11-15.pdf` | https://dol.ny.gov/pay-transparency-proposed-regulatory-text | **Proposed** rule (NYS Register, Sept 13, 2023). No notice of adoption found on 2026-11-15. Treated as not in force. |
+| Washington | L&I Administrative Policy ES.E.2, Job Posting Requirements | `guidance-wa-lni-es-e-2-job-posting-requirements_2026-11-15.pdf` | https://lni.wa.gov/workers-rights/_docs/ES.E.2.pdf | Issued 12/3/2025. Covers remote postings and employer size. |
+| Washington | WAC 296-123-010, Definitions | `guidance-wa-wac-296-123-010_2026-11-15.html` | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-010 | Adopted regulation, marked guidance in this version. |
+| Washington | WAC 296-123-060, Disclosure of wage or salary range by employer | `guidance-wa-wac-296-123-060_2026-11-15.html` | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-060 | Adopted regulation (WSR 26-09-116, effective 5/22/26), marked guidance in this version. Says a range must have a minimum and maximum dollar amount and counts employees outside Washington. |
+| Washington | WAC 296-123-105, Resolving the violation, disclosure of wage or salary range | `guidance-wa-wac-296-123-105_2026-11-15.html` | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-105 | Adopted regulation, marked guidance in this version. |
+
+Seen but not saved: L&I policy ES.E.1 (https://lni.wa.gov/workers-rights/_docs/ese1.pdf, revised 2/18/2026), which points to ES.E.2 for postings; L&I fact sheet F700-225-000 (https://www.lni.wa.gov/forms-publications/F700-225-000.pdf), a summary of ES.E.2; WSR 26-05-087 (https://lawfilesext.leg.wa.gov/law/WSRPDF/2026/05/26-05-087.pdf), the notice for ES.E.1.
+
 ## Could not fetch
 
-- **New York City Administrative Code, consolidated text of 8-107(32) and the 8-102 definition of "employer".** The city's code publisher, American Legal Publishing (https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-5289), returned HTTP 403 to curl, Invoke-WebRequest and web_fetch. We saved Local Law 59 of 2022 instead, which restates subdivision 32 in full. The employer-size threshold sits in 8-102, which we do not have.
-- **Colorado Revised Statutes, consolidated text of 8-5-201 and 8-5-101.** The legislature's statutes page (https://leg.colorado.gov/laws/colorado-revised-statutes) links only to LexisNexis (http://www.lexisnexis.com/hottopics/colorado/sendSearch.asp?source=4900&tocdisplay=on), which redirects to an interactive app at advance.lexis.com. We did not fetch it. We saved the session laws instead. In them, capitals mark added text and strikethrough marks deleted text; the strikethrough is lost in the `.txt` extraction, so quote Colorado clauses from the PDF.
+- **New York City Administrative Code, consolidated text of 8-107(32) and the 8-102 definition of "employer".** American Legal Publishing (https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-5289) returned HTTP 403 to curl, Invoke-WebRequest and web_fetch.
+- **Colorado Revised Statutes, consolidated text of 8-5-201 and 8-5-101.** The legislature's statutes page (https://leg.colorado.gov/laws/colorado-revised-statutes) links only to LexisNexis (http://www.lexisnexis.com/hottopics/colorado/sendSearch.asp?source=4900&tocdisplay=on), which redirects to an interactive app at advance.lexis.com. Not fetched.
 - **New York Open Legislation API** (https://legislation.nysenate.gov/api/3/laws/LAB/194-B?view=json) returned HTTP 401 without an API key.
 - **An earlier signed copy of SB 23-105** (https://leg.colorado.gov/sites/default/files/2023a_105_signed.pdf) was fetched but is a scan with poor OCR. Not saved.
 
 ## Checked for later changes, not saved
 
-- **NYC Int. 0114-2026**, which would amend 8-107(32) to add benefits and non-salary compensation. Legistar shows it introduced and referred to the Committee on Civil and Human Rights on 1/29/2026, with no enactment date: https://legistar.council.nyc.gov/ViewReport.ashx?Extra=WithText&GID=61&GUID=92E5ADDC-DC85-47AF-9228-CE25F1E52890&ID=7861688&M=R&N=Master&Title=Legislation%20Details%20(With%20Text). Its text describes 8-107(32) as "amended by local law 59 for the year 2022", which suggests no later enacted amendment as of January 2026.
-- **NYC Int. 0808-2024** appeared in search results as another amending bill. Its status was not checked.
+- **NYC Int. 0114-2026**, which would amend 8-107(32). Legistar shows it introduced and referred to committee on 1/29/2026, with no enactment date: https://legistar.council.nyc.gov/ViewReport.ashx?Extra=WithText&GID=61&GUID=92E5ADDC-DC85-47AF-9228-CE25F1E52890&ID=7861688&M=R&N=Master&Title=Legislation%20Details%20(With%20Text)
+- **NYC Int. 0808-2024** appeared in search results. Its status was not checked.
+
+## Integrity
+
+`.gitattributes` marks `docs/sources/** -text`, so Git never converts line endings in these files. The hashes below are SHA-256 of the bytes on disk on 2026-11-15. The Repository_Check in spec 01 (R2.6, R2.7) fails if any listed file is missing or its hash differs, or if a file in `docs/sources/` is not listed. The block uses the `sha256sum` format.
+
+```sha256
+52bee28207bdf41da8610a75c00c06af5dfc7376fcf929cf6e4252add942babd  docs/sources/16-cfr-453_2026-11-15.txt
+87b8a00150c0b96a0a54d0e30962c6056b88c536464843f18cec7a4d0f6490e3  docs/sources/16-cfr-453_2026-11-15.xml
+3f58c726ece92ae007930082577dadd2d01d1ed0d6cbceabdd977182d1b0986e  docs/sources/ca-lab-432.3_2026-11-15.txt
+b3e5b5c4a45ab4ef179449f292db5bd1466c83edbfbb3f1cc7e1df7154c1ce74  docs/sources/co-session-law-2019-ch247-sb19-085_2026-11-15.pdf
+fd9efa49aeac4503b0cf006aadcca4e16784ae6a4822fcd18aebad913242bcfe  docs/sources/co-session-law-2019-ch247-sb19-085_2026-11-15.txt
+1844b94f72a8540cbe59a266c50e614f855a386687f1c47ddeec60d3c7d015c1  docs/sources/co-session-law-2023-ch347-sb23-105_2026-11-15.pdf
+afaedb54c8df8b5cbb81a4c557e0b386826b9aa09c8e3cac1df1b456ebbfea6c  docs/sources/co-session-law-2023-ch347-sb23-105_2026-11-15.txt
+c2d564baa83379a631880c82d88ddefd37c388b345ac2c28dbd10bc16c56f142  docs/sources/guidance-ca-dlse-equal-pay-and-pay-transparency-faq_2026-11-15.html
+540d74ee0902b0e8ced1cf6f9d72d2084600004deeef9f6127e3d8099aa31b76  docs/sources/guidance-ca-dlse-equal-pay-and-pay-transparency-faq_2026-11-15.txt
+ac09fb8a11711001dbc79e97504dcc022225b2c54bec6780f1f5b53ffc838867  docs/sources/guidance-ny-dol-p687-pay-transparency-employers_2026-11-15.pdf
+a0ce99a4ef2b99ba47bf6c9a2b49cccfbbf5c4197e6983e847a3746cb16dea17  docs/sources/guidance-ny-dol-p687-pay-transparency-employers_2026-11-15.txt
+be056ef4482f3f651ddc3ba92afcfee85f95823f128dccd709ea21d35ae5ad77  docs/sources/guidance-ny-dol-p689-pay-transparency-faqs_2026-11-15.pdf
+5a2ad15ca6dc924d3d6cf7407c61d784efe6d42ee40b47e160f5b0f602fa30eb  docs/sources/guidance-ny-dol-p689-pay-transparency-faqs_2026-11-15.txt
+d91938355eb3e1a5a5fcc642b7637aa9671c7df177f65a1489b254ed0de5d223  docs/sources/guidance-ny-dol-proposed-12-nycrr-194-2_2026-11-15.pdf
+5e116a85365151ffeb3e16097d336d0ec79780f22fa9622c51a1568444a4869b  docs/sources/guidance-ny-dol-proposed-12-nycrr-194-2_2026-11-15.txt
+4df1c0f970d90ab9a2cb1123344d12383476915f6b92da4bf708be639701aa05  docs/sources/guidance-wa-lni-es-e-2-job-posting-requirements_2026-11-15.pdf
+9955187151bf00f22bda9a4256dd6ffa59fef0ebf57651735a24fe263cd84133  docs/sources/guidance-wa-lni-es-e-2-job-posting-requirements_2026-11-15.txt
+7a7dc4158529d0689c73326ef0c75b3826bf8004607aa96ce7a14c3e7ecceda7  docs/sources/guidance-wa-wac-296-123-010_2026-11-15.html
+5f5f22926508a184d6f5c109dd20e73a4dd6cc659fb37c93e6598afb749fc354  docs/sources/guidance-wa-wac-296-123-010_2026-11-15.txt
+2d02b63f681b6c3fbd383c7972a975618d359cbe0d6c50556c5de9a061460224  docs/sources/guidance-wa-wac-296-123-060_2026-11-15.html
+4c9b6d9c9a787ec068f54cf9e28a8a60747eb23f08cce7c1740e5f18f5861e2f  docs/sources/guidance-wa-wac-296-123-060_2026-11-15.txt
+d839f638c4969de49dbb62d129e2807a88c90c44fe515d237858bde3403e3eb5  docs/sources/guidance-wa-wac-296-123-105_2026-11-15.html
+7b4bea557ed13d509977c53b4710938a0366a65fd593a23485fe283b6f1b0f82  docs/sources/guidance-wa-wac-296-123-105_2026-11-15.txt
+be3b51e9509893ccb47198986e8d3b9224d6b06b41486b62ccc99605789ff05d  docs/sources/nyc-local-law-59-2022_2026-11-15.pdf
+d5a8583d4880433306d18c94b45157c21ad6c4c96072f67cbc4a49a37972d7b9  docs/sources/nyc-local-law-59-2022_2026-11-15.txt
+4b375fcf3101e556acdae1095e9be7006be4d9944ebe32669efb0923abff28f3  docs/sources/ny-lab-194-b_2026-11-15.txt
+5bde8eda715f2d72ff9ba8e682e71ba4aec0cd64ef8f6faca9c098721e7eb864  docs/sources/wa-rcw-49.58.110_2026-11-15.html
+261bce3c2e93010b3632258ddb02afade9147a8a8723818ca3339969ef113fc8  docs/sources/wa-rcw-49.58.110_2026-11-15.txt
+```
 
 ## Other URLs
 

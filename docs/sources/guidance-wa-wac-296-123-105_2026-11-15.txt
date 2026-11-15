@@ -1,0 +1,25 @@
+Kind: GUIDANCE. Not law. May be quoted as a reason for Needs_Human_Review. Never supports Possible_Violation.
+Title: WAC 296-123-105
+Source URL: https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-105
+Retrieved: 2026-11-15
+Method: curl with Accept-Encoding: gzip, deflate; text taken from the saved HTML (tags removed, whitespace collapsed).
+Raw file: guidance-wa-wac-296-123-105_2026-11-15.html (sha256 d839f638c4969de49dbb62d129e2807a88c90c44fe515d237858bde3403e3eb5)
+Notes: Washington Administrative Code, adopted by L&I. Marked GUIDANCE in this version by project decision; see docs/sources.md.
+------------------------------------------------------------------------
+
+WAC 296-123-105
+Resolving the violation—Disclosure of wage or salary range by employer.
+Agency filings affecting this section 
+(1) If, following an investigation, the director determines that a violation of WAC 296-123-060 occurred, the director shall attempt to resolve the violation by conference and conciliation.
+(2) If no agreement is reached to resolve the violation, the director may issue a citation and notice of assessment and may order the employer to pay to each affected job applicant or employee statutory damages of no less than $100 and no more than $5,000 per violation. If ordering statutory damages, the department shall consider the following when determining the amount of those damages:
+(a) Whether the violation was committed willfully or the violation is a repeat violation;
+(b) The size of the employer;
+(c) The amount necessary to deter future noncompliance;
+(d) The purposes of chapter 49.58 RCW; and
+(e) Any other factor deemed appropriate by the department.
+(3) In addition to statutory damages, the director may:
+(a) Order payment of the department's costs of investigation and enforcement to the department;
+(b) Assess a civil penalty of up to $500 for a first violation or up to $1,000 for a repeat violation; and
+(c) Order actual damages, reinstatement, injunctive relief, or other appropriate relief for an employee injured by a violation of WAC 296-123-060(6).
+(4) The department shall deposit civil penalties paid under this section in the supplemental pension fund established under RCW 51.44.033.
+[Statutory Authority: RCW 49.58.090 and 49.58.110. WSR 26-09-116 (Order 25-19), s 296-123-105, filed 4/21/26, effective 5/22/26.]

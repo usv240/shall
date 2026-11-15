@@ -6,7 +6,7 @@ inclusion: always
 
 Shall lets a person hold a document a business gave them up against a consumer law. It shows each clause the document may break, quotes the evidence, and pre-fills the complaint or request the law provides. The person reviews it and sends it themselves.
 
-The full brief is `docs/brief.md`. Read it before proposing scope changes.
+Read the brief, `docs/brief.md`, before proposing scope changes.
 
 ## One skeleton, two apps
 
@@ -14,17 +14,17 @@ This is a Kiroween 2026 Skeleton Crew entry. It shares no code, data or users wi
 
 - `skeleton/` is the engine: intake, extraction, rule packs, checks, verdicts and deeds. It knows nothing about funerals or jobs.
 - `apps/funeral/` checks a funeral home's General Price List against the FTC Funeral Rule, 16 CFR Part 453.
-- `apps/pay-range/` checks a job posting against the California, New York State, New York City, Washington and Colorado pay-range laws.
+- `apps/pay-range/` checks a job posting against the California, New York State and Washington pay-range laws. New York City and Colorado are out of scope for this version (see `docs/sources.md`).
 
 An app supplies rule packs and a screen. All shared logic lives in the skeleton, in general form.
 
 ## The rule-pack idea
 
-A law already reads like requirements: "a funeral provider shall ...". A Kiro requirement in EARS form reads "WHEN ... THE SYSTEM SHALL ...". Shall makes that mapping the unit of work.
+A law reads like requirements ("a funeral provider shall ..."), and so does EARS. Shall makes that mapping the unit of work.
 
 - One clause of law becomes one EARS requirement, with its citation and the quoted clause text.
 - Each requirement gets a check and a test.
-- One rule pack is one Kiro spec. Adding a law means writing one spec.
+- One rule pack is a typed TypeScript module plus its own Kiro spec. Adding a law means writing one spec and one module.
 
 A rule pack declares:
 
@@ -33,11 +33,11 @@ A rule pack declares:
 - its checks, each tied to one or more clauses;
 - its remedies, such as a request to the business or a complaint to an agency.
 
-Every check traces to a clause, and every clause to a check. Clause text comes only from `docs/sources/`, listed in `docs/sources.md`.
+Every check traces to a clause, and every clause to a check. Clause text comes only from `docs/sources/`.
 
 ## The four verdicts
 
-Each check returns exactly one of: pass, possible violation, needs human review, not applicable. The rules for each are in `legal.md`.
+Each check returns one of: pass, possible violation, needs human review, not applicable. Rules are in `legal.md`.
 
 ## Specs
 
@@ -56,4 +56,4 @@ Accounts, sending anything, state funeral law beyond California's posting rule (
 
 ## Stack
 
-TypeScript workspace: one package for the skeleton, one Next.js app per use. One model on Amazon Bedrock for extraction, including photos. Vitest and fast-check for tests. Each app hosted separately on AWS Amplify. Apache-2.0 licence.
+TypeScript workspace: one package for the skeleton, one Next.js app per use. Amazon Textract transcribes photos and scans. One model on Amazon Bedrock extracts fields from text. Vitest and fast-check for tests. Each app hosted separately on AWS Amplify. Apache-2.0 licence.
