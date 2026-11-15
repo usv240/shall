@@ -1,15 +1,17 @@
 #!/usr/bin/env node
-// The only writer of .kiro/EVIDENCE.md. It only appends. See spec 01 design.md, "Developer tooling".
+// The only writer of the evidence log (EVIDENCE.md in the .kiro folder). It only appends.
+// See spec 01 design.md, "Developer tooling".
 //
-//   node scripts/evidence.mjs task [--id N] [--title T] [--spec PATH] [--no-stdin]
-//   node scripts/evidence.mjs property-failure --test NAME --file PATH [--seed N]
+//   node scripts/evidence.mjs tasks --via hook|manual
+//       Compares every .kiro/specs/*/tasks.md with HEAD and logs each task whose box
+//       changed from [ ] to [x]. A task already logged for the same spec and HEAD is skipped.
+//   node scripts/evidence.mjs property-failure --via hook|manual --test NAME --file PATH [--seed N]
+//   node scripts/evidence.mjs note --via manual --text TEXT
 //   node scripts/evidence.mjs verify
-//
-// `task` also reads a Kiro hook payload (JSON) from stdin, unless stdin is a terminal or --no-stdin is given.
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,13 +24,15 @@ export const HEADER =
   "Append-only. Written only by `scripts/evidence.mjs`; agent file tools are blocked from this file by a hook.\n" +
   "Each entry records `prev`, the SHA-256 of the file before it. Check the chain with `node scripts/evidence.mjs verify`.\n";
 
-/** The only fields each kind may record. */
+/** The only fields each kind may record. `via` is required on every entry. */
 export const FIELDS = Object.freeze({
-  task_completed: Object.freeze(["task", "title", "spec"]),
-  property_failure: Object.freeze(["test", "file", "seed"]),
+  task_completed: Object.freeze(["via", "task", "title", "spec"]),
+  property_failure: Object.freeze(["via", "test", "file", "seed"]),
+  note: Object.freeze(["via", "note"]),
 });
+export const VIA = Object.freeze(["hook", "manual"]);
 
-const MAX_VALUE = 200;
+const MAX_VALUE = 300;
 
 function sha256(text) {
   return createHash("sha256").update(text, "utf8").digest("hex");
@@ -57,6 +61,7 @@ export function appendEntry(path, kind, fields, deps = {}) {
   for (const key of Object.keys(fields)) {
     if (!allowed.includes(key)) throw new Error(`field "${key}" is not allowed for ${kind}`);
   }
+  if (!VIA.includes(fields.via)) throw new Error(`every entry needs via: hook or via: manual`);
   const now = (deps.now ?? (() => new Date()))();
   const head = clean((deps.head ?? gitHead)());
   if (!existsSync(path)) writeFileSync(path, HEADER, { flag: "wx" });
@@ -89,34 +94,38 @@ export function verifyText(text) {
   return { ok: errors.length === 0, entries: starts.length, errors };
 }
 
-/** Takes only task id, title and spec path from a Kiro hook payload. Everything else is ignored. */
-export function parseHookPayload(raw) {
-  let data;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return {};
+const TASK_LINE = /^\s*- \[( |x|X)\] (\d+(?:\.\d+)*)\.?\s+(.*)$/;
+
+function boxes(text) {
+  const out = new Map();
+  for (const line of (text ?? "").split(/\r?\n/)) {
+    const m = TASK_LINE.exec(line);
+    if (m !== null && !out.has(m[2])) out.set(m[2], { done: m[1] !== " ", title: clean(m[3]) });
   }
-  const out = {};
-  const pick = (keys) => {
-    const stack = [data];
-    while (stack.length > 0) {
-      const v = stack.pop();
-      if (v === null || typeof v !== "object") continue;
-      for (const [k, child] of Object.entries(v)) {
-        if (keys.includes(k) && (typeof child === "string" || typeof child === "number")) return String(child);
-        if (typeof child === "object") stack.push(child);
-      }
-    }
-    return undefined;
-  };
-  const task = pick(["taskId", "task_id"]);
-  const title = pick(["taskTitle", "task_title"]);
-  const spec = pick(["tasksFilePath", "tasks_file_path"]);
-  if (task !== undefined) out.task = clean(task);
-  if (title !== undefined) out.title = clean(title);
-  if (spec !== undefined) out.spec = clean(spec);
   return out;
+}
+
+/** Tasks ticked in `workText` that were not ticked in `headText` (null: the file is not in HEAD). */
+export function changedTasks(headText, workText) {
+  const before = boxes(headText);
+  const out = [];
+  for (const [task, { done, title }] of boxes(workText)) {
+    if (done && before.get(task)?.done !== true) out.push({ task, title });
+  }
+  return out;
+}
+
+/** True if the log already has a task_completed entry for this spec, task and HEAD. */
+export function alreadyLogged(logText, spec, task, head) {
+  return logText
+    .split(/\n(?=## )/)
+    .some(
+      (entry) =>
+        /^## \S+ task_completed$/m.test(entry) &&
+        entry.includes(`\n- task: ${task}\n`) &&
+        entry.includes(`\n- spec: ${spec}\n`) &&
+        entry.includes(`\n- head: ${head}\n`),
+    );
 }
 
 function arg(argv, name) {
@@ -124,28 +133,34 @@ function arg(argv, name) {
   return i >= 0 && i + 1 < argv.length ? argv[i + 1] : undefined;
 }
 
-function readStdin(timeoutMs) {
-  return new Promise((done) => {
-    let data = "";
-    const timer = setTimeout(() => {
-      process.stdin.pause();
-      done(data);
-    }, timeoutMs);
-    process.stdin.setEncoding("utf8");
-    process.stdin.on("data", (c) => (data += c));
-    process.stdin.on("end", () => {
-      clearTimeout(timer);
-      done(data);
-    });
-    process.stdin.on("error", () => {
-      clearTimeout(timer);
-      done(data);
-    });
-  });
+function gitShowHead(relPath) {
+  try {
+    return execFileSync("git", ["show", `HEAD:${relPath}`], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 24 });
+  } catch {
+    return null;
+  }
+}
+
+function logTasks(via) {
+  const head = gitHead();
+  let logged = 0;
+  for (const rel of globSync(".kiro/specs/*/tasks.md", { cwd: ROOT }).map((p) => p.split("\\").join("/")).sort()) {
+    const work = readFileSync(join(ROOT, rel), "utf8");
+    for (const { task, title } of changedTasks(gitShowHead(rel), work)) {
+      const log = existsSync(EVIDENCE_PATH) ? readFileSync(EVIDENCE_PATH, "utf8") : "";
+      if (alreadyLogged(log, rel, task, head)) continue;
+      appendEntry(EVIDENCE_PATH, "task_completed", { via, task, title, spec: rel }, { head: () => head });
+      console.log(`recorded task ${task} of ${rel}`);
+      logged++;
+    }
+  }
+  if (logged === 0) console.log("no newly ticked tasks");
+  return 0;
 }
 
 async function main(argv) {
   const [command] = argv;
+  const via = arg(argv, "via");
   if (command === "verify") {
     if (!existsSync(EVIDENCE_PATH)) {
       console.log("no evidence log yet");
@@ -156,19 +171,9 @@ async function main(argv) {
     else console.error(`evidence log broken:\n- ${result.errors.join("\n- ")}`);
     return result.ok ? 0 : 1;
   }
-  if (command === "task") {
-    const fromHook = process.stdin.isTTY || argv.includes("--no-stdin") ? {} : parseHookPayload(await readStdin(2000));
-    const fields = { ...fromHook };
-    for (const [flag, key] of [["id", "task"], ["title", "title"], ["spec", "spec"]]) {
-      const v = arg(argv, flag);
-      if (v !== undefined) fields[key] = v;
-    }
-    appendEntry(EVIDENCE_PATH, "task_completed", fields);
-    console.log(`recorded task_completed${fields.task ? ` for task ${clean(fields.task)}` : ""}`);
-    return 0;
-  }
+  if (command === "tasks") return logTasks(via);
   if (command === "property-failure") {
-    const fields = {};
+    const fields = { via };
     for (const key of ["test", "file", "seed"]) {
       const v = arg(argv, key);
       if (v !== undefined) fields[key] = v;
@@ -176,7 +181,12 @@ async function main(argv) {
     appendEntry(EVIDENCE_PATH, "property_failure", fields);
     return 0;
   }
-  console.error("usage: node scripts/evidence.mjs task|property-failure|verify");
+  if (command === "note") {
+    appendEntry(EVIDENCE_PATH, "note", { via, note: arg(argv, "text") ?? "" });
+    console.log("recorded note");
+    return 0;
+  }
+  console.error("usage: node scripts/evidence.mjs tasks|property-failure|note|verify --via hook|manual");
   return 2;
 }
 

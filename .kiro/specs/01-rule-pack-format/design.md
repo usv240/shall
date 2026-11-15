@@ -34,6 +34,7 @@ Document + Extraction_Result + Answers --> Check_Engine(ValidatedPack, mode)
    for each Check, in order:
      InlineRunner.run(check, input) --> CheckProposal | throw | late
      evaluate(proposal) --> CheckResult (Verdict, reasons, evidence, clauses, confirmations)
+   askableFields(...) --> the Scope_Questions to offer (R12.7)
    --> Report
 ```
 
@@ -118,9 +119,9 @@ export type RunMode = "person" | "headline_scan";
 
 export interface CheckInput {
   document: Pick<Document, "text" | "origin">;
-  fields: Readonly<Record<string, FieldStatus>>;            // only the Fields in `reads`
-  confirmations: Readonly<Record<string, "yes" | "no">>;    // only its unsettled Scope_Fields
+  fields: Readonly<Record<string, CheckFieldValue>>;        // only the Fields in `reads`
 }
+export type CheckFieldValue = FieldStatus | { status: "confirmed"; answer: "yes" | "no" };  // R12.3
 
 export type EvidenceProposal =
   | { type: "passage"; span: Span }
@@ -228,7 +229,7 @@ It never throws and it collects every failure (R1.3). `today` is passed in, so t
 | `source_path_not_txt` | design rule: Verbatim search runs on `.txt` sources |
 | `no_absence_terms` | R3.2 |
 | `law_clause_unimplemented`, `guidance_clause_uncited` | R9.1 |
-| `check_implements_none`, `check_implements_guidance`, `unknown_clause` | R9.2 |
+| `check_implements_none`, `check_implements_guidance`, `check_cites_law`, `unknown_clause` | R9.2 |
 | `unknown_field`, `scope_field_not_read` | R9.3 |
 | `remedy_unknown_clause`, `remedy_guidance_clause`, `remedy_unknown_field` | R5.4 |
 | `confirm_incomplete`, `confirm_on_non_scope_field` | R12.1 |
@@ -243,34 +244,41 @@ runPack(pack: ValidatedPack, doc: Document, extraction: ExtractionResult,
   { ok: true; report: Report } | { ok: false; errors: readonly InputError[] };
 ```
 
-**Input checks.** These return `ok: false` and run no Check: `document_too_long` (over `MAX_DOCUMENT_CHARS`, R3.6); `field_status_missing`, `field_status_extra`, `field_status_malformed` (R3.3); `ocr_words_invalid` (out of order, overlapping or outside the text) and `text_outside_words` (non-whitespace outside every word) (R3.1); `answer_not_confirmable` (R12.2); `answers_in_headline_scan` (any answer in `headline_scan` mode, R10.7).
+**Input checks.** These return `ok: false` and run no Check: `document_too_long` (over `MAX_DOCUMENT_CHARS`, R3.6); `field_status_missing`, `field_status_extra`, `field_status_malformed` (R3.3); `ocr_words_invalid` (out of order, overlapping or outside the text) and `text_outside_words` (non-whitespace outside every word) (R3.1); `answer_not_confirmable` and `answer_for_documented_field` (a yes or no for a Field that is not an Askable_Field, R12.2); `answers_in_headline_scan` (any answer in `headline_scan` mode, R10.7).
 
-**Settling scope.** A Scope_Field is settled when it is found, or when it has a yes or no Answer, which then becomes a Person_Confirmation. "I don't know" and no Answer are the same (R12.4). `CheckInput.confirmations` carries the yes and no Answers for the Check's Scope_Fields that are unsure or absent. Answers for found Fields are not passed in and not shown.
+**Questions and confirmations.** `askableFields(pack, doc, extraction, mode)` lists the Askable_Fields: Confirmable_Scope_Fields that are unsure, absent, or found with a passage that fails `checkPassage` on offsets or verbatim. In `headline_scan` mode it lists none (R12.7). A yes or no Answer for an Askable_Field is a Person_Confirmation and replaces the Field: `CheckInput.fields[F]` becomes `{ status: "confirmed", answer }`, and evaluation treats F as settled. "I don't know" and no Answer are the same (R12.4).
 
-**Evaluation of one Check.** All reasons that apply are collected, then sorted by code and field:
+**Evaluation of one Check.** Every reason that concerns one Field carries `field` (R6.5). All reasons are collected, then sorted by code and field:
 
 1. Call `runner.run(check, input)`. The input holds only the Fields in `reads` (R3.5). A throw, or a return after more than 2,000 ms, gives `check_error` (R10.3). So does a proposal that breaks any of these rules:
    - its verdict is in `canPropose`;
    - it names only Clauses the Check implements or cites;
    - a `confirmation` item is used only with `not_applicable`, and names a Confirmable_Scope_Field of the Check;
+   - an `absence` item does not name a Confirmable_Scope_Field (R7.5);
    - its `reason` contains no forbidden word (R10.4).
-2. Add `unsure_field` if any read Field is unsure, or found with a bad passage (R8.1).
-3. Add `low_ocr_confidence` if a read found Field's passage overlaps a Low_Confidence_Word (R7.4).
+
+   None of these depend on Answers.
+2. Add `{ unsure_field, F }` for each read Field F that is unsure, or found with a bad passage, and is not confirmed (R8.1).
+3. Add `{ low_ocr_confidence, F }` for each read found Field F whose passage overlaps a Low_Confidence_Word (R7.4). A found Field with an accepted passage is never askable, so this does not interact with confirmations.
 4. Add `model_judgment_only` if `modelJudgment` is true (R8.2).
-5. Add `{ scope_not_confirmed, field }` for each Scope_Field that is unsure or absent and has no Person_Confirmation (R8.4). The exception is a `not_applicable` proposal with an accepted passage.
-6. Check every proposed Evidence_Item. Any rejected item adds its cause, and one bad item downgrades the result (confirmed in revision 2):
-   - passages and absences give `low_ocr_confidence`, `absence_contradicted` or `missing_or_invalid_evidence`;
-   - a `confirmation` item for a Field F is accepted only if F's Answer is no. Otherwise it adds `{ scope_not_confirmed, F }`, which merges with the reason from step 5. That is why adding or changing a confirmation can only remove F's scope reason (P15).
-7. Add `low_ocr_confidence` (R7.9) if `lowConfidenceShare(doc) > 0.10` and the result uses any passage, absence or found Field.
+5. Add `{ scope_not_confirmed, F }` for each Scope_Field F that is unsure or absent and not confirmed (R8.4). The exception is a `not_applicable` proposal with an accepted passage.
+6. Check every proposed Evidence_Item. Any rejected item adds its cause, and one bad item downgrades the result:
+   - a passage gives `low_ocr_confidence` or `missing_or_invalid_evidence`, with no field;
+   - an absence for F gives `{ absence_contradicted, F }`, `{ low_ocr_confidence, F }` (Near_Miss) or `{ missing_or_invalid_evidence, F }`. Since F is never confirmable, this never interacts with Answers;
+   - a `confirmation` item for F is accepted only if F's Answer is no. Otherwise it gives `{ missing_or_invalid_evidence, F }` (R6.3).
+
+   With a fixed proposal, the only reasons an Answer for F can change are the three that name F in steps 2, 5 and 6. A confirmation therefore only removes reasons, and only those (P15).
+7. Add `low_ocr_confidence` (no field) to every Check if `lowConfidenceShare(doc) > 0.10` (R7.9).
 8. Apply the verdict rules:
    - `pass` and `possible_violation` need an accepted passage or absence (R6.2, R7.7).
    - `possible_violation` also needs a law Clause in `clauseIds`. If it names only guidance Clauses, add `guidance_only` (R7.2).
-   - `not_applicable` needs an accepted passage or an accepted `confirmation` item (R6.3).
+   - `not_applicable` needs an accepted passage or an accepted `confirmation` item (R6.3). If it has neither and no `confirmation` item, add `missing_or_invalid_evidence` with no field.
+   - A `needs_human_review` proposal always adds `missing_or_invalid_evidence` with no field. Its reason then never depends on Answers (R6.5, P15).
 9. If there are any reasons, the verdict is `needs_human_review`. Otherwise it is the proposed verdict (R8.3, P8).
 10. Fill in the result:
     - `clauses`: the law Clauses named, copied from `pack.clauses`.
     - `guidance`: the cited guidance Clauses, for review results only.
-    - `confirmations`: every Person_Confirmation that settled a Scope_Field of this Check, or supported its `not_applicable` (R5.5, R12.5).
+    - `confirmations`: every Person_Confirmation for a Field this Check reads (R5.5, R12.5).
     - `verdictLine`: from `reasons.ts`. A `possible_violation` with confirmations uses "Possible violation, based on what you confirmed". A `not_applicable` resting on a "no" uses "Not applicable, because you said: <noStatement>" (R12.6).
 
 Evaluation is pure, and the Report has no clock values. For Checks that return in time, the same inputs therefore give a deep-equal Report (R10.2).
@@ -341,50 +349,48 @@ Example pack-spec criterion:
 
 ## Error model
 
-| Situation | Behavior |
-|---|---|
-| Invalid pack | `validatePack` returns `ok: false` with every `ValidationFailure`. Nothing throws. |
-| Invalid input (see the input checks) | `runPack` returns `ok: false` with `InputError[]`. No Check runs. |
-| Check throws, returns late, or proposes badly | That Check gets `needs_human_review` with `check_error`. The run continues. |
-| Evidence, scope or OCR problems | Never errors. They become review reasons. |
-| Repository problems | `RepoFailure[]`, turned into failing tests. |
-| Impossible state | Throws `ShallInternalError`, with codes only. |
+- **Invalid pack:** `validatePack` returns `ok: false` with every `ValidationFailure`. Nothing throws.
+- **Invalid input:** `runPack` returns `ok: false` with `InputError[]`, and no Check runs.
+- **Bad Check:** a Check that throws, returns late or proposes badly gets `check_error`, and the run continues.
+- **Evidence, scope or OCR problems:** never errors. They become review reasons.
+- **Repository problems:** `RepoFailure[]`, which become failing tests.
+- **Impossible state:** throws `ShallInternalError`, with codes only.
 
 No error, failure or log line includes Document text, OCR words, Field values, passages or Answers. Failures name IDs, paths and codes only.
 
 ## Developer tooling (spec 01 task 2)
 
-- **`scripts/evidence.mjs`** is the only writer of `.kiro/EVIDENCE.md`, and it only appends. Each entry records an ISO timestamp, a kind (`task_completed` or `property_failure`), the git HEAD, fixed fields (task id and title, or test name, file and fast-check seed), and `prev`, the SHA-256 of the file before the entry. `verify` recomputes the chain and fails on any edit to an earlier entry.
-- **`scripts/evidence-reporter.ts`**, a Vitest reporter, calls it for each failed test whose title starts with `P<n>:`.
+- **`scripts/evidence.mjs`** is the only writer of `.kiro/EVIDENCE.md`, and it only appends.
+  - Each entry records an ISO timestamp, a kind (`task_completed`, `property_failure` or `note`), the git HEAD, `via: hook` or `via: manual`, fixed fields (task, title and spec; or test, file and seed; or note), and `prev`, the SHA-256 of the file before the entry.
+  - `tasks --via hook|manual` compares every `.kiro/specs/*/tasks.md` with `git show HEAD:<path>`. It logs each task whose box changed from `[ ]` to `[x]`, and skips one already logged for the same spec, task and HEAD. It does not read the hook payload.
+  - `verify` recomputes the chain.
+- **`scripts/evidence-reporter.ts`**, a Vitest reporter, logs each failed `P<n>:` test with `via: hook`.
 - **`scripts/guard-evidence.mjs`**, a PreToolUse hook, exits with code 2 when an agent file tool targets `.kiro/EVIDENCE.md`.
-- **Hooks** in `.kiro/hooks/`: on save of `docs/sources/**` or `docs/sources.md`, `npm run check:repo`; on save of a pack module or pack spec, `npm run check:pack-spec`; after a spec task completes, `node scripts/evidence.mjs task`; before agent file writes, the guard.
+- **Hooks** in `.kiro/hooks/` (v1 JSON): on save of `docs/sources/**` or `docs/sources.md`, `npm run check:repo`; on save of a pack module or pack spec, `npm run check:pack-spec`; after a spec task completes, `node scripts/evidence.mjs tasks --via hook`; before agent file and shell tools, the guard, which blocks any call whose input names the log's path, including edits to documents that mention it.
+- **Test pack.** `skeleton/test/fixtures/packs/index.ts` registers a test-only pack (California Labor Code 432.3(c)(3), with the Labor Commissioner FAQ as guidance). Its spec lives next to it. `loadPacksForTests(root)` returns the app packs plus this one, so the Repository_Check, the engine properties and the 200 ms budget test measure a real pack before specs 04 and 05. No app imports it.
 
-## Notes for spec 02 (not built here)
+## Notes for later specs (not built here)
 
+- TypeScript 7 is used for the skeleton. When the first Next.js app is scaffolded, check that Next.js supports TypeScript 7 for its build. If it does not, pin TypeScript 6.x for the workspace and record why in `docs/decisions/`.
 - Scanned PDFs are split into single pages for Textract's synchronous `DetectDocumentText`, at most 10 pages per document.
 - If any page has no text layer, every page is read by OCR, so a Document keeps one Origin.
 - The OCR_Threshold defaults to 90 in both packs. It is tuned on real photos in spec 04, and the reason is recorded there.
 
 ## Testing
 
-Generators live in `skeleton/test/arbitraries.ts`: `arbPack` (valid packs, each with an in-memory repo of sources, manifest and pack spec), `arbDocument` (all four origins, OCR words with confidences and boxes), `arbExtraction`, `arbAnswers`, `arbProposal` (for the scripted runner), `arbBreakage` (one rule to break in an accepted pack), `arbLetterSwap` and `arbNearMiss`.
-
-Each engine property runs against generated packs and every registered pack.
+Generators live in `skeleton/test/arbitraries.ts`: `arbPack` (valid packs, each with an in-memory repo of sources, manifest and pack spec), `arbDocument` (all four origins, OCR words with confidences and boxes), `arbExtraction`, `arbAnswers`, `arbProposal` (for the scripted runner), `arbBreakage` (one rule to break in an accepted pack), `arbLetterSwap` and `arbNearMiss`. Each engine property runs against generated packs and every pack from `loadPacksForTests`.
 
 | Property | Test file (`skeleton/test/`) |
 |---|---|
 | P1 one verdict per check | `property/engine-report.property.test.ts` |
 | P2 possible violations carry a law clause | `property/possible-violation.property.test.ts` |
-| P3 evidence verbatim and locatable | `property/evidence-passage.property.test.ts` |
-| P4 absence is confirmed absence | `property/absence.property.test.ts` |
+| P3 evidence verbatim, P4 absence confirmed | `property/evidence-passage.property.test.ts`, `property/absence.property.test.ts`; engine level in `property/engine-evidence.property.test.ts` |
 | P5 no verdict without evidence | `property/verdict-evidence.property.test.ts` |
 | P6, P7 review triggers | `property/review-triggers.property.test.ts` |
-| P8 downgrade only | `property/downgrade.property.test.ts` |
-| P9 review always has a reason | `property/review-reasons.property.test.ts` |
+| P8 downgrade only, P9 review has a reason | `property/downgrade.property.test.ts`, `property/review-reasons.property.test.ts` |
 | P10 pack integrity | `property/validator.property.test.ts` |
 | P11 sources | `property/repo-sources.property.test.ts`; `repo/repository.test.ts` |
-| P12 deterministic, total and plain | `property/engine-total.property.test.ts` |
-| P13 normalization | `property/normalize.property.test.ts` |
+| P12 deterministic and total, P13 normalization | `property/engine-total.property.test.ts`, `property/normalize.property.test.ts` |
 | P14 module and spec agree | `property/repo-pack-spec.property.test.ts`; `repo/repository.test.ts` |
 | P15 confirmation removes only its own reason | `property/confirmation.property.test.ts` |
 

@@ -135,12 +135,13 @@ export type Answer = "yes" | "no" | "dont_know";
 export type Answers = Readonly<Record<string, Answer>>;
 export type RunMode = "person" | "headline_scan";
 
+/** A Person_Confirmation replaces its Field in the Check's input (R12.3). */
+export type CheckFieldValue = FieldStatus | { readonly status: "confirmed"; readonly answer: "yes" | "no" };
+
 export interface CheckInput {
   readonly document: { readonly text: string; readonly origin: Origin };
   /** Only the Fields in `reads`. */
-  readonly fields: Readonly<Record<string, FieldStatus>>;
-  /** Only the Check's Scope_Fields that are unsure or absent and have a yes or no Answer. */
-  readonly confirmations: Readonly<Record<string, "yes" | "no">>;
+  readonly fields: Readonly<Record<string, CheckFieldValue>>;
 }
 
 export type EvidenceProposal =

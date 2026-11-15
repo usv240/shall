@@ -29,7 +29,7 @@ export default class EvidenceReporter implements Reporter {
     const seed = (result.errors ?? []).map((e) => SEED.exec(e.message ?? "")?.[1]).find((s) => s !== undefined);
     const root = this.options.root ?? DEFAULT_ROOT;
     const file = relative(root, testCase.module.moduleId).split("\\").join("/");
-    const fields: Record<string, string> = { test: testCase.name, file };
+    const fields: Record<string, string> = { via: "hook", test: testCase.name, file };
     if (seed !== undefined) fields["seed"] = seed;
     const deps: { now?: () => Date; head?: () => string } = {};
     if (this.options.now) deps.now = this.options.now;

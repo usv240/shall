@@ -1,6 +1,6 @@
 # Tasks: 01-rule-pack-format
 
-Test first. In every task, write the tests, run them and record the failing run, then write the code until they pass. Run tests with `npx vitest --run`. Requirement and property IDs refer to `requirements.md` (revision 2). Design references are to `design.md`.
+Test first. In every task, write the tests, run them and record the failing run, then write the code until they pass. Run tests with `npx vitest --run`. Requirement and property IDs refer to `requirements.md` (revision 3). Design references are to `design.md`.
 
 - [x] 1. Workspace scaffold, normalization and the Repository_Check
   - [x] 1.1 Scaffold the npm workspace: root `package.json` (workspace `skeleton`, scripts `test`, `typecheck`, `check:repo`, `check:pack-spec`), `tsconfig.base.json`, `vitest.config.ts`, and `skeleton/package.json` (`@shall/skeleton`). Add `src/types.ts` with the design types, and stub modules whose functions throw "not implemented".
@@ -27,39 +27,45 @@ Test first. In every task, write the tests, run them and record the failing run,
     - after a spec task completes, run `node scripts/evidence.mjs task`;
     - before agent file writes, run the guard.
   - [x] 2.4 Record tasks 1 and 2 in `.kiro/EVIDENCE.md` through the script only.
+  - [x] 2.5 Revision 3 (third review, item 6). Test first:
+    - log tasks by comparing each `tasks.md` with HEAD (`[ ]` to `[x]`), not from the hook payload;
+    - add `via: hook` or `via: manual` to every entry;
+    - point the task hook at `node scripts/evidence.mjs tasks --via hook`;
+    - append one note entry saying how entries 1 and 2 were written.
   - _Supports the test rules in `.kiro/steering/testing.md`. Runs R2.6, R2.7 and R11 on save._
 
-- [ ] 3. Evidence checking
-  - [ ] 3.1 Write the failing tests:
+- [x] 3. Evidence checking
+  - [x] 3.1 Write the failing tests:
     - `property/evidence-passage.property.test.ts` (P3, passage part);
     - `property/absence.property.test.ts` (P4, the Absence_Search, Near_Miss and 10% parts at the function level);
     - `unit/evidence.test.ts` (offsets, OCR boxes, low-confidence words, Levenshtein edges, 4-letter terms).
-  - [ ] 3.2 Implement `src/evidence.ts` and `src/absence.ts`.
+  - [x] 3.2 Implement `src/evidence.ts` and `src/absence.ts`.
   - _Requirements: R3.4, R7.3, R7.4, R7.5, R7.6, R7.8, R7.9. Properties: P3, P4 (function level)._
 
-- [ ] 4. Checkpoint: normalization and evidence checking
+- [x] 4. Checkpoint: normalization and evidence checking
   - Run `npx vitest --run`, `npm run typecheck` and `npm run check:repo`. All must pass.
   - Run `node scripts/evidence.mjs verify`.
   - Ask the user about anything the tests showed to be unclear in the spec before going on.
 
-- [ ] 5. Pack_Validator and the pack shape
-  - [ ] 5.1 Write the failing tests:
+- [x] 5. Pack_Validator and the pack shape
+  - [x] 5.1 Write the failing tests:
     - `property/validator.property.test.ts` (P10, using `arbBreakage`);
     - `unit/validator.test.ts` (R1.2, R2.3, R9.4);
     - `unit/pack-shape.test.ts` (type-level checks with `expectTypeOf`, including no send property on a Remedy).
-  - [ ] 5.2 Implement `src/validator.ts`.
+  - [x] 5.2 Implement `src/validator.ts`.
+  - [x] 5.3 Add the test-only pack in `skeleton/test/fixtures/packs/` (Labor Code 432.3(c)(3) with the Labor Commissioner FAQ as guidance) and its spec, plus `loadPacksForTests`. It must pass `validatePack` and the Repository_Check (third review, item 9).
   - _Requirements: R1.1 to R1.4, R2.1, R2.3, R2.4, R3.2, R4.1, R5.1 to R5.4, R9.1 to R9.4, R12.1. Properties: P10._
 
-- [ ] 6. Check_Engine inputs and the runner
-  - [ ] 6.1 Write the failing tests:
-    - `unit/engine-input.test.ts` (the Document cap, Field status checks, OCR word checks, answers that are not confirmable, answers in a Headline_Scan);
+- [x] 6. Check_Engine inputs and the runner
+  - [x] 6.1 Write the failing tests:
+    - `unit/engine-input.test.ts` (the Document cap, Field status checks, OCR word checks, answers that are not confirmable, a yes or no for a Field the Document states, answers in a Headline_Scan);
     - `unit/engine-fields.test.ts` (a Check sees only the Fields it reads);
     - `unit/runner.test.ts` (throw and late, with an injected clock).
-  - [ ] 6.2 Implement the `runPack` input checks and `src/runner.ts` (inline runner only).
+  - [x] 6.2 Implement the `runPack` input checks and `src/runner.ts` (inline runner only).
   - _Requirements: R3.1, R3.3, R3.5, R3.6, R10.3, R10.7, R12.2. Properties: P12 (Check error part)._
 
-- [ ] 7. Check_Engine evaluation and verdicts
-  - [ ] 7.1 Write the failing tests:
+- [x] 7. Check_Engine evaluation and verdicts
+  - [x] 7.1 Write the failing tests:
     - `property/engine-report.property.test.ts` (P1);
     - `property/possible-violation.property.test.ts` (P2);
     - `property/verdict-evidence.property.test.ts` (P5);
@@ -68,22 +74,22 @@ Test first. In every task, write the tests, run them and record the failing run,
     - `property/review-reasons.property.test.ts` (P9);
     - the engine-level parts of P3 and P4;
     - `unit/check-proposal.test.ts` (R4.2, R4.3) and `unit/possible-violation.test.ts` (R6.4).
-  - [ ] 7.2 Implement evaluation in `src/engine.ts` and the fixed reason texts in `src/reasons.ts`.
+  - [x] 7.2 Implement evaluation in `src/engine.ts`, the fixed reason texts in `src/reasons.ts`, and the forbidden-word list in `src/words.ts` (needed here for proposal checks). Every Field-related reason names its Field, and the 10% rule covers every Check. Answers are checked as input (task 6) but applied in task 8.
   - _Requirements: R4.2, R4.3, R6.1 to R6.6, R7.1 to R7.9, R8.1 to R8.4. Properties: P1 to P9._
 
 - [ ] 8. Person confirmations
   - [ ] 8.1 Write the failing tests:
     - `property/confirmation.property.test.ts` (P15);
     - `unit/confirmation-wording.test.ts` ("You confirmed: <statement>", the possible-violation verdict line, "not applicable" worded as what the person said, and "I don't know").
-  - [ ] 8.2 Implement scope settling, `confirmation` evidence and the verdict lines.
-  - _Requirements: R5.5, R6.3, R8.4, R12.3 to R12.6. Properties: P5 (confirmation part), P15._
+  - [ ] 8.2 Implement `askableFields`, the replacement of a confirmed Field in `CheckInput`, `confirmation` evidence and the verdict lines.
+  - _Requirements: R5.5, R6.3, R8.1, R8.4, R12.3 to R12.7. Properties: P5 (confirmation part), P15._
 
 - [ ] 9. Determinism, wording, logging and the check budget
   - [ ] 9.1 Write the failing tests:
     - `property/engine-total.property.test.ts` (P12);
     - `unit/logging.test.ts` (no document text, Field values, passages or Answers reach the logger);
-    - `repo/check-budget.test.ts` (every registered Check under 200 ms on a 200,000 character Document).
-  - [ ] 9.2 Implement `src/words.ts`, `CountLogger` and anything the tests show missing.
+    - `repo/check-budget.test.ts` (every Check from `loadPacksForTests`, including the test pack, under 200 ms on a 200,000 character Document).
+  - [ ] 9.2 Implement `CountLogger` and anything the tests show missing.
   - _Requirements: R10.1, R10.2, R10.4, R10.5, R10.6. Properties: P12._
 
 - [ ] 10. Final checkpoint and traceability

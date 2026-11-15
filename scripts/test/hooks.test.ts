@@ -46,7 +46,7 @@ describe("Kiro hooks for spec 01 task 2", () => {
   it("finished tasks are recorded through the evidence script", () => {
     const h = load("evidence-task-completed");
     expect(h.trigger).toBe("PostTaskExec");
-    expect(h.action.command).toBe("node scripts/evidence.mjs task");
+    expect(h.action.command).toBe("node scripts/evidence.mjs tasks --via hook");
     expect(existsSync(`${ROOT}scripts/evidence.mjs`)).toBe(true);
   });
 

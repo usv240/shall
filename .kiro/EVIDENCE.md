@@ -18,3 +18,550 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Kiro hooks and the evidence log
 - spec: .kiro/specs/01-rule-pack-format/tasks.md
 - prev: 85956bb47e61d9f21f0911328e18ba0541c5e2d0f7bd6dd5d873b57ec9db45aa
+
+## 2026-11-15T21:42:16.770Z note
+
+- head: 3e953d8
+- via: manual
+- note: Entries 1 and 2 (task_completed for tasks 1 and 2 of spec 01) were written by the Kiro agent running node scripts/evidence.mjs task --no-stdin --id N --title T --spec S by hand in a shell, not by a hook. They have no via line because via did not exist yet. Read them as via: manual.
+- prev: 9211f6f7345729a4b148c5cb811e287aa4ead25ba04900b3956b71a9be23f124
+
+## 2026-11-15T21:42:19.496Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 2.5
+- title: Revision 3 (third review, item 6). Test first:
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 5e96f3a056ee8b8dcbe6ae31e3a8039459c0db3655d84280b5b864b096757c26
+
+## 2026-11-15T21:44:01.146Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: an absent, read Field whose terms are not in a plain Document is accepted
+- file: skeleton/test/property/absence.property.test.ts
+- seed: 306171907
+- prev: 88902fc25955dcd26a1a9e0e18c6ae45e26fff81f0b054167addc981b135a77f
+
+## 2026-11-15T21:44:01.385Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: inserting any search term anywhere in the Document gives absence_contradicted
+- file: skeleton/test/property/absence.property.test.ts
+- seed: 1401640824
+- prev: 2f4b29f8b13bc4a3d587b6d0a49cc3e7a5847edce12308f2acf306d46687145a
+
+## 2026-11-15T21:44:01.590Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: a low-confidence OCR word within the Near_Miss distance of a term word gives low_ocr_confidence
+- file: skeleton/test/property/absence.property.test.ts
+- seed: -1104808783
+- prev: 2af3fae52c41fffb141a16d7b90db9be0f12eef08bb49f1011c28067b11f6b36
+
+## 2026-11-15T21:44:01.787Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: the same near-miss word at or above the threshold does not block the absence
+- file: skeleton/test/property/absence.property.test.ts
+- seed: -1250897468
+- prev: 770803a7b30abae28836d6f906c4f70167fe13cd7af6de9ee705cad08fa3862d
+
+## 2026-11-15T21:44:01.977Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: the low-confidence share counts words strictly below the threshold
+- file: skeleton/test/property/absence.property.test.ts
+- seed: -1218969596
+- prev: aede3b70be86316cb9a293bef28ce0bc0bb597d7458fa4171f8d457f259255d8
+
+## 2026-11-15T21:44:02.375Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P3: a passage equal to the Document text at its offsets is accepted, on any origin
+- file: skeleton/test/property/evidence-passage.property.test.ts
+- seed: 1886579337
+- prev: 448aed6babbbce8e0ef448e41ace014256901bcbb8ef152803a892307984cd77
+
+## 2026-11-15T21:44:02.542Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P3: on an OCR Document the boxes are exactly the overlapped words, and any low-confidence word rejects it
+- file: skeleton/test/property/evidence-passage.property.test.ts
+- seed: -317935537
+- prev: 63d9d2379789628f7943951020e63f186ff97f172a7ee94519a4ee666ff9e2ca
+
+## 2026-11-15T21:44:02.718Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P3: changing one letter of the passage text rejects it as not verbatim
+- file: skeleton/test/property/evidence-passage.property.test.ts
+- seed: 350050325
+- prev: 19e0284a3e38b9b2090558c8159847daf92a33429b3f04bea8418c1173a56693
+
+## 2026-11-15T21:45:18.301Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 3
+- title: Evidence checking
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: fee2447f1a177a3180298fb44b44f95d25e0152d5e35e871577a0e380591b075
+
+## 2026-11-15T21:45:18.314Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 3.1
+- title: Write the failing tests:
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: c8979aed13e02f2aed5599a69029a91f59e8777ef6ae41ceeeb2394cdd36d1a6
+
+## 2026-11-15T21:45:18.319Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 3.2
+- title: Implement `src/evidence.ts` and `src/absence.ts`.
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 4fd4db7550419b840352ec399aef85775482512949e888b07785a60868e9833b
+
+## 2026-11-15T21:45:18.325Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 4
+- title: Checkpoint: normalization and evidence checking
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 93ab646587433495083ac1415edf0cecb1e70516ba9c86eb538a2d5c2b1611c2
+
+## 2026-11-15T21:48:51.743Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P10: every generated valid pack is accepted
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 409110825
+- prev: 47308628fb783e6501addaa08e1dd43a34dc32ddc8a3735f16db8ddb47015a3a
+
+## 2026-11-15T21:48:51.894Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P10: breaking any one rule rejects the pack with a failure that names the item
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 339656274
+- prev: f3260e9b3e9c0a60c621bb822cb3acda73ea18eb820fae651dae7a1cb41545fb
+
+## 2026-11-15T21:48:52.009Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P10: every failure found is returned, not only the first
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 321022000
+- prev: fa60df8e125809dedbe8507e766e7dd41cf888b22bb58696252e433546fc9021
+
+## 2026-11-15T21:49:51.158Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P10: every failure found is returned, not only the first
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 1140450546
+- prev: 8e1ead0aef9ad6c227310d05263f9aa93cefc8338a4e20f4a618b2cd12be268f
+
+## 2026-11-15T21:50:29.060Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 5
+- title: Pack_Validator and the pack shape
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: d5b56421a69e127e1f8fccf04e492ccc291fd0559311260f0ad3112be5169b4c
+
+## 2026-11-15T21:50:29.073Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 5.1
+- title: Write the failing tests:
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: d93d9931d2b90f762956f8b354c6163b2d9d1316947f0b09c5c9bcb011f23004
+
+## 2026-11-15T21:50:29.079Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 5.2
+- title: Implement `src/validator.ts`.
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 5080963a33e5735674c8121de3c696fdd8ae407d27b24e75e9e226ec368b071d
+
+## 2026-11-15T21:50:29.085Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 5.3
+- title: Add the test-only pack in `skeleton/test/fixtures/packs/` (Labor Code 432.3(c)(3) with the Labor Commissioner FAQ as guidance) and its spec, plus `loadPacksForTests`. It must pass `validatePack` and the Repository_Check (third review, item 9).
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: eed92687cb06c71e4f660d2eef024728ffaee35c03818ad5b447ab55940b1333
+
+## 2026-11-15T21:53:54.281Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 6
+- title: Check_Engine inputs and the runner
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 7a26567bd4402109745fd96344290abee62599c75ead05d13d51f70d91bcd83a
+
+## 2026-11-15T21:53:54.297Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 6.1
+- title: Write the failing tests:
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: ca47265848334839811ef5801944b358edab215a2a8f52c361bd1167cf625b1b
+
+## 2026-11-15T21:53:54.303Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 6.2
+- title: Implement the `runPack` input checks and `src/runner.ts` (inline runner only).
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: a88e47affb9d3cd1b54a7749d7ee564f815615a56b9fd1060598e31d6241216d
+
+## 2026-11-15T21:56:56.827Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P3: every accepted passage in a Report is Verbatim at its offsets, with the boxes of exactly the overlapped words
+- file: skeleton/test/property/engine-evidence.property.test.ts
+- seed: -1054132084
+- prev: 698cead6d3f518ea8e8b4aaf3edf37fc98522c5270951a7edd5b9faa135b25ed
+
+## 2026-11-15T21:56:57.040Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: every accepted absence names a read, absent, non-confirmable Field with no search hit and no near miss
+- file: skeleton/test/property/engine-evidence.property.test.ts
+- seed: -1721566571
+- prev: c1c78591bf9b4312da9d22a35bb40ce51533961c56eb979ac42231afdd72fc3f
+
+## 2026-11-15T21:56:57.303Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P5: Pass and Possible_Violation carry an accepted passage or absence; Not_Applicable carries a passage or a no
+- file: skeleton/test/property/verdict-evidence.property.test.ts
+- seed: 1334682683
+- prev: b8aea1cc6f8a8e1ac7dd970888efef0b4f88f5b5fceec929683cc4daeb6cd09a
+
+## 2026-11-15T21:56:57.404Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P5: the same holds for the real Checks of every registered pack
+- file: skeleton/test/property/verdict-evidence.property.test.ts
+- seed: 434330754
+- prev: 62e539466224c4f9f7ef235b74947baa02501a82da5e6f908910b7c5004a824d
+
+## 2026-11-15T21:56:57.625Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P6: an unsure read Field, an unconfirmed Scope_Field, or a low-confidence word under a used passage gives review with the matching reason
+- file: skeleton/test/property/review-triggers.property.test.ts
+- seed: -118152656
+- prev: 9f3cc8424960a570a45f12f94ecf2919d293c7d2feeb070333bf1a44f3e29b92
+
+## 2026-11-15T21:56:57.745Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P7: a valid proposal marked as Model_Judgment gives review with model_judgment_only
+- file: skeleton/test/property/review-triggers.property.test.ts
+- seed: 144006364
+- prev: 38d99ae3de06a0d057ecb3814279118b7b493e8784853ac1f9fe5a832239cb53
+
+## 2026-11-15T21:56:58.009Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P1: a Report has one result per Check, in declared order, each with one of the four verdicts
+- file: skeleton/test/property/engine-report.property.test.ts
+- seed: 1548950670
+- prev: 6e9fa0d72629443b8fbb7b2b0f2841a4496db4cab096575da458a9698c0c20eb
+
+## 2026-11-15T21:56:58.154Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P1: the same holds for the real Checks of every registered pack
+- file: skeleton/test/property/engine-report.property.test.ts
+- seed: 529677543
+- prev: 9cc1eba2d3be01b430d80dcc7be22f6fe9469ff46c7a2040f80a8a95cf4f179a
+
+## 2026-11-15T21:56:58.401Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P8: the final Verdict is the proposed one or Needs_Human_Review
+- file: skeleton/test/property/downgrade.property.test.ts
+- seed: -275612256
+- prev: c6e55cc913ba6d15bd74822b349c2f53bbd7f0d4464fa2b2222361755bd84cf0
+
+## 2026-11-15T21:56:58.633Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: inserting a Field's search term into the Document turns its absence into absence_contradicted for that Field
+- file: skeleton/test/property/engine-evidence.property.test.ts
+- seed: -1317452183
+- prev: b521ccdfb990f20246c4f4fa18741e40e4bfca155a5bbc92a99760d3138e0638
+
+## 2026-11-15T21:56:58.762Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: on an OCR Document with more than 10% low-confidence words, every result is review with low_ocr_confidence
+- file: skeleton/test/property/engine-evidence.property.test.ts
+- seed: -335028235
+- prev: 08175bdf487a898d65a4a0ee92dd9b1095630f158bf811766444ac5c7db99c0e
+
+## 2026-11-15T21:56:58.974Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P2: every Possible_Violation names law Clauses the Check implements, copied unchanged from the pack
+- file: skeleton/test/property/possible-violation.property.test.ts
+- seed: -2055361073
+- prev: 221f09e83658004290def0e802414593e4e48bb2a263d5cf0e673093997a6409
+
+## 2026-11-15T21:56:59.185Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P12: a Check that throws, returns late or proposes badly gets exactly check_error; every other Check still has its result
+- file: skeleton/test/property/engine-report.property.test.ts
+- seed: -105023583
+- prev: 5abc067af9f82533d6225f7c0dd679016659251ccbf1453b428a11bbe56c4124
+
+## 2026-11-15T21:56:59.385Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P8: removing every Evidence_Item from a Possible_Violation proposal gives Needs_Human_Review
+- file: skeleton/test/property/downgrade.property.test.ts
+- seed: 911332291
+- prev: d45fed7c6fe26269a80ebf25acfa005c7c6c32063e6aa24186f56da107119365
+
+## 2026-11-15T21:56:59.688Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P9: reasons are non-empty exactly for Needs_Human_Review, come from the list, and Field reasons name the right Field
+- file: skeleton/test/property/review-reasons.property.test.ts
+- seed: 1317531156
+- prev: 272b48c68b8fe758a95d2986f14884e715c9485b7581bfd6030cd06987aef078
+
+## 2026-11-15T21:57:01.958Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P2: a Possible_Violation backed only by guidance Clauses gives guidance_only
+- file: skeleton/test/property/possible-violation.property.test.ts
+- seed: -266403718
+- prev: 4f1df13a0db17b3707276d476dab6fa8ab07950164f59a56f467e16f56708845
+
+## 2026-11-15T22:00:03.775Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P6: an unsure read Field, an unconfirmed Scope_Field, or a low-confidence word under a used passage gives review with the matching reason
+- file: skeleton/test/property/review-triggers.property.test.ts
+- seed: 1046744387
+- prev: 14cb720bf01b6c8f636a1f92cdec6615451458b5cf32d9effca356fe6ecbe6a1
+
+## 2026-11-15T22:00:03.884Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P7: a valid proposal marked as Model_Judgment gives review with model_judgment_only
+- file: skeleton/test/property/review-triggers.property.test.ts
+- seed: 1750115022
+- prev: 4d83ad3d05eef8256f7a7ac3118f7f4ca5a7db3f6815162d02d8a4e46479c5ab
+
+## 2026-11-15T22:00:04.108Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P2: every Possible_Violation names law Clauses the Check implements, copied unchanged from the pack
+- file: skeleton/test/property/possible-violation.property.test.ts
+- seed: 1346403702
+- prev: 8163396ccd79a1f11329260a7a257765e8a4ac89878ddc6bf07757b52c1f89bd
+
+## 2026-11-15T22:00:04.224Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P9: reasons are non-empty exactly for Needs_Human_Review, come from the list, and Field reasons name the right Field
+- file: skeleton/test/property/review-reasons.property.test.ts
+- seed: -880790074
+- prev: dad14daa1abc70557a20e9b9e7d8e1571b9d8ae500bb49def6cecc52da0f8770
+
+## 2026-11-15T22:00:04.469Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P3: every accepted passage in a Report is Verbatim at its offsets, with the boxes of exactly the overlapped words
+- file: skeleton/test/property/engine-evidence.property.test.ts
+- seed: 1244872712
+- prev: a12e2780a78de6341b75ba7729b95d7120a887872220fd405de710fb446756af
+
+## 2026-11-15T22:00:04.551Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: every accepted absence names a read, absent, non-confirmable Field with no search hit and no near miss
+- file: skeleton/test/property/engine-evidence.property.test.ts
+- seed: -684060133
+- prev: 0f1538dbf84cd9a5a76ce272f909307d1358e7bbdc3a9dccf9671f1c1fe56d92
+
+## 2026-11-15T22:00:04.651Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: inserting a Field's search term into the Document turns its absence into absence_contradicted for that Field
+- file: skeleton/test/property/engine-evidence.property.test.ts
+- seed: 1430161778
+- prev: c2a10430f31dc3430e9d671e1a262ec5cdd226c8ceda04208c39495786978bbe
+
+## 2026-11-15T22:00:04.791Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P2: a Possible_Violation backed only by guidance Clauses gives guidance_only
+- file: skeleton/test/property/possible-violation.property.test.ts
+- seed: 1691753092
+- prev: 6117f7f29ee0a72da898411ea037c785b0ad74739e218ec3660df209872e8314
+
+## 2026-11-15T22:00:04.934Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: on an OCR Document with more than 10% low-confidence words, every result is review with low_ocr_confidence
+- file: skeleton/test/property/engine-evidence.property.test.ts
+- seed: -698290986
+- prev: db46a3dc740d9505ceefb9ad54e6ce2b320123012b3d8790133866c7396bd081
+
+## 2026-11-15T22:00:05.102Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P8: the final Verdict is the proposed one or Needs_Human_Review
+- file: skeleton/test/property/downgrade.property.test.ts
+- seed: -1634317206
+- prev: 402bdddac79ad27023e9280877b70f7bffb48a128f3356478b58e36e3d4a41a0
+
+## 2026-11-15T22:00:05.189Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P8: removing every Evidence_Item from a Possible_Violation proposal gives Needs_Human_Review
+- file: skeleton/test/property/downgrade.property.test.ts
+- seed: -6440814
+- prev: c53881fe57ac5af57217877d48b18f72346f6bb4b4d096ca5d1b9154f0d00f18
+
+## 2026-11-15T22:00:05.678Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P5: Pass and Possible_Violation carry an accepted passage or absence; Not_Applicable carries a passage or a no
+- file: skeleton/test/property/verdict-evidence.property.test.ts
+- seed: -1091945582
+- prev: 1954f980f40d87b47e739579934cd82adca9b5fc38eca8419b9f1fd8487db829
+
+## 2026-11-15T22:00:05.804Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P5: the same holds for the real Checks of every registered pack
+- file: skeleton/test/property/verdict-evidence.property.test.ts
+- seed: 1557940578
+- prev: 61ba8ceb14dd01b4f25a24bd7a8a0e6554afebf042e71baef4d6635718b7c2c4
+
+## 2026-11-15T22:00:06.145Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P1: a Report has one result per Check, in declared order, each with one of the four verdicts
+- file: skeleton/test/property/engine-report.property.test.ts
+- seed: 1832419235
+- prev: 0081128d148ac4e4a4d0c93351113684c4a934d107c27d32df47a577e3e2fcc2
+
+## 2026-11-15T22:00:06.258Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P1: the same holds for the real Checks of every registered pack
+- file: skeleton/test/property/engine-report.property.test.ts
+- seed: -1987922112
+- prev: f56af2e66d696bcbc1db154ed2cedf45ccabce2761e2e9e328d3236c43356468
+
+## 2026-11-15T22:00:06.383Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P12: a Check that throws, returns late or proposes badly gets exactly check_error; every other Check still has its result
+- file: skeleton/test/property/engine-report.property.test.ts
+- seed: 1568758088
+- prev: 66f19d25f9618f9e1673ace71943fe917dc527da73b26e035eb13f53532568a2
+
+## 2026-11-15T22:01:06.124Z property_failure
+
+- head: 3e953d8
+- via: hook
+- test: P4: on an OCR Document with more than 10% low-confidence words, every result is review with low_ocr_confidence
+- file: skeleton/test/property/engine-evidence.property.test.ts
+- seed: -786388217
+- prev: 109788987990cc42a8d7e50d0f8957a81825f4bb587c7e7ec1d35eeb6f36d925
+
+## 2026-11-15T22:03:41.770Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 7
+- title: Check_Engine evaluation and verdicts
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: dc5b3a8607cca4cef032c61c0ad9dee33bbc91f52ebeb6d9a91bfaa0f041e3b1
+
+## 2026-11-15T22:03:41.783Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 7.1
+- title: Write the failing tests:
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 40f94f39447017d715a2bf3249842aeb4e2f3560f939f349cebd4516e5b08644
+
+## 2026-11-15T22:03:41.791Z task_completed
+
+- head: 3e953d8
+- via: manual
+- task: 7.2
+- title: Implement evaluation in `src/engine.ts`, the fixed reason texts in `src/reasons.ts`, and the forbidden-word list in `src/words.ts` (needed here for proposal checks). Every Field-related reason names its Field, and the 10% rule covers every Check. Answers are checked as input (task 6) but applied in
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: b9ad50cdd46d99a0e1dc9f69b6c82537a7768c2562105b63a75a14ea58f59d00
