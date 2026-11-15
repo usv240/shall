@@ -1,0 +1,49 @@
+import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import EvidenceReporter from "../evidence-reporter.ts";
+
+type FakeResult = { state: "passed" | "failed" | "skipped"; errors?: { message: string }[] };
+const fakeCase = (name: string, result: FakeResult, moduleId = "/repo/skeleton/test/property/x.property.test.ts") => ({
+  name,
+  module: { moduleId },
+  result: () => result,
+});
+
+function reporter() {
+  const path = join(mkdtempSync(join(tmpdir(), "shall-reporter-")), "EVIDENCE.md");
+  const r = new EvidenceReporter({ path, root: "/repo", now: () => new Date("2026-11-15T12:00:00Z"), head: () => "abc1234" });
+  return { r, path };
+}
+
+describe("evidence reporter: scripts/evidence-reporter.ts", () => {
+  it("records a failed property test with its file and fast-check seed", () => {
+    const { r, path } = reporter();
+    r.onTestCaseResult(
+      fakeCase("P3: evidence is verbatim", { state: "failed", errors: [{ message: "Property failed after 4 tests\n{ seed: -12345, path: \"3:1\" }" }] }) as never,
+    );
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("property_failure");
+    expect(text).toContain("- test: P3: evidence is verbatim");
+    expect(text).toContain("- file: skeleton/test/property/x.property.test.ts");
+    expect(text).toContain("- seed: -12345");
+  });
+
+  it("ignores passing tests, skipped tests and tests that are not properties", () => {
+    const { r, path } = reporter();
+    r.onTestCaseResult(fakeCase("P3: passes", { state: "passed" }) as never);
+    r.onTestCaseResult(fakeCase("P3: skipped", { state: "skipped" }) as never);
+    r.onTestCaseResult(fakeCase("R2.5: an example test", { state: "failed", errors: [{ message: "boom" }] }) as never);
+    r.onTestCaseResult(fakeCase("not P3: tagged later", { state: "failed", errors: [{ message: "boom" }] }) as never);
+    expect(existsSync(path)).toBe(false);
+  });
+
+  it("records a failed property without a seed when none is in the error", () => {
+    const { r, path } = reporter();
+    r.onTestCaseResult(fakeCase("P13: idempotent", { state: "failed", errors: [{ message: "expected a to be b" }] }) as never);
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("- test: P13: idempotent");
+    expect(text).not.toContain("- seed:");
+  });
+});

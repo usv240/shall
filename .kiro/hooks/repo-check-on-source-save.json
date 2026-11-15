@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Repository check on source save",
+      "trigger": "PostFileSave",
+      "description": "When a file in docs/sources/ or docs/sources.md is saved, run the Repository_Check: manifest hashes, clause sources and pack-to-spec (spec 01 R2.2, R2.5 to R2.7, R11).",
+      "matcher": "(^|[\\\\/])docs[\\\\/](sources[\\\\/].+|sources\\.md)$",
+      "action": {
+        "type": "command",
+        "command": "npm run check:repo",
+        "timeout": 120
+      }
+    }
+  ]
+}

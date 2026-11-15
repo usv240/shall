@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": ["skeleton/src", "skeleton/repo-check", "skeleton/test", "scripts", "vitest.config.ts"]
+}

@@ -1,10 +1,10 @@
-Kind: GUIDANCE. Not law. May be quoted as a reason for Needs_Human_Review. Never supports Possible_Violation.
+Kind: REGULATION. Adopted regulation (Washington Administrative Code). Law for this project.
 Title: WAC 296-123-105
 Source URL: https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-105
 Retrieved: 2026-11-15
 Method: curl with Accept-Encoding: gzip, deflate; text taken from the saved HTML (tags removed, whitespace collapsed).
-Raw file: guidance-wa-wac-296-123-105_2026-11-15.html (sha256 d839f638c4969de49dbb62d129e2807a88c90c44fe515d237858bde3403e3eb5)
-Notes: Washington Administrative Code, adopted by L&I. Marked GUIDANCE in this version by project decision; see docs/sources.md.
+Raw file: wa-wac-296-123-105_2026-11-15.html (sha256 d839f638c4969de49dbb62d129e2807a88c90c44fe515d237858bde3403e3eb5)
+Notes: Washington Administrative Code, adopted by L&I. Renamed from a guidance- file name and reclassified as law in spec 01 revision 2.
 ------------------------------------------------------------------------
 
 WAC 296-123-105

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Pack-to-spec check on pack save",
+      "trigger": "PostFileSave",
+      "description": "When a pack module (apps/*/packs/**/*.ts) or a spec's requirements.md is saved, check that every pack module and its Pack_Spec cite the same clauses and scope questions (spec 01 R11).",
+      "matcher": "(^|[\\\\/])(apps[\\\\/][^\\\\/]+[\\\\/]packs[\\\\/].+\\.ts|\\.kiro[\\\\/]specs[\\\\/][^\\\\/]+[\\\\/]requirements\\.md)$",
+      "action": {
+        "type": "command",
+        "command": "npm run check:pack-spec",
+        "timeout": 120
+      }
+    }
+  ]
+}

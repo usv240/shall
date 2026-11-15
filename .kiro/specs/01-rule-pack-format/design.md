@@ -1,6 +1,6 @@
 # Design: 01-rule-pack-format
 
-Status: draft for requirements revision 1 (approval pending). Requirement and property IDs refer to `requirements.md`.
+Status: draft for requirements revision 2 (approval pending). Requirement and property IDs refer to `requirements.md`.
 
 ## Overview
 
@@ -9,34 +9,37 @@ The skeleton package `@shall/skeleton` holds four pure parts and one test-time p
 | Part | File | Runs | Covers |
 |---|---|---|---|
 | Normalization | `src/normalize.ts` | everywhere | Verbatim, P13 |
-| Evidence checking | `src/evidence.ts`, `src/absence.ts` | everywhere | R3.4, R7.3 to R7.7 |
-| Pack_Validator | `src/validator.ts` | everywhere | R1, R2.3, R2.4, R3.2, R5.4, R9 |
-| Check_Engine | `src/engine.ts`, `src/runner/*.ts` | server (Node) | R3.3 to R3.5, R6, R7, R8, R10 |
+| Evidence checking | `src/evidence.ts`, `src/absence.ts` | everywhere | R3.4, R7.3 to R7.9 |
+| Pack_Validator | `src/validator.ts` | everywhere | R1, R2.3, R2.4, R3.2, R5.4, R9, R12.1 |
+| Check_Engine | `src/engine.ts`, `src/runner.ts` | everywhere | R3.3 to R3.6, R5.5, R6, R7, R8, R10, R12.2 to R12.6 |
 | Repository_Check | `repo-check/*.ts` | tests only (Node) | R2.2, R2.5 to R2.7, R11 |
 
-`src/` has no runtime dependencies and no I/O. Only `src/runner/worker.ts` and `repo-check/` import Node modules. Packs live with their apps, in `apps/<app>/packs/<pack-id>/index.ts`, and each app exports its packs from `apps/<app>/packs/index.ts`. The skeleton never imports an app at runtime. Its repository tests find the app pack registries with a glob.
+`src/` has no runtime dependencies and no I/O. Only `repo-check/` imports Node modules. Packs live with their apps, in `apps/<app>/packs/<pack-id>/index.ts`, and each app exports `packs: RulePack[]` from `apps/<app>/packs/index.ts`. The skeleton never imports an app at runtime. Its repository tests find the registries with `fs.globSync("apps/*/packs/index.ts")`.
 
 ```
+package.json (npm workspaces) vitest.config.ts tsconfig.base.json
 skeleton/
   src/  types.ts normalize.ts evidence.ts absence.ts validator.ts engine.ts
-        reasons.ts words.ts index.ts runner/{runner.ts,inline.ts,worker.ts}
-  repo-check/  manifest.ts sources.ts pack-spec.ts repo-reader.ts index.ts
-  test/  arbitraries.ts  unit/*.test.ts  property/*.property.test.ts  repo/*.test.ts
+        runner.ts reasons.ts words.ts index.ts
+  repo-check/  manifest.ts sources.ts pack-spec.ts repo-reader.ts registry.ts index.ts
+  test/  arbitraries.ts  unit/  property/  repo/
+scripts/  evidence.mjs guard-evidence.mjs evidence-reporter.ts  test/
 ```
 
 Data flow for one document:
 
 ```
-Document + Extraction_Result --> Check_Engine(ValidatedPack)
+Document + Extraction_Result + Answers --> Check_Engine(ValidatedPack, mode)
+   input checks (R3.1, R3.3, R3.6, R10.7, R12.2)
    for each Check, in order:
-     runner.run(check, input) --> CheckProposal | CheckFailure
-     evaluate(proposal) --> CheckResult (final Verdict, reasons, evidence, clauses)
+     InlineRunner.run(check, input) --> CheckProposal | throw | late
+     evaluate(proposal) --> CheckResult (Verdict, reasons, evidence, clauses, confirmations)
    --> Report
 ```
 
 ## Types
 
-All types are in `src/types.ts`. IDs are branded strings so that a Field ID cannot be passed where a Clause_Id is expected.
+All types are in `src/types.ts`. IDs are branded strings, so a Field ID cannot be passed where a Clause_Id is expected.
 
 ```ts
 type Brand<T, B> = T & { readonly __brand: B };
@@ -56,10 +59,12 @@ export interface Clause {
   sourceUrl: string;
 }
 
-export type FieldType = "text" | "money" | "money_range" | "boolean" | "location" | "list";
+export type FieldType = "text" | "money" | "money_range" | "boolean" | "location" | "number" | "list";
+export interface ScopeConfirmation { question: string; yesStatement: string; noStatement: string }
 export interface FieldDecl {
   id: FieldId; type: FieldType; description: string;
   absenceSearchTerms: readonly [string, ...string[]];
+  confirm?: ScopeConfirmation;   // only on a Field some Check uses as a Scope_Field (R12.1)
 }
 
 export interface CheckDecl {
@@ -72,7 +77,7 @@ export interface CheckDecl {
   run: (input: CheckInput) => CheckProposal;       // pure, synchronous
 }
 
-export type ReportKey = "pack_name" | "possible_violations" | "review_items" | "citations" | "evidence";
+export type ReportKey = "pack_name" | "possible_violations" | "review_items" | "citations" | "evidence" | "confirmations";
 export interface RemedyDecl {
   id: RemedyId; kind: "request_to_business" | "complaint_to_agency";
   recipient: string; reliesOn: readonly ClauseId[];
@@ -83,7 +88,7 @@ export interface RemedyDecl {
 export interface RulePack {
   id: string; name: string; jurisdiction: string; version: string;
   specPath: string;            // e.g. ".kiro/specs/04-funeral-pack"
-  ocrThreshold: number;        // 0..100, Textract confidence scale
+  ocrThreshold: number;        // 0..100, Textract scale; both packs start at 90
   clauses: readonly Clause[]; fields: readonly FieldDecl[];
   checks: readonly CheckDecl[]; remedies: readonly RemedyDecl[];
 }
@@ -98,92 +103,109 @@ export interface OcrWord {
 export type Document =
   | { origin: Exclude<Origin, "ocr">; text: string }
   | { origin: "ocr"; text: string; words: readonly OcrWord[] };
+export const MAX_DOCUMENT_CHARS = 200_000;  // String length in UTF-16 code units (R3.6)
 
+export interface Span { start: number; end: number; text: string }
 export type FieldStatus =
   | { status: "found"; value: unknown; passage: Span }
   | { status: "absent" }
   | { status: "unsure" };
-export interface Span { start: number; end: number; text: string }
 export type ExtractionResult = Readonly<Record<string, FieldStatus>>;
+
+export type Answer = "yes" | "no" | "dont_know";
+export type Answers = Readonly<Record<string, Answer>>;      // keyed by FieldId
+export type RunMode = "person" | "headline_scan";
 
 export interface CheckInput {
   document: Pick<Document, "text" | "origin">;
-  fields: Readonly<Record<string, FieldStatus>>;   // only the Fields in `reads`
+  fields: Readonly<Record<string, FieldStatus>>;            // only the Fields in `reads`
+  confirmations: Readonly<Record<string, "yes" | "no">>;    // only its unsettled Scope_Fields
 }
 
 export type EvidenceProposal =
   | { type: "passage"; span: Span }
-  | { type: "absence"; field: FieldId };
+  | { type: "absence"; field: FieldId }
+  | { type: "confirmation"; field: FieldId };   // not_applicable only, needs a "no"
 export interface CheckProposal {
   verdict: Verdict;
-  clauseIds: readonly ClauseId[];   // which implemented or cited Clauses it relies on
+  clauseIds: readonly ClauseId[];   // implemented or cited Clauses it relies on
   evidence: readonly EvidenceProposal[];
   reason: string;                   // plain text by the pack author
   modelJudgment: boolean;
 }
 
-export type ReviewReason =
+export type ReviewCode =
   | "unsure_field" | "model_judgment_only" | "missing_or_invalid_evidence"
   | "scope_not_confirmed" | "low_ocr_confidence" | "absence_contradicted"
   | "guidance_only" | "check_error";
+export interface ReviewReason { code: ReviewCode; field?: FieldId }  // field set for scope_not_confirmed
 
 export interface AcceptedPassage { span: Span; boxes: readonly { page: number; box: OcrWord["box"] }[] }
 export type AcceptedEvidence =
   | { type: "passage"; passage: AcceptedPassage }
   | { type: "absence"; field: FieldId; fieldDescription: string };
+export interface UsedConfirmation { field: FieldId; answer: "yes" | "no"; statement: string }
 
 export interface CheckResult {
   checkId: CheckId;
   verdict: Verdict;
+  verdictLine: string;              // from fixed templates in reasons.ts (R12.5)
   proposed: Verdict | null;         // null when the Check failed
-  reasons: readonly ReviewReason[]; // non-empty iff verdict is needs_human_review
+  reasons: readonly ReviewReason[]; // non-empty iff verdict is needs_human_review; sorted
   clauses: readonly Clause[];       // copied from the pack, never from the proposal
-  guidance: readonly Clause[];      // cited guidance quoted for review results
+  guidance: readonly Clause[];      // cited guidance, quoted for review results
   evidence: readonly AcceptedEvidence[];
+  confirmations: readonly UsedConfirmation[];  // shown as "You confirmed: <statement>" (R5.5)
   reason: string;
 }
 
 export interface Report {
-  packId: string; packVersion: string; origin: Origin;
+  packId: string; packVersion: string; origin: Origin; mode: RunMode;
   results: readonly CheckResult[];  // pack order; no timestamps, so Reports compare equal
 }
 ```
 
-The UI strings for each `ReviewReason` live in `src/reasons.ts`, worded as in R6.5.
-
 ## Normalization (`src/normalize.ts`)
 
-`normalize(s: string): string` applies the six steps of the Verbatim definition in order:
+`normalize(s: string): string` applies the six Verbatim steps in order:
 
-1. `s.normalize("NFKC")`.
+1. Replace `/(\p{L})[\u002D\u2010\u2011\u00AD][ \t]*(?:\r\n|[\n\r\u0085\u2028\u2029])\s*(?=\p{L})/gu` with `$1`.
 2. Remove `\u00AD`.
-3. Replace `/(\p{L})[\u002D\u2010][ \t]*(?:\r\n|[\n\r\u0085\u2028\u2029])\s*(?=\p{L})/gu` with `$1`. NFKC has already mapped U+2011 to U+2010.
-4. Replace `[\u2018\u2019]` with `'` and `[\u201C\u201D]` with `"`.
+3. `s.normalize("NFKC")`.
+4. Replace `[\u2018\u2019]` with `'`, and `[\u201C\u201D]` with `"`.
 5. Replace `[\u2010\u2013\u2014\u2212]` with `-`.
 6. Replace `/\s+/gu` with a single space.
 
-Step 3 runs before step 5, so an em dash at a line end is never joined to the next word. Steps 4 to 6 only produce ASCII, which NFKC leaves alone, and step 6 leaves no line breaks for step 3. So a second pass changes nothing (P13).
+The join comes before step 5, so an em dash at a line end is never joined to the next word. NFKC comes after steps 1 and 2 because both remove characters. Removing them can bring together letters and marks that NFKC then composes, as in "e", soft hyphen, combining acute. After one pass the string has no line breaks or soft hyphens. Steps 4 to 6 swap one starter character for an ASCII starter, so NFKC leaves the result alone. A second pass therefore changes nothing (P13).
 
-`verbatimEqual(a, b) = normalize(a) === normalize(b)`.
-`containsVerbatim(hay, needle) = normalize(hay).includes(normalize(needle))`.
-`foldForSearch(s) = normalize(s).toUpperCase().toLowerCase()`. This is the case-insensitive comparison the Absence_Search uses. Upper-casing first maps "ß" to "SS" and then to "ss".
+The comparison helpers trim the normalized strings first:
+
+- `verbatimEqual(a, b) = normalize(a).trim() === normalize(b).trim()`
+- `containsVerbatim(hay, needle) = normalize(hay).trim().includes(normalize(needle).trim())`. An empty needle never matches.
+- `foldForSearch(s) = normalize(s).trim().toUpperCase().toLowerCase()`. This is the case-insensitive comparison the Absence_Search and Near_Miss use. Upper-casing first maps "ß" to "SS".
 
 ## Evidence checking (`src/evidence.ts`, `src/absence.ts`)
 
 `checkPassage(doc, span, threshold)` gives `{ ok: true, passage } | { ok: false, cause }`:
 
-- `cause: "bad_offsets"` if `0 <= start < end <= text.length` fails.
-- `cause: "not_verbatim"` if `!verbatimEqual(doc.text.slice(start, end), span.text)`.
-- On an OCR Document, the overlapping words are those with `w.start < end && start < w.end`. `boxes` lists them in order. `cause: "low_ocr_confidence"` if any has `confidence < threshold`.
+- `bad_offsets` unless `0 <= start < end <= text.length`.
+- `not_verbatim` unless `verbatimEqual(doc.text.slice(start, end), span.text)`.
+- On an OCR Document, the overlapping words are those with `w.start < end && start < w.end`, listed in order as `boxes`. `low_ocr_confidence` if any of them is a Low_Confidence_Word.
 
-`checkAbsence(doc, field, extraction, threshold)` gives `{ ok: true } | { ok: false, cause }`:
+`checkAbsence(doc, field, extraction, reads, threshold)` gives `{ ok: true } | { ok: false, cause }`:
 
-- `cause: "not_read"` if the Check does not read the Field.
-- `cause: "not_absent"` if the status is not `absent`.
-- `cause: "absence_contradicted"` if any `foldForSearch(doc.text).includes(foldForSearch(term))`.
-- `cause: "low_ocr_confidence"` on an OCR Document if any word in the whole Document is below the threshold (R7.5).
+- `not_read` if the Check does not read the Field.
+- `not_absent` if the status is not `absent`.
+- `absence_contradicted` if `foldForSearch(doc.text)` includes `foldForSearch(term)` for any term.
+- `low_ocr_confidence` (R7.8), on an OCR Document, if `isNearMiss(foldForSearch(w.text), termWord)` holds for any Low_Confidence_Word `w` and any `termWord` of `foldForSearch(term).split(" ")`.
+  - `isNearMiss(a, b)` is `levenshtein(a, b) <= (letters(b) <= 4 ? 1 : 2)`.
+  - `levenshtein` works on code points.
+  - `letters` counts `\p{L}`.
+  - An empty folded word is skipped.
 
-Field passages go through `checkPassage` too. A found Field whose passage fails with `bad_offsets` or `not_verbatim` is treated as unsure (R3.4). One that fails with `low_ocr_confidence` adds that reason when a Check reads it.
+`lowConfidenceShare(doc)` is the number of Low_Confidence_Words divided by the number of words, and 0 for non-OCR Documents. A share above `0.10` triggers R7.9.
+
+Field passages go through `checkPassage` too. A found Field whose passage fails with `bad_offsets` or `not_verbatim` is treated as unsure (R3.4). One that fails with `low_ocr_confidence` adds that reason to any Check that reads it.
 
 ## Pack_Validator (`src/validator.ts`)
 
@@ -191,26 +213,25 @@ Field passages go through `checkPassage` too. A found Field whose passage fails 
 validatePack(pack: RulePack, today: IsoDate):
   | { ok: true; pack: ValidatedPack; trace: TraceTable }
   | { ok: false; failures: readonly ValidationFailure[] };
-
 interface ValidationFailure { code: ValidationCode; item: string; message: string }
 interface TraceTable { clauseToChecks: Record<string, CheckId[]>; checkToClauses: Record<string, ClauseId[]> }
 ```
 
-It never throws and it collects every failure (R1.3). `today` is passed in, so tests are deterministic. The `ValidationCode` values map one to one onto the rules:
+It never throws and it collects every failure (R1.3). `today` is passed in, so tests are deterministic. The codes map onto the rules:
 
 | Code | Rule |
 |---|---|
-| `missing_member` | R1.1: an empty required list or string |
-| `duplicate_id` | R1.4 |
-| `ocr_threshold_range` | R1.4 |
+| `missing_member` | R1.1 |
+| `duplicate_id`, `ocr_threshold_range` | R1.4 |
 | `bad_clause_id`, `empty_citation`, `empty_quoted_text` | R2.4 |
 | `bad_retrieval_date`, `future_retrieval_date` | R2.3 |
-| `source_path_not_txt` | the design rule that Verbatim search runs on `.txt` sources |
+| `source_path_not_txt` | design rule: Verbatim search runs on `.txt` sources |
 | `no_absence_terms` | R3.2 |
 | `law_clause_unimplemented`, `guidance_clause_uncited` | R9.1 |
 | `check_implements_none`, `check_implements_guidance`, `unknown_clause` | R9.2 |
 | `unknown_field`, `scope_field_not_read` | R9.3 |
 | `remedy_unknown_clause`, `remedy_guidance_clause`, `remedy_unknown_field` | R5.4 |
+| `confirm_incomplete`, `confirm_on_non_scope_field` | R12.1 |
 
 Only `validatePack` creates a `ValidatedPack`, through a cast. `runPack` accepts nothing else (R1.2).
 
@@ -218,140 +239,155 @@ Only `validatePack` creates a `ValidatedPack`, through a cast. `runPack` accepts
 
 ```ts
 runPack(pack: ValidatedPack, doc: Document, extraction: ExtractionResult,
-        opts: { runner: CheckRunner; logger?: CountLogger }):
-  Promise<{ ok: true; report: Report } | { ok: false; errors: readonly InputError[] }>;
+        opts: { mode: RunMode; answers?: Answers; runner?: CheckRunner; logger?: CountLogger }):
+  { ok: true; report: Report } | { ok: false; errors: readonly InputError[] };
 ```
 
-**Input checks (R3.1, R3.3).** These return `ok: false` and do not run any Check:
+**Input checks.** These return `ok: false` and run no Check: `document_too_long` (over `MAX_DOCUMENT_CHARS`, R3.6); `field_status_missing`, `field_status_extra`, `field_status_malformed` (R3.3); `ocr_words_invalid` (out of order, overlapping or outside the text) and `text_outside_words` (non-whitespace outside every word) (R3.1); `answer_not_confirmable` (R12.2); `answers_in_headline_scan` (any answer in `headline_scan` mode, R10.7).
 
-- a missing, extra or malformed Field status;
-- OCR words out of order, overlapping or outside the text;
-- non-whitespace text outside every OCR word.
+**Settling scope.** A Scope_Field is settled when it is found, or when it has a yes or no Answer, which then becomes a Person_Confirmation. "I don't know" and no Answer are the same (R12.4). `CheckInput.confirmations` carries the yes and no Answers for the Check's Scope_Fields that are unsure or absent. Answers for found Fields are not passed in and not shown.
 
-**Evaluation of one Check.** All applicable reasons are collected, not just the first:
+**Evaluation of one Check.** All reasons that apply are collected, then sorted by code and field:
 
-1. Call `runner.run(check, input)`. The input holds only the Fields in `reads` (R3.5). The result is a failure (`throw` or `timeout`), or a proposal. A proposal is also treated as a Check error if its verdict is not in `canPropose`, it names a Clause the Check neither implements nor cites, or its `reason` contains a forbidden word (R10.4).
+1. Call `runner.run(check, input)`. The input holds only the Fields in `reads` (R3.5). A throw, or a return after more than 2,000 ms, gives `check_error` (R10.3). So does a proposal that breaks any of these rules:
+   - its verdict is in `canPropose`;
+   - it names only Clauses the Check implements or cites;
+   - a `confirmation` item is used only with `not_applicable`, and names a Confirmable_Scope_Field of the Check;
+   - its `reason` contains no forbidden word (R10.4).
 2. Add `unsure_field` if any read Field is unsure, or found with a bad passage (R8.1).
-3. Add `low_ocr_confidence` if a read found Field's passage overlaps a word below the threshold (R7.4).
+3. Add `low_ocr_confidence` if a read found Field's passage overlaps a Low_Confidence_Word (R7.4).
 4. Add `model_judgment_only` if `modelJudgment` is true (R8.2).
-5. Add `scope_not_confirmed` if any Scope_Field is unsure or absent. The exception is a `not_applicable` proposal with an accepted passage (R8.4).
-6. Check every proposed Evidence_Item. Any rejected item adds its cause: `low_ocr_confidence`, `absence_contradicted`, or `missing_or_invalid_evidence` for the other causes. This is stricter than R7. One bad item downgrades the whole result, even when another item is good.
-7. Apply the verdict rules:
-   - `pass` needs one or more accepted items (R6.2).
-   - `not_applicable` needs one or more accepted passages (R6.3).
-   - `possible_violation` needs one or more accepted items (R7.7) and one or more law Clause IDs in `clauseIds`. If it names only guidance Clauses, add `guidance_only` (R7.2).
-8. If there are any reasons, the verdict is `needs_human_review`. Otherwise it is the proposed verdict. The engine never produces any other verdict (R8.3, P8).
-9. `clauses` comes from `pack.clauses` by ID: the law Clauses named, for any verdict. `guidance` holds the cited guidance Clauses, filled only for `needs_human_review` (R6.5, R7.1).
+5. Add `{ scope_not_confirmed, field }` for each Scope_Field that is unsure or absent and has no Person_Confirmation (R8.4). The exception is a `not_applicable` proposal with an accepted passage.
+6. Check every proposed Evidence_Item. Any rejected item adds its cause, and one bad item downgrades the result (confirmed in revision 2):
+   - passages and absences give `low_ocr_confidence`, `absence_contradicted` or `missing_or_invalid_evidence`;
+   - a `confirmation` item for a Field F is accepted only if F's Answer is no. Otherwise it adds `{ scope_not_confirmed, F }`, which merges with the reason from step 5. That is why adding or changing a confirmation can only remove F's scope reason (P15).
+7. Add `low_ocr_confidence` (R7.9) if `lowConfidenceShare(doc) > 0.10` and the result uses any passage, absence or found Field.
+8. Apply the verdict rules:
+   - `pass` and `possible_violation` need an accepted passage or absence (R6.2, R7.7).
+   - `possible_violation` also needs a law Clause in `clauseIds`. If it names only guidance Clauses, add `guidance_only` (R7.2).
+   - `not_applicable` needs an accepted passage or an accepted `confirmation` item (R6.3).
+9. If there are any reasons, the verdict is `needs_human_review`. Otherwise it is the proposed verdict (R8.3, P8).
+10. Fill in the result:
+    - `clauses`: the law Clauses named, copied from `pack.clauses`.
+    - `guidance`: the cited guidance Clauses, for review results only.
+    - `confirmations`: every Person_Confirmation that settled a Scope_Field of this Check, or supported its `not_applicable` (R5.5, R12.5).
+    - `verdictLine`: from `reasons.ts`. A `possible_violation` with confirmations uses "Possible violation, based on what you confirmed". A `not_applicable` resting on a "no" uses "Not applicable, because you said: <noStatement>" (R12.6).
 
-The Report has no clock values, and evaluation is pure. For Checks that finish in time, the same inputs therefore give a deep-equal Report (R10.2).
+Evaluation is pure, and the Report has no clock values. For Checks that return in time, the same inputs therefore give a deep-equal Report (R10.2).
 
-**Logging (R10.5).** `CountLogger.log(event: { name: EngineEvent; checks: number; verdicts: Record<Verdict, number>; ms: number })` takes only numbers and fixed names, so there is no way to pass document text.
+**Logging (R10.5).** `CountLogger.log(event: { name: EngineEvent; checks: number; verdicts: Record<Verdict, number>; ms: number })` takes only numbers and fixed names.
 
-## Check runners (`src/runner/`)
+## Check runner (`src/runner.ts`)
 
 ```ts
-interface CheckRunner {
-  run(check: CheckDecl, input: CheckInput, limitMs: number):
-    Promise<{ ok: true; proposal: CheckProposal } | { ok: false; failure: "throw" | "timeout" }>;
-}
-export const CHECK_TIME_LIMIT_MS = 2000;  // R10.3
+interface CheckRunner { run(check: CheckDecl, input: CheckInput):
+  { ok: true; proposal: CheckProposal; ms: number } | { ok: false; failure: "throw" | "late"; ms: number } }
+export const CHECK_TIME_LIMIT_MS = 2000;   // R10.3
+export const CHECK_BUDGET_MS = 200;        // R10.6, test only
+inlineRunner(now: () => number = performance.now)
 ```
 
-- **`WorkerRunner`** (production, Node). This runner can stop a check that never returns. It runs Checks in a `node:worker_threads` Worker that loads the pack module from its registry specifier. A 2,000 ms timer is armed per Check. On timeout it terminates the worker, records `timeout`, starts a fresh worker and goes on with the next Check.
-- **`InlineRunner`** (tests and the browser). It calls `run` directly and measures the time with `performance.now()`. A run over 2,000 ms is reported as `timeout` after it returns. It cannot stop an endless loop, so it is not used in production.
-
-Property tests use a `ScriptedRunner` from `test/arbitraries.ts`, which returns generated proposals, throws, or reports a timeout on request. No real time passes.
+- **`inlineRunner`.** It calls `check.run` directly and reads `now()` before and after. A return after more than 2,000 ms is `late`. It cannot stop a Check that never returns. This version has no worker thread. Instead, the 200 ms budget test keeps every registered Check far under the limit.
+- **`scriptedRunner`** (in `test/arbitraries.ts`). It returns generated proposals, throws, or reports `late` on request, with no real time passing.
 
 ## Repository_Check (`repo-check/`)
 
-It reads files through `RepoReader { read(path): Promise<Uint8Array | null>; list(dir): Promise<string[]> }`. `nodeRepoReader(root)` serves the real repo. `memoryRepoReader(files)` serves generated repos in property tests. Each function returns `RepoFailure[]`, and an empty list means pass.
+It reads files through `RepoReader { read(path): Promise<Uint8Array | null>; list(dir): Promise<string[]> }`. `nodeRepoReader(root)` serves the real repo. `memoryRepoReader(files)` serves generated repos. Each function returns `RepoFailure[] = { code, path, item?, message }[]`, and an empty list means pass.
 
-**Source manifest (`manifest.ts`; R2.6, R2.7).** `parseManifest(sourcesMd)` reads the one fenced block tagged `sha256` in `docs/sources.md`. Each line is `<64 lowercase hex>  <repo-relative path>`. `checkManifest(reader)`:
+**Source manifest (`manifest.ts`; R2.6, R2.7).** `parseManifest(sourcesMd: string)`:
 
-- hashes every listed file with `node:crypto` SHA-256 and reports `missing_source` or `hash_mismatch`;
-- lists `docs/sources/` and reports `unlisted_source` for any file not in the block;
-- reports `bad_manifest_line` for a malformed line.
+- splits lines on `/\r?\n/`, so LF and CRLF give the same result;
+- reads the one fenced block tagged `sha256`;
+- expects each line to be `<64 lowercase hex>  <repo-relative path>`;
+- reports `manifest_block_missing`, `manifest_block_duplicate`, `bad_manifest_line` and `duplicate_manifest_path`.
+
+`checkManifest(reader)`:
+
+- reports `manifest_missing` when there is no `docs/sources.md`;
+- hashes each listed file with `node:crypto` SHA-256, reporting `missing_source` or `hash_mismatch`;
+- lists `docs/sources/`, reporting `unlisted_source` for any file not in the block.
 
 `.gitattributes` (`docs/sources/** -text`) keeps the bytes the same on every checkout.
 
 **Clause sources (`sources.ts`; R2.2, R2.5).** For each Clause:
 
-- `source_not_in_manifest` if `sourcePath` is not listed in the manifest;
-- `quote_not_in_source` if `!containsVerbatim(readUtf8(sourcePath), quotedText)`;
-- `law_clause_from_guidance` if `kind` is `law` and the file name starts with `guidance-`. That prefix is how `docs/sources.md` marks guidance.
+- `source_not_in_manifest` if `sourcePath` is not listed;
+- `quote_not_in_source` if `!containsVerbatim(utf8(sourcePath), quotedText)`;
+- `law_clause_from_guidance` if a law Clause's file name starts with `guidance-`;
+- `guidance_clause_from_law` if a guidance Clause's file name does not.
 
 **Pack spec (`pack-spec.ts`; R11).**
 
 1. Read `<specPath>/requirements.md`, or report `spec_missing`.
 2. Find each `#### Acceptance Criteria` heading. Its criteria are the lines matching `/^\d+\.\s/` up to the next heading.
-3. Collect citations with `/\[clause:([a-z0-9][a-z0-9.-]*)\]/g` across the whole file.
+3. Collect citations with `/\[clause:([a-z0-9][a-z0-9.-]*)\]/g` across the file.
 4. Report:
-   - `criterion_uncited` for a criterion with no citation (R11.3);
-   - `clause_not_in_spec` for a module Clause_Id that is never cited (R11.2);
-   - `spec_cites_unknown_clause` for a cited ID the module does not declare (R11.4).
+   - `criterion_uncited` (R11.3);
+   - `clause_not_in_spec` (R11.2);
+   - `spec_cites_unknown_clause` (R11.4);
+   - `scope_question_not_in_spec`, when `containsVerbatim(spec, field.confirm.question)` fails (R11.5).
 
-Example criterion in a pack spec:
+Example pack-spec criterion:
 
 ```
 1. WHERE a funeral provider offers embalming, THE General Price List SHALL state the price of embalming. [clause:cfr453-2-b-4-ii-c]
 ```
 
-`repo-check/index.ts` exports `checkRepository(reader, packs)`, which runs all three. The test `test/repo/repository.test.ts` calls it on the real repo with the packs from every `apps/*/packs/index.ts`, and fails on any failure. This is the check that fails if a source file's hash no longer matches.
+**Entry points.**
+
+- `checkRepository(reader, packs)` runs all three parts.
+- `checkPackSpecs(reader, packs)` runs only the pack-spec part, for the save hook.
+- `registry.ts` loads `packs` from every `apps/*/packs/index.ts`. With no apps yet, it returns an empty list.
 
 ## Error model
 
 | Situation | Behavior |
 |---|---|
 | Invalid pack | `validatePack` returns `ok: false` with every `ValidationFailure`. Nothing throws. |
-| Invalid Document or Extraction_Result | `runPack` returns `ok: false` with `InputError[]` (`field_status_missing`, `field_status_extra`, `field_status_malformed`, `ocr_words_invalid`, `text_outside_words`). No Check runs. |
-| Check throws, times out, or returns a bad proposal | That Check gets `needs_human_review` with `check_error`. The run continues (R10.3). |
-| Evidence or scope problems | Never errors. They become review reasons (R6.5). |
+| Invalid input (see the input checks) | `runPack` returns `ok: false` with `InputError[]`. No Check runs. |
+| Check throws, returns late, or proposes badly | That Check gets `needs_human_review` with `check_error`. The run continues. |
+| Evidence, scope or OCR problems | Never errors. They become review reasons. |
 | Repository problems | `RepoFailure[]`, turned into failing tests. |
-| Programmer error (an impossible state) | Throws `ShallInternalError`. Its message holds codes only, never document text. |
+| Impossible state | Throws `ShallInternalError`, with codes only. |
 
-No error message, failure or log line includes Document text, OCR words, Field values or passages. Failures name IDs and codes only.
+No error, failure or log line includes Document text, OCR words, Field values, passages or Answers. Failures name IDs, paths and codes only.
+
+## Developer tooling (spec 01 task 2)
+
+- **`scripts/evidence.mjs`** is the only writer of `.kiro/EVIDENCE.md`, and it only appends. Each entry records an ISO timestamp, a kind (`task_completed` or `property_failure`), the git HEAD, fixed fields (task id and title, or test name, file and fast-check seed), and `prev`, the SHA-256 of the file before the entry. `verify` recomputes the chain and fails on any edit to an earlier entry.
+- **`scripts/evidence-reporter.ts`**, a Vitest reporter, calls it for each failed test whose title starts with `P<n>:`.
+- **`scripts/guard-evidence.mjs`**, a PreToolUse hook, exits with code 2 when an agent file tool targets `.kiro/EVIDENCE.md`.
+- **Hooks** in `.kiro/hooks/`: on save of `docs/sources/**` or `docs/sources.md`, `npm run check:repo`; on save of a pack module or pack spec, `npm run check:pack-spec`; after a spec task completes, `node scripts/evidence.mjs task`; before agent file writes, the guard.
+
+## Notes for spec 02 (not built here)
+
+- Scanned PDFs are split into single pages for Textract's synchronous `DetectDocumentText`, at most 10 pages per document.
+- If any page has no text layer, every page is read by OCR, so a Document keeps one Origin.
+- The OCR_Threshold defaults to 90 in both packs. It is tuned on real photos in spec 04, and the reason is recorded there.
 
 ## Testing
 
-Generators live in `skeleton/test/arbitraries.ts`, following testing steering:
+Generators live in `skeleton/test/arbitraries.ts`: `arbPack` (valid packs, each with an in-memory repo of sources, manifest and pack spec), `arbDocument` (all four origins, OCR words with confidences and boxes), `arbExtraction`, `arbAnswers`, `arbProposal` (for the scripted runner), `arbBreakage` (one rule to break in an accepted pack), `arbLetterSwap` and `arbNearMiss`.
 
-- `arbPack`: valid packs. Each one has a matching in-memory repo of source files, a manifest and a pack spec.
-- `arbDocument`: all four origins. OCR documents come with consistent words, confidences and boxes.
-- `arbExtraction`: consistent with a given document and pack, including unsure fields.
-- `arbProposal`: valid and invalid evidence, model-judgment flags, and guidance-only clause lists.
-- `arbBreakage`: picks one rule to break in an accepted pack.
-- `arbLetterSwap`: picks a letter, and a different NFKC-stable non-combining letter to swap in.
+Each engine property runs against generated packs and every registered pack.
 
-Each property file runs against generated packs and against every registered pack.
-
-| Property | Test file (`skeleton/test/property/`) |
+| Property | Test file (`skeleton/test/`) |
 |---|---|
-| P1 one verdict per check | `engine-report.property.test.ts` |
-| P2 possible violations carry a law clause | `possible-violation.property.test.ts` |
-| P3 evidence verbatim and locatable | `evidence-passage.property.test.ts` |
-| P4 absence is confirmed absence | `absence.property.test.ts` |
-| P5 no verdict without evidence | `verdict-evidence.property.test.ts` |
-| P6 unsure, unscoped or unclear means review | `review-triggers.property.test.ts` |
-| P7 model judgment means review | `review-triggers.property.test.ts` |
-| P8 downgrade only | `downgrade.property.test.ts` |
-| P9 review always has a reason | `review-reasons.property.test.ts` |
-| P10 pack integrity | `validator.property.test.ts` |
-| P11 clause text and sources unchanged | `repo-sources.property.test.ts` (memory repo); `test/repo/repository.test.ts` (real repo) |
-| P12 deterministic, total and plain | `engine-total.property.test.ts` |
-| P13 normalization idempotent, letters apart | `normalize.property.test.ts` |
-| P14 module and spec cite the same clauses | `repo-pack-spec.property.test.ts` (memory repo); `test/repo/repository.test.ts` (real repo) |
+| P1 one verdict per check | `property/engine-report.property.test.ts` |
+| P2 possible violations carry a law clause | `property/possible-violation.property.test.ts` |
+| P3 evidence verbatim and locatable | `property/evidence-passage.property.test.ts` |
+| P4 absence is confirmed absence | `property/absence.property.test.ts` |
+| P5 no verdict without evidence | `property/verdict-evidence.property.test.ts` |
+| P6, P7 review triggers | `property/review-triggers.property.test.ts` |
+| P8 downgrade only | `property/downgrade.property.test.ts` |
+| P9 review always has a reason | `property/review-reasons.property.test.ts` |
+| P10 pack integrity | `property/validator.property.test.ts` |
+| P11 sources | `property/repo-sources.property.test.ts`; `repo/repository.test.ts` |
+| P12 deterministic, total and plain | `property/engine-total.property.test.ts` |
+| P13 normalization | `property/normalize.property.test.ts` |
+| P14 module and spec agree | `property/repo-pack-spec.property.test.ts`; `repo/repository.test.ts` |
+| P15 confirmation removes only its own reason | `property/confirmation.property.test.ts` |
 
-Example tests in `skeleton/test/unit/` cover the criteria without a property:
+Example tests in `skeleton/test/unit/`: `pack-shape.test.ts` (R1.1, R2.1, R4.1, R5.1 to R5.3, R12.1, with `expectTypeOf`); `validator.test.ts` (R1.2, R2.3, R9.4); `manifest.test.ts` (LF and CRLF); `repo-kinds.test.ts` (R2.5); `repo-pack-spec.test.ts` (R11.1); `engine-input.test.ts` (R3.1, R3.3, R3.6, R10.7, R12.2); `engine-fields.test.ts` (R3.5); `check-proposal.test.ts` (R4.2, R4.3); `possible-violation.test.ts` (R6.4); `confirmation-wording.test.ts` (R5.5, R12.4 to R12.6); `logging.test.ts` (R10.5).
 
-- `pack-shape.test.ts`: R1.1, R2.1, R4.1, R5.1 to R5.3, compile-time type checks with `expectTypeOf`.
-- `validator.test.ts`: R1.2, R2.3, R9.4.
-- `repo-kinds.test.ts`: R2.5.
-- `engine-input.test.ts`: R3.1, R3.3.
-- `engine-fields.test.ts`: R3.5.
-- `check-proposal.test.ts`: R4.2, R4.3.
-- `possible-violation.test.ts`: R6.4.
-- `logging.test.ts`: R10.5, with a spy logger and a document holding a marker string.
-- `repo-pack-spec.test.ts`: R11.1.
-- `worker-runner.test.ts`: an endless loop in a Check is stopped at 2,000 ms. This is the one test that uses real time, so it sits in its own file.
-
-Tests never call Bedrock, Textract or the network.
+`repo/check-budget.test.ts` covers R10.6. It runs every registered Check on a 200,000 character Document and fails if any takes more than 200 ms. The Document repeats the pack's Absence_Search_Terms with filler words, and the Check is timed twice: once with every Field absent and once with every Field unsure. Evidence script tests are in `scripts/test/`. Tests never call Bedrock, Textract or the network.

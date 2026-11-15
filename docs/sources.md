@@ -6,8 +6,8 @@ All retrievals: November 15, 2026.
 
 ## Kinds
 
-- **law**: a statute, regulation in force, or enacted local law. A Clause of kind law may support any Verdict.
-- **guidance**: agency FAQs, fact sheets, policies, proposed rules, and in this version also the Washington Administrative Code, by project decision (revision 1 of spec 01). Guidance may be quoted as a reason for Needs_Human_Review. It never supports Possible_Violation. File names start with `guidance-`.
+- **law**: a statute, an adopted regulation, or an enacted local law. A Clause of kind law may support any Verdict. Adopted regulations have `Kind: REGULATION` in their header.
+- **guidance**: agency FAQs, fact sheets, policies and proposed rules. Guidance may be quoted as a reason for Needs_Human_Review. It never supports Possible_Violation. File names start with `guidance-`, and only guidance file names do.
 
 ## Scope of this version
 
@@ -31,6 +31,11 @@ All retrievals: November 15, 2026.
 | New York City Local Law 59 of 2022, restating Admin. Code 8-107(32) | law, out of scope | `sources/nyc-local-law-59-2022_2026-11-15.pdf` (raw), `.txt` (derived) | https://nyc.gov/assets/cchr/downloads/pdf/amendments/Local-Law-59.pdf | curl. HTTP 200, `application/pdf`. |
 | Colorado Session Laws 2023, ch. 347 (SB 23-105), amending C.R.S. 8-5-201 | law, out of scope | `sources/co-session-law-2023-ch347-sb23-105_2026-11-15.pdf` (raw), `.txt` (derived) | https://leg.colorado.gov/laws/session-laws/SB23-105/347/download | curl. HTTP 200, `application/pdf`. |
 | Colorado Session Laws 2019, ch. 247 (SB 19-085), Equal Pay for Equal Work Act | law, out of scope | `sources/co-session-law-2019-ch247-sb19-085_2026-11-15.pdf` (raw), `.txt` (derived) | https://leg.colorado.gov/laws/session-laws/SB19-085/247/download | curl. HTTP 200, `application/pdf`. |
+| WAC 296-123-010, Definitions | law (adopted regulation) | `sources/wa-wac-296-123-010_2026-11-15.html` (raw), `.txt` (derived) | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-010 | curl. HTTP 200. |
+| WAC 296-123-060, Disclosure of wage or salary range by employer | law (adopted regulation) | `sources/wa-wac-296-123-060_2026-11-15.html` (raw), `.txt` (derived) | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-060 | curl. HTTP 200. WSR 26-09-116, effective 5/22/26. Says a range must have a minimum and maximum dollar amount, and counts employees outside Washington toward the size threshold. |
+| WAC 296-123-105, Resolving the violation, disclosure of wage or salary range | law (adopted regulation) | `sources/wa-wac-296-123-105_2026-11-15.html` (raw), `.txt` (derived) | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-105 | curl. HTTP 200. |
+
+The WAC files were first saved as guidance (`guidance-wa-wac-296-123-*`) and renamed in spec 01 revision 2. Their raw HTML bytes did not change; only the `.txt` header lines for kind, notes and raw file name did.
 
 The eCFR versioner reported Title 16 as up to date as of 2026-11-12 (https://www.ecfr.gov/api/versioner/v1/titles.json), so that is the point-in-time date in the request.
 
@@ -45,9 +50,6 @@ All by curl with `Accept-Encoding: gzip, deflate`, HTTP 200. Each has a raw file
 | New York State | DOL, Pay Transparency Law for Employers (P687) | `guidance-ny-dol-p687-pay-transparency-employers_2026-11-15.pdf` | https://dol.ny.gov/system/files/documents/2023/10/p687-pay-transparency-law-for-employers_0.pdf | Fact sheet. |
 | New York State | DOL, proposed 12 NYCRR Subpart 194-2 | `guidance-ny-dol-proposed-12-nycrr-194-2_2026-11-15.pdf` | https://dol.ny.gov/pay-transparency-proposed-regulatory-text | **Proposed** rule (NYS Register, Sept 13, 2023). No notice of adoption found on 2026-11-15. Treated as not in force. |
 | Washington | L&I Administrative Policy ES.E.2, Job Posting Requirements | `guidance-wa-lni-es-e-2-job-posting-requirements_2026-11-15.pdf` | https://lni.wa.gov/workers-rights/_docs/ES.E.2.pdf | Issued 12/3/2025. Covers remote postings and employer size. |
-| Washington | WAC 296-123-010, Definitions | `guidance-wa-wac-296-123-010_2026-11-15.html` | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-010 | Adopted regulation, marked guidance in this version. |
-| Washington | WAC 296-123-060, Disclosure of wage or salary range by employer | `guidance-wa-wac-296-123-060_2026-11-15.html` | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-060 | Adopted regulation (WSR 26-09-116, effective 5/22/26), marked guidance in this version. Says a range must have a minimum and maximum dollar amount and counts employees outside Washington. |
-| Washington | WAC 296-123-105, Resolving the violation, disclosure of wage or salary range | `guidance-wa-wac-296-123-105_2026-11-15.html` | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-105 | Adopted regulation, marked guidance in this version. |
 
 Seen but not saved: L&I policy ES.E.1 (https://lni.wa.gov/workers-rights/_docs/ese1.pdf, revised 2/18/2026), which points to ES.E.2 for postings; L&I fact sheet F700-225-000 (https://www.lni.wa.gov/forms-publications/F700-225-000.pdf), a summary of ES.E.2; WSR 26-05-087 (https://lawfilesext.leg.wa.gov/law/WSRPDF/2026/05/26-05-087.pdf), the notice for ES.E.1.
 
@@ -85,17 +87,17 @@ d91938355eb3e1a5a5fcc642b7637aa9671c7df177f65a1489b254ed0de5d223  docs/sources/g
 5e116a85365151ffeb3e16097d336d0ec79780f22fa9622c51a1568444a4869b  docs/sources/guidance-ny-dol-proposed-12-nycrr-194-2_2026-11-15.txt
 4df1c0f970d90ab9a2cb1123344d12383476915f6b92da4bf708be639701aa05  docs/sources/guidance-wa-lni-es-e-2-job-posting-requirements_2026-11-15.pdf
 9955187151bf00f22bda9a4256dd6ffa59fef0ebf57651735a24fe263cd84133  docs/sources/guidance-wa-lni-es-e-2-job-posting-requirements_2026-11-15.txt
-7a7dc4158529d0689c73326ef0c75b3826bf8004607aa96ce7a14c3e7ecceda7  docs/sources/guidance-wa-wac-296-123-010_2026-11-15.html
-5f5f22926508a184d6f5c109dd20e73a4dd6cc659fb37c93e6598afb749fc354  docs/sources/guidance-wa-wac-296-123-010_2026-11-15.txt
-2d02b63f681b6c3fbd383c7972a975618d359cbe0d6c50556c5de9a061460224  docs/sources/guidance-wa-wac-296-123-060_2026-11-15.html
-4c9b6d9c9a787ec068f54cf9e28a8a60747eb23f08cce7c1740e5f18f5861e2f  docs/sources/guidance-wa-wac-296-123-060_2026-11-15.txt
-d839f638c4969de49dbb62d129e2807a88c90c44fe515d237858bde3403e3eb5  docs/sources/guidance-wa-wac-296-123-105_2026-11-15.html
-7b4bea557ed13d509977c53b4710938a0366a65fd593a23485fe283b6f1b0f82  docs/sources/guidance-wa-wac-296-123-105_2026-11-15.txt
+4b375fcf3101e556acdae1095e9be7006be4d9944ebe32669efb0923abff28f3  docs/sources/ny-lab-194-b_2026-11-15.txt
 be3b51e9509893ccb47198986e8d3b9224d6b06b41486b62ccc99605789ff05d  docs/sources/nyc-local-law-59-2022_2026-11-15.pdf
 d5a8583d4880433306d18c94b45157c21ad6c4c96072f67cbc4a49a37972d7b9  docs/sources/nyc-local-law-59-2022_2026-11-15.txt
-4b375fcf3101e556acdae1095e9be7006be4d9944ebe32669efb0923abff28f3  docs/sources/ny-lab-194-b_2026-11-15.txt
 5bde8eda715f2d72ff9ba8e682e71ba4aec0cd64ef8f6faca9c098721e7eb864  docs/sources/wa-rcw-49.58.110_2026-11-15.html
 261bce3c2e93010b3632258ddb02afade9147a8a8723818ca3339969ef113fc8  docs/sources/wa-rcw-49.58.110_2026-11-15.txt
+7a7dc4158529d0689c73326ef0c75b3826bf8004607aa96ce7a14c3e7ecceda7  docs/sources/wa-wac-296-123-010_2026-11-15.html
+8f709bb94712f26bb6387af7ed4e44b8c8c1c1f89e562fd95de590bc189defa0  docs/sources/wa-wac-296-123-010_2026-11-15.txt
+2d02b63f681b6c3fbd383c7972a975618d359cbe0d6c50556c5de9a061460224  docs/sources/wa-wac-296-123-060_2026-11-15.html
+233d2e7ec3f7d5e1c3eab8dbfd1446cceeb13a97fa36db7ce887819a39105496  docs/sources/wa-wac-296-123-060_2026-11-15.txt
+d839f638c4969de49dbb62d129e2807a88c90c44fe515d237858bde3403e3eb5  docs/sources/wa-wac-296-123-105_2026-11-15.html
+a97c3e27f13928690d3922132672294c3d22ac817a25e14b4d219ec090dd32c9  docs/sources/wa-wac-296-123-105_2026-11-15.txt
 ```
 
 ## Other URLs
