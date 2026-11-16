@@ -96,4 +96,5 @@ Test first. In every task, write the tests, run them and record the failing run,
 - [ ] 10. Final checkpoint and traceability
   - Run `npx vitest --run`, `npm run typecheck`, `npm run check:repo` and `node scripts/evidence.mjs verify`. All must pass.
   - Add a table to this file mapping every acceptance criterion and property to its passing test.
+  - Review notes (Nov 16, 2026): name `confirmationLine` in `src/reasons.ts` ("You confirmed: <statement>") in design.md next to the verdict lines. In the table, the property_failure entries in the evidence log say `via: reporter` from Nov 16 on; earlier ones say `via: hook` and a note entry corrects them.
   - Ask the user to review before spec 02.
