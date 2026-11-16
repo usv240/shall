@@ -664,3 +664,17 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `askableFields`, the replacement of a confirmed Field in `CheckInput`, `confirmation` evidence and the verdict lines.
 - spec: .kiro/specs/01-rule-pack-format/tasks.md
 - prev: 095897b6738a073335ee8bfa828a95d5f5bb7c9081a939f0da36979ea7696770
+
+## 2026-11-16T14:49:04.272Z note
+
+- head: ddfa74f
+- via: manual
+- note: Correction by Claude Code, Nov 16, 2026: the 53 property_failure entries above say via: hook, but scripts/evidence-reporter.ts wrote them from inside Vitest, not a Kiro hook. From here on the reporter writes via: reporter. The task_completed entries with via: hook were written by the PostTaskExec ho
+- prev: b3cde2fb2a95686efef5af7c0292d587a324850710303e569609596edf903a71
+
+## 2026-11-16T14:49:21.604Z note
+
+- head: ddfa74f
+- via: manual
+- note: End of the previous note, which was cut at 300 characters: the task_completed entries with via: hook were written by the PostTaskExec hook.
+- prev: 48e025e894d440265d77a05b0506d6d8b9f51567c2a07b973904f7f6a96c752a

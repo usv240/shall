@@ -62,11 +62,13 @@ describe("evidence log: scripts/evidence.mjs", () => {
     expect(verifyText(readFileSync(path, "utf8")).ok).toBe(false);
   });
 
-  it("every entry needs via: hook or via: manual", () => {
+  it("every entry needs via: hook, via: manual or via: reporter", () => {
     const path = tmpLog();
     expect(() => appendEntry(path, "task_completed", { task: "1" }, fixed)).toThrow(/via/);
     expect(() => appendEntry(path, "task_completed", { via: "robot", task: "1" }, fixed)).toThrow(/via/);
     expect(existsSync(path)).toBe(false);
+    appendEntry(path, "property_failure", { via: "reporter", test: "P3: x", file: "a.test.ts" }, fixed);
+    expect(readFileSync(path, "utf8")).toContain("- via: reporter");
   });
 
   it("records only fixed fields for each kind", () => {

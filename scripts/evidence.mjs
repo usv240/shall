@@ -30,7 +30,8 @@ export const FIELDS = Object.freeze({
   property_failure: Object.freeze(["via", "test", "file", "seed"]),
   note: Object.freeze(["via", "note"]),
 });
-export const VIA = Object.freeze(["hook", "manual"]);
+// hook: run by a Kiro hook. manual: run by hand. reporter: written by scripts/evidence-reporter.ts inside Vitest.
+export const VIA = Object.freeze(["hook", "manual", "reporter"]);
 
 const MAX_VALUE = 300;
 
@@ -61,7 +62,7 @@ export function appendEntry(path, kind, fields, deps = {}) {
   for (const key of Object.keys(fields)) {
     if (!allowed.includes(key)) throw new Error(`field "${key}" is not allowed for ${kind}`);
   }
-  if (!VIA.includes(fields.via)) throw new Error(`every entry needs via: hook or via: manual`);
+  if (!VIA.includes(fields.via)) throw new Error(`every entry needs via: hook, via: manual or via: reporter`);
   const now = (deps.now ?? (() => new Date()))();
   const head = clean((deps.head ?? gitHead)());
   if (!existsSync(path)) writeFileSync(path, HEADER, { flag: "wx" });
@@ -186,7 +187,7 @@ async function main(argv) {
     console.log("recorded note");
     return 0;
   }
-  console.error("usage: node scripts/evidence.mjs tasks|property-failure|note|verify --via hook|manual");
+  console.error("usage: node scripts/evidence.mjs tasks|property-failure|note|verify --via hook|manual|reporter");
   return 2;
 }
 

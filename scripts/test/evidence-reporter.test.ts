@@ -25,7 +25,9 @@ describe("evidence reporter: scripts/evidence-reporter.ts", () => {
     );
     const text = readFileSync(path, "utf8");
     expect(text).toContain("property_failure");
-    expect(text).toContain("- via: hook");
+    // The reporter runs inside Vitest, not as a Kiro hook, so it says so.
+    expect(text).toContain("- via: reporter");
+    expect(text).not.toContain("- via: hook");
     expect(text).toContain("- test: P3: evidence is verbatim");
     expect(text).toContain("- file: skeleton/test/property/x.property.test.ts");
     expect(text).toContain("- seed: -12345");
