@@ -1,9 +1,11 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { validatePack } from "../../src/validator.ts";
-import { BREAKAGES, TODAY, arbValidPack } from "../arbitraries.ts";
+import { BREAKAGES, TODAY, arbForbiddenWordBreakage, arbValidPack } from "../arbitraries.ts";
 
 const INDEPENDENT = [
+  "forbidden word in field description",
+  "forbidden word in remedy recipient",
   "threshold over 100",
   "empty citation",
   "pdf source",
@@ -31,6 +33,21 @@ describe("P10: pack integrity", () => {
         const r = validatePack(breakage.apply(pack), TODAY);
         expect(r.ok, breakage.name).toBe(false);
         if (!r.ok) expect(r.failures, breakage.name).toContainEqual(expect.objectContaining({ code: breakage.code, item: breakage.item }));
+      }),
+    );
+  });
+
+  // **Validates: Requirements 9.5**
+  it("P10: a forbidden word in any pack-written text rejects the pack with a forbidden_word failure naming the item", () => {
+    fc.assert(
+      fc.property(arbValidPack, arbForbiddenWordBreakage, (pack, breakage) => {
+        const r = validatePack(breakage.apply(pack), TODAY);
+        expect(r.ok, breakage.name).toBe(false);
+        if (!r.ok) {
+          expect(r.failures, breakage.name).toContainEqual(expect.objectContaining({ code: "forbidden_word", item: breakage.item }));
+          // One failure per hit: only the broken text is reported.
+          expect(r.failures.filter((f) => f.code === "forbidden_word").map((f) => f.item), breakage.name).toEqual([breakage.item]);
+        }
       }),
     );
   });

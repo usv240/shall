@@ -10,6 +10,8 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const LOG = [".kiro", "EVIDENCE" + ".md"].join("/");
 const LOG_WIN = LOG.replace("/", "\\");
 const ABS = join(ROOT, ".kiro", "EVIDENCE" + ".md");
+// Tests that start node processes get 30 s: on a busy machine three spawns took over Vitest's 5 s default (Nov 16, 2026).
+const SPAWN_TIMEOUT_MS = 30_000;
 const run = (payload: unknown) => spawnSync(process.execPath, [GUARD], { input: JSON.stringify(payload), encoding: "utf8" });
 const tool = (tool_name: string, tool_input: Record<string, unknown>) => ({ tool_name, tool_input });
 
@@ -81,11 +83,11 @@ describe("evidence guard: payload shapes and exit codes", () => {
     const r = run(tool("str_replace", { path: LOG, oldStr: "a", newStr: "b" }));
     expect(r.status).toBe(2);
     expect(r.stderr).toMatch(/scripts\/evidence\.mjs/);
-  });
+  }, SPAWN_TIMEOUT_MS);
 
   it("exits with code 0 otherwise, including on empty or invalid input", () => {
     expect(run(tool("fs_write", { path: "README.md", text: LOG })).status).toBe(0);
     expect(spawnSync(process.execPath, [GUARD], { input: "", encoding: "utf8" }).status).toBe(0);
     expect(spawnSync(process.execPath, [GUARD], { input: "{oops", encoding: "utf8" }).status).toBe(0);
-  });
+  }, SPAWN_TIMEOUT_MS);
 });

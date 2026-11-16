@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import type { IsoDate, RulePack, ValidatedPack } from "../../src/types.ts";
+import type { CheckId, FieldDecl, FieldId, IsoDate, RemedyId, RulePack, ValidatedPack } from "../../src/types.ts";
 import { validatePack } from "../../src/validator.ts";
-import { TODAY, makeClause } from "../arbitraries.ts";
+import { TODAY, makeClause, makePack } from "../arbitraries.ts";
 import { C3, FAQ_LINK, FAQ_REMOTE, M1, caPayScaleTestPack } from "../fixtures/packs/ca-432-3-test/index.ts";
 
 describe("Pack_Validator examples", () => {
@@ -44,6 +44,85 @@ describe("Pack_Validator examples", () => {
       const r = validatePack({ ...caPayScaleTestPack, clauses: [...caPayScaleTestPack.clauses, makeClause(id, "law", "x", "docs/sources/x.txt")] }, TODAY);
       expect(!r.ok && r.failures.some((f) => f.code === "bad_clause_id"), JSON.stringify(id)).toBe(true);
     }
+  });
+
+  describe("R9.5: forbidden words in pack-written text", () => {
+    // A synthetic pack: one law Clause, one confirmable Scope_Field, one Check and one Remedy.
+    const law = makeClause("law-a", "law", "law text a", "docs/sources/law-a.txt");
+    const base: RulePack = {
+      ...makePack({
+        id: "words-pack",
+        specPath: ".kiro/specs/99-words",
+        clauses: [law],
+        fields: [
+          {
+            id: "f0" as FieldId,
+            type: "boolean",
+            description: "Whether the fact holds",
+            absenceSearchTerms: ["fact"],
+            confirm: { question: "Is the fact true?", yesStatement: "The fact is true.", noStatement: "The fact is not true." },
+          },
+        ],
+      }),
+      checks: [
+        {
+          id: "check-a" as CheckId,
+          implements: [law.id],
+          cites: [],
+          reads: ["f0" as FieldId],
+          scopeFields: ["f0" as FieldId],
+          canPropose: ["pass", "possible_violation", "needs_human_review", "not_applicable"],
+          run: () => ({ verdict: "needs_human_review", clauseIds: [], evidence: [], reason: "test", modelJudgment: false }),
+        },
+      ],
+      remedies: [{ id: "remedy-a" as RemedyId, kind: "complaint_to_agency", recipient: "The agency", reliesOn: [law.id], prefills: [] }],
+    };
+    const confirm = base.fields[0]!.confirm!;
+    const withF0 = (patch: Partial<FieldDecl>): RulePack => ({ ...base, fields: [{ ...base.fields[0]!, ...patch }] });
+    const forbiddenItems = (p: RulePack) => {
+      const r = validatePack(p, TODAY);
+      return r.ok ? [] : r.failures.filter((f) => f.code === "forbidden_word").map((f) => f.item);
+    };
+
+    it("R9.5: the synthetic pack is accepted before any forbidden word is added", () => {
+      const r = validatePack(base, TODAY);
+      if (!r.ok) expect(r.failures).toEqual([]);
+      expect(r.ok).toBe(true);
+    });
+
+    it("R9.5: a forbidden word in the pack name is rejected", () => {
+      expect(forbiddenItems({ ...base, name: "Illegal fees pack" })).toEqual(["pack.name"]);
+    });
+
+    it("R9.5: a forbidden word in a Field description is rejected", () => {
+      expect(forbiddenItems(withF0({ description: "Whether the price list is non-compliant" }))).toEqual(["f0.description"]);
+    });
+
+    it("R9.5: a forbidden word in a Scope_Question is rejected", () => {
+      expect(forbiddenItems(withF0({ confirm: { ...confirm, question: "Does the posting break the law, or is it unlawful?" } }))).toEqual(["f0.confirm.question"]);
+    });
+
+    it("R9.5: a forbidden word in a yes statement is rejected", () => {
+      expect(forbiddenItems(withF0({ confirm: { ...confirm, yesStatement: "The employer VIOLATES the rule." } }))).toEqual(["f0.confirm.yesStatement"]);
+    });
+
+    it("R9.5: a forbidden word in a no statement is rejected", () => {
+      expect(forbiddenItems(withF0({ confirm: { ...confirm, noStatement: "The employer never breaks the law." } }))).toEqual(["f0.confirm.noStatement"]);
+    });
+
+    it("R9.5: a forbidden word in a Clause Citation is rejected", () => {
+      expect(forbiddenItems({ ...base, clauses: [{ ...law, citation: "Unlawful practices, section 1" }] })).toEqual(["law-a.citation"]);
+    });
+
+    it("R9.5: a forbidden word in a Remedy recipient is rejected", () => {
+      expect(forbiddenItems({ ...base, remedies: [{ ...base.remedies[0]!, recipient: "Office of illegal practices" }] })).toEqual(["remedy-a.recipient"]);
+    });
+
+    it("R9.5: a Clause whose Quoted_Text holds \"unlawful\" is accepted", () => {
+      const r = validatePack({ ...base, clauses: [{ ...law, quotedText: "It shall be unlawful for an employer to do this." }] }, TODAY);
+      if (!r.ok) expect(r.failures).toEqual([]);
+      expect(r.ok).toBe(true);
+    });
   });
 
   it("never throws, even on a pack with missing lists", () => {

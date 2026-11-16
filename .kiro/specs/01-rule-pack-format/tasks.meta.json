@@ -62,6 +62,37 @@
         "chatSessionId": "sess_d936f7b3-52af-4b1b-99b8-ab856f67339c",
         "timestamp": 1794841075008
       }
+    ],
+    "10.1 Write the failing tests:": [
+      {
+        "executionId": "402c8d21-1f80-4706-a4b9-d76dac024e41",
+        "chatSessionId": "sess_53690514-7a48-47e6-bdb2-cd9af9f7b990",
+        "timestamp": 1794853018402
+      },
+      {
+        "executionId": "402c8d21-1f80-4706-a4b9-d76dac024e41",
+        "chatSessionId": "sess_53690514-7a48-47e6-bdb2-cd9af9f7b990",
+        "timestamp": 1794853203433
+      }
+    ],
+    "10.2 Implement the rule in `src/validator.ts`.": [
+      {
+        "executionId": "402c8d21-1f80-4706-a4b9-d76dac024e41",
+        "chatSessionId": "sess_53690514-7a48-47e6-bdb2-cd9af9f7b990",
+        "timestamp": 1794853206601
+      },
+      {
+        "executionId": "402c8d21-1f80-4706-a4b9-d76dac024e41",
+        "chatSessionId": "sess_53690514-7a48-47e6-bdb2-cd9af9f7b990",
+        "timestamp": 1794853288534
+      }
+    ],
+    "10. Forbidden words in pack-written text": [
+      {
+        "executionId": "402c8d21-1f80-4706-a4b9-d76dac024e41",
+        "chatSessionId": "sess_53690514-7a48-47e6-bdb2-cd9af9f7b990",
+        "timestamp": 1794853288649
+      }
     ]
   }
 }

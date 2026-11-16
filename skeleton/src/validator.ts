@@ -1,5 +1,6 @@
 // Pack_Validator. See design.md, "Pack_Validator". Never throws; collects every failure (R1.3).
 import { CLAUSE_ID_PATTERN, type CheckId, type Clause, type ClauseId, type IsoDate, type RulePack, type ValidatedPack } from "./types.ts";
+import { containsForbiddenWord } from "./words.ts";
 
 export type ValidationCode =
   | "missing_member"
@@ -24,7 +25,8 @@ export type ValidationCode =
   | "remedy_guidance_clause"
   | "remedy_unknown_field"
   | "confirm_incomplete"
-  | "confirm_on_non_scope_field";
+  | "confirm_on_non_scope_field"
+  | "forbidden_word";
 
 export interface ValidationFailure {
   readonly code: ValidationCode;
@@ -160,6 +162,24 @@ export function validatePack(pack: RulePack, today: IsoDate): ValidationResult {
     }
     if (!scopeFieldIds.has(f.id)) fail("confirm_on_non_scope_field", f.id, "only a Scope_Field can be confirmable");
   }
+
+  // R9.5: pack-written texts hold no forbidden word. Quoted_Text is law and is never checked.
+  const forbidden = (item: string, text: unknown) => {
+    if (typeof text === "string" && containsForbiddenWord(text)) {
+      fail("forbidden_word", item, `text holds a forbidden word: "${text}"`);
+    }
+  };
+  forbidden("pack.name", pack.name);
+  for (const f of fields) {
+    forbidden(`${f.id}.description`, f.description);
+    if (f.confirm !== undefined && f.confirm !== null) {
+      forbidden(`${f.id}.confirm.question`, f.confirm.question);
+      forbidden(`${f.id}.confirm.yesStatement`, f.confirm.yesStatement);
+      forbidden(`${f.id}.confirm.noStatement`, f.confirm.noStatement);
+    }
+  }
+  for (const c of clauses) forbidden(`${c.id}.citation`, c.citation);
+  for (const r of remedies) forbidden(`${r.id}.recipient`, r.recipient);
 
   if (failures.length > 0) return { ok: false, failures };
 

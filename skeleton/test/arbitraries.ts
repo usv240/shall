@@ -25,6 +25,7 @@ import type {
   Verdict,
 } from "../src/types.ts";
 import { validatePack } from "../src/validator.ts";
+import { FORBIDDEN_WORDS } from "../src/words.ts";
 
 const enc = new TextEncoder();
 
@@ -335,7 +336,51 @@ export interface Breakage {
 const withChecks = (p: RulePack, f: (c: Mutable<RulePack>["checks"][number], i: number) => RulePack["checks"][number]): RulePack => ({ ...p, checks: p.checks.map(f) });
 const extraGuide = makeClause("guide-extra", "guidance", "extra guide", "docs/sources/guidance-extra.txt");
 
+/** Puts f0 in check-0's Scope_Fields and gives it a complete confirmation, so the confirmation texts are checked. */
+function withConfirmableF0(p: RulePack, confirm: NonNullable<FieldDecl["confirm"]>): RulePack {
+  return {
+    ...withChecks(p, (c, i) => (i === 0 && !c.scopeFields.includes("f0" as FieldId) ? { ...c, scopeFields: [...c.scopeFields, "f0" as FieldId] } : c)),
+    fields: p.fields.map((f, i) => (i === 0 ? { ...f, confirm } : f)),
+  };
+}
+
+const OK_CONFIRM = { question: "Is fact 0 true?", yesStatement: "Fact 0 is true.", noStatement: "Fact 0 is not true." };
+
+/** The pack-written texts R9.5 covers, with the `item` the Pack_Validator must name (design.md, "Forbidden words"). */
+export const FORBIDDEN_WORD_TEXTS = ["pack name", "field description", "scope question", "yes statement", "no statement", "clause citation", "remedy recipient"] as const;
+export type ForbiddenWordText = (typeof FORBIDDEN_WORD_TEXTS)[number];
+
+/** A breakage that puts `word` into one pack-written text (R9.5). Quoted_Text is never a target. */
+export function forbiddenWordBreakage(text: ForbiddenWordText, word: string): Breakage {
+  const name = `forbidden word in ${text}`;
+  const code = "forbidden_word";
+  const inject = (s: string) => `${s} ${word}`;
+  switch (text) {
+    case "pack name":
+      return { name, code, item: "pack.name", apply: (p) => ({ ...p, name: inject(p.name) }) };
+    case "field description":
+      return { name, code, item: "f0.description", apply: (p) => ({ ...p, fields: p.fields.map((f, i) => (i === 0 ? { ...f, description: inject(f.description) } : f)) }) };
+    case "scope question":
+      return { name, code, item: "f0.confirm.question", apply: (p) => withConfirmableF0(p, { ...OK_CONFIRM, question: `Is it ${word}?` }) };
+    case "yes statement":
+      return { name, code, item: "f0.confirm.yesStatement", apply: (p) => withConfirmableF0(p, { ...OK_CONFIRM, yesStatement: inject(OK_CONFIRM.yesStatement) }) };
+    case "no statement":
+      return { name, code, item: "f0.confirm.noStatement", apply: (p) => withConfirmableF0(p, { ...OK_CONFIRM, noStatement: inject(OK_CONFIRM.noStatement) }) };
+    case "clause citation":
+      return { name, code, item: "law-0.citation", apply: (p) => ({ ...p, clauses: p.clauses.map((c, i) => (i === 0 ? { ...c, citation: inject(c.citation) } : c)) }) };
+    case "remedy recipient":
+      return { name, code, item: "remedy-0.recipient", apply: (p) => ({ ...p, remedies: p.remedies.map((r, i) => (i === 0 ? { ...r, recipient: inject(r.recipient) } : r)) }) };
+  }
+}
+
+/** Every pack-written text with every forbidden word, for the dedicated P10 property. */
+export const arbForbiddenWordBreakage: fc.Arbitrary<Breakage> = fc
+  .tuple(fc.constantFrom(...FORBIDDEN_WORD_TEXTS), fc.constantFrom(...FORBIDDEN_WORDS))
+  .map(([text, word]) => forbiddenWordBreakage(text, word));
+
 export const BREAKAGES: readonly Breakage[] = [
+  // One breakage per pack-written text, rotating through the forbidden words (R9.5).
+  ...FORBIDDEN_WORD_TEXTS.map((t, i) => forbiddenWordBreakage(t, FORBIDDEN_WORDS[i % FORBIDDEN_WORDS.length]!)),
   { name: "empty name", code: "missing_member", item: "name", apply: (p) => ({ ...p, name: "" }) },
   { name: "no clauses", code: "missing_member", item: "clauses", apply: (p) => ({ ...p, clauses: [] }) },
   { name: "no checks", code: "missing_member", item: "checks", apply: (p) => ({ ...p, checks: [] }) },

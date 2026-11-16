@@ -739,3 +739,138 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - via: manual
 - note: Note by Claude Code on the three P12 property_failure entries of 2026-11-16T14:55: the fault was in the test's fake clock (decimal time steps rounding to exactly 2,000 ms), not in the engine. The test now uses whole milliseconds (task 9.1).
 - prev: 6ab63d9881104c0e41526e8492f2bb1564c8225af5563e3131aca8c684c59967
+
+## 2026-11-16T18:18:44.854Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: breaking any one rule rejects the pack with a failure that names the item
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 2138369527
+- prev: 18f10b348c6bd26e7896c3235ab9264093cab8b7da8d0a83fca41f5cdf50a375
+
+## 2026-11-16T18:18:44.941Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: a forbidden word in any pack-written text rejects the pack with a forbidden_word failure naming the item
+- file: skeleton/test/property/validator.property.test.ts
+- seed: -161592234
+- prev: 714b94d01b163ec6e3fd18554fb43f746a34841116c51bc83322c471e2dbfb58
+
+## 2026-11-16T18:18:45.025Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: every failure found is returned, not only the first
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 435396895
+- prev: f23d1dd37e5433454d06791bba496c93080f2eb03f381274f039027e15596c18
+
+## 2026-11-16T18:19:04.235Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: breaking any one rule rejects the pack with a failure that names the item
+- file: skeleton/test/property/validator.property.test.ts
+- seed: -1194516389
+- prev: dfb10b2d22154370afe8ac55afde3f684a65100b444305a3402e2646c5332f24
+
+## 2026-11-16T18:19:04.297Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: a forbidden word in any pack-written text rejects the pack with a forbidden_word failure naming the item
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 395703034
+- prev: f37ce5d0c2b6c112e15c694750a1d7097bee3d406b63cdfb9b712e0e3d2e57b7
+
+## 2026-11-16T18:19:04.351Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: every failure found is returned, not only the first
+- file: skeleton/test/property/validator.property.test.ts
+- seed: -1274609240
+- prev: eaee3a943bee51c150e0fad34369e46b320b136b21d2dcdc996eb4491be5bf90
+
+## 2026-11-16T18:19:20.375Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: breaking any one rule rejects the pack with a failure that names the item
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 369435705
+- prev: dd4edd39ef5be02748ddc3ac5ff67dc5e5c4e87c50374e2cdb1e54631e4e739b
+
+## 2026-11-16T18:19:20.564Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: a forbidden word in any pack-written text rejects the pack with a forbidden_word failure naming the item
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 1607263735
+- prev: 8b7a87dd1c9dee0a793e3c2e512e9ea08e39f2a25388cd1f36e52dffa69224e8
+
+## 2026-11-16T18:19:20.697Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: every failure found is returned, not only the first
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 883579116
+- prev: 4dff1bc51bbab2920de1610d6f938d25fbe68a87bfff397d6885f49f9a4c25fe
+
+## 2026-11-16T18:19:36.532Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: breaking any one rule rejects the pack with a failure that names the item
+- file: skeleton/test/property/validator.property.test.ts
+- seed: -727337970
+- prev: 4b7cb5e31596f2a6968bdde3f00a71dfadf0f5f23b6764da0c8d441b0d2ecaf9
+
+## 2026-11-16T18:19:36.725Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: a forbidden word in any pack-written text rejects the pack with a forbidden_word failure naming the item
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 158609192
+- prev: 5f035f3557a9376309b6037bb91f1eb251d276147112081bec0e1ee9af754726
+
+## 2026-11-16T18:19:36.847Z property_failure
+
+- head: 0d7bd00
+- via: reporter
+- test: P10: every failure found is returned, not only the first
+- file: skeleton/test/property/validator.property.test.ts
+- seed: 1221716968
+- prev: 369562c19d39ada329887fd5e3d88dc9d3e83fca11fcafdd8549a5fb3a566e87
+
+## 2026-11-16T18:20:03.755Z task_completed
+
+- head: 0d7bd00
+- via: hook
+- task: 10.1
+- title: Write the failing tests:
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: c95f57f35dd3b3e8fcb5fa7914e41829f482913c994fce44a9844802547ce5d2
+
+## 2026-11-16T18:21:29.022Z task_completed
+
+- head: 0d7bd00
+- via: hook
+- task: 10
+- title: Forbidden words in pack-written text
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 731f1a1df803e70a12c913ddaba1c4f0460d9ab66fde1531d0f74964a5f8d51e
+
+## 2026-11-16T18:21:29.031Z task_completed
+
+- head: 0d7bd00
+- via: hook
+- task: 10.2
+- title: Implement the rule in `src/validator.ts`.
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 488d7f9bc0be3936885f8d4ae5707b8347292d3e1a0fb6b815493b7c25742d2d

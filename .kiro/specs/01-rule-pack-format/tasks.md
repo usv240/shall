@@ -1,6 +1,6 @@
 # Tasks: 01-rule-pack-format
 
-Test first. In every task, write the tests, run them and record the failing run, then write the code until they pass. Run tests with `npx vitest --run`. Requirement and property IDs refer to `requirements.md` (revision 3). Design references are to `design.md`.
+Test first. In every task, write the tests, run them and record the failing run, then write the code until they pass. Run tests with `npx vitest --run`. Requirement and property IDs refer to `requirements.md` (revision 4). Design references are to `design.md`.
 
 - [x] 1. Workspace scaffold, normalization and the Repository_Check
   - [x] 1.1 Scaffold the npm workspace: root `package.json` (workspace `skeleton`, scripts `test`, `typecheck`, `check:repo`, `check:pack-spec`), `tsconfig.base.json`, `vitest.config.ts`, and `skeleton/package.json` (`@shall/skeleton`). Add `src/types.ts` with the design types, and stub modules whose functions throw "not implemented".
@@ -93,7 +93,14 @@ Test first. In every task, write the tests, run them and record the failing run,
   - [x] 9.2 Implement `CountLogger` and anything the tests show missing.
   - _Requirements: R10.1, R10.2, R10.4, R10.5, R10.6. Properties: P12._
 
-- [ ] 10. Final checkpoint and traceability
+- [x] 10. Forbidden words in pack-written text
+  - [x] 10.1 Write the failing tests:
+    - `property/validator.property.test.ts` (P10): `arbBreakage` gains a breakage that puts a forbidden word into one pack-written text, and the Pack_Validator rejects it naming the item;
+    - `unit/validator.test.ts` (R9.5): one example per kind of text (pack name, Field description, Scope_Question, yes statement, no statement, Clause Citation, Remedy recipient), and one showing a Clause whose Quoted_Text holds "unlawful" is accepted.
+  - [x] 10.2 Implement the rule in `src/validator.ts`.
+  - _Requirements: R9.5. Properties: P10._
+
+- [ ] 11. Final checkpoint and traceability
   - Run `npx vitest --run`, `npm run typecheck`, `npm run check:repo` and `node scripts/evidence.mjs verify`. All must pass.
   - Add a table to this file mapping every acceptance criterion and property to its passing test.
   - Review notes (Nov 16, 2026): name `confirmationLine` in `src/reasons.ts` ("You confirmed: <statement>") in design.md next to the verdict lines. In the table, the property_failure entries in the evidence log say `via: reporter` from Nov 16 on; earlier ones say `via: hook` and a note entry corrects them.

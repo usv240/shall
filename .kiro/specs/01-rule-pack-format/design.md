@@ -1,6 +1,6 @@
 # Design: 01-rule-pack-format
 
-Status: draft for requirements revision 2 (approval pending). Requirement and property IDs refer to `requirements.md`.
+Status: for requirements revision 4, approved Nov 16, 2026. Requirement and property IDs refer to `requirements.md`.
 
 ## Overview
 
@@ -233,6 +233,19 @@ It never throws and it collects every failure (R1.3). `today` is passed in, so t
 | `unknown_field`, `scope_field_not_read` | R9.3 |
 | `remedy_unknown_clause`, `remedy_guidance_clause`, `remedy_unknown_field` | R5.4 |
 | `confirm_incomplete`, `confirm_on_non_scope_field` | R12.1 |
+| `forbidden_word` | R9.5 |
+
+**Forbidden words (R9.5).** The validator runs `containsForbiddenWord` from `src/words.ts` over each text the pack author writes and the Check_Engine may copy into results. Each hit gives one `forbidden_word` failure. Its `item` names the item and the text, as below. It never checks `quotedText`, because the law itself may say "unlawful".
+
+| Text | `item` |
+|---|---|
+| `pack.name` | `pack.name` |
+| `field.description` | `<field id>.description` |
+| `field.confirm.question` | `<field id>.confirm.question` |
+| `field.confirm.yesStatement` | `<field id>.confirm.yesStatement` |
+| `field.confirm.noStatement` | `<field id>.confirm.noStatement` |
+| `clause.citation` | `<clause id>.citation` |
+| `remedy.recipient` | `<remedy id>.recipient` |
 
 Only `validatePack` creates a `ValidatedPack`, through a cast. `runPack` accepts nothing else (R1.2).
 
@@ -394,6 +407,6 @@ Generators live in `skeleton/test/arbitraries.ts`: `arbPack` (valid packs, each 
 | P14 module and spec agree | `property/repo-pack-spec.property.test.ts`; `repo/repository.test.ts` |
 | P15 confirmation removes only its own reason | `property/confirmation.property.test.ts` |
 
-Example tests in `skeleton/test/unit/`: `pack-shape.test.ts` (R1.1, R2.1, R4.1, R5.1 to R5.3, R12.1, with `expectTypeOf`); `validator.test.ts` (R1.2, R2.3, R9.4); `manifest.test.ts` (LF and CRLF); `repo-kinds.test.ts` (R2.5); `repo-pack-spec.test.ts` (R11.1); `engine-input.test.ts` (R3.1, R3.3, R3.6, R10.7, R12.2); `engine-fields.test.ts` (R3.5); `check-proposal.test.ts` (R4.2, R4.3); `possible-violation.test.ts` (R6.4); `confirmation-wording.test.ts` (R5.5, R12.4 to R12.6); `logging.test.ts` (R10.5).
+Example tests in `skeleton/test/unit/`: `pack-shape.test.ts` (R1.1, R2.1, R4.1, R5.1 to R5.3, R12.1, with `expectTypeOf`); `validator.test.ts` (R1.2, R2.3, R9.4, and R9.5 with one example per kind of text: pack name, Field description, Scope_Question, yes statement, no statement, Clause Citation and Remedy recipient, plus a Clause whose Quoted_Text holds "unlawful", which is accepted); `manifest.test.ts` (LF and CRLF); `repo-kinds.test.ts` (R2.5); `repo-pack-spec.test.ts` (R11.1); `engine-input.test.ts` (R3.1, R3.3, R3.6, R10.7, R12.2); `engine-fields.test.ts` (R3.5); `check-proposal.test.ts` (R4.2, R4.3); `possible-violation.test.ts` (R6.4); `confirmation-wording.test.ts` (R5.5, R12.4 to R12.6); `logging.test.ts` (R10.5).
 
 `repo/check-budget.test.ts` covers R10.6. It runs every registered Check on a 200,000 character Document and fails if any takes more than 200 ms. The Document repeats the pack's Absence_Search_Terms with filler words, and the Check is timed twice: once with every Field absent and once with every Field unsure. Evidence script tests are in `scripts/test/`. Tests never call Bedrock, Textract or the network.
