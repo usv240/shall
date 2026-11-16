@@ -365,8 +365,8 @@ No error, failure or log line includes Document text, OCR words, Field values, p
   - `tasks --via hook|manual` compares every `.kiro/specs/*/tasks.md` with `git show HEAD:<path>`. It logs each task whose box changed from `[ ]` to `[x]`, and skips one already logged for the same spec, task and HEAD. It does not read the hook payload.
   - `verify` recomputes the chain.
 - **`scripts/evidence-reporter.ts`**, a Vitest reporter, logs each failed `P<n>:` test with `via: hook`.
-- **`scripts/guard-evidence.mjs`**, a PreToolUse hook, exits with code 2 when an agent file tool targets `.kiro/EVIDENCE.md`.
-- **Hooks** in `.kiro/hooks/` (v1 JSON): on save of `docs/sources/**` or `docs/sources.md`, `npm run check:repo`; on save of a pack module or pack spec, `npm run check:pack-spec`; after a spec task completes, `node scripts/evidence.mjs tasks --via hook`; before agent file and shell tools, the guard, which blocks any call whose input names the log's path, including edits to documents that mention it.
+- **`scripts/guard-evidence.mjs`**, a PreToolUse hook, exits with code 2 when a file tool's path argument resolves to `.kiro/EVIDENCE.md` (relative or absolute, either separator), or a shell command names it. If it cannot tell the tool from the payload, it falls back to the substring check.
+- **Hooks** in `.kiro/hooks/` (v1 JSON): on save of `docs/sources/**` or `docs/sources.md`, `npm run check:repo`; on save of a pack module or pack spec, `npm run check:pack-spec`; after a spec task completes, `node scripts/evidence.mjs tasks --via hook`; before agent file and shell tools, the guard. For file tools it blocks only a path argument that resolves to `.kiro/EVIDENCE.md`; for shell tools it checks the command for that path.
 - **Test pack.** `skeleton/test/fixtures/packs/index.ts` registers a test-only pack (California Labor Code 432.3(c)(3), with the Labor Commissioner FAQ as guidance). Its spec lives next to it. `loadPacksForTests(root)` returns the app packs plus this one, so the Repository_Check, the engine properties and the 200 ms budget test measure a real pack before specs 04 and 05. No app imports it.
 
 ## Notes for later specs (not built here)

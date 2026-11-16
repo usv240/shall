@@ -86,10 +86,28 @@ const fields: FieldDecl[] = [
   },
 ];
 
-function inCalifornia(value: unknown): boolean {
+/**
+ * How the test pack reads a work location. Only the law decides scope here:
+ * - "in": the location names California.
+ * - "remote": remote, without naming California. Only the Labor Commissioner's FAQ (guidance) reads the law
+ *   to cover these, so the Check proposes review and never a possible violation.
+ * - "ambiguous": a "CA" abbreviation without "California". It can also mean Canada. Real packs (spec 04)
+ *   parse the state instead.
+ * - "out": anything else.
+ */
+type LocationReading = "in" | "remote" | "ambiguous" | "out";
+
+function readLocation(value: unknown): LocationReading {
   const v = String(value).toLowerCase();
-  return v.includes("california") || v.includes("remote") || /(^|[^a-z])ca($|[^a-z])/.test(v);
+  if (/\bcalifornia\b/.test(v)) return "in";
+  if (/\bremote\b/.test(v)) return "remote";
+  if (/(^|[^a-z])ca($|[^a-z])/.test(v)) return "ambiguous";
+  return "out";
 }
+
+const REMOTE_REASON =
+  "The Labor Commissioner's FAQ reads the law to cover remote jobs that may be filled in California. That is guidance, not law, so a person needs to review this posting.";
+const AMBIGUOUS_REASON = "The posting gives \"CA\" as the location, which can mean California or Canada. A person needs to check where the job is.";
 
 /** Pure and fast: reads at most three Fields and never scans the Document. */
 function payScaleInPosting(input: CheckInput): CheckProposal {
@@ -99,8 +117,17 @@ function payScaleInPosting(input: CheckInput): CheckProposal {
   if (size?.status === "confirmed" && size.answer === "no") {
     return { verdict: "not_applicable", clauseIds: [C3], evidence: [{ type: "confirmation", field: SIZE }], reason: "The rule applies to employers with 15 or more employees.", modelJudgment: false };
   }
-  if (location?.status === "found" && !inCalifornia(location.value)) {
-    return { verdict: "not_applicable", clauseIds: [C3], evidence: [{ type: "passage", span: location.passage }], reason: "The posting places the job outside California.", modelJudgment: false };
+  if (location?.status === "found") {
+    const reading = readLocation(location.value);
+    if (reading === "remote") {
+      return { verdict: "needs_human_review", clauseIds: [C3, FAQ_REMOTE], evidence: [{ type: "passage", span: location.passage }], reason: REMOTE_REASON, modelJudgment: false };
+    }
+    if (reading === "ambiguous") {
+      return { verdict: "needs_human_review", clauseIds: [C3], evidence: [{ type: "passage", span: location.passage }], reason: AMBIGUOUS_REASON, modelJudgment: false };
+    }
+    if (reading === "out") {
+      return { verdict: "not_applicable", clauseIds: [C3], evidence: [{ type: "passage", span: location.passage }], reason: "The posting places the job outside California.", modelJudgment: false };
+    }
   }
   if (pay?.status === "found") {
     return { verdict: "pass", clauseIds: [C3, M1], evidence: [{ type: "passage", span: pay.passage }], reason: "The posting states a pay scale.", modelJudgment: false };

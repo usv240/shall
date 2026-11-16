@@ -63,6 +63,7 @@ Test first. In every task, write the tests, run them and record the failing run,
     - `unit/runner.test.ts` (throw and late, with an injected clock).
   - [x] 6.2 Implement the `runPack` input checks and `src/runner.ts` (inline runner only).
   - _Requirements: R3.1, R3.3, R3.5, R3.6, R10.3, R10.7, R12.2. Properties: P12 (Check error part)._
+  - Note: task 6 tests the runner's throw and late outcomes only (`unit/runner.test.ts`). P12's Check error part needs evaluation, so it is tested at engine level in task 7 (`property/engine-report.property.test.ts`, "P12 (Check error part)", and `unit/check-proposal.test.ts`, R10.3).
 
 - [x] 7. Check_Engine evaluation and verdicts
   - [x] 7.1 Write the failing tests:

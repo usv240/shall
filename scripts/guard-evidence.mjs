@@ -1,24 +1,63 @@
 #!/usr/bin/env node
-// PreToolUse hook: blocks agent tools from touching .kiro/EVIDENCE.md directly.
+// PreToolUse hook: stops agent tools from touching the evidence log directly.
 // Only scripts/evidence.mjs may write it. Exit 2 blocks the tool call; exit 0 lets it through.
+//
+// File tools are blocked only when a path argument resolves to the log. Text being written is not a path.
+// Shell tools keep a substring check on their command. If the tool cannot be told from the payload,
+// the guard falls back to the substring check over the whole payload.
 
-import { resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TARGET = /(^|[\\/\s'"`])\.kiro[\\/]evidence\.md($|[\s'"`;|&)])/i;
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const LOG_PARTS = [".kiro", "EVIDENCE.md"];
 
-/** True if any string anywhere in the hook payload refers to .kiro/EVIDENCE.md. */
-export function targetsEvidence(payload) {
-  const stack = [payload];
-  while (stack.length > 0) {
-    const v = stack.pop();
-    if (typeof v === "string") {
-      if (TARGET.test(v)) return true;
-    } else if (v !== null && typeof v === "object") {
-      stack.push(...Object.values(v));
-    }
+export const FILE_TOOLS = Object.freeze(["fs_write", "str_replace", "fs_append", "delete_file", "smart_relocate"]);
+export const SHELL_TOOLS = Object.freeze(["execute_pwsh", "control_pwsh_process"]);
+const PATH_KEYS = ["path", "targetFile", "sourcePath", "destinationPath", "filePath", "file", "target"];
+const NAME_KEYS = ["tool_name", "toolName", "tool", "name"];
+const INPUT_KEYS = ["tool_input", "toolInput", "input", "arguments", "args", "parameters"];
+
+const SUBSTRING = /(^|[\\/\s'"`])\.kiro[\\/]evidence\.md($|[\s'"`;|&)>])/i;
+
+function canonical(p) {
+  const r = resolve(p);
+  return process.platform === "win32" ? r.toLowerCase() : r;
+}
+
+/** True when `p`, trimmed and with either separator, resolves (relative to `root`, or absolute) to the log. */
+export function isEvidencePath(p, root = ROOT) {
+  if (typeof p !== "string") return false;
+  const trimmed = p.trim();
+  if (trimmed === "") return false;
+  const native = trimmed.replace(/[\\/]+/g, "/").split("/").join(process.platform === "win32" ? "\\" : "/");
+  const full = isAbsolute(native) || /^[A-Za-z]:/.test(native) ? native : join(root, native);
+  return canonical(full) === canonical(join(root, ...LOG_PARTS));
+}
+
+function strings(v, out = []) {
+  if (typeof v === "string") out.push(v);
+  else if (v !== null && typeof v === "object") for (const x of Object.values(v)) strings(x, out);
+  return out;
+}
+
+function toolOf(payload) {
+  if (payload === null || typeof payload !== "object") return { name: undefined, input: undefined };
+  const name = NAME_KEYS.map((k) => payload[k]).find((v) => typeof v === "string" && (FILE_TOOLS.includes(v) || SHELL_TOOLS.includes(v)));
+  const input = INPUT_KEYS.map((k) => payload[k]).find((v) => v !== null && typeof v === "object");
+  return { name, input };
+}
+
+export function targetsEvidence(payload, root = ROOT) {
+  const { name, input } = toolOf(payload);
+  if (name !== undefined && FILE_TOOLS.includes(name)) {
+    const args = input ?? payload;
+    return PATH_KEYS.some((k) => isEvidencePath(args[k], root));
   }
-  return false;
+  if (name !== undefined && SHELL_TOOLS.includes(name)) {
+    return strings(input ?? payload).some((s) => SUBSTRING.test(s));
+  }
+  return strings(payload).some((s) => SUBSTRING.test(s));
 }
 
 async function main() {
@@ -32,7 +71,7 @@ async function main() {
     return 0;
   }
   if (targetsEvidence(payload)) {
-    process.stderr.write(".kiro/EVIDENCE.md is append-only and written only by scripts/evidence.mjs. Do not edit it with agent tools.\n");
+    process.stderr.write("The evidence log is append-only and written only by scripts/evidence.mjs. Do not edit it with agent tools.\n");
     return 2;
   }
   return 0;
