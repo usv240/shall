@@ -37,6 +37,14 @@ describe("evidence guard: file tools are blocked only by a path argument that re
     if (process.platform === "win32") expect(targetsEvidence(tool("fs_write", { path: ABS.toUpperCase(), text: "x" }), ROOT)).toBe(true);
   });
 
+  it("blocks the log under any argument name, so an unexpected spelling cannot slip past", () => {
+    for (const k of ["file_path", "filepath", "targetPath", "newPath", "destination", "source"]) {
+      expect(targetsEvidence(tool("fs_write", { [k]: LOG, text: "x" }), ROOT), k).toBe(true);
+    }
+    expect(targetsEvidence(tool("smart_relocate", { moves: [{ from: "docs/a.md", to: LOG }] }), ROOT)).toBe(true);
+    expect(targetsEvidence(tool("fs_write", { file_path: "docs/a.md", content: `see ${LOG}`, note: `about ${LOG}` }), ROOT)).toBe(false);
+  });
+
   it("does not block another file, or another repository's log", () => {
     expect(targetsEvidence(tool("fs_write", { path: ".kiro/steering/legal.md", text: "x" }), ROOT)).toBe(false);
     expect(targetsEvidence(tool("fs_write", { path: "docs/" + "EVIDENCE" + ".md", text: "x" }), ROOT)).toBe(false);

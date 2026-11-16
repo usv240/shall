@@ -2,7 +2,7 @@
 // PreToolUse hook: stops agent tools from touching the evidence log directly.
 // Only scripts/evidence.mjs may write it. Exit 2 blocks the tool call; exit 0 lets it through.
 //
-// File tools are blocked only when a path argument resolves to the log. Text being written is not a path.
+// File tools are blocked only when an argument resolves exactly to the log. Text being written is not a path.
 // Shell tools keep a substring check on their command. If the tool cannot be told from the payload,
 // the guard falls back to the substring check over the whole payload.
 
@@ -14,7 +14,9 @@ const LOG_PARTS = [".kiro", "EVIDENCE.md"];
 
 export const FILE_TOOLS = Object.freeze(["fs_write", "str_replace", "fs_append", "delete_file", "smart_relocate"]);
 export const SHELL_TOOLS = Object.freeze(["execute_pwsh", "control_pwsh_process"]);
-const PATH_KEYS = ["path", "targetFile", "sourcePath", "destinationPath", "filePath", "file", "target"];
+// Arguments that hold the text being written. Every other string argument is treated as a possible path,
+// so a path under an unexpected argument name is still checked (over-blocking is safe; under-blocking is not).
+const CONTENT_KEYS = new Set(["text", "content", "contents", "fileText", "newStr", "oldStr", "new_str", "old_str", "explanation"]);
 const NAME_KEYS = ["tool_name", "toolName", "tool", "name"];
 const INPUT_KEYS = ["tool_input", "toolInput", "input", "arguments", "args", "parameters"];
 
@@ -41,6 +43,14 @@ function strings(v, out = []) {
   return out;
 }
 
+/** Every string in `v` except values under CONTENT_KEYS, at any depth. */
+function argStrings(v, out = []) {
+  if (typeof v === "string") out.push(v);
+  else if (Array.isArray(v)) for (const x of v) argStrings(x, out);
+  else if (v !== null && typeof v === "object") for (const [k, x] of Object.entries(v)) if (!CONTENT_KEYS.has(k)) argStrings(x, out);
+  return out;
+}
+
 function toolOf(payload) {
   if (payload === null || typeof payload !== "object") return { name: undefined, input: undefined };
   const name = NAME_KEYS.map((k) => payload[k]).find((v) => typeof v === "string" && (FILE_TOOLS.includes(v) || SHELL_TOOLS.includes(v)));
@@ -51,8 +61,7 @@ function toolOf(payload) {
 export function targetsEvidence(payload, root = ROOT) {
   const { name, input } = toolOf(payload);
   if (name !== undefined && FILE_TOOLS.includes(name)) {
-    const args = input ?? payload;
-    return PATH_KEYS.some((k) => isEvidencePath(args[k], root));
+    return argStrings(input ?? payload).some((s) => isEvidencePath(s, root));
   }
   if (name !== undefined && SHELL_TOOLS.includes(name)) {
     return strings(input ?? payload).some((s) => SUBSTRING.test(s));
