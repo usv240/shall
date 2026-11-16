@@ -1,7 +1,7 @@
 // Check_Engine. See design.md, "Check_Engine".
 import { checkAbsence, lowConfidenceShare } from "./absence.ts";
 import { checkPassage } from "./evidence.ts";
-import { CHECK_ERROR_TEXT, VERDICT_LINE } from "./reasons.ts";
+import { CHECK_ERROR_TEXT, VERDICT_LINE, VERDICT_LINE_CONFIRMED, notApplicableBecauseYouSaid } from "./reasons.ts";
 import { inlineRunner, type CheckRunner } from "./runner.ts";
 import { containsForbiddenWord } from "./words.ts";
 import {
@@ -23,6 +23,7 @@ import {
   type FieldStatus,
   type Report,
   type RunMode,
+  type UsedConfirmation,
   type ValidatedPack,
   type Verdict,
 } from "./types.ts";
@@ -80,6 +81,18 @@ export function isAskable(pack: ValidatedPack, field: FieldDecl, doc: Document, 
   if (field.confirm === undefined) return false;
   const status = extraction[field.id];
   return !(hasStatedPassage(doc, status) && checkPassage(doc, (status as Extract<FieldStatus, { status: "found" }>).passage, pack.ocrThreshold).ok);
+}
+
+/** R12.7: the Askable_Fields whose Scope_Questions may be offered, in pack order. None in a Headline_Scan. */
+export function askableFields(pack: ValidatedPack, doc: Document, extraction: ExtractionResult, mode: RunMode): readonly FieldDecl[] {
+  if (mode === "headline_scan") return [];
+  return pack.fields.filter((f) => isAskable(pack, f, doc, extraction));
+}
+
+/** R12.3, R12.4: the yes or no Answer for a Field, or undefined for "I don't know" and no Answer. */
+function personAnswer(answers: Answers, id: string): "yes" | "no" | undefined {
+  const a = Object.hasOwn(answers, id) ? answers[id] : undefined;
+  return a === "yes" || a === "no" ? a : undefined;
 }
 
 function checkOcrWords(doc: Document, errors: InputError[]): void {
@@ -145,10 +158,18 @@ export function checkInputs(pack: ValidatedPack, doc: Document, extraction: Extr
   return errors;
 }
 
-/** R3.5: only the Fields the Check reads. A found Field without a stated passage reaches the Check as unsure (R3.4). */
-export function buildCheckInput(check: CheckDecl, doc: Document, extraction: ExtractionResult, _answers: Answers): CheckInput {
+/**
+ * R3.5: only the Fields the Check reads. A found Field without a stated passage reaches the Check as unsure (R3.4).
+ * R12.3: a yes or no Answer replaces its Field. Answers are checked as input first (R12.2), so only Askable_Fields have one.
+ */
+export function buildCheckInput(check: CheckDecl, doc: Document, extraction: ExtractionResult, answers: Answers): CheckInput {
   const fields: Record<string, CheckFieldValue> = {};
   for (const id of check.reads) {
+    const answer = personAnswer(answers, id);
+    if (answer !== undefined) {
+      fields[id] = { status: "confirmed", answer };
+      continue;
+    }
     const status = extraction[id];
     fields[id] = status?.status === "found" && !hasStatedPassage(doc, status) ? { status: "unsure" } : (status ?? { status: "unsure" });
   }
@@ -200,7 +221,27 @@ function lawClauses(pack: ValidatedPack, ids: readonly string[]): Clause[] {
   return pack.clauses.filter((c) => c.kind === "law" && ids.includes(c.id));
 }
 
-function checkErrorResult(pack: ValidatedPack, check: CheckDecl, doc: Document, proposed: Verdict | null): CheckResult {
+/** Step 10: every Person_Confirmation for a Field this Check reads (R5.5, R12.5), in read order. */
+function usedConfirmations(pack: ValidatedPack, check: CheckDecl, doc: Document, extraction: ExtractionResult, answers: Answers): UsedConfirmation[] {
+  const out: UsedConfirmation[] = [];
+  for (const id of check.reads) {
+    const decl = pack.fields.find((f) => f.id === id);
+    const confirm = decl?.confirm;
+    if (decl === undefined || confirm === undefined || !isAskable(pack, decl, doc, extraction)) continue;
+    const answer = personAnswer(answers, id);
+    if (answer !== undefined) out.push({ field: id, answer, statement: answer === "yes" ? confirm.yesStatement : confirm.noStatement });
+  }
+  return out;
+}
+
+function checkErrorResult(
+  pack: ValidatedPack,
+  check: CheckDecl,
+  doc: Document,
+  extraction: ExtractionResult,
+  answers: Answers,
+  proposed: Verdict | null,
+): CheckResult {
   const reasons = new Reasons();
   reasons.add("check_error");
   // R7.9 covers every Check in the Report, including one that failed.
@@ -214,12 +255,12 @@ function checkErrorResult(pack: ValidatedPack, check: CheckDecl, doc: Document, 
     clauses: lawClauses(pack, check.implements),
     guidance: [],
     evidence: [],
-    confirmations: [],
+    confirmations: usedConfirmations(pack, check, doc, extraction, answers),
     reason: CHECK_ERROR_TEXT,
   };
 }
 
-/** Evaluation of one Check (design.md, steps 1 to 10). Answers are applied in task 8; here no Field is confirmed. */
+/** Evaluation of one Check (design.md, steps 1 to 10), with Person_Confirmations applied. */
 export function evaluateCheck(
   pack: ValidatedPack,
   check: CheckDecl,
@@ -230,13 +271,17 @@ export function evaluateCheck(
 ): CheckResult {
   const threshold = pack.ocrThreshold;
   const outcome = runner.run(check, buildCheckInput(check, doc, extraction, answers));
-  if (!outcome.ok) return checkErrorResult(pack, check, doc, null);
+  if (!outcome.ok) return checkErrorResult(pack, check, doc, extraction, answers, null);
   const p = outcome.proposal;
-  if (!proposalIsWellFormed(pack, check, p)) return checkErrorResult(pack, check, doc, VERDICTS.has(p.verdict) ? p.verdict : null);
+  if (!proposalIsWellFormed(pack, check, p)) return checkErrorResult(pack, check, doc, extraction, answers, VERDICTS.has(p.verdict) ? p.verdict : null);
 
-  const confirmed = (_field: FieldId): "yes" | "no" | undefined => undefined;
-  const reasons = new Reasons();
   const fieldById = new Map(pack.fields.map((f) => [f.id as string, f]));
+  // A Person_Confirmation: a yes or no for an Askable_Field (R12.3). "I don't know" and no Answer are the same (R12.4).
+  const confirmed = (field: FieldId): "yes" | "no" | undefined => {
+    const decl = fieldById.get(field);
+    return decl !== undefined && isAskable(pack, decl, doc, extraction) ? personAnswer(answers, field) : undefined;
+  };
+  const reasons = new Reasons();
 
   // Steps 2 and 3: the Fields the Check reads.
   for (const id of check.reads) {
@@ -257,6 +302,7 @@ export function evaluateCheck(
   let acceptedPassages = 0;
   let acceptedAbsences = 0;
   let acceptedNo = 0;
+  let noStatement: string | undefined;
   for (const e of p.evidence) {
     if (e.type === "passage") {
       const cp = checkPassage(doc, e.span, threshold);
@@ -279,6 +325,7 @@ export function evaluateCheck(
       }
     } else if (confirmed(e.field) === "no") {
       acceptedNo++;
+      noStatement ??= fieldById.get(e.field)?.confirm?.noStatement;
     } else {
       reasons.add("missing_or_invalid_evidence", e.field);
     }
@@ -310,16 +357,20 @@ export function evaluateCheck(
 
   // Steps 9 and 10.
   const verdict: Verdict = reasons.size > 0 ? "needs_human_review" : p.verdict;
+  const confirmations = usedConfirmations(pack, check, doc, extraction, answers);
+  let verdictLine = VERDICT_LINE[verdict];
+  if (verdict === "possible_violation" && confirmations.length > 0) verdictLine = VERDICT_LINE_CONFIRMED;
+  else if (verdict === "not_applicable" && noStatement !== undefined) verdictLine = notApplicableBecauseYouSaid(noStatement);
   return {
     checkId: check.id,
     verdict,
-    verdictLine: VERDICT_LINE[verdict],
+    verdictLine,
     proposed: p.verdict,
     reasons: reasons.list(),
     clauses: lawClauses(pack, p.clauseIds),
     guidance: verdict === "needs_human_review" ? pack.clauses.filter((c) => c.kind === "guidance" && p.clauseIds.includes(c.id) && check.cites.includes(c.id)) : [],
     evidence,
-    confirmations: [],
+    confirmations,
     reason: p.reason,
   };
 }

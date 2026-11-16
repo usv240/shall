@@ -1,10 +1,11 @@
 // Shared fast-check generators for spec 01. See design.md, "Testing".
 import { createHash } from "node:crypto";
 import fc from "fast-check";
-import { runPack } from "../src/engine.ts";
+import { buildCheckInput, runPack } from "../src/engine.ts";
 import { checkPassage } from "../src/evidence.ts";
-import type { CheckRunner, RunOutcome } from "../src/runner.ts";
+import { inlineRunner, type CheckRunner, type RunOutcome } from "../src/runner.ts";
 import type {
+  Answer,
   CheckDecl,
   CheckProposal,
   Clause,
@@ -560,4 +561,71 @@ export function proposalIsValid(pack: RulePack, check: CheckDecl, p: CheckPropos
 /** A found Field whose passage is a value at its offsets (R3.4). */
 export function statedPassage(doc: Document, s: FieldStatus | undefined): boolean {
   return s?.status === "found" && checkPassage(doc, s.passage, 0).ok;
+}
+
+// ---------- Person confirmations (task 8) ----------
+
+/** Independent oracle for the Askable_Fields (Glossary): confirmable, and not found with an accepted passage. */
+export function askableOracle(pack: RulePack, doc: Document, extraction: ExtractionResult): FieldId[] {
+  return pack.fields
+    .filter((f) => f.confirm !== undefined)
+    .filter((f) => {
+      const s = extraction[f.id];
+      return !(s?.status === "found" && "value" in s && checkPassage(doc, s.passage, pack.ocrThreshold).ok);
+    })
+    .map((f) => f.id);
+}
+
+/** Answers for some of the given Fields. A Field left out has no Answer. */
+export function arbAnswersFor(fields: readonly FieldId[]): fc.Arbitrary<Record<string, Answer>> {
+  const one = fc.constantFrom<Answer | null>("yes", "no", "dont_know", null);
+  return fc
+    .tuple(...fields.map(() => one))
+    .map((as) => Object.fromEntries(fields.flatMap((f, i) => (as[i] === null || as[i] === undefined ? [] : [[f, as[i]!]]))));
+}
+
+/** One Answer for an Askable_Field `field`, added on top of Answers for the other Askable_Fields (P15). */
+export interface ConfirmationCase extends EngineCase {
+  readonly others: Record<string, Answer>;
+  readonly field: FieldId;
+  readonly answer: Answer;
+}
+
+/**
+ * Picks an Askable_Field F and an Answer for it. Half the time, the first Check that scopes on F proposes
+ * Not_Applicable on a confirmation item for F, so the "no" path of R6.3 is exercised often.
+ */
+export function arbConfirmationFor(c: EngineCase): fc.Arbitrary<ConfirmationCase | null> {
+  const ask = askableOracle(c.pack, c.doc, c.extraction);
+  if (ask.length === 0) return fc.constant(null);
+  return fc.constantFrom(...ask).chain((field) =>
+    fc
+      .record({ others: arbAnswersFor(ask.filter((f) => f !== field)), answer: fc.constantFrom<Answer>("yes", "no", "dont_know"), naOnField: fc.boolean() })
+      .map(({ others, answer, naOnField }) => {
+        let outcomes = c.outcomes;
+        const check = c.pack.checks.find((ch) => ch.scopeFields.includes(field) && ch.canPropose.includes("not_applicable"));
+        if (naOnField && check !== undefined) {
+          outcomes = new Map(outcomes).set(check.id, {
+            ok: true,
+            ms: 1,
+            proposal: { verdict: "not_applicable", clauseIds: [check.implements[0]], evidence: [{ type: "confirmation", field }], reason: "Plain reason.", modelJudgment: false },
+          });
+        }
+        return { ...c, outcomes, others, field, answer };
+      }),
+  );
+}
+
+export const arbConfirmationCase: fc.Arbitrary<ConfirmationCase> = arbEngineCase
+  .chain(arbConfirmationFor)
+  .filter((x): x is ConfirmationCase => x !== null);
+
+/**
+ * Runs the real Checks of a registered pack once, with no Answers, and scripts those proposals.
+ * P15 is about a fixed proposal, so the real Checks are frozen before Answers are added.
+ */
+export function frozenRealCase(pack: ValidatedPack, doc: Document, extraction: ExtractionResult): EngineCase {
+  const runner = inlineRunner();
+  const outcomes = new Map<string, RunOutcome>(pack.checks.map((check) => [check.id as string, runner.run(check, buildCheckInput(check, doc, extraction, {}))]));
+  return { pack, doc, extraction, outcomes };
 }

@@ -565,3 +565,102 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement evaluation in `src/engine.ts`, the fixed reason texts in `src/reasons.ts`, and the forbidden-word list in `src/words.ts` (needed here for proposal checks). Every Field-related reason names its Field, and the 10% rule covers every Check. Answers are checked as input (task 6) but applied in
 - spec: .kiro/specs/01-rule-pack-format/tasks.md
 - prev: b9ad50cdd46d99a0e1dc9f69b6c82537a7768c2562105b63a75a14ea58f59d00
+
+## 2026-11-16T05:31:18.055Z property_failure
+
+- head: aebbde3
+- via: hook
+- test: P15: on generated packs, a yes or no for an Askable_Field F removes every reason naming F, adds none and keeps the rest
+- file: skeleton/test/property/confirmation.property.test.ts
+- seed: -695988022
+- prev: c9e841b8edbba3062f5ed40c56895b7718fde3576e23091f1519a1dc7a0438d4
+
+## 2026-11-16T05:31:19.157Z property_failure
+
+- head: aebbde3
+- via: hook
+- test: P15: a "no" for F removes the missing or invalid evidence reason of a Not_Applicable proposal resting on F
+- file: skeleton/test/property/confirmation.property.test.ts
+- seed: 1651206663
+- prev: f9b125e030cc13327f18a7d2cdbb6f41eed8befe054ceb4c3697160a7a63bf67
+
+## 2026-11-16T05:31:19.218Z property_failure
+
+- head: aebbde3
+- via: hook
+- test: P15: the same holds for the frozen proposals of the real Checks of every registered pack
+- file: skeleton/test/property/confirmation.property.test.ts
+- seed: -762441646
+- prev: 29017f5df37625970c48d85a1a084e56793785745c0036b53d46f765ca1f2e15
+
+## 2026-11-16T05:32:11.770Z task_completed
+
+- head: aebbde3
+- via: hook
+- task: 8.1
+- title: Write the failing tests:
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 706cc9210a995a84420da25cbc8e0855bbee52c4dbf62580d567ab2093453e09
+
+## 2026-11-16T05:33:31.894Z property_failure
+
+- head: aebbde3
+- via: hook
+- test: P15: a "no" for F removes the missing or invalid evidence reason of a Not_Applicable proposal resting on F
+- file: skeleton/test/property/confirmation.property.test.ts
+- seed: 1162214176
+- prev: 836afffe6d38fdf2dc532815c1139ef9497b7e7077463dea13cab15fd0a25189
+
+## 2026-11-16T05:33:48.431Z property_failure
+
+- head: aebbde3
+- via: hook
+- test: P15: a "no" for F removes the missing or invalid evidence reason of a Not_Applicable proposal resting on F
+- file: skeleton/test/property/confirmation.property.test.ts
+- seed: -649951465
+- prev: f588225752fc507251e7688a53ee008e1f7f64d31968f74ffbe16a42933b1e9e
+
+## 2026-11-16T05:34:45.040Z property_failure
+
+- head: aebbde3
+- via: hook
+- test: P15: a "no" for F removes the missing or invalid evidence reason of a Not_Applicable proposal resting on F
+- file: skeleton/test/property/confirmation.property.test.ts
+- seed: -1781537265
+- prev: cabdc5f90f9f55aa7ec8e5b910ff0be537c514ded9e3e932d9a0012e38290695
+
+## 2026-11-16T05:35:02.570Z property_failure
+
+- head: aebbde3
+- via: hook
+- test: P15: a "no" for F removes the missing or invalid evidence reason of a Not_Applicable proposal resting on F
+- file: skeleton/test/property/confirmation.property.test.ts
+- seed: 846687821
+- prev: 25e4c37f0d42170e3e770d7c4e203f72c29ae74ceed8baa81f57f0d6f516be42
+
+## 2026-11-16T05:35:45.748Z property_failure
+
+- head: aebbde3
+- via: hook
+- test: P15: a "no" for F removes the missing or invalid evidence reason of a Not_Applicable proposal resting on F
+- file: skeleton/test/property/confirmation.property.test.ts
+- seed: -515033385
+- prev: 8d3df3eef2a4735dcb9145c44a2745b10dbd8882b4b0e5b33d8ae0152d1c29fb
+
+## 2026-11-16T14:35:41.501Z task_completed
+
+- head: aebbde3
+- via: hook
+- task: 8
+- title: Person confirmations
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: ab957b4d292b8e71ba2be4d68e95d9e24a8816c9e82a1ee79ecbf05a6f4d0d03
+
+## 2026-11-16T14:35:41.512Z task_completed
+
+- head: aebbde3
+- via: hook
+- task: 8.2
+- title: Implement `askableFields`, the replacement of a confirmed Field in `CheckInput`, `confirmation` evidence and the verdict lines.
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 095897b6738a073335ee8bfa828a95d5f5bb7c9081a939f0da36979ea7696770

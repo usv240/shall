@@ -78,11 +78,11 @@ Test first. In every task, write the tests, run them and record the failing run,
   - [x] 7.2 Implement evaluation in `src/engine.ts`, the fixed reason texts in `src/reasons.ts`, and the forbidden-word list in `src/words.ts` (needed here for proposal checks). Every Field-related reason names its Field, and the 10% rule covers every Check. Answers are checked as input (task 6) but applied in task 8.
   - _Requirements: R4.2, R4.3, R6.1 to R6.6, R7.1 to R7.9, R8.1 to R8.4. Properties: P1 to P9._
 
-- [ ] 8. Person confirmations
-  - [ ] 8.1 Write the failing tests:
+- [x] 8. Person confirmations
+  - [x] 8.1 Write the failing tests:
     - `property/confirmation.property.test.ts` (P15);
     - `unit/confirmation-wording.test.ts` ("You confirmed: <statement>", the possible-violation verdict line, "not applicable" worded as what the person said, and "I don't know").
-  - [ ] 8.2 Implement `askableFields`, the replacement of a confirmed Field in `CheckInput`, `confirmation` evidence and the verdict lines.
+  - [x] 8.2 Implement `askableFields`, the replacement of a confirmed Field in `CheckInput`, `confirmation` evidence and the verdict lines.
   - _Requirements: R5.5, R6.3, R8.1, R8.4, R12.3 to R12.7. Properties: P5 (confirmation part), P15._
 
 - [ ] 9. Determinism, wording, logging and the check budget

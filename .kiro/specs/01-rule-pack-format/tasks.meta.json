@@ -1,0 +1,36 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "8.1 Write the failing tests:": [
+      {
+        "executionId": "f2215efc-8d97-4ff9-b638-6c2b043856ac",
+        "chatSessionId": "sess_0e1f2fb2-84fa-417a-8b03-8d390d00b1dc",
+        "timestamp": 1794806841579
+      },
+      {
+        "executionId": "f2215efc-8d97-4ff9-b638-6c2b043856ac",
+        "chatSessionId": "sess_0e1f2fb2-84fa-417a-8b03-8d390d00b1dc",
+        "timestamp": 1794807131463
+      }
+    ],
+    "8.2 Implement `askableFields`, the replacement of a confirmed Field in `CheckInput`, `confirmation` evidence and the verdict lines.": [
+      {
+        "executionId": "f2215efc-8d97-4ff9-b638-6c2b043856ac",
+        "chatSessionId": "sess_0e1f2fb2-84fa-417a-8b03-8d390d00b1dc",
+        "timestamp": 1794807135031
+      },
+      {
+        "executionId": "f2215efc-8d97-4ff9-b638-6c2b043856ac",
+        "chatSessionId": "sess_0e1f2fb2-84fa-417a-8b03-8d390d00b1dc",
+        "timestamp": 1794839740965
+      }
+    ],
+    "8. Person confirmations": [
+      {
+        "executionId": "f2215efc-8d97-4ff9-b638-6c2b043856ac",
+        "chatSessionId": "sess_0e1f2fb2-84fa-417a-8b03-8d390d00b1dc",
+        "timestamp": 1794839741181
+      }
+    ]
+  }
+}
