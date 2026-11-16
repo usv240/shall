@@ -47,8 +47,12 @@ export interface InputError {
   readonly message: string;
 }
 
+/** Fixed event names. A run that completes logs `run_pack`; a run rejected for its input logs `run_pack_rejected`. */
+export type EngineEvent = "run_pack" | "run_pack_rejected";
+
+/** R10.5: counts, timings and fixed names only. Never Document text, OCR_Words, Field values, passages, Answers or error messages. */
 export interface CountLogger {
-  log(event: { readonly name: "run_pack"; readonly checks: number; readonly verdicts: Readonly<Record<Verdict, number>>; readonly ms: number }): void;
+  log(event: { readonly name: EngineEvent; readonly checks: number; readonly verdicts: Readonly<Record<Verdict, number>>; readonly ms: number }): void;
 }
 
 export interface RunOptions {
@@ -377,10 +381,30 @@ export function evaluateCheck(
 
 /** R10.1: one result per Check, in the pack's order. */
 export function runPack(pack: ValidatedPack, doc: Document, extraction: ExtractionResult, opts: RunOptions): RunResult {
+  const started = performance.now();
   const errors = checkInputs(pack, doc, extraction, opts);
-  if (errors.length > 0) return { ok: false, errors };
+  if (errors.length > 0) {
+    logCounts(opts.logger, "run_pack_rejected", [], started);
+    return { ok: false, errors };
+  }
   const runner = opts.runner ?? inlineRunner();
   const answers = opts.answers ?? {};
   const results = pack.checks.map((check) => evaluateCheck(pack, check, doc, extraction, answers, runner));
+  // Timing goes to the logger only, never into the Report (R10.2).
+  logCounts(opts.logger, "run_pack", results, started);
   return { ok: true, report: { packId: pack.id, packVersion: pack.version, origin: doc.origin, mode: opts.mode, results } };
+}
+
+/** R10.5: builds the event from verdict counts and elapsed time only. A logger that throws never changes the run's outcome. */
+function logCounts(logger: CountLogger | undefined, name: EngineEvent, results: readonly CheckResult[], started: number): void {
+  if (logger === undefined) return;
+  const verdicts: Record<Verdict, number> = { pass: 0, possible_violation: 0, needs_human_review: 0, not_applicable: 0 };
+  for (const r of results) verdicts[r.verdict]++;
+  const elapsed = performance.now() - started;
+  const ms = Number.isFinite(elapsed) && elapsed >= 0 ? elapsed : 0;
+  try {
+    logger.log({ name, checks: results.length, verdicts, ms });
+  } catch {
+    // Ignored on purpose: logging is not part of the result.
+  }
 }

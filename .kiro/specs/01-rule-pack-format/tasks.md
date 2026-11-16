@@ -85,12 +85,12 @@ Test first. In every task, write the tests, run them and record the failing run,
   - [x] 8.2 Implement `askableFields`, the replacement of a confirmed Field in `CheckInput`, `confirmation` evidence and the verdict lines.
   - _Requirements: R5.5, R6.3, R8.1, R8.4, R12.3 to R12.7. Properties: P5 (confirmation part), P15._
 
-- [ ] 9. Determinism, wording, logging and the check budget
-  - [ ] 9.1 Write the failing tests:
+- [x] 9. Determinism, wording, logging and the check budget
+  - [x] 9.1 Write the failing tests:
     - `property/engine-total.property.test.ts` (P12);
     - `unit/logging.test.ts` (no document text, Field values, passages or Answers reach the logger);
     - `repo/check-budget.test.ts` (every Check from `loadPacksForTests`, including the test pack, under 200 ms on a 200,000 character Document).
-  - [ ] 9.2 Implement `CountLogger` and anything the tests show missing.
+  - [x] 9.2 Implement `CountLogger` and anything the tests show missing.
   - _Requirements: R10.1, R10.2, R10.4, R10.5, R10.6. Properties: P12._
 
 - [ ] 10. Final checkpoint and traceability

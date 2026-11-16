@@ -678,3 +678,64 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - via: manual
 - note: End of the previous note, which was cut at 300 characters: the task_completed entries with via: hook were written by the PostTaskExec hook.
 - prev: 48e025e894d440265d77a05b0506d6d8b9f51567c2a07b973904f7f6a96c752a
+
+## 2026-11-16T14:55:11.141Z property_failure
+
+- head: 5fc0172
+- via: reporter
+- test: P12: on generated packs, a Check that throws or returns after more than 2 seconds (injected clock) gives check_error, and every other Check's result is unchanged
+- file: skeleton/test/property/engine-total.property.test.ts
+- seed: 1608494714
+- prev: 0befb4e2b7ba0b25ff7170d0923c998136fcfb8cd804eb65a1e7e18bcc3812db
+
+## 2026-11-16T14:55:26.616Z property_failure
+
+- head: 5fc0172
+- via: reporter
+- test: P12: on generated packs, a Check that throws or returns after more than 2 seconds (injected clock) gives check_error, and every other Check's result is unchanged
+- file: skeleton/test/property/engine-total.property.test.ts
+- seed: -1731530069
+- prev: 8d867b842d8a2b192a211f66582ac0ee9cd0e8458cb879fcaa6b1353846202c3
+
+## 2026-11-16T14:55:26.714Z property_failure
+
+- head: 5fc0172
+- via: reporter
+- test: P12: for every registered pack, real Checks made to throw or run late (injected clock) give check_error, and the rest keep their real results
+- file: skeleton/test/property/engine-total.property.test.ts
+- seed: -1442000260
+- prev: f6ecc71da0502d095de55e5bf01d8b52151c1d556826f402bba04633d9383cf1
+
+## 2026-11-16T14:56:45.053Z task_completed
+
+- head: 5fc0172
+- via: hook
+- task: 9.1
+- title: Write the failing tests:
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: bd602a8fa936d0db8b30696bc66a7a967d8c5788f9d716704169ff189d2510f2
+
+## 2026-11-16T14:57:55.321Z task_completed
+
+- head: 5fc0172
+- via: hook
+- task: 9
+- title: Determinism, wording, logging and the check budget
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 41c52fc98d421361bf604b0f6a36710ba2531856dd1df4a8d6fdf72481885b2f
+
+## 2026-11-16T14:57:55.330Z task_completed
+
+- head: 5fc0172
+- via: hook
+- task: 9.2
+- title: Implement `CountLogger` and anything the tests show missing.
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 66914e5d51792acd95bed55ea7fc4bb162ea5689cc0e687679b0a3e344c2fb62
+
+## 2026-11-16T16:58:12.561Z note
+
+- head: 5fc0172
+- via: manual
+- note: Note by Claude Code on the three P12 property_failure entries of 2026-11-16T14:55: the fault was in the test's fake clock (decimal time steps rounding to exactly 2,000 ms), not in the engine. The test now uses whole milliseconds (task 9.1).
+- prev: 6ab63d9881104c0e41526e8492f2bb1564c8225af5563e3131aca8c684c59967

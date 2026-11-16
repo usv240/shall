@@ -31,6 +31,37 @@
         "chatSessionId": "sess_0e1f2fb2-84fa-417a-8b03-8d390d00b1dc",
         "timestamp": 1794839741181
       }
+    ],
+    "9.1 Write the failing tests:": [
+      {
+        "executionId": "b2e9ee97-d926-46e6-ba4b-b51297b3d354",
+        "chatSessionId": "sess_d936f7b3-52af-4b1b-99b8-ab856f67339c",
+        "timestamp": 1794840693775
+      },
+      {
+        "executionId": "b2e9ee97-d926-46e6-ba4b-b51297b3d354",
+        "chatSessionId": "sess_d936f7b3-52af-4b1b-99b8-ab856f67339c",
+        "timestamp": 1794841004389
+      }
+    ],
+    "9.2 Implement `CountLogger` and anything the tests show missing.": [
+      {
+        "executionId": "b2e9ee97-d926-46e6-ba4b-b51297b3d354",
+        "chatSessionId": "sess_d936f7b3-52af-4b1b-99b8-ab856f67339c",
+        "timestamp": 1794841007846
+      },
+      {
+        "executionId": "b2e9ee97-d926-46e6-ba4b-b51297b3d354",
+        "chatSessionId": "sess_d936f7b3-52af-4b1b-99b8-ab856f67339c",
+        "timestamp": 1794841074784
+      }
+    ],
+    "9. Determinism, wording, logging and the check budget": [
+      {
+        "executionId": "b2e9ee97-d926-46e6-ba4b-b51297b3d354",
+        "chatSessionId": "sess_d936f7b3-52af-4b1b-99b8-ab856f67339c",
+        "timestamp": 1794841075008
+      }
     ]
   }
 }
