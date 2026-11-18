@@ -874,3 +874,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement the rule in `src/validator.ts`.
 - spec: .kiro/specs/01-rule-pack-format/tasks.md
 - prev: 488d7f9bc0be3936885f8d4ae5707b8347292d3e1a0fb6b815493b7c25742d2d
+
+## 2026-11-16T19:04:50.320Z task_completed
+
+- head: 5348537
+- via: hook
+- task: 11
+- title: Final checkpoint and traceability
+- spec: .kiro/specs/01-rule-pack-format/tasks.md
+- prev: 904d5824bdae413a041c6ac3b13176b9196733e85ee560a032ce1fda4d62db41

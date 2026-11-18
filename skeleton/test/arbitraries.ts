@@ -389,6 +389,7 @@ export const BREAKAGES: readonly Breakage[] = [
   { name: "duplicate clause id", code: "duplicate_id", item: "law-0", apply: (p) => ({ ...p, clauses: [...p.clauses, p.clauses[0]!] }) },
   { name: "duplicate field id", code: "duplicate_id", item: "f0", apply: (p) => ({ ...p, fields: [...p.fields, p.fields[0]!] }) },
   { name: "duplicate check id", code: "duplicate_id", item: "check-0", apply: (p) => ({ ...p, checks: [...p.checks, p.checks[0]!] }) },
+  { name: "duplicate remedy id", code: "duplicate_id", item: "remedy-0", apply: (p) => ({ ...p, remedies: [...p.remedies, p.remedies[0]!] }) },
   { name: "threshold over 100", code: "ocr_threshold_range", item: "ocrThreshold", apply: (p) => ({ ...p, ocrThreshold: 100.5 }) },
   { name: "threshold below 0", code: "ocr_threshold_range", item: "ocrThreshold", apply: (p) => ({ ...p, ocrThreshold: -1 }) },
   { name: "bad clause id", code: "bad_clause_id", item: "Bad Id", apply: (p) => ({ ...p, clauses: [...p.clauses, makeClause("Bad Id", "law", "x", "docs/sources/x.txt")] }) },
