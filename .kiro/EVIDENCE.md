@@ -946,3 +946,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `skeleton/test/fakes/` (`resolver.ts`, `transport.ts`, `ocr.ts`, `extractor.ts`, `pdf.ts`, `clock.ts`, `codec.ts`, `body.ts`) until the fakes tests pass. No fake opens a connection. Then extend `skeleton/test/setup/no-network.ts` as "Network guard" in the design says, until the network gua
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: e97a48843c55aeec8e8029fe89962f89ce84a9673324bd762aba88437f8a01de
+
+## 2026-11-19T18:36:22.526Z task_completed
+
+- head: 57e34f3
+- via: hook
+- task: 3.1
+- title: Write the failing tests in `skeleton/test/unit/arbitraries-intake.test.ts`, titled "Generators: ...":
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 9b1e0ac871782c54d1069a646ed33910ee8f7b04716edace3739a0ee416c2009
+
+## 2026-11-19T18:54:50.217Z task_completed
+
+- head: 57e34f3
+- via: hook
+- task: 3
+- title: Shared generators
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 29cd973a290165a811574ee5689f1af86d93d6cac5a0d5a9244f177186fa3260
+
+## 2026-11-19T18:54:50.230Z task_completed
+
+- head: 57e34f3
+- via: hook
+- task: 3.2
+- title: Write `skeleton/test/arbitraries-intake.ts` with every generator listed under "Generators" in the design, `arbWhiteSpaceRun`, `arbGoodConfig`, `arbBadConfig` and `arbPhotoList` included, and re-export it from `skeleton/test/arbitraries.ts`. Build every U+2013, U+2212, U+00A0, U+0085, U+2028, U+3000
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: a89a095822e2d4db5ea935fcc1a5594bc994ef877a87889668aab88d6fb9d817

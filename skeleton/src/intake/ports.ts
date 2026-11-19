@@ -32,7 +32,7 @@ export type SourceKind = IntakeRequest["kind"];
 
 // ---- Errors ----------------------------------------------------------------
 
-/** Exactly 23 codes (R12.5). */
+/** Exactly 24 codes (R12.5). */
 export type IntakeErrorCode =
   | "no_input"
   | "more_than_one_input"
@@ -56,7 +56,8 @@ export type IntakeErrorCode =
   | "unsupported_content_type"
   | "service_busy"
   | "extraction_failed"
-  | "service_not_configured";
+  | "service_not_configured"
+  | "unreadable_request";
 
 /** Which constant fills <limit>, for the codes whose limit depends on the rule. */
 export type LimitKey =

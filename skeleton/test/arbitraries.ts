@@ -27,6 +27,9 @@ import type {
 import { validatePack } from "../src/validator.ts";
 import { FORBIDDEN_WORDS } from "../src/words.ts";
 
+// Spec 02 generators (design.md, "Testing Strategy", "Generators"), so tests import one shared module.
+export * from "./arbitraries-intake.ts";
+
 const enc = new TextEncoder();
 
 export function utf8(s: string): Uint8Array {
