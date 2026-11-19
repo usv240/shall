@@ -16,7 +16,7 @@ fileMatchPattern: ["amplify/**", "**/amplify/**", "**/amplify.yml", "infra/**", 
 
 - Look up the current Bedrock model ID and its regional availability in the AWS documentation or with the AWS MCP tools before writing it into code or config. Record where you found it and when.
 - The same goes for Amplify build image versions, Node.js runtime versions and quotas.
-- Keep the model ID and region in configuration, not scattered in code.
+- Keep the inference profile ID and the calling region in configuration, not scattered in code.
 
 ## Credentials and secrets
 
@@ -26,7 +26,7 @@ fileMatchPattern: ["amplify/**", "**/amplify/**", "**/amplify.yml", "infra/**", 
 
 ## Least privilege
 
-- The server role may invoke only the one Bedrock model it uses, by ARN, in the one region it uses. No `bedrock:*`, no `Resource: "*"`.
+- The server role may invoke only the one model it uses, through one US cross-region inference profile. The IAM policy names that profile's ARN and the model's ARN in each US Region the profile routes to, and nothing else. No `bedrock:*`, no `Resource: "*"`.
 - The same role may call `textract:DetectDocumentText` and no other Textract action. If the Service Authorization Reference confirms that this action has no resource-level permissions, `Resource: "*"` is allowed for this one action only. Check before writing the policy.
 - No role needs S3 write access to user documents, because user documents are not stored.
 
@@ -35,6 +35,7 @@ fileMatchPattern: ["amplify/**", "**/amplify/**", "**/amplify.yml", "infra/**", 
 - Do not store uploaded documents beyond the request or session. No S3 bucket for uploads.
 - Do not log document text, OCR output, extracted fields, images or personal data. Log counts, timings, model ID and error codes only.
 - Turn off or avoid Bedrock model invocation logging that would capture prompts or outputs.
+- Document text sent to Bedrock may be processed in any US Region the inference profile routes to. The App's privacy text and the README say so and list the Regions.
 
 ## Cost and limits
 
