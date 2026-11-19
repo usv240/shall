@@ -1,7 +1,7 @@
 // Network guard (spec 02 design, "Testing Strategy", "Network guard"; R14.2, R14.5).
 //
 // This file is a Vitest setup file (see vitest.config.ts), and tests may also import it to read
-// NetworkBlockedError. While the guard is on, each function in GUARDED throws NetworkBlockedError.
+// NetworkBlockedError. While the guard is on, each fixed and derived target below throws NetworkBlockedError.
 // module.syncBuiltinESMExports() makes ESM named imports of node:net, node:dns and the rest see the
 // guarded functions as well as the default import. The AWS SDK's Node handler uses https.request,
 // so SDK calls fail too.
@@ -41,19 +41,61 @@ function target(owner: object, key: string, label: string): Target {
 
 // dns.promises and node:dns/promises are one object in Node, but each is listed so the guard does
 // not depend on that.
-const GUARDED: readonly Target[] = [
-  target(globalThis, "fetch", "fetch"),
-  target(net, "connect", "net.connect"),
-  target(net, "createConnection", "net.createConnection"),
-  target(tls, "connect", "tls.connect"),
-  target(http, "request", "http.request"),
-  target(http, "get", "http.get"),
-  target(https, "request", "https.request"),
-  target(https, "get", "https.get"),
-  target(dns, "lookup", "dns.lookup"),
-  target(dns.promises, "lookup", "dns.promises.lookup"),
-  target(dnsPromises, "lookup", "dns/promises lookup"),
+//
+// net.Socket.prototype.connect is the method that net.connect, tls.connect and the HTTP agents all
+// call in the end, so it also stops code that builds a socket itself. The module-level entries stay,
+// so a blocked call names the function the code called. lookupService sends a reverse query through
+// the system resolver, so it is guarded too.
+function fixedTargets(): Target[] {
+  return [
+    target(globalThis, "fetch", "fetch"),
+    target(net, "connect", "net.connect"),
+    target(net, "createConnection", "net.createConnection"),
+    target(net.Socket.prototype, "connect", "net.Socket.prototype.connect"),
+    target(tls, "connect", "tls.connect"),
+    target(http, "request", "http.request"),
+    target(http, "get", "http.get"),
+    target(https, "request", "https.request"),
+    target(https, "get", "https.get"),
+    target(dns, "lookup", "dns.lookup"),
+    target(dns.promises, "lookup", "dns.promises.lookup"),
+    target(dnsPromises, "lookup", "dns/promises lookup"),
+    target(dns, "lookupService", "dns.lookupService"),
+    target(dns.promises, "lookupService", "dns.promises.lookupService"),
+    target(dnsPromises, "lookupService", "dns/promises lookupService"),
+  ];
+}
+
+/**
+ * The owners of the resolve functions. The module functions and the Resolver prototypes are
+ * separate function objects, so each is guarded. Each prefix joins its name into the label.
+ */
+const RESOLVE_OWNERS: readonly { readonly owner: object; readonly prefix: string }[] = [
+  { owner: dns, prefix: "dns." },
+  { owner: dns.promises, prefix: "dns.promises." },
+  { owner: dnsPromises, prefix: "dns/promises " },
+  { owner: dns.Resolver.prototype, prefix: "dns.Resolver.prototype." },
+  { owner: dns.promises.Resolver.prototype, prefix: "dns.promises.Resolver.prototype." },
 ];
+
+/**
+ * One entry for every own function whose name starts with "resolve" or is "reverse", on each
+ * owner. The list is derived, so a resolve function that a later Node version adds is blocked
+ * from the first run. getOwnPropertyNames also finds methods that are not enumerable.
+ * cancel, getServers, setServers and setLocalAddress send no query and are left alone.
+ */
+function derivedTargets(): Target[] {
+  const out: Target[] = [];
+  for (const { owner, prefix } of RESOLVE_OWNERS) {
+    for (const key of Object.getOwnPropertyNames(owner)) {
+      const value = (owner as Record<string, unknown>)[key];
+      if (typeof value !== "function") continue;
+      if (!key.startsWith("resolve") && key !== "reverse") continue;
+      out.push(target(owner, key, `${prefix}${key}`));
+    }
+  }
+  return out;
+}
 
 class NetworkBlockedErrorClass extends Error {
   constructor(label: string) {
@@ -64,21 +106,27 @@ class NetworkBlockedErrorClass extends Error {
 
 interface GuardState {
   readonly ErrorClass: typeof NetworkBlockedErrorClass;
-  /** The real functions, saved before the first install, in the order of GUARDED. */
+  /** Every guarded function, fixed and derived, found once before the first install. */
+  readonly targets: readonly Target[];
+  /** The real functions, saved before the first install, in the order of targets. */
   readonly originals: readonly unknown[];
-  /** The guarded functions, in the order of GUARDED. */
+  /** The guarded functions, in the order of targets. */
   readonly guards: readonly unknown[];
 }
 
 const STATE_KEY = Symbol.for("shall.test.no-network");
 const store = globalThis as unknown as { [STATE_KEY]?: GuardState };
 
+// Runs once per process. A later load reuses the saved state and derives nothing, so it never
+// reads a guarded function as real.
 function createState(): GuardState {
   const ErrorClass = NetworkBlockedErrorClass;
+  const targets = [...fixedTargets(), ...derivedTargets()];
   return {
     ErrorClass,
-    originals: GUARDED.map((t) => t.owner[t.key]),
-    guards: GUARDED.map((t) => {
+    targets,
+    originals: targets.map((t) => t.owner[t.key]),
+    guards: targets.map((t) => {
       const label = t.label;
       return function blocked(): never {
         throw new ErrorClass(label);
@@ -94,7 +142,7 @@ export const NetworkBlockedError = state.ErrorClass;
 export type NetworkBlockedError = InstanceType<typeof NetworkBlockedErrorClass>;
 
 function setAll(values: readonly unknown[]): void {
-  GUARDED.forEach((t, i) => {
+  state.targets.forEach((t, i) => {
     if (t.owner[t.key] !== values[i]) t.owner[t.key] = values[i];
   });
   syncBuiltinESMExports();

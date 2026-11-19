@@ -910,3 +910,39 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Write `skeleton/test/setup/no-network.ts` as "Network guard" in the design says (replace the functions, call `module.syncBuiltinESMExports()`, a `beforeEach` that reads the title, an `afterEach` that restores the guard). Add it to `setupFiles` in `vitest.config.ts`. Run until the tests pass, and che
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: f66a7941fba3c308040a9506ada9318391b4069c0134a97507ad85059f47532a
+
+## 2026-11-19T17:00:08.139Z task_completed
+
+- head: cef01c2
+- via: hook
+- task: 2.1
+- title: Scaffold, with no feature code: `skeleton/src/intake/ports.ts` and `log.ts` with the types of "Data Models", `limits.ts` with the constants of "Limits" in the design, and `skeleton/browser/shrink-photo.ts` with only the `ImageCodec` and `DecodedImage` interfaces and stub functions that throw "not im
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: eb2556579ea0507da76764d9da84d2bf0b088ce739c8a7292a69a721e6a2bd75
+
+## 2026-11-19T17:06:52.144Z task_completed
+
+- head: cef01c2
+- via: hook
+- task: 2.2
+- title: Write the failing tests in `skeleton/test/unit/fakes.test.ts`:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 92d93c6141f64970215d41db880bb6338791e22cc10f4155a956a95770aa8f65
+
+## 2026-11-19T17:12:23.390Z task_completed
+
+- head: cef01c2
+- via: hook
+- task: 2
+- title: Port types, limits, the fakes and the network guard extension
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 11b11f882542bd729e6042398daf31495b1c9edc1fe4b92b0862d85147f936b7
+
+## 2026-11-19T17:12:23.400Z task_completed
+
+- head: cef01c2
+- via: hook
+- task: 2.3
+- title: Implement `skeleton/test/fakes/` (`resolver.ts`, `transport.ts`, `ocr.ts`, `extractor.ts`, `pdf.ts`, `clock.ts`, `codec.ts`, `body.ts`) until the fakes tests pass. No fake opens a connection. Then extend `skeleton/test/setup/no-network.ts` as "Network guard" in the design says, until the network gua
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: e97a48843c55aeec8e8029fe89962f89ce84a9673324bd762aba88437f8a01de

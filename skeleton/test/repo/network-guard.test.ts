@@ -17,7 +17,7 @@ import http, { get as httpGet, request as httpRequest } from "node:http";
 import https, { get as httpsGet, request as httpsRequest } from "node:https";
 import net, { connect as netConnect, createConnection as netCreateConnection } from "node:net";
 import tls, { connect as tlsConnect } from "node:tls";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { NetworkBlockedError } from "../setup/no-network.ts";
 
 /** TEST-NET-1 (RFC 5737): never routed on the public internet. */
@@ -106,4 +106,214 @@ describe("R14.2: the network guard blocks every network call outside a live: tes
       await expectBlocked(call);
     });
   }
+});
+
+// ---- Design revision 4 (D62, R14.2): the socket method, lookupService, and every resolve function ----
+//
+// No call below can reach a real host or a real DNS server, even if the guard is missing:
+// - net.Socket.prototype.connect targets 192.0.2.1 port 9 (TEST-NET-1), with an error listener, and
+//   the socket is destroyed in a finally, so a connect attempt ends at once and sends no data;
+// - lookupService gets the address "not-an-ip", which Node refuses with its own argument error before
+//   it asks the system resolver anything;
+// - before any resolve function runs, the servers of dns, dns.promises and each test Resolver are set
+//   to 192.0.2.1 port 9 and checked with getServers(). The guard leaves setServers and getServers
+//   alone. A missing guard then sends at most one packet to that unroutable address. Each test
+//   Resolver is built with { timeout: 100, tries: 1 } and cancelled after its test;
+// - a promise call that is not refused at once is given 500 ms, then the test fails. A handler is
+//   attached first, so a later rejection is never unhandled.
+
+/** The 15 resolve names and reverse, measured on Node 24.13.1 (design.md, "Network guard"). */
+const RESOLVE_NAMES: readonly string[] = [
+  "resolve",
+  "resolve4",
+  "resolve6",
+  "resolveAny",
+  "resolveCaa",
+  "resolveCname",
+  "resolveMx",
+  "resolveNaptr",
+  "resolveNs",
+  "resolvePtr",
+  "resolveSoa",
+  "resolveSrv",
+  "resolveTlsa",
+  "resolveTxt",
+  "reverse",
+];
+
+const UNROUTABLE_SERVER = "192.0.2.1:9";
+const RESOLVER_OPTIONS = { timeout: 100, tries: 1 } as const;
+const SOON_MS = 500;
+
+type AnyFn = (...args: unknown[]) => unknown;
+
+interface ServerHolder {
+  getServers(): string[];
+  setServers(servers: readonly string[]): void;
+}
+
+interface CancellableResolver extends ServerHolder {
+  cancel(): void;
+}
+
+/** The argument each name gets: a host for a resolve function, an address for reverse. */
+function argFor(name: string): string {
+  return name === "reverse" ? "192.0.2.1" : "localhost";
+}
+
+function pointAtUnroutable(holder: ServerHolder): void {
+  holder.setServers([UNROUTABLE_SERVER]);
+  expect(holder.getServers()).toEqual([UNROUTABLE_SERVER]);
+}
+
+/** Like expectBlocked, but a promise that does not settle within SOON_MS fails the test. */
+async function expectBlockedSoon(call: () => unknown): Promise<void> {
+  let result: unknown;
+  try {
+    result = call();
+  } catch (e) {
+    expectGuardError(e);
+    return;
+  }
+  if (!(result instanceof Promise)) {
+    closeQuietly(result);
+    expect.fail("expected NetworkBlockedError, but the call returned without one");
+  }
+  const settled = (result as Promise<unknown>).then(
+    (value: unknown) => ({ kind: "resolved" as const, value }),
+    (error: unknown) => ({ kind: "rejected" as const, error }),
+  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<{ kind: "late" }>((resolve) => {
+    timer = setTimeout(() => resolve({ kind: "late" }), SOON_MS);
+  });
+  const outcome = await Promise.race([settled, late]);
+  clearTimeout(timer);
+  if (outcome.kind === "rejected") {
+    expectGuardError(outcome.error);
+    return;
+  }
+  expect.fail(
+    outcome.kind === "resolved"
+      ? "expected NetworkBlockedError, but the promise resolved"
+      : "expected NetworkBlockedError, but the call went on to the resolver",
+  );
+}
+
+/** Own property names whose value is a function and which start with "resolve" or equal "reverse". */
+function derivedResolveNames(owner: object): string[] {
+  return Object.getOwnPropertyNames(owner).filter((name) => {
+    const value = (owner as Record<string, unknown>)[name];
+    return typeof value === "function" && (name.startsWith("resolve") || name === "reverse");
+  });
+}
+
+const OWNERS: readonly { readonly label: string; readonly owner: object }[] = [
+  { label: "dns", owner: dns },
+  { label: "dns.promises", owner: dns.promises },
+  { label: "the node:dns/promises default import", owner: dnsPromises },
+  { label: "dns.Resolver.prototype", owner: dns.Resolver.prototype },
+  { label: "dns.promises.Resolver.prototype", owner: dns.promises.Resolver.prototype },
+];
+
+describe("R14.2: the network guard also blocks the socket method, lookupService and every resolve function", () => {
+  const saved: { readonly holder: ServerHolder; readonly servers: string[] }[] = [];
+
+  beforeAll(() => {
+    for (const holder of [dns, dns.promises] as ServerHolder[]) {
+      saved.push({ holder, servers: holder.getServers() });
+      pointAtUnroutable(holder);
+    }
+  });
+
+  afterAll(() => {
+    for (const { holder, servers } of saved) holder.setServers(servers);
+  });
+
+  it("R14.2: net.Socket.prototype.connect, through new net.Socket().connect, throws NetworkBlockedError in a test whose title does not start with live:", () => {
+    const socket = new net.Socket();
+    socket.on("error", noop);
+    try {
+      let thrown: unknown;
+      try {
+        socket.connect(UNROUTABLE);
+      } catch (e) {
+        thrown = e;
+      }
+      expectGuardError(thrown);
+    } finally {
+      socket.destroy();
+    }
+  });
+
+  it("R14.2: dns.lookupService throws NetworkBlockedError in a test whose title does not start with live:", async () => {
+    await expectBlocked(() => dns.lookupService("not-an-ip", 9, noop));
+  });
+
+  it("R14.2: dns.promises.lookupService throws NetworkBlockedError in a test whose title does not start with live:", async () => {
+    await expectBlocked(async () => dns.promises.lookupService("not-an-ip", 9));
+  });
+
+  it("R14.2: lookupService on the node:dns/promises default import throws NetworkBlockedError in a test whose title does not start with live:", async () => {
+    await expectBlocked(async () => dnsPromises.lookupService("not-an-ip", 9));
+  });
+
+  it.each(RESOLVE_NAMES)(
+    "R14.2: dns.%s throws NetworkBlockedError in a test whose title does not start with live:",
+    async (name) => {
+      const fn = (dns as unknown as Record<string, AnyFn>)[name]!;
+      await expectBlocked(() => fn(argFor(name), noop));
+    },
+  );
+
+  it.each(RESOLVE_NAMES)(
+    "R14.2: dns.promises.%s throws NetworkBlockedError in a test whose title does not start with live:",
+    async (name) => {
+      const fn = (dns.promises as unknown as Record<string, AnyFn>)[name]!;
+      await expectBlockedSoon(async () => fn(argFor(name)));
+    },
+  );
+
+  it.each(RESOLVE_NAMES)(
+    "R14.2: %s on the node:dns/promises default import throws NetworkBlockedError in a test whose title does not start with live:",
+    async (name) => {
+      const fn = (dnsPromises as unknown as Record<string, AnyFn>)[name]!;
+      await expectBlockedSoon(async () => fn(argFor(name)));
+    },
+  );
+
+  it.each(RESOLVE_NAMES)(
+    "R14.2: dns.Resolver.prototype.%s, on a new Resolver, throws NetworkBlockedError in a test whose title does not start with live:",
+    async (name) => {
+      const resolver = new dns.Resolver(RESOLVER_OPTIONS);
+      try {
+        pointAtUnroutable(resolver as unknown as CancellableResolver);
+        const r = resolver as unknown as Record<string, AnyFn>;
+        await expectBlocked(() => r[name]!(argFor(name), noop));
+      } finally {
+        resolver.cancel();
+      }
+    },
+  );
+
+  it.each(RESOLVE_NAMES)(
+    "R14.2: dns.promises.Resolver.prototype.%s, on a new Resolver, throws NetworkBlockedError in a test whose title does not start with live:",
+    async (name) => {
+      const resolver = new dns.promises.Resolver(RESOLVER_OPTIONS);
+      try {
+        pointAtUnroutable(resolver as unknown as CancellableResolver);
+        const r = resolver as unknown as Record<string, AnyFn>;
+        await expectBlockedSoon(async () => r[name]!(argFor(name)));
+      } finally {
+        resolver.cancel();
+      }
+    },
+  );
+
+  it.each(OWNERS.map((o) => [o.label, o.owner] as const))(
+    "R14.2: the derived resolve names on %s equal the named list",
+    (_label, owner) => {
+      expect(new Set(derivedResolveNames(owner))).toEqual(new Set(RESOLVE_NAMES));
+    },
+  );
 });

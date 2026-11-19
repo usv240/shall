@@ -31,6 +31,49 @@
         "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
         "timestamp": 1795106147039
       }
+    ],
+    "2.1 Scaffold, with no feature code: `skeleton/src/intake/ports.ts` and `log.ts` with the types of \"Data Models\", `limits.ts` with the constants of \"Limits\" in the design, and `skeleton/browser/shrink-photo.ts` with only the `ImageCodec` and `DecodedImage` interfaces and stub functions that throw \"not implemented\".": [
+      {
+        "executionId": "e09183c2-d977-486a-ad78-fdb600a0f838",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795107485083
+      },
+      {
+        "executionId": "e09183c2-d977-486a-ad78-fdb600a0f838",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795107607799
+      }
+    ],
+    "2.2 Write the failing tests in `skeleton/test/unit/fakes.test.ts`:": [
+      {
+        "executionId": "e09183c2-d977-486a-ad78-fdb600a0f838",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795107612119
+      },
+      {
+        "executionId": "e09183c2-d977-486a-ad78-fdb600a0f838",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795108011697
+      }
+    ],
+    "2.3 Implement `skeleton/test/fakes/` (`resolver.ts`, `transport.ts`, `ocr.ts`, `extractor.ts`, `pdf.ts`, `clock.ts`, `codec.ts`, `body.ts`) until the fakes tests pass. No fake opens a connection. Then extend `skeleton/test/setup/no-network.ts` as \"Network guard\" in the design says, until the network guard tests pass:": [
+      {
+        "executionId": "e09183c2-d977-486a-ad78-fdb600a0f838",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795108016530
+      },
+      {
+        "executionId": "e09183c2-d977-486a-ad78-fdb600a0f838",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795108342686
+      }
+    ],
+    "2. Port types, limits, the fakes and the network guard extension": [
+      {
+        "executionId": "e09183c2-d977-486a-ad78-fdb600a0f838",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795108342970
+      }
     ]
   }
 }
