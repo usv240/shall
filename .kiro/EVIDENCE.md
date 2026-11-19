@@ -883,3 +883,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Final checkpoint and traceability
 - spec: .kiro/specs/01-rule-pack-format/tasks.md
 - prev: 904d5824bdae413a041c6ac3b13176b9196733e85ee560a032ce1fda4d62db41
+
+## 2026-11-19T16:33:10.579Z task_completed
+
+- head: 7213646
+- via: hook
+- task: 1.1
+- title: Write the failing tests:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: dae16219b292651132625fbbea3b27b2bc5ec4bfd178f732c61e1c297c968ec3
+
+## 2026-11-19T16:35:47.326Z task_completed
+
+- head: 7213646
+- via: hook
+- task: 1
+- title: Network guard and live-test gate
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 477d6f42d7a536684e798e77752c3aff0a3bcb9c122aa9a1189e6724dc324e4f
+
+## 2026-11-19T16:35:47.332Z task_completed
+
+- head: 7213646
+- via: hook
+- task: 1.2
+- title: Write `skeleton/test/setup/no-network.ts` as "Network guard" in the design says (replace the functions, call `module.syncBuiltinESMExports()`, a `beforeEach` that reads the title, an `afterEach` that restores the guard). Add it to `setupFiles` in `vitest.config.ts`. Run until the tests pass, and che
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: f66a7941fba3c308040a9506ada9318391b4069c0134a97507ad85059f47532a

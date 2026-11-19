@@ -1,0 +1,36 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Write the failing tests:": [
+      {
+        "executionId": "eb82d996-e1b4-4cf5-b985-f91bd9e107ec",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795105801991
+      },
+      {
+        "executionId": "eb82d996-e1b4-4cf5-b985-f91bd9e107ec",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795105990237
+      }
+    ],
+    "1.2 Write `skeleton/test/setup/no-network.ts` as \"Network guard\" in the design says (replace the functions, call `module.syncBuiltinESMExports()`, a `beforeEach` that reads the title, an `afterEach` that restores the guard). Add it to `setupFiles` in `vitest.config.ts`. Run until the tests pass, and check that every spec 01 test still passes.": [
+      {
+        "executionId": "eb82d996-e1b4-4cf5-b985-f91bd9e107ec",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795105999614
+      },
+      {
+        "executionId": "eb82d996-e1b4-4cf5-b985-f91bd9e107ec",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795106146933
+      }
+    ],
+    "1. Network guard and live-test gate": [
+      {
+        "executionId": "eb82d996-e1b4-4cf5-b985-f91bd9e107ec",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795106147039
+      }
+    ]
+  }
+}
