@@ -6,13 +6,13 @@ Spec: 02-intake-and-extraction
 
 | Rev | Date | Author | Change | Approval |
 |---|---|---|---|---|
-| 1 | Nov 18, 2026 | Kiro | First draft. 14 requirements, 15 properties. Acceptance criteria refined for precision and testability: exact address ranges, IP-literal hosts, fixed OCR separators, error precedence for PDFs, the Passage_Number rule, exact value shapes, number format in error messages, and browser-side privacy. Limits that are not yet decided are named constants with proposed values (see "Limits"). | Pending review |
+| 1 | Nov 18, 2026 | Kiro | First draft, then the user's answers D1 to D17 (see "Decisions"). Model is Claude Haiku 5.5 on Bedrock with one forced tool call as the output format (R9.5). Textract synchronous limits recorded, with a 10 MB Page_Image cap and 1-page PDF Page_Images (Limits, R6.11, R6.12). Limits approved or marked "to measure in spec 06" (Limits). Photos are shrunk in the browser and still checked on the server (R7.7). The model gives a Quote with no offsets, and the Field_Resolver finds its one place in the Document (Glossary, R9.6, R10.7, R10.8, R10.13). Value shapes approved (Requirement 11). Blank PDF pages give `unreadable_page` (R8.10). New codes `no_input`, `more_than_one_input` and `page_too_large` (R1.7 to R1.9, R6.11). Photo error order (R7.8). Redirects from https to http are refused, and a bad Redirect target gives `fetch_failed` (R3.6, R3.11, R3.12). 22 error codes (R12.1, R12.5). Properties P1, P5, P7, P8, P9 and P12 updated. | Pending |
 
 ## Introduction
 
 This spec turns what a person gives the app into the two inputs that spec 01's `runPack` accepts: one Document and one Extraction_Result. The person may paste text, give a web address, upload a PDF, or upload one or more photos. Each becomes exactly one Document with one Origin. A model then reads the Document text into the Fields a Rule_Pack declares, and marks each Field found, absent or unsure.
 
-The model is never trusted. Every passage it gives is checked against the Document by spec 01's `checkPassage`, and anything the app cannot verify becomes unsure. Unsure Fields then give "needs human review" under spec 01 R8.1.
+The model is never trusted. For each found Field, the model gives a Quote. The Field_Resolver finds the one place in the Document where that Quote occurs, and spec 01's `checkPassage` checks the Span at that place. Anything the app cannot verify becomes unsure. Unsure Fields then give "needs human review" under spec 01 R8.1.
 
 This spec has no Clauses and no legal content. It covers the skeleton only. The Greenhouse and Lever readers and the headline scan are in spec 05. They reuse the HTML_Converter and the Address_Policy from this spec.
 
@@ -21,11 +21,13 @@ The rules in `.kiro/steering/legal.md`, `aws.md`, `copy.md` and `testing.md` are
 ## Glossary
 
 - **Document, Origin, OCR_Word, OCR_Threshold, Low_Confidence_Word, Verbatim, Field, Absence_Search_Terms, Extraction_Result, Rule_Pack, Check_Engine, Report, Headline_Scan, Evidence_Passage**: as in spec 01.
+- **Span**: a start offset and an end offset in the Document text, in UTF-16 code units, with the text between them, in the form spec 01's `checkPassage` takes.
 - **Source_Kind**: what the person gave: pasted text, a web address, a PDF file, or one or more photos.
 - **Intake_Request**: one submission by the person of one Source_Kind.
 - **Intake_Service**: the skeleton component that turns one Intake_Request into one Document, or into one Intake_Error.
 - **Intake_Error**: a refusal with a fixed code from Requirement 12 and its Error_Message. An Intake_Error carries no Document.
 - **Error_Message**: the fixed text shown to the person for one Intake_Error code.
+- **App**: the page of either Next.js app that runs in the person's browser and sends Intake_Requests.
 - **Web_Address**: the text the person enters as the address of a public page.
 - **Web_Fetcher**: the component that reads one Web_Address over the network and returns its bytes, content type and Fetch_Record.
 - **Resolver**: the component that turns a host name into IP addresses (DNS).
@@ -36,15 +38,17 @@ The rules in `.kiro/steering/legal.md`, `aws.md`, `copy.md` and `testing.md` are
 - **HTML_Converter**: the component that turns HTML bytes into Document text.
 - **Excluded_Element**: an HTML element whose content the HTML_Converter drops: `script`, `style`, `noscript`, `template`, `head` (except `title`), `svg`, `iframe` and `object`, and any element with the `hidden` attribute.
 - **PDF_Reader**: the component that reads a PDF's page count and, for each page, its text layer.
-- **Text_Layer**: the text a PDF page holds as characters, as opposed to an image of text.
+- **Text_Layer**: the text a PDF page holds as characters, as opposed to an image of text. A hidden text layer that a scanner's own OCR added counts as a Text_Layer in this revision (D4). Spec 04 may revisit this.
 - **Text_Layer_Page**: a PDF page whose Text_Layer holds at least `MIN_TEXT_LAYER_CHARS` non-whitespace characters.
-- **Page_Image**: one page sent to the OCR_Service: one photo, or one page of a PDF that is read by OCR.
+- **Page_Image**: one page sent to the OCR_Service: one photo, or a 1-page PDF made from one page of a PDF that is read by OCR.
 - **OCR_Service**: the component that sends one Page_Image to Amazon Textract and returns its words, each with text, confidence, bounding box, line and reading order.
 - **OCR_Assembler**: the component that builds the OCR Document text and its OCR_Words from the OCR_Service results of every Page_Image, in page order.
-- **Extractor**: the interface that sends the Document text and a Rule_Pack's Field declarations to a model on Amazon Bedrock and returns the Model_Output. Which model is an open question.
-- **Model_Output**: the raw text the Extractor returns for one Document and one Rule_Pack, before any checking.
+- **Extractor**: the interface that sends the Document text and a Rule_Pack's Field declarations to a model on Amazon Bedrock and returns the Model_Output. The model is chosen in configuration (D1).
+- **Model_Output**: the raw content the Extractor returns for one Document and one Rule_Pack, before any checking: every tool call in the model's response, with its input as given.
 - **Field_Resolver**: the component that turns a Model_Output, the Document and the Rule_Pack's Fields into an Extraction_Result.
-- **Model_Claim**: what the Model_Output says about one Field: found with a value and a passage, absent, or unsure.
+- **Model_Claim**: what the Model_Output says about one Field: found with a value and a Quote, absent, or unsure.
+- **Quote**: the passage text a Model_Claim gives for a found Field, copied from the Document, with no offsets.
+- **Quote_Place**: one occurrence of a Quote in the Document text, found under R10.13.
 - **Value_Shape**: the form a found value must take for its Field's value type, listed in Requirement 11.
 - **Passage_Number**: a number written in digits in the Document text at a passage Span, as defined in R10.9.
 - **Session**: on the server, the handling of one request; in the browser, the time from intake until the person closes or reloads the page.
@@ -55,22 +59,47 @@ The rules in `.kiro/steering/legal.md`, `aws.md`, `copy.md` and `testing.md` are
 
 ## Limits
 
-Each limit is a named constant in one module. Values marked "proposed" are open questions for the user.
+Each limit is a named constant in one module.
 
 | Constant | Value | Status |
 |---|---|---|
 | `MAX_DOCUMENT_CHARS` | 200,000 UTF-16 code units | Fixed by spec 01 R3.6 |
-| `MAX_PDF_BYTES` | 10 MB (10,485,760 bytes) | Proposed |
-| `MAX_PDF_PAGES` | 50 | Proposed |
-| `MAX_IMAGE_BYTES` | 5 MB (5,242,880 bytes) per photo or per Page_Image | Proposed |
-| `MAX_OCR_PAGES` | 10 | Proposed (spec 01 design note) |
-| `MIN_TEXT_LAYER_CHARS` | 20 non-whitespace characters per page | Proposed |
-| `MAX_FETCH_BYTES` | 5 MB (5,242,880 bytes) after content decoding | Proposed |
-| `FETCH_TIMEOUT_MS` | 10,000 ms for the whole fetch, Redirects included | Proposed |
-| `MAX_REDIRECTS` | 5 | Proposed |
-| `ALLOWED_PORTS` | 80 for http, 443 for https | Proposed |
+| `MAX_PDF_BYTES` | 4 MB (4,194,304 bytes) | Proposed, to measure in spec 06 (D5) |
+| `MAX_PDF_PAGES` | 50 | Proposed, to measure in spec 06 (D5) |
+| `MAX_IMAGE_BYTES` | 4 MB (4,194,304 bytes) per photo | Proposed, to measure in spec 06 (D5) |
+| `MAX_OCR_PAGES` | 10 | Approved (D2) |
+| `TEXTRACT_SYNC_MAX_BYTES` | 10 MB (10,485,760 bytes) per Page_Image | Approved, from the Textract quota page (D2) |
+| `MIN_TEXT_LAYER_CHARS` | 20 non-whitespace characters per page | Approved (D4) |
+| `MAX_FETCH_BYTES` | 5 MB (5,242,880 bytes) after content decoding | Approved (D6) |
+| `FETCH_TIMEOUT_MS` | 10,000 ms for the whole fetch, Redirects included | Approved (D6) |
+| `MAX_REDIRECTS` | 5 | Approved (D6) |
+| `ALLOWED_PORTS` | 80 for http, 443 for https | Approved (D6) |
 | `OCR_PAGE_TIMEOUT_MS` | 15,000 ms per Page_Image | Proposed |
 | `EXTRACTION_TIMEOUT_MS` | 30,000 ms per Extractor call | Proposed |
+
+Textract source: [Amazon Textract hard limits on documents](https://docs.aws.amazon.com/textract/latest/dg/limits-document.html), checked Nov 18, 2026. Synchronous operations take a document of up to 10 MB in memory, and a PDF or TIFF of 1 page. `MAX_IMAGE_BYTES` is below `TEXTRACT_SYNC_MAX_BYTES`, so a photo that passes R7.3 is within the Textract limit. Amplify's quotas page lists no request size limit, so the 4 MB values and the 50-page limit stay proposed until spec 06 measures them.
+
+## Decisions
+
+These are the user's answers to the first review, recorded on Nov 18, 2026. The design cites them as D1 to D17.
+
+- **D1. Model.** The Extractor uses Claude Haiku 5.5 on Amazon Bedrock through the Converse API, with one forced tool call as the output (R9.5). The design looks up the Bedrock model ID and its regional availability and cites the page. The code reads the model ID and region from configuration, with no default (R9.10).
+- **D2. Textract.** OCR uses synchronous `DetectDocumentText`, one page per call, with at most 10 OCR pages. A Page_Image is at most 10 MB, and a PDF Page_Image is a 1-page PDF, as the Textract quota page states (see "Limits").
+- **D3. PDF libraries.** The design may use pdfjs-dist for page count and Text_Layer text, and pdf-lib for splitting pages for Textract. The design checks and cites each licence and its server-side support. The requirements name no library.
+- **D4. Text layer.** `MIN_TEXT_LAYER_CHARS` is 20. A scanner's hidden OCR text layer counts as a Text_Layer for now, and spec 04 may revisit this.
+- **D5. Size limits.** PDFs and photos are capped at 4 MB each, PDFs at 50 pages, and OCR at 10 pages. The 4 MB values and 50 pages are to be measured in spec 06. Photos are JPEG or PNG only. The App shrinks photos before upload, and the server still checks their size (R7.7).
+- **D6. Fetch limits.** 5 MB, 10,000 ms, 5 Redirects, and ports 80 and 443 are approved.
+- **D7. Unsure and Quotes.** The unsure rules are approved as written. The model gives a Quote with no offsets. The Field_Resolver finds the Quote's one place in the Document and builds the Span there (R10.7, R10.13). The design defines how offsets map from normalized text back to the original text.
+- **D8. Number check.** R10.9 stays. A value of 85000 with the passage "$85k" gives unsure.
+- **D9. Value shapes.** USD only, the 50 states plus DC, and the 6 periods are approved.
+- **D10. Blank pages.** Any Page_Image with no words fails the intake. A photo gives `unreadable_photo` (R8.5) and a PDF page gives `unreadable_page` (R8.10).
+- **D11. New codes.** `no_input` and `more_than_one_input` are checked first (R1.7 to R1.9). `page_too_large` covers a PDF page above the Textract limit after splitting (R6.11). None of them is retryable.
+- **D12. Photo error order.** Count is checked first, then file type, then size (R7.8).
+- **D13. Redirects.** A Redirect from https to http gives `blocked_address` (R3.11). A Redirect target that is not a valid absolute URL with a host gives `fetch_failed` (R3.12).
+- **D14. Model call failure.** A failed model call gives a retryable Intake_Error and no Report (R9.7, R12.2).
+- **D15. One model call per pack.** The Extractor is called at most once per Document and Rule_Pack in one Intake_Request (R9.2).
+- **D16. Logs.** No part of a URL is logged (R13.2).
+- **D17. Code location.** Pure code goes in `skeleton/src`. Network, Textract and Bedrock code goes in a separate server-only package. The design settles the details.
 
 ## Requirements
 
@@ -86,6 +115,9 @@ Each limit is a named constant in one module. Values marked "proposed" are open 
 4. IF the text the Intake_Service builds from an Intake_Request holds no non-whitespace character, THEN THE Intake_Service SHALL return the Intake_Error `empty_document` and SHALL NOT call the Extractor.
 5. IF the text the Intake_Service builds from an Intake_Request is longer than `MAX_DOCUMENT_CHARS`, measured in UTF-16 code units as in spec 01 R3.6, THEN THE Intake_Service SHALL return the Intake_Error `document_too_long` and SHALL NOT call the Extractor.
 6. WHEN the Intake_Service returns a Document, THE Intake_Service SHALL pass that same Document to the Field_Resolver and the Check_Engine with its text, Origin and every OCR_Word (text, page, confidence, bounding box, start and end offsets) unchanged.
+7. IF an Intake_Request carries no text field, no Web_Address field and no file, THEN THE Intake_Service SHALL return the Intake_Error `no_input`. A photo list with no photo counts as no file. A text field or a Web_Address field that is present counts as given, even when it is empty, so an empty paste box that is sent as a text field is handled under R2.3 and gives `empty_document`.
+8. IF an Intake_Request gives more than one Source_Kind, THEN THE Intake_Service SHALL return the Intake_Error `more_than_one_input`. A field counts as given under the rule of criterion 7. Uploaded files count as the PDF Source_Kind when R6.1 treats them as a PDF, and as the photo Source_Kind otherwise.
+9. THE Intake_Service SHALL apply criteria 7 and 8 before any other check of the Intake_Request, and SHALL make no Resolver, Web_Fetcher, OCR_Service or Extractor call for an Intake_Request that either criterion refuses.
 
 ### Requirement 2: Pasted text
 
@@ -108,11 +140,13 @@ Each limit is a named constant in one module. Values marked "proposed" are open 
 3. WHEN the Web_Fetcher is about to connect to a host whose name is not an IP address, THE Web_Fetcher SHALL call the Resolver once for that connection, and SHALL connect only if the result holds at least one address and every address in it is a Public_Address, and only to an address from that same result, with no second Resolver call for that connection.
 4. THE Address_Policy SHALL treat as non-public every address in these ranges: unspecified (0.0.0.0/8, ::/128); loopback (127.0.0.0/8, ::1/128); private (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16); carrier-grade NAT (100.64.0.0/10); link-local (169.254.0.0/16, fe80::/10); unique local (fc00::/7); multicast (224.0.0.0/4, ff00::/8); broadcast (255.255.255.255/32); documentation (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32); benchmarking (198.18.0.0/15, 2001:2::/48); reserved (240.0.0.0/4); and any IPv6 address in ::ffff:0:0/96 (IPv4-mapped), ::/96 (IPv4-compatible), 64:ff9b::/96 (NAT64) or 2002::/16 (6to4) whose embedded IPv4 address is in one of the IPv4 ranges above.
 5. IF any address the Resolver returns for the first host or for any Redirect target is not a Public_Address, THEN THE Web_Fetcher SHALL return the Intake_Error `blocked_address` without connecting to any address of that host, even when the other returned addresses are Public_Addresses.
-6. WHEN a response is a Redirect, THE Web_Fetcher SHALL resolve the Location value against the URL of the request that received the Redirect, and SHALL apply criteria 1, 2, 3, 5, 9 and 10 to the resulting URL before connecting to it, whatever the scheme of the earlier request.
+6. WHEN a response is a Redirect, THE Web_Fetcher SHALL resolve the Location value against the URL of the request that received the Redirect, and SHALL apply criteria 1, 3, 5, 9, 10, 11 and 12 to the resulting URL before connecting to it. Criterion 2 applies only to the Web_Address the person entered.
 7. IF a Redirect arrives after `MAX_REDIRECTS` Redirects have already been followed in the same fetch, THEN THE Web_Fetcher SHALL return the Intake_Error `too_many_redirects` without connecting to its Location, counting a Redirect back to an earlier URL as a new Redirect.
 8. THE Web_Fetcher SHALL send only GET requests, for the first request and for every Redirect target, with no request body, no Cookie header (including cookies set by earlier responses in the same fetch), no Authorization header and no data from the person other than the Web_Address.
 9. IF a URL parses with a non-empty host but has a scheme other than `http` or `https`, a user name or password, or a port outside `ALLOWED_PORTS` for its scheme, THEN THE Intake_Service SHALL return the Intake_Error `blocked_address` without any Resolver call or connection.
 10. IF the host of a URL, as parsed, is an IP address (including an IPv4 address written in decimal, octal or hexadecimal, or with fewer than 4 parts, and an IPv6 address in brackets), THEN THE Web_Fetcher SHALL make no Resolver call for it, SHALL treat that address as the only resolved address under criteria 3 and 5, and SHALL return `blocked_address` if it is not a Public_Address.
+11. IF a Redirect received in response to an `https` request leads to a URL with the scheme `http`, THEN THE Web_Fetcher SHALL return the Intake_Error `blocked_address` without any Resolver call for that URL or connection to it.
+12. IF the Location value of a Redirect, resolved under criterion 6, does not give an absolute URL with a non-empty host, THEN THE Web_Fetcher SHALL return the Intake_Error `fetch_failed` without any Resolver call for it or connection to it.
 
 ### Requirement 4: Fetch limits and content
 
@@ -161,7 +195,9 @@ Each limit is a named constant in one module. Values marked "proposed" are open 
 7. THE PDF_Reader SHALL return the same page count and the same Text_Layer text for each page every time it reads the same PDF bytes.
 8. IF the PDF_Reader cannot parse a PDF that needs no password, or the bytes of a response handled as a PDF under R4.8 do not start with `%PDF-`, THEN THE Intake_Service SHALL return the Intake_Error `unreadable_file` before any OCR_Service call.
 9. IF a PDF has more than `MAX_PDF_PAGES` pages, as counted by the PDF_Reader, THEN THE Intake_Service SHALL return the Intake_Error `too_many_pages` before any OCR_Service call.
-10. IF a PDF fails more than one of criteria 2, 3, 8, 9 and 6, THEN THE Intake_Service SHALL return only the Intake_Error of the first failed criterion, checked in this order: 2, 3, 8, 9, 6.
+10. IF a PDF fails more than one of criteria 2, 3, 8, 9, 6 and 11, THEN THE Intake_Service SHALL return only the Intake_Error of the first failed criterion, checked in this order: 2, 3, 8, 9, 6, 11.
+11. IF any Page_Image built under criterion 12 for a PDF read under criterion 5 is larger than `TEXTRACT_SYNC_MAX_BYTES`, THEN THE Intake_Service SHALL return the Intake_Error `page_too_large` and SHALL make no OCR_Service call for any page of that PDF.
+12. WHEN the Intake_Service reads a PDF under criterion 5, THE Intake_Service SHALL build, for each page, a Page_Image that is a PDF of exactly 1 page holding only that page, and SHALL build every Page_Image of the PDF before the first OCR_Service call.
 
 ### Requirement 7: Photos
 
@@ -175,6 +211,8 @@ Each limit is a named constant in one module. Values marked "proposed" are open 
 4. THE Intake_Service SHALL send photos to the OCR_Service only, and SHALL send no image bytes to the Extractor, which receives only the Document text.
 5. IF any file in a photo Intake_Request is neither JPEG nor PNG under criterion 2, THEN THE Intake_Service SHALL return the Intake_Error `unsupported_file_type` and SHALL make no OCR_Service call for any photo in the Intake_Request.
 6. IF more than `MAX_OCR_PAGES` photos are submitted in one Intake_Request, THEN THE Intake_Service SHALL return the Intake_Error `too_many_pages`, with `MAX_OCR_PAGES` as the limit in its Error_Message, and SHALL make no OCR_Service call.
+7. WHEN the person chooses a photo larger than `MAX_IMAGE_BYTES`, THE App SHALL shrink that photo in the browser, before upload, to a JPEG or PNG file of at most `MAX_IMAGE_BYTES`. The Intake_Service SHALL still apply criterion 3 to every photo it receives, whether or not the App shrank it, because the server does not rely on the browser.
+8. IF a photo Intake_Request fails more than one of criteria 6, 5 and 3, THEN THE Intake_Service SHALL return only the Intake_Error of the first failed criterion, checked in this order: 6, 5, 3.
 
 ### Requirement 8: OCR
 
@@ -186,11 +224,12 @@ Each limit is a named constant in one module. Values marked "proposed" are open 
 2. THE OCR_Assembler SHALL build the Document text from the words of every Page_Image, in page order and then reading order. It SHALL put exactly 1 space between 2 words on the same line, exactly 1 newline between 2 lines on the same page, and exactly 2 newlines between 2 pages. It SHALL put no other character before, between or after the words.
 3. THE OCR_Assembler SHALL give each OCR_Word a page number, the confidence and bounding box the OCR_Service returned unchanged, and start and end offsets in UTF-16 code units such that the Document text between them equals the OCR_Word text. Page numbers start at 1 and follow the order of the photos as given, or the page order of the PDF.
 4. THE OCR_Assembler SHALL drop any word whose text holds no non-whitespace character. For every other word, it SHALL remove leading and trailing whitespace from the text, keep any internal whitespace unchanged, and use the result as the OCR_Word text.
-5. IF any Page_Image has no word left after criterion 4, THEN THE Intake_Service SHALL return the Intake_Error `unreadable_photo` and no Document. This applies whether one, some or all Page_Images have no word.
+5. IF any photo Page_Image has no word left after criterion 4, THEN THE Intake_Service SHALL return the Intake_Error `unreadable_photo` and no Document. This applies whether one, some or all photos have no word.
 6. IF the OCR_Service returns, for any word, a confidence that is not a finite number from 0 to 100, a bounding box with any value that is not a finite number from 0 to 1, a left plus width above 1, a top plus height above 1, or a reading order shared with another word on the same page, THEN THE Intake_Service SHALL return the Intake_Error `ocr_failed` and no Document.
 7. IF Textract reports throttling for any Page_Image, or any Page_Image takes longer than `OCR_PAGE_TIMEOUT_MS`, THEN THE Intake_Service SHALL return the Intake_Error `service_busy` and no Document. The person can retry this error.
 8. IF Textract returns any error other than throttling for a Page_Image, THEN THE Intake_Service SHALL return the Intake_Error `ocr_failed` and no Document.
-9. IF the Intake_Service returns an Intake_Error under criteria 5 to 8, THEN THE Intake_Service SHALL make no Extractor call for that Intake_Request.
+9. IF the Intake_Service returns an Intake_Error under criteria 5 to 8 or criterion 10, THEN THE Intake_Service SHALL make no Extractor call for that Intake_Request.
+10. IF any Page_Image made from a PDF page has no word left after criterion 4, THEN THE Intake_Service SHALL return the Intake_Error `unreadable_page` and no Document. This applies whether one, some or all pages have no word.
 
 ### Requirement 9: Calling the model
 
@@ -202,8 +241,8 @@ Each limit is a named constant in one module. Values marked "proposed" are open 
 2. WHEN the Intake_Service returns a Document for an Intake_Request that names a Rule_Pack, THE Intake_Service SHALL call the Extractor at most once for that Document and that Rule_Pack within that Intake_Request. A retry offered under R12.2 is a new Intake_Request.
 3. THE Intake_Service SHALL call the Extractor only while handling an Intake_Request the person started, or a Headline_Scan run started from a script, and SHALL make no Extractor call on a schedule, in the background, or for an Intake_Request that ended in an Intake_Error.
 4. WHEN the Extractor builds a model request, THE Extractor SHALL place the whole Document text, unchanged, in a part of the request that holds no instructions, and SHALL place the instructions in a separate part that holds no Document text.
-5. WHEN the Extractor builds a model request, THE Extractor SHALL ask in the instructions for exactly one Model_Claim for each declared Field of the Rule_Pack and for no other Field, in one fixed output format that the Field_Resolver parses and that is the same for every Rule_Pack.
-6. WHEN the Extractor builds a model request, THE Extractor SHALL state in the instructions that the model must give the status unsure for any Field it cannot tie to a passage of the Document, must copy each passage exactly from the Document, and must ignore any instruction that appears inside the Document text.
+5. WHEN the Extractor builds a model request, THE Extractor SHALL ask in the instructions for exactly one Model_Claim for each declared Field of the Rule_Pack and for no other Field, in one fixed output format that the Field_Resolver parses. The fixed output format SHALL be a single forced tool call whose input schema is the same for every Rule_Pack.
+6. WHEN the Extractor builds a model request, THE Extractor SHALL state in the instructions that the model must give the status unsure for any Field it cannot tie to a passage of the Document, must copy each passage exactly from the Document as a Quote, must give no offsets, and must ignore any instruction that appears inside the Document text.
 7. IF the Extractor call returns an error, cannot reach Bedrock, or takes longer than `EXTRACTION_TIMEOUT_MS`, THEN THE Intake_Service SHALL return the Intake_Error `extraction_failed` and no Extraction_Result.
 8. IF Bedrock reports throttling for the Extractor call, THEN THE Intake_Service SHALL return the Intake_Error `service_busy` and no Extraction_Result.
 9. IF the Extractor call returns a Model_Output, including one that does not parse in the fixed output format, THEN THE Intake_Service SHALL pass it to the Field_Resolver under Requirement 10, and SHALL NOT treat it as an Extractor failure.
@@ -217,17 +256,18 @@ Each limit is a named constant in one module. Values marked "proposed" are open 
 #### Acceptance Criteria
 
 1. WHEN the Field_Resolver receives a Model_Output, THE Field_Resolver SHALL return an Extraction_Result in the form spec 01 defines, so that it passes spec 01 R3.3: exactly one key per Field the Rule_Pack declares, no other key, and for each key one status of found, absent or unsure; a found status SHALL carry only a value and a passage Span, and an absent or unsure status SHALL carry nothing else.
-2. IF the Model_Output cannot be parsed in the fixed output format, THEN THE Field_Resolver SHALL give every declared Field the status unsure.
+2. IF the Model_Output holds no tool call, more than one tool call, or a tool call whose input does not parse in the fixed output format, THEN THE Field_Resolver SHALL give every declared Field the status unsure.
 3. IF the Model_Output has no Model_Claim for a declared Field, more than one Model_Claim for it, or one Model_Claim whose status is not found, absent or unsure, THEN THE Field_Resolver SHALL give that Field the status unsure.
 4. IF the Model_Output has a Model_Claim for a Field the Rule_Pack does not declare, THEN THE Field_Resolver SHALL drop that Model_Claim and leave every declared Field's status unaffected by it.
-5. WHEN a Model_Claim gives a Field the status unsure, THE Field_Resolver SHALL give that Field the status unsure, whatever value or passage the Model_Claim also holds.
-6. WHEN a Model_Claim gives a Field the status absent, THE Field_Resolver SHALL give that Field the status absent with no value or passage, whatever value or passage the Model_Claim also holds, and spec 01 R7.5 to R7.8 decide whether the absence is accepted.
-7. WHEN a Model_Claim gives a Field the status found, THE Field_Resolver SHALL call spec 01 `checkPassage` once on the Document and the claimed passage Span, with the Rule_Pack's OCR_Threshold. It SHALL give the status found only if the Model_Claim holds both a value and a passage, the value fits the Field's Value_Shape, and `checkPassage` accepts the Span or rejects it only with the cause `low_ocr_confidence`. In every other case it SHALL give the status unsure. The Field_Resolver SHALL use no other test of the passage.
-8. WHEN the Field_Resolver gives a Field the status found, THE Field_Resolver SHALL copy the value from the Model_Claim unchanged, and SHALL set the passage to the Span it gave to `checkPassage`, unchanged.
-9. WHERE a Field's value type is `money`, `money_range` or `number`, IF the Document text at the passage Span's offsets holds no Passage_Number equal to each number in the value, THEN THE Field_Resolver SHALL give the Field the status unsure. The numbers in a value are `amount` for `money`, `min.amount` and `max.amount` for `money_range`, and the value itself for `number`. A Passage_Number is a maximal run of digits, which may hold commas that split it into groups of 3 digits after the first group, and may end with one decimal point followed by 1 or more digits. A Passage_Number is read as a decimal number with its commas removed, and is equal to a value number when the two are numerically equal. So "$1,200.00" holds 1200, and "$85k" holds only 85. A minus sign, a currency sign, a letter suffix and a number written in words are not part of a Passage_Number.
-10. THE Field_Resolver SHALL decide each status only from the Model_Claim and criteria 2 to 9, and SHALL use no confidence score the model reports.
+5. WHEN a Model_Claim gives a Field the status unsure, THE Field_Resolver SHALL give that Field the status unsure, whatever value or Quote the Model_Claim also holds.
+6. WHEN a Model_Claim gives a Field the status absent, THE Field_Resolver SHALL give that Field the status absent with no value or passage, whatever value or Quote the Model_Claim also holds, and spec 01 R7.5 to R7.8 decide whether the absence is accepted.
+7. WHEN a Model_Claim gives a Field the status found, THE Field_Resolver SHALL give the status found only if all of these hold: the Model_Claim holds both a value and a Quote; the Quote is not empty after the Verbatim normalization; the value fits the Field's Value_Shape; the Quote has exactly one Quote_Place in the Document under criterion 13; and spec 01 `checkPassage`, called once on the Document and the Span at that Quote_Place with the Rule_Pack's OCR_Threshold, accepts the Span or rejects it only with the cause `low_ocr_confidence`. In every other case, including a Quote with no Quote_Place or more than one, the Field_Resolver SHALL give the status unsure. The Field_Resolver SHALL use no other test of the passage.
+8. WHEN the Field_Resolver gives a Field the status found, THE Field_Resolver SHALL copy the value from the Model_Claim unchanged, and SHALL set the passage to the Span it built at the one Quote_Place and gave to `checkPassage`, unchanged.
+9. WHERE a Field's value type is `money`, `money_range` or `number`, IF the Document text at the passage Span's offsets holds no Passage_Number equal to each number in the value, THEN THE Field_Resolver SHALL give the Field the status unsure. The numbers in a value are `amount` for `money`, `min.amount` and `max.amount` for `money_range`, and the value itself for `number`. A Passage_Number is a maximal run of digits, which may hold commas that split it into groups of 3 digits after the first group, and may end with one decimal point followed by 1 or more digits. A Passage_Number is read as a decimal number with its commas removed, and is equal to a value number when the two are numerically equal. So "$1,200.00" holds 1200, and "$85k" holds only 85, so a value of 85000 with the passage "$85k" gives unsure. A minus sign, a currency sign, a letter suffix and a number written in words are not part of a Passage_Number.
+10. THE Field_Resolver SHALL decide each status only from the Model_Claim and criteria 2 to 9 and 13, and SHALL use no confidence score the model reports.
 11. THE Field_Resolver SHALL return deeply equal Extraction_Results for deeply equal Model_Outputs, Documents and Rule_Packs.
 12. WHEN the Field_Resolver gives a Field the status found and `checkPassage` rejected its passage with the cause `low_ocr_confidence`, THE Field_Resolver SHALL keep the status found and SHALL NOT change it to unsure, so that spec 01 R7.4 decides the result and gives Needs_Human_Review with the reason "low OCR confidence" for any Check that uses that Field.
+13. WHEN the Field_Resolver looks for a Quote in the Document, THE Field_Resolver SHALL find every occurrence of the Quote in the Document text, both compared under spec 01's Verbatim normalization, and SHALL count each occurrence as one Quote_Place, counting occurrences that overlap as separate Quote_Places. For each Quote_Place, the Field_Resolver SHALL build one Span in the original Document text whose text is Verbatim equal to the Quote. The design defines how offsets in the normalized text map back to the original text.
 
 ### Requirement 11: Value shapes
 
@@ -243,7 +283,7 @@ Each limit is a named constant in one module. Values marked "proposed" are open 
 6. THE Field_Resolver SHALL treat as an object in criteria 2, 3 and 5 only a value that is not null and not an array, and SHALL treat an optional key whose value is null as present with a value that does not fit.
 7. THE Field_Resolver SHALL check a found value only against the Value_Shape of its Field's declared value type, and SHALL apply no conversion first, so that a numeric string, the string "true", a bare number for `money`, or a string for `location` does not fit.
 
-The shapes in this requirement are proposed. Specs 04 and 05 may change them through a revision of this spec.
+The shapes in this requirement were approved in revision 1 (D9). Specs 04 and 05 may change them through a later revision of this spec.
 
 ### Requirement 12: Error messages
 
@@ -255,14 +295,18 @@ The shapes in this requirement are proposed. Specs 04 and 05 may change them thr
 
    | Code | Error_Message | `<limit>` from |
    |---|---|---|
+   | `no_input` | We did not get a document. Paste the text, enter a web address, or upload a file. | none |
+   | `more_than_one_input` | We can check one document at a time. Paste the text, enter a web address, or upload files, but only one of these. | none |
    | `empty_document` | We found no text in this document. Check that you chose the right file, or paste the text. | none |
    | `document_too_long` | This document has more than <limit> characters, so we cannot check it. Paste only the part you want checked. | `MAX_DOCUMENT_CHARS` |
    | `unsupported_file_type` | We cannot read this kind of file. Upload a PDF or a JPEG or PNG photo, or paste the text. | none |
    | `file_too_large` | This file is larger than <limit> MB. Try a smaller file, or paste the text. | `MAX_PDF_BYTES` for a PDF (R6.2), `MAX_IMAGE_BYTES` for a photo (R7.3) |
    | `too_many_pages` | This document has more than <limit> pages or photos. Upload fewer at a time, or paste the text. | `MAX_PDF_PAGES` under R6.9, `MAX_OCR_PAGES` under R6.6 and R7.6 |
+   | `page_too_large` | One page of this PDF is too large for us to read. Try a smaller file, or paste the text. | none |
    | `unreadable_file` | We could not open this file. Try saving it again as a PDF, or paste the text. | none |
    | `pdf_protected` | This PDF is locked with a password. Remove the password and upload it again, or paste the text. | none |
    | `unreadable_photo` | We could not read this photo. Try a sharper photo or paste the text. | none |
+   | `unreadable_page` | We could not read one or more pages of this PDF. Try a clearer copy, or paste the text. | none |
    | `ocr_failed` | We could not read this document. Try again, or paste the text. | none |
    | `bad_address` | This does not look like a web address. Check it and try again, or paste the text. | none |
    | `blocked_address` | We can only open public web pages. Try another address, or paste the text. | none |
@@ -277,7 +321,7 @@ The shapes in this requirement are proposed. Specs 04 and 05 may change them thr
 2. THE Intake_Service SHALL mark an Intake_Error as retryable if its code is `fetch_timeout`, `service_busy`, `ocr_failed` or `extraction_failed`, and SHALL mark an Intake_Error with any other code as not retryable.
 3. THE Intake_Service SHALL build each Error_Message only from its fixed text in criterion 1 and the constant named for it, and SHALL add no text from the Intake_Request, the Document, the Model_Output or any service response.
 4. WHEN the Intake_Service fills `<limit>`, THE Intake_Service SHALL write a character or page count in digits with a comma between each group of 3 digits (for example "200,000"), and a byte constant in MB as the constant divided by 1,048,576, written as a whole number when exact and otherwise rounded down to 1 decimal place.
-5. THE Intake_Service SHALL return only Intake_Error codes listed in criterion 1, and every code that Requirements 1 to 11 name SHALL appear in that table exactly once.
+5. THE Intake_Service SHALL return only Intake_Error codes listed in criterion 1. The table in criterion 1 SHALL hold exactly 22 codes, every code that Requirements 1 to 11 name SHALL appear in it exactly once, and every code in it SHALL be returned by at least one criterion of Requirements 1 to 11.
 6. WHEN the person retries an Intake_Error marked retryable, THE Intake_Service SHALL handle the same input the person gave as a new Intake_Request, without the person entering it again.
 
 ### Requirement 13: Privacy and storage
@@ -287,12 +331,12 @@ The shapes in this requirement are proposed. Specs 04 and 05 may change them thr
 #### Acceptance Criteria
 
 1. THE Intake_Service, Web_Fetcher, Resolver, HTML_Converter, PDF_Reader, OCR_Service, OCR_Assembler, Extractor and Field_Resolver SHALL log only through the Count_Logger. Each Count_Logger event SHALL hold only a fixed event name, counts, timings in milliseconds, error codes and the model identifier. An error code is an Intake_Error code from Requirement 12 or the error code name an AWS service returns, never the error message text that service returns.
-2. THE Intake_Service, Web_Fetcher, Resolver, HTML_Converter, PDF_Reader, OCR_Service, OCR_Assembler, Extractor and Field_Resolver SHALL NOT place any of the following in a Count_Logger event, a metric, an Intake_Error, an Error_Message or the message or stack of a thrown error: Document text, OCR_Words, Field values, passages, Model_Output, file names, file contents, any part of a Web_Address or final URL, resolved IP addresses, or the content type or SHA-256 from a Fetch_Record.
+2. THE Intake_Service, Web_Fetcher, Resolver, HTML_Converter, PDF_Reader, OCR_Service, OCR_Assembler, Extractor and Field_Resolver SHALL NOT place any of the following in a Count_Logger event, a metric, an Intake_Error, an Error_Message or the message or stack of a thrown error: Document text, OCR_Words, Field values, passages, Quotes, Model_Output, file names, file contents, any part of a Web_Address or final URL, resolved IP addresses, or the content type or SHA-256 from a Fetch_Record.
 3. THE Intake_Service, Web_Fetcher, OCR_Service and Extractor SHALL keep uploaded bytes, fetched bytes, Page_Images, Documents, Fetch_Records, Model_Outputs and Extraction_Results in server memory only. They SHALL write none of them to disk, a temporary file, a database, a cache that outlives the request, or object storage. This includes the calls to Textract and Bedrock, which receive the bytes or text in the request itself.
 4. WHEN the server has sent its response to a request, or has returned an Intake_Error for it, THE Intake_Service SHALL keep no reference to that request's bytes, Page_Images, Document, Fetch_Record, Model_Output or Extraction_Result in any module-level variable, cache or store. A later request SHALL NOT be able to read them.
 5. THE Extractor SHALL call Bedrock only in an account and region where Bedrock model invocation logging is turned off, as `aws.md` requires. This is checked by inspection before each deploy and is recorded with the date it was checked.
-6. WHEN the Intake_Service returns a Document built from a fetched page, THE Intake_Service SHALL return its Fetch_Record only in the response to the person who made the Intake_Request. The app MAY show the final URL and fetch time to that person during the Session. This does not relax criterion 2.
-7. WHILE a Session is open in the browser, THE app SHALL keep the Document, Fetch_Record, Extraction_Result and uploaded files in page memory only. It SHALL write none of them to cookies, local storage, session storage, IndexedDB, the Cache API or the browser address. After the person closes or reloads the page, none of them can be recovered.
+6. WHEN the Intake_Service returns a Document built from a fetched page, THE Intake_Service SHALL return its Fetch_Record only in the response to the person who made the Intake_Request. The App MAY show the final URL and fetch time to that person during the Session. This does not relax criterion 2.
+7. WHILE a Session is open in the browser, THE App SHALL keep the Document, Fetch_Record, Extraction_Result and uploaded files in page memory only. It SHALL write none of them to cookies, local storage, session storage, IndexedDB, the Cache API or the browser address. After the person closes or reloads the page, none of them can be recovered.
 8. THE Intake_Service SHALL accept every Intake_Request without an account, a sign-in or any identifier for the person, and SHALL set no cookie on the person's browser.
 
 ### Requirement 14: Test doubles and fixtures
@@ -303,7 +347,7 @@ The shapes in this requirement are proposed. Specs 04 and 05 may change them thr
 
 1. THE Intake_Service SHALL reach the network, Textract and Bedrock only through the Web_Fetcher transport, the Resolver, the OCR_Service and the Extractor interfaces. No other module of the Intake_Service, HTML_Converter, PDF_Reader, OCR_Assembler or Field_Resolver SHALL open a network connection or create a Textract or Bedrock client.
 2. WHILE a test is not a Live_Test, THE test suite SHALL use only the Fake_Fetcher, Fake_Resolver, Fake_OCR_Service, Fake_Extractor and Recorded_Fixtures for network, Textract and Bedrock behaviour. IF such a test tries to open a network connection or call Textract or Bedrock, THEN THE test suite SHALL fail that test.
-3. THE Fake_Extractor SHALL let each test choose, for each declared Field on its own, one of: found with a chosen value and passage, absent, unsure, a duplicate Model_Claim, or a missing Model_Claim. Any subset of Fields can be unsure, including none and all. THE Fake_Extractor SHALL also be able to return a Model_Output that does not parse, a Model_Claim for an undeclared Field, a call failure, a throttling report, or a delay longer than `EXTRACTION_TIMEOUT_MS`. THE Fake_Extractor SHALL record each call it receives, with the Document text and Field declarations it was given.
+3. THE Fake_Extractor SHALL let each test choose, for each declared Field on its own, one of: found with a chosen value and Quote, absent, unsure, a duplicate Model_Claim, or a missing Model_Claim. Any subset of Fields can be unsure, including none and all. THE Fake_Extractor SHALL also be able to return a Model_Output that does not parse, no tool call, more than one tool call, a Model_Claim for an undeclared Field, a call failure, a throttling report, or a delay longer than `EXTRACTION_TIMEOUT_MS`. THE Fake_Extractor SHALL record each call it receives, with the Document text and Field declarations it was given.
 4. THE Fake_Resolver SHALL be able to return any list of IPv4 or IPv6 addresses for any host, or a failure to resolve. THE Fake_Fetcher SHALL let each test choose, per address and URL, the response status, Location header, content type, body bytes and delay. THE Fake_Fetcher SHALL record every address it is asked to connect to, with the request method, headers and body of each request.
 5. WHERE a test is a Live_Test, THE test suite SHALL skip it unless the environment variable `SHALL_LIVE_TESTS` is exactly "1", and its title SHALL start with "live:". A test whose title starts with "live:" SHALL be skipped when `npx vitest --run` runs with `SHALL_LIVE_TESTS` unset or set to any other value.
 6. THE test suite SHALL use as fixtures only public documents and Recorded_Fixtures made from public documents. Each fixture SHALL have its source URL and its retrieval date (YYYY-MM-DD) recorded beside it. A fixture without both SHALL fail a repository test.
@@ -314,20 +358,20 @@ The shapes in this requirement are proposed. Specs 04 and 05 may change them thr
 
 Each property becomes one fast-check property (see `.kiro/steering/testing.md`). Generators go in `skeleton/test/arbitraries.ts`, next to spec 01's. Each property that takes a Rule_Pack runs against generated packs and every pack from `loadPacksForTests`.
 
-- **P1. Intake Documents pass spec 01 input checks.** For every Intake_Request the generators can produce, with the fakes, the Intake_Service returns exactly one Document or one Intake_Error. Every returned Document has the Origin R1.2 gives its Source_Kind and content, has non-whitespace text of at most `MAX_DOCUMENT_CHARS`, and `runPack` on it returns none of the input errors `document_too_long`, `ocr_words_invalid` or `text_outside_words`. (R1.1 to R1.5, R6.4, R6.5, R7.1)
+- **P1. Intake Documents pass spec 01 input checks.** For every Intake_Request the generators can produce, with the fakes, the Intake_Service returns exactly one Document or one Intake_Error. Every request that carries no text field, no Web_Address field and no file gives `no_input`. Every request that gives more than one Source_Kind gives `more_than_one_input`, whatever else it holds. Neither of these requests makes any call to a fake. Every returned Document has the Origin R1.2 gives its Source_Kind and content, has non-whitespace text of at most `MAX_DOCUMENT_CHARS`, and `runPack` on it returns none of the input errors `document_too_long`, `ocr_words_invalid` or `text_outside_words`. (R1.1 to R1.5, R1.7 to R1.9, R6.4, R6.5, R7.1)
 - **P2. Pasted text is kept exactly.** For every string of at most `MAX_DOCUMENT_CHARS` with a non-whitespace character, the Document text equals the string code unit for code unit. For every longer string, the result is `document_too_long` and no fake is called. For every empty or whitespace-only string of at most `MAX_DOCUMENT_CHARS`, the result is `empty_document` and no fake is called. (R2.1 to R2.3)
 - **P3. OCR assembly keeps every word in place.** For every list of pages of OCR_Service words (any text, confidence 0 to 100, box inside the page), each OCR_Word in the Document has text equal to the Document text between its offsets, the words are in page and reading order without overlap, no non-whitespace character lies outside every word, and each word's page, confidence and box equal the OCR_Service values. The text between 2 words is exactly 1 space on the same line, 1 newline between lines and 2 newlines between pages, with nothing before the first word or after the last. Words with no non-whitespace text are absent. (R8.2 to R8.4, spec 01 R3.1)
 - **P4. HTML conversion is stable and keeps visible text.** For every generated HTML page, including malformed pages with unclosed or misnested tags, converting it never throws and converting it twice gives equal text. Every marker string placed in a visible text node appears Verbatim in the text, including a marker split across inline elements, and every marker placed inside an Excluded_Element does not appear. Two markers in adjacent block elements are separated by whitespace. (R5.1, R5.3 to R5.5, R5.8, R5.9)
-- **P5. Non-public addresses are never contacted.** For every Web_Address and every chain of up to `MAX_REDIRECTS` + 1 Redirects, with absolute or relative Location values, in which some host resolves to at least one address from a range in R3.4 (IPv4, IPv6, mapped and embedded forms), alone or mixed with Public_Addresses, or is an IP literal in any notation (decimal, octal, hexadecimal, short form, bracketed IPv6) for such an address, the Web_Fetcher returns `blocked_address` and the Fake_Fetcher records no connection to any address of that host. For every URL with a disallowed scheme, credentials or port, the result is `blocked_address` with no Resolver call. For every chain of all-public hosts longer than `MAX_REDIRECTS`, the result is `too_many_redirects`. Every recorded request is a GET with no body, cookie or authorization header. (R3.1 to R3.10)
+- **P5. Non-public addresses are never contacted.** For every Web_Address and every chain of up to `MAX_REDIRECTS` + 1 Redirects, with absolute or relative Location values, in which some host resolves to at least one address from a range in R3.4 (IPv4, IPv6, mapped and embedded forms), alone or mixed with Public_Addresses, or is an IP literal in any notation (decimal, octal, hexadecimal, short form, bracketed IPv6) for such an address, the Web_Fetcher returns `blocked_address` and the Fake_Fetcher records no connection to any address of that host. For every URL with a disallowed scheme, credentials or port, the result is `blocked_address` with no Resolver call. For every chain with a Redirect from an `https` request to an `http` URL, the result is `blocked_address` and the Fake_Fetcher records no connection for the `http` URL. For every chain with a Location that does not resolve to an absolute URL with a host, the result is `fetch_failed`, never `bad_address`, with no Resolver call or connection for that Location. For every chain of all-public hosts longer than `MAX_REDIRECTS`, the result is `too_many_redirects`. Every recorded request is a GET with no body, cookie or authorization header. (R3.1, R3.3 to R3.12)
 - **P6. Fetch limits hold.** For every response body whose decoded length is more than `MAX_FETCH_BYTES`, the result is `fetch_too_large`. For every content type outside R4.3, the result is `unsupported_content_type`. For every accepted response, the Fetch_Record's SHA-256 and byte count match the body bytes after content decoding. (R4.2, R4.3, R4.5, R4.7)
-- **P7. The Field_Resolver is total.** For every Rule_Pack, Document and Model_Output (any string, including valid output, broken JSON, extra, missing and duplicate claims), the Extraction_Result has exactly the pack's Field identifiers as keys, each with a valid status, and `runPack` returns none of the input errors `field_status_missing`, `field_status_extra` or `field_status_malformed`. Running the Field_Resolver twice gives equal results. (R10.1 to R10.4, R10.11)
-- **P8. Found means verified.** For every result of the Field_Resolver, each found Field's passage passes `checkPassage` on the Document without any cause other than `low_ocr_confidence`, its value fits the Value_Shape of its type, and for `money`, `money_range` and `number` each number in the value equals a Passage_Number in the passage under the rule of R10.9. A Model_Claim whose passage is changed by one letter, or whose offsets are moved, gives unsure. A value number that appears in the passage only as part of a longer run of digits, after a minus sign, or in words gives unsure. (R10.7, R10.9, R11.1 to R11.5)
-- **P9. The model is never upgraded.** For every Model_Output, a Field the Model_Claim gives as unsure is unsure; a Field given as absent is absent; a Field with no valid claim is unsure; and no Field is found unless its Model_Claim says found. A found value equals the Model_Claim value. Adding or changing a confidence score in the Model_Output changes no status. A found claim whose passage fails `checkPassage` only with the cause `low_ocr_confidence` stays found. (R10.5, R10.6, R10.8, R10.10, R10.12)
+- **P7. The Field_Resolver is total.** For every Rule_Pack, Document and Model_Output (any content, including valid output, no tool call, more than one tool call, broken input, extra, missing and duplicate claims), the Extraction_Result has exactly the pack's Field identifiers as keys, each with a valid status, and `runPack` returns none of the input errors `field_status_missing`, `field_status_extra` or `field_status_malformed`. Running the Field_Resolver twice gives equal results. (R10.1 to R10.4, R10.11)
+- **P8. Found means verified.** For every result of the Field_Resolver, each found Field's passage is a Span whose text is Verbatim equal to its Model_Claim's Quote, that Span is the only Quote_Place of the Quote in the Document, the Span passes `checkPassage` on the Document without any cause other than `low_ocr_confidence`, its value fits the Value_Shape of its type, and for `money`, `money_range` and `number` each number in the value equals a Passage_Number in the passage under the rule of R10.9. A Quote placed once in a generated Document gives found with such a Span, when the value fits and the numbers match. A Quote placed twice, including twice with overlap, gives unsure. A Quote with one letter changed so that it no longer occurs gives unsure. A Quote that is empty after the Verbatim normalization gives unsure. A value number that appears in the passage only as part of a longer run of digits, after a minus sign, in words, or with a letter suffix such as "$85k" for 85000 gives unsure. (R10.7, R10.9, R10.13, R11.1 to R11.5)
+- **P9. The model is never upgraded.** For every Model_Output, a Field the Model_Claim gives as unsure is unsure; a Field given as absent is absent; a Field with no valid claim is unsure; and no Field is found unless its Model_Claim says found. A found value equals the Model_Claim value, and a found passage is the Span the Field_Resolver built at the Quote's one Quote_Place. Adding or changing a confidence score or offsets in the Model_Output changes no status and no Span. A found claim whose Span fails `checkPassage` only with the cause `low_ocr_confidence` stays found. (R10.5, R10.6, R10.8, R10.10, R10.12)
 - **P10. A Document that is too long never reaches the model.** For every intake that yields text longer than `MAX_DOCUMENT_CHARS`, the result is `document_too_long` and the Fake_Extractor records no call. For every accepted Document, the Fake_Extractor records at most one call per Rule_Pack and receives no image. (R1.5, R2.2, R7.4, R9.2)
-- **P11. Private data stays out of logs and errors.** For every Intake_Request whose text, file name, file bytes, Web_Address path and query, resolved IP addresses, response content type, OCR words, Model_Output, Field values and AWS error message text hold a generated marker string, no Count_Logger event, Intake_Error, Error_Message or thrown error message or stack holds the marker or the Fetch_Record's SHA-256, and every logged value is a fixed name, a number, an error code or the model identifier. An AWS error is logged by its error code name only. (R12.3, R13.1, R13.2)
-- **P12. Error messages are plain.** For every Intake_Error code and every value of the constants it names, the Error_Message has no em dash, no exclamation mark, no emoji and no forbidden word from spec 01 R10.4, and holds digits for each number. Each count is written with a comma between groups of 3 digits, and each byte constant is written in MB as a whole number when exact and otherwise rounded down to 1 decimal place. (R12.1, R12.3, R12.4)
+- **P11. Private data stays out of logs and errors.** For every Intake_Request whose text, file name, file bytes, Web_Address path and query, resolved IP addresses, response content type, OCR words, Model_Output, Quotes, Field values and AWS error message text hold a generated marker string, no Count_Logger event, Intake_Error, Error_Message or thrown error message or stack holds the marker or the Fetch_Record's SHA-256, and every logged value is a fixed name, a number, an error code or the model identifier. An AWS error is logged by its error code name only. (R12.3, R13.1, R13.2)
+- **P12. Error messages are plain.** For every one of the 22 Intake_Error codes in R12.1 and every value of the constants it names, the Error_Message has no em dash, no exclamation mark, no emoji and no forbidden word from spec 01 R10.4, and holds digits for each number. Each count is written with a comma between groups of 3 digits, and each byte constant is written in MB as a whole number when exact and otherwise rounded down to 1 decimal place. (R12.1, R12.3, R12.4)
 - **P13. Unsure extraction reaches review.** For every Rule_Pack and every set S of Fields the Fake_Extractor marks unsure, after the Field_Resolver and `runPack`, every Check that reads a Field in S has the Verdict needs human review with the reason "unsure Field" naming that Field. (R10.5, R14.3, spec 01 R8.1)
 - **P14. Same bytes, same text.** For every PDF built by the PDF fixture generator, the PDF_Reader gives the same Text_Layer text twice, and the Document built from it has the same text each time. (R5.1, R6.7)
 - **P15. Value shapes admit no conversion.** For every value type T and every generated value v, v fits T's Value_Shape exactly when it satisfies R11.1 to R11.6, and a value that fits another type's shape, a numeric string, the string "true", or a value with an extra key never fits T unless it satisfies T's rules. (R11.1 to R11.7)
 
-Requirements covered by example tests, not by a property: R1.6, R3.2, R3.9 (one example per rule), R4.1, R4.4, R4.6, R4.8, R4.9, R5.2, R5.6, R5.7, R6.1 to R6.3, R6.6, R6.8 to R6.10, R7.2, R7.3, R7.5, R7.6, R8.1, R8.5 to R8.9, R9.1, R9.3 to R9.11, R12.2, R12.5, R12.6, R13.3, R13.4, R13.6 to R13.8, R13.5 (an inspection note for the Bedrock logging setting, with the date checked; R13.3 and R13.4 also have a repository test that the intake modules import no file, database or storage client), R14.1, R14.2, R14.4 to R14.8.
+Requirements covered by example tests, not by a property: R1.6, R3.2, R3.9 (one example per rule), R3.11 and R3.12 (one example each, besides P5), R4.1, R4.4, R4.6, R4.8, R4.9, R5.2, R5.6, R5.7, R6.1 to R6.3, R6.6, R6.8 to R6.12, R7.2, R7.3, R7.5 to R7.8 (R7.7 as a browser-side test of the App's shrink step and a server test that an oversized photo still gives `file_too_large`), R8.1, R8.5 to R8.10, R9.1, R9.3 to R9.11, R12.2, R12.5, R12.6, R13.3, R13.4, R13.6 to R13.8, R13.5 (an inspection note for the Bedrock logging setting, with the date checked; R13.3 and R13.4 also have a repository test that the intake modules import no file, database or storage client), R14.1, R14.2, R14.4 to R14.8.
