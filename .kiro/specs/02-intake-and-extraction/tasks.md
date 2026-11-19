@@ -2,32 +2,20 @@
 
 ## Overview
 
-Test first. In every task, write the failing tests, run `npx vitest --run` and record the failing run, then write the code until they pass. Never start watch mode. Record the failing run as one "Failing run:" line under the test sub-task, with the date, the number of failing tests and the test files. The Vitest reporter logs failing `P<n>:` tests to `.kiro/EVIDENCE.md` by itself; never edit that file by hand. Requirement and property IDs refer to `requirements.md` (revision 2). Design references are to `design.md` (revision 1). Property test titles start with `P<n>:` and example test titles with `R<n>.<m>:`. Each property that takes a Rule_Pack runs against generated packs and every pack from `loadPacksForTests`. Unit and property tests never call the network, Textract or Bedrock.
+Test first. In every task, write the failing tests, run `npx vitest --run` and record the failing run, then write the code until they pass. Never start watch mode. Record the failing run as one "Failing run:" line under the test sub-task, with the date, the number of failing tests and the test files. The Vitest reporter logs failing `P<n>:` tests to `.kiro/EVIDENCE.md` by itself; never edit that file by hand. Requirement and property IDs refer to `requirements.md` (revision 3). Design references are to `design.md` (revision 2). Property test titles start with `P<n>:` and example test titles with `R<n>.<m>:`. Each property that takes a Rule_Pack runs against generated packs and every pack from `loadPacksForTests`. Unit and property tests never call the network, Textract or Bedrock.
 
 ## Open questions before tasks
 
-Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements as written. Ask the user for an answer before the first task that each question affects. If an answer changes a requirement, the user decides whether `requirements.md` and `design.md` get a new revision first, and this file is updated before that task starts.
+Q23 to Q35 are decided as D39 to D51 in `requirements.md` revision 3, and the tasks below build those decisions. `design.md` revision 2 lists 2 questions as open. Neither blocks the tasks. Ask the user for an answer before the task named below. Until it is answered, the task builds the design's choice. If an answer changes a requirement, the user decides whether `requirements.md` and `design.md` get a new revision first, and this file is updated before that task starts.
 
 | Question | Ask before task | What the task builds until it is answered |
 |---|---|---|
-| Q23 Hyphen ranges | 12 | R10.9 as written: "$50,000-60,000" holds only 50000 |
-| Q24 Address text with leading spaces or "host:port" | 24 | `withDefaultScheme` as written: no trim, `localhost:8080` sent unchanged |
-| Q25 Floating point in R8.11 | 15 | Plain double comparisons, no epsilon |
-| Q26 Error order inside one OCR page | 17 | Clamp and check every word, blank words included, before dropping blank words |
-| Q27 Parallel OCR | 17 | One page at a time (R8.14) |
-| Q28 Missing configuration gives a retryable code | 6 | 22 codes; a missing Region or model gives `ocr_failed` or `extraction_failed`, both retryable (R12.2) |
-| Q29 HEIC in the App | 25 | The App returns a non-JPEG, non-PNG file unchanged (R7.10) |
-| Q30 Claims with no field name against the schema | 14 | Top-level parse only, then R10.14, then R10.4, then R10.3 |
-| Q31 Invocation logging and routed Regions | 35 | The inspection note names us-east-1, us-east-2 and us-west-2 |
-| Q32 Nothing in code enforces the US profile | 27 | As designed: no `us.` prefix check and no Region check |
-| Q33 192.0.0.0/24 includes reachable addresses | 9 | The whole /24 is blocked |
-| Q34 EXIF orientation on re-encode | 25 | `imageOrientation: "from-image"` |
-| Q35 The URL parser finds a scheme the regex does not | 9 | `SCHEME_RE` runs before `new URL` |
+| Q36 A dash with only spaces of the Span before it | 12 | The design's `minusBefore`: a U+002D or U+2013 with only U+0020 spaces of the Span before it is a minus sign, so a Span such as `"  -5"` holds no Passage_Number |
+| Q37 The tool choice setting has no criterion | 27 | The design's rule in "Configuration": an invalid `SHALL_BEDROCK_TOOL_CHOICE` makes the Bedrock configuration not configured, giving `service_not_configured` with no client and no call |
 
 ## Tasks
 
 - [ ] 1. Network guard and live-test gate
-  - Before starting this task, ask the user for answers to Q23 to Q35 (see "Open questions before tasks"). Each answer is needed only before the task named in that table, so this task may start without them.
   - [ ] 1.1 Write the failing tests:
     - `skeleton/test/repo/network-guard.test.ts` (R14.2): in a test whose title does not start with `live:`, each of `globalThis.fetch`, `net.connect`, `net.createConnection`, `tls.connect`, `http.request`, `http.get`, `https.request`, `https.get`, `dns.lookup` and the `dns.promises` lookups throws `NetworkBlockedError`, through the default import and through ESM named imports;
     - `skeleton/test/repo/live-gate.test.ts` (R14.5): runs a small test file with one `live:` test in a child `npx vitest --run` process and reads its JSON report. The `live:` test is skipped with `SHALL_LIVE_TESTS` unset, "0", "true" and " 1", and runs only with "1". While it runs the guard is lifted, and the next test has the guard back.
@@ -41,7 +29,7 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
     - R14.3: `FakeExtractor` gives, per declared Field, found with a chosen value and Quote, absent, unsure, a duplicate claim or a missing claim; any subset of Fields unsure, including none and all; an unparseable output, no tool call, more than one tool call, a claim for an undeclared Field, a claim with no field name or a non-string field name; `error`, `throttled`, `not_configured`, and a delay past `EXTRACTION_TIMEOUT_MS` under Vitest fake timers; it records each call's text and Field declarations;
     - R14.4: `FakeResolver` returns any IPv4 or IPv6 list for any host, or a failure, and records each host; `FakeTransport` returns, per URL and address, the chosen status, Location, content type, body chunks and delay, and records address, URL, method, headers and body;
     - R14.8: `FakeOcrService` returns, per Page_Image, chosen words (any text, confidence, box, line and order, including out-of-range values), no words, `throttled`, `error`, `not_configured` or a delay past `OCR_PAGE_TIMEOUT_MS`, and records each Page_Image in call order;
-    - `FakePdfReader`, `FakePageSplitter`, `FakeImageCodec` and `FakeClock` return scripted results and record their calls, as the "Fakes" table in the design says.
+    - `FakePdfReader`, `FakePageSplitter`, `FakeImageCodec` and `FakeClock` return scripted results and record their calls, as the "Fakes" table in the design says. `FakeImageCodec` gives, per attempt, an encoded Blob of a chosen size and first bytes, with or without an APP1 Exif segment, or `null`;
     - Run `npx vitest --run` and record the failing run.
   - [ ] 2.3 Implement `skeleton/test/fakes/` (`resolver.ts`, `transport.ts`, `ocr.ts`, `extractor.ts`, `pdf.ts`, `clock.ts`, `codec.ts`) until the tests pass. No fake opens a connection.
   - _Requirements: R14.3, R14.4, R14.8; R9.1 (the Extractor interface shape). Properties: none directly (P13 relies on the FakeExtractor marking Fields unsure)._
@@ -51,14 +39,16 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
     - `arbNonPublicAddress` reaches every range of R3.4, including 192.0.0.0/24, 2001::/32, 64:ff9b:1::/48 and 100::/64, and every embedded IPv6 form (mapped, compatible, NAT64, 6to4). It keeps its own copy of the R3.4 range list, so tests do not reuse the code's list;
     - `arbIpLiteral` gives decimal, octal, hexadecimal, short and bracketed forms;
     - `arbRawIntakeRequest` gives no field, an empty file list, a present but empty text field, 2 or more PDFs, and a PDF with photos;
-    - `arbNoSchemeText` gives strings with leading spaces, tabs and newlines, and never matches `SCHEME_RE`;
-    - `arbOcrBox` reaches 0, 1, `0 - OCR_BOX_TOLERANCE`, `1 + OCR_BOX_TOLERANCE` and their neighbouring doubles;
-    - `arbQuotePlacement` gives each kind (once, twice, overlapping twice, one letter changed, blank after normalization, cut digit run, after a minus sign);
-    - `arbOcrFailurePlan` gives each failure kind and every first failing page from 1 to `MAX_OCR_PAGES`;
+    - `arbNoSchemeText` gives a valid address after leading spaces, tabs or newlines, a tab inside the scheme, and "scheme:" with no "//", and never matches the regex literal `/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//` (written in the test, not imported as `SCHEME_PREFIX_RE`);
+    - `arbAddressText` reaches leading and trailing whitespace, mixed letter case in "http" and "https", other schemes followed by "://", "host:port" forms such as "localhost:8080", and "scheme:" with no "//";
+    - `arbOcrBox` reaches 0, 1, `0 - OCR_BOX_TOLERANCE`, `1 + OCR_BOX_TOLERANCE` and their neighbouring doubles, and sums exactly at 1 and at `1 + OCR_BOX_TOLERANCE`;
+    - `arbQuotePlacement` gives each kind (once, twice, overlapping twice, one letter changed, blank after normalization, cut digit run);
+    - `arbNumberContext` gives the ranges "a-b", "a - b" and "a -b", each with U+002D and with U+2013; a leading U+002D, U+2013 or U+2212 at the Span start, just outside the Span, after a letter or punctuation, and after only spaces of the Span; U+2212 between 2 digit runs; and a tab or no-break space before a dash;
+    - `arbOcrFailurePlan` gives each failure kind and every first failing page from 1 to `MAX_OCR_PAGES`, including a page of blank words with one bad box and a page of only blank words;
     - `arbMarker` never occurs in the fixed Error_Message texts.
     - Run `npx vitest --run` and record the failing run.
   - [ ] 3.2 Write `skeleton/test/arbitraries-intake.ts` with every generator listed under "Generators" in the design, and re-export it from `skeleton/test/arbitraries.ts`. `arbPdfSpec` gives page texts only; task 30 builds PDFs from it.
-  - _Requirements: supports R3.4, R8.11, R10.9, R14.3. Properties: generators for P1 to P18._
+  - _Requirements: supports R3.4, R3.13, R3.14, R8.11, R8.16, R10.9, R14.3. Properties: generators for P1 to P18._
 
 - [ ] 4. Fixture layout and fixture records
   - [ ] 4.1 Write the failing tests in `skeleton/test/repo/fixtures-record.test.ts`:
@@ -74,7 +64,7 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
   - [ ] 5.1 Write the failing tests in `skeleton/test/repo/workspace.test.ts`:
     - the root `package.json` workspaces are exactly `skeleton` and `server`;
     - `@shall/skeleton` exports the subpaths `@shall/skeleton/html` and `@shall/skeleton/browser`, and spec 01's exports still resolve;
-    - `skeleton/src` and `skeleton/browser` import no package; `skeleton/html` imports only `parse5`; nothing under `skeleton/` imports `@shall/server`; `skeleton/browser` imports only from `skeleton/src`;
+    - `skeleton/src` imports no package; `skeleton/html` imports only `parse5`; nothing under `skeleton/` imports `@shall/server`; `skeleton/browser` imports only from `skeleton/src`, by relative path or through `@shall/skeleton` (the design's `intake-form.ts` imports `SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` from `@shall/skeleton`), and no other package;
     - `server/package.json` has name `@shall/server`, `private: true` and licence Apache-2.0, and exact versions (no `^` or `~`) for `pdfjs-dist` 6.5.438, `pdf-lib` 1.17.1, `@aws-sdk/client-textract`, `@aws-sdk/client-bedrock-runtime` and `server-only`; none of these appears in any other `package.json`;
     - `server/src/index.ts` starts with `import "server-only"`, and under Vitest `server-only` resolves to `skeleton/test/setup/empty.ts`;
     - `network-guard.test.ts` gains 2 cases: `send` on a `TextractClient` and on a `BedrockRuntimeClient`, with dummy credentials, fails with `NetworkBlockedError` (R14.2).
@@ -88,13 +78,12 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
   - _Requirements: R14.1 (network and AWS code sits in the server package only), R14.2 (SDK calls blocked); D3, D17, D27. Properties: none._
 
 - [ ] 6. Limits and error messages
-  - Open question Q28: build 22 codes and R12.2 as written until the user answers.
   - [ ] 6.1 Write the failing tests:
     - `skeleton/test/unit/limits.test.ts`: "Limits: ..." each constant equals the Limits table; `MAX_IMAGE_BYTES` is below `TEXTRACT_SYNC_MAX_BYTES`; `MAX_PHOTO_LONG_SIDE_PX` is below 10,000;
-    - `skeleton/test/unit/intake-errors.test.ts`: R12.1 (each of the 22 codes gives its table text, with "200,000", "4 MB", "50", "10" and "5 MB" filled in from the named constants); R12.2 (exactly `fetch_timeout`, `service_busy`, `ocr_failed` and `extraction_failed` are retryable); R12.4 (`formatCount` and `formatMb` examples: 1,048,576 bytes gives "1", 1,572,864 gives "1.5", 1,153,434 gives "1.1"); R12.5 (the table holds exactly 22 codes, and the codes named in Requirements 1 to 11 of `requirements.md`, read from the file, are exactly the table's codes);
-    - `skeleton/test/property/intake-errors.property.test.ts` (P12): for every code and generated constant values, no em dash, no exclamation mark, no emoji, no forbidden word from spec 01's `words.ts`, digits with comma groups, MB whole or rounded down to 1 decimal place.
+    - `skeleton/test/unit/intake-errors.test.ts`: R12.1 (`MESSAGES` equals the 23-row table of R12.1, read from `requirements.md` so the text is not retyped, with "200,000", "4 MB", "50", "10" and "5 MB" filled in from the named constants; `service_not_configured` gives exactly "The reading service is not set up, so we cannot check documents right now. This is a problem on our side, not with your document." and names no setting, Region or model); R12.2 (one example per code; `RETRYABLE` holds exactly `fetch_timeout`, `service_busy`, `ocr_failed` and `extraction_failed`; `service_not_configured` is not retryable); R12.4 (`formatCount` and `formatMb` examples: 1,048,576 bytes gives "1", 1,572,864 gives "1.5", 1,153,434 gives "1.1"); R12.5 (the `IntakeErrorCode` union and the table each hold exactly 23 codes, each code appears once in the table, and the codes named in Requirements 1 to 11 of `requirements.md`, read from the file, are exactly the table's codes; task 38 checks that each code is returned by at least one path test, from the list of test titles);
+    - `skeleton/test/property/intake-errors.property.test.ts` (P12): for every one of the 23 codes, `service_not_configured` included, and generated constant values, no em dash, no exclamation mark, no emoji, no forbidden word from spec 01's `words.ts`, digits with comma groups, MB whole or rounded down to 1 decimal place.
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 6.2 Implement `skeleton/src/intake/intake-errors.ts` (`MESSAGES`, `intakeError`, `formatCount`, `formatMb`, `RETRYABLE`) until the tests pass.
+  - [ ] 6.2 Implement `skeleton/src/intake/intake-errors.ts` (`MESSAGES` as a `Record<IntakeErrorCode, string>` of 23 entries, `intakeError`, `formatCount`, `formatMb`, `RETRYABLE` with the 4 codes) until the tests pass.
   - _Requirements: R12.1 to R12.5; Limits table. Properties: P12._
 
 - [ ] 7. Request classification and byte sniffing
@@ -115,14 +104,13 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
   - _Requirements: R2.1, R2.2, R2.3, R1.4 and R1.5 (pasted text). Properties: P2._
 
 - [ ] 9. IP parsing and the Address_Policy
-  - Open questions Q33 and Q35: build the whole 192.0.0.0/24 block and `SCHEME_RE` before `new URL` until the user answers.
   - [ ] 9.1 Write the failing tests:
     - `skeleton/test/unit/ip.test.ts`: `parseIp` on dotted IPv4, every RFC 4291 IPv6 text form, `::`, a dotted IPv4 tail, and bad forms that give `null`;
-    - `skeleton/test/unit/address-examples.test.ts`: R3.1 (an accepted address of each scheme); R3.2 (not a URL, an empty host); R3.4 (one address in each of 192.0.0.0/24, 2001::/32, 64:ff9b:1::/48 and 100::/64, plus 192.0.0.9, plus each embedded IPv6 form); R3.9 (one example per rule: `ftp:` scheme, a user name, a password, port 8080 on http, port 80 on https); R3.10 (2130706433, 0177.0.0.1, 0x7f.1, 127.1, [::1], each with no Resolver call); R3.14 (`example.com`, `" https://example.com"`, `"ht\ttps://x"` and `localhost:8080` give `bad_address` with no Resolver call);
+    - `skeleton/test/unit/address-examples.test.ts`: R3.1 (an accepted address of each scheme); R3.2 (not a URL, an empty host); R3.4 (one address in each of 192.0.0.0/24, 2001::/32, 64:ff9b:1::/48 and 100::/64, plus 192.0.0.9 and 192.0.0.10 under D49, plus each embedded IPv6 form); R3.9 (one example per rule: `ftp:` scheme, a user name, a password, port 8080 on http, port 80 on https); R3.10 (2130706433, 0177.0.0.1, 0x7f.1, 127.1, [::1], each with no Resolver call); R3.14 (D51: the test runs on the text exactly as received, with no trim, before `new URL`; `example.com`, `" https://example.com"` with a leading space, `"ht\ttps://x"`, `"https:example.com"` and `"localhost:8080"` each give `bad_address` with no Resolver call; `"localhost:8080"` as received has no "://", so the server gives `bad_address` and never parses it; `"https://example.com"` passes the check); `SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` are exported from `@shall/skeleton`, and every string that `HTTP_PREFIX_RE` matches is also matched by `SCHEME_PREFIX_RE`;
     - `skeleton/test/property/address-policy.property.test.ts`: "P5 (policy part): ..." every address from `arbNonPublicAddress` and every literal notation of one is not public; addresses from `arbPublicAddress` are; a disallowed scheme, credentials or port gives `blocked_address` with no Resolver call;
-    - `skeleton/test/property/default-scheme.property.test.ts`: "P17 (server part): ..." every string from `arbNoSchemeText` sent to `intakeDocument` gives `bad_address`, and the FakeResolver and FakeTransport record no call.
+    - `skeleton/test/property/default-scheme.property.test.ts`: "P17 (server part): ..." every string from `arbNoSchemeText` (none matches `/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//` as received, including a valid scheme after leading whitespace and a tab inside the scheme) sent to `intakeDocument` gives `bad_address`, and the FakeResolver and FakeTransport record no call.
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 9.2 Implement `skeleton/src/intake/ip.ts` and `address-policy.ts` (`SCHEME_RE`, the address parse, `NON_PUBLIC_V4`, `NON_PUBLIC_V6`, `isPublicAddress`, and `checkAddresses` as the only maker of `CheckedAddress`). Add the web address branch of `intakeDocument` up to the parse. Run until the tests pass.
+  - [ ] 9.2 Implement `skeleton/src/intake/ip.ts` and `address-policy.ts` (`SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` as the design names them, the address parse with the `SCHEME_PREFIX_RE` test on the text as received before `new URL`, `NON_PUBLIC_V4`, `NON_PUBLIC_V6`, `isPublicAddress`, and `checkAddresses` as the only maker of `CheckedAddress`). Export `SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` from `skeleton/src/index.ts`, so task 24 imports them from `@shall/skeleton`. Add the web address branch of `intakeDocument` up to the parse. Run until the tests pass.
   - _Requirements: R3.1, R3.2, R3.4, R3.9, R3.10, R3.14. Properties: P5 (policy part), P17 (server part)._
 
 - [ ] 10. Web_Fetcher loop with the fakes
@@ -143,12 +131,18 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
   - _Requirements: R10.13. Properties: P8 (mapping part)._
 
 - [ ] 12. Passage_Number
-  - Open question Q23: build R10.9 as written until the user answers.
+  - Open question Q36: ask the user before this task starts. Until it is answered, build the design's `minusBefore`, in which a dash with only U+0020 spaces of the Span before it is a minus sign.
   - [ ] 12.1 Write the failing tests:
-    - `skeleton/test/unit/passage-number.test.ts` (R10.9): "$1,200.00" holds 1200; "$85k" holds 85; a Span "$85" inside "$850" holds nothing; "-5", and U+2212 MINUS SIGN followed by "5", hold nothing; a minus sign just outside the Span still counts; "$50,000-60,000" holds only 50000; "1,2345" and "555.123.4567" hold nothing; "12.50" holds 12.5;
-    - `skeleton/test/property/passage-number.property.test.ts`: "P8 (Passage_Number part): ..." a number placed in generated text is found exactly when its run lies wholly in the Span, has the shape, and has no minus sign before it.
+    - `skeleton/test/unit/passage-number.test.ts` (R10.9, D39), one test per row of the table in "Passage_Number" in the design:
+      - "$1,200.00" holds 1200; "12.50" holds 12.5; "$85k" holds 85; a Span "$85" inside "$850" holds nothing; "1,2345" and "555.123.4567" hold nothing;
+      - ranges: "$50,000-60,000" and "$50,000 - 60,000", each written once with U+002D HYPHEN-MINUS and once with U+2013 EN DASH, hold 50000 and 60000; "$50,000 –60,000" and "$50,000–60,000" hold 50000 and 60000;
+      - minus signs: "-5" with the dash at the Span start holds nothing for the run after it; "x -5" holds nothing for the run after it (the nearest character before the dash in the Span, skipping the space, is not a digit); "pay: -5", "–5" and "−5" hold nothing; a U+2212 MINUS SIGN anywhere before a run is a minus sign, so "50,000−60,000" with U+2212 holds only 50000;
+      - a dash just outside the Span counts as having no character of the Span before it, so it is a minus sign: a Quote "60,000" inside "50,000-60,000" holds nothing;
+      - a tab or a no-break space between the digit and the dash makes the dash a minus sign;
+      - "R10.9 (Q36 reading): ..." a Span `"  -5"` holds nothing. If the user answers Q36 differently, this test changes with the new revision;
+    - `skeleton/test/property/passage-number.property.test.ts`: "P8 (Passage_Number part): ..." over `arbNumberContext`, `passageNumbers` equals an independent oracle written in the test from the words of R10.9. The generators include both range forms ("a-b", "a - b" and "a -b", each with U+002D and with U+2013), which give both numbers, and the leading minus forms (U+002D, U+2013 or U+2212 at the Span start, just outside the Span, after a character that is not a digit or a space, and U+2212 between 2 runs), which give nothing for the run after the sign.
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 12.2 Implement `skeleton/src/intake/passage-number.ts` until the tests pass.
+  - [ ] 12.2 Implement `skeleton/src/intake/passage-number.ts` (`passageNumbers`, with `RUN`, `SHAPE`, `MINUS_SIGN`, `DASHES` and `minusBefore` as in the design) until the tests pass.
   - _Requirements: R10.9. Properties: P8 (Passage_Number part)._
 
 - [ ] 13. Value shapes
@@ -160,22 +154,20 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
   - _Requirements: R11.1 to R11.7. Properties: P15._
 
 - [ ] 14. Model output format and Field_Resolver
-  - Open question Q30: build the top-level parse and the claim order of the design until the user answers. R10.9 follows Q23 as in task 12.
   - [ ] 14.1 Write the failing tests:
-    - `skeleton/test/unit/model-format.test.ts`: R9.5 (`TOOL_INPUT_SCHEMA` is the same for every generated pack and every pack from `loadPacksForTests`); R10.2 (`parseModelOutput` refuses 0 tool calls, 2 tool calls, a wrong name, a null input, an array input and a `claims` that is not an array);
-    - `skeleton/test/property/resolve-total.property.test.ts` (P7);
-    - `skeleton/test/property/resolve-found.property.test.ts` gains P8 in full;
+    - `skeleton/test/unit/model-format.test.ts`: R9.5 (`TOOL_INPUT_SCHEMA` is the same for every generated pack and every pack from `loadPacksForTests`); R10.2 (`parseModelOutput` refuses 0 tool calls, 2 tool calls, a wrong name, a null input, an array input and a `claims` that is not an array, and checks only the top level: a `claims` array whose items break the item schema is accepted);
+    - `skeleton/test/property/resolve-total.property.test.ts` (P7): as before, plus, for every Model_Output with a valid top level (one `record_fields` call whose input is an object with a `claims` array) whose claims break the schema for one Model_Claim (not an object, no field name, a non-string field name, a status outside the 3, a missing value or quote, values of any type), each declared Field gets the status an independent oracle gives by applying R10.14, then R10.4, then R10.3, then R10.5 to R10.9 and R10.13, and not every Field is unsure unless the oracle says so;
+    - `skeleton/test/property/resolve-found.property.test.ts` gains P8 in full, with `arbNumberContext`: a `money_range` of a to b quoted as "a-b", "a - b" or "a -b", each with U+002D and with U+2013, gives found when the rest of R10.7 holds; a value number that appears only after a minus sign under R10.9 gives unsure;
     - `skeleton/test/property/resolve-no-upgrade.property.test.ts` (P9);
-    - `skeleton/test/unit/resolve-examples.test.ts`: R10.1; R10.3 (duplicate, missing, bad status); R10.4; R10.5; R10.6; R10.7 (each failing condition, in the design order); R10.8; R10.9 at resolver level ("$85k" for 85000, "$85" inside "$850"); R10.10 (a `confidence` or `offset` key changes nothing); R10.11; R10.12 (a low-confidence OCR passage stays found); R10.14 (a claim with no field name beside a valid claim for the same Field leaves it found; a numeric field name is dropped).
+    - `skeleton/test/unit/resolve-examples.test.ts`: R10.1; R10.3 (duplicate, missing, bad status); R10.4; R10.5; R10.6; R10.7 (each failing condition, in the design order); R10.8; R10.9 at resolver level ("$85k" for 85000 and "$85" inside "$850" give unsure; "$50,000-60,000", "$50,000 - 60,000" and "$50,000 –60,000" give found for a `money_range` of 50000 to 60000; a Quote "60,000" inside "50,000-60,000" and "pay: -5" give unsure); R10.10 (a `confidence` or `offset` key changes nothing); R10.11; R10.12 (a low-confidence OCR passage stays found); R10.14 (a claim with no field name beside a valid claim for the same Field leaves it found; a numeric field name is dropped); R10.15 (D46, one example per adjacent pair of the order: a top level with 2 tool calls makes every Field unsure even when the claims are valid; a nameless claim and a claim for an undeclared Field are both dropped before R10.3 counts claims; a duplicate claim with a bad status gives unsure under R10.3; a claim with `status` 5 for one Field leaves another Field found).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 14.2 Implement `skeleton/src/intake/model-format.ts` and `resolve-fields.ts` in the order of "Resolving" in the design, until the tests pass.
-  - _Requirements: R9.5 (schema), R10.1 to R10.14. Properties: P7, P8, P9._
+  - [ ] 14.2 Implement `skeleton/src/intake/model-format.ts` and `resolve-fields.ts` in the order of "Resolving" in the design (R10.2 on the top level only, then R10.14, then R10.4, then R10.3, then R10.5 to R10.9 and R10.13), until the tests pass.
+  - _Requirements: R9.5 (schema), R10.1 to R10.15. Properties: P7, P8, P9._
 
 - [ ] 15. OCR box clamp
-  - Open question Q25: build plain double comparisons until the user answers.
   - [ ] 15.1 Write the failing tests:
-    - `skeleton/test/property/ocr-box.property.test.ts` (P16), with an independent oracle for steps 1 and 2, values compared with `Object.is`, and the identity `left + (1 - left) <= 1` for every double `left` from 0 to 1;
-    - `skeleton/test/unit/ocr-box.test.ts`: R8.11 (`-0.01` becomes 0, `-0.0100001` fails, `1.01` becomes 1, a left of 0.3 with a width of 0.705 gives a width of `1 - 0.3`, `-0` stays); R8.6 box and confidence part (`NaN`, `Infinity`, `-0.02`, a confidence of 0, 100, 100.1 and `NaN`).
+    - `skeleton/test/property/ocr-box.property.test.ts` (P16), over `arbOcrBox`, with an independent oracle for steps 1 and 2 and values compared with `Object.is`. Every comparison and sum is a plain double comparison with no epsilon (D41). When step 2 changes width, the new width equals `Math.min` of the width after step 1 and `1 - left`, and `left` plus the new width is at most 1 under the exact check of R8.6; the same holds for height and top. A box already inside the page is unchanged. A value below `BOX_LOW` or above `BOX_HIGH`, or a sum above `BOX_HIGH` after step 1, gives a failed check. For every double `left` from 0 to 1, `left + (1 - left) <= 1`, and for every `width` with `left + width > 1`, `Math.min(width, 1 - left) === 1 - left`;
+    - `skeleton/test/unit/ocr-box.test.ts`: R8.11 (D41: `BOX_LOW` and `BOX_HIGH` are each computed once as `0 - OCR_BOX_TOLERANCE` and `1 + OCR_BOX_TOLERANCE`; `-0.01` becomes 0, `-0.0100001` fails, `1.01` becomes 1, a left of 0.3 with a width of 0.705 gives a width of `Math.min(0.705, 1 - 0.3)`, `-0` stays; a sum exactly at 1 and exactly at `BOX_HIGH`, and the doubles next to each); R8.6 box and confidence part (`NaN`, `Infinity`, `-0.02`, a confidence of 0, 100, 100.1 and `NaN`; `left + width <= 1` and `top + height <= 1` checked exactly).
     - Run `npx vitest --run` and record the failing run.
   - [ ] 15.2 Implement `skeleton/src/intake/ocr-box.ts` (`clampBox`, `boxInPage`, `checkOcrWord`, `BOX_LOW`, `BOX_HIGH`) until the tests pass.
   - _Requirements: R8.3 (box), R8.6, R8.11. Properties: P16._
@@ -189,13 +181,12 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
   - _Requirements: R8.2, R8.3, R8.4; spec 01 R3.1. Properties: P3._
 
 - [ ] 17. OCR path
-  - Open questions Q26 and Q27: build the page order and the in-page order of the design until the user answers.
   - [ ] 17.1 Write the failing tests:
-    - `skeleton/test/property/ocr-first-failure.property.test.ts`: "P18 (OCR path part): ..." over `arbOcrFailurePlan` for photos and PDF pages: the result is the error for page k, and the FakeOcrService records pages 1 to k only, in order;
-    - `skeleton/test/unit/ocr-errors.test.ts`: R8.5 (one, some and all photos blank); R8.6 (a bad confidence, a box outside the tolerance after the clamp, a shared order); R8.7 (`throttled`; a delay at `OCR_PAGE_TIMEOUT_MS` with fake timers aborts the signal); R8.8; R8.10 (a blank PDF page); R8.11 (the clamped box is the one the OcrWord carries); R8.13 (`not_configured` gives `ocr_failed`); R8.14 (each call starts only after the call before it ends); R8.15 (page 1 blank and page 2 throttled gives `unreadable_photo` with 1 call); the Q26 order (a bad box on a page with only blank words gives `ocr_failed`).
+    - `skeleton/test/property/ocr-first-failure.property.test.ts`: "P18 (OCR path part): ..." over `arbOcrFailurePlan` for photos and PDF pages, with valid words on the other pages: the result is the error for page k, and the FakeOcrService records pages 1 to k only, in order. For every page whose words include at least one word that fails R8.6 after the clamp of R8.11, mixed with any number of blank words and good words, the error for that page is `ocr_failed`. For every page whose words are all blank and pass R8.6, the error is `unreadable_photo` for a photo or `unreadable_page` for a PDF page;
+    - `skeleton/test/unit/ocr-errors.test.ts`: R8.5 (one, some and all photos blank); R8.6 (a bad confidence, a box outside the tolerance after the clamp, a shared order); R8.7 (`throttled`; a delay at `OCR_PAGE_TIMEOUT_MS` with fake timers aborts the signal); R8.8; R8.10 (a blank PDF page); R8.11 (D41: the clamped box is the one the OcrWord carries; a left of 0.3 with a width of 0.705 gives an OcrWord width of `Math.min(0.705, 1 - 0.3)`); R8.13 (`not_configured` gives `service_not_configured`, with 1 OCR call and no Extractor call); R8.14 (each call starts only after the call before it ends); R8.15 (page 1 blank and page 2 throttled gives `unreadable_photo` with 1 call); R8.16 (D42, the in-page order: a page with only blank words and one bad box gives `ocr_failed`; a page with only blank words gives `unreadable_photo` or `unreadable_page`; a shared order between a blank word and a good word gives `ocr_failed`).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 17.2 Implement `skeleton/src/intake/ocr-path.ts` until the tests pass.
-  - _Requirements: R8.4 to R8.8, R8.10, R8.11, R8.13, R8.14, R8.15. Properties: P18 (OCR path part)._
+  - [ ] 17.2 Implement `skeleton/src/intake/ocr-path.ts` in the order of "OCR path" in the design (service result, then the clamp and the checks on every word, blank words included, then dropping blank words, then the no-words check), until the tests pass.
+  - _Requirements: R8.4 to R8.8, R8.10, R8.11, R8.13, R8.14, R8.15, R8.16. Properties: P18 (OCR path part)._
 
 - [ ] 18. PDF path with the fake reader and splitter
   - [ ] 18.1 Write the failing tests in `skeleton/test/unit/pdf-path.test.ts`:
@@ -236,10 +227,10 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
     - `skeleton/test/property/extractor-calls.property.test.ts` (P10);
     - `skeleton/test/property/unsure-review.property.test.ts` (P13);
     - `skeleton/test/property/ocr-first-failure.property.test.ts` gains "P18: ..." through `runIntake`, adding that the FakeExtractor records no call;
-    - `skeleton/test/unit/extractor-contract.test.ts`: R1.6 (the Document given to `resolveFields` and returned for `runPack` is the one built, with text, Origin and every OCR_Word unchanged); R7.4 (the Extractor gets only text and Field declarations); R8.9 (no Extractor call after each OCR error); R9.1 (only id, type and description; no Absence_Search_Terms); R9.2 (one call per pack; a retry is a new request); R9.3 (no call after an Intake_Error; no timer left pending after `runIntake` returns); R9.7 (`error`, a throw, a delay at `EXTRACTION_TIMEOUT_MS`); R9.8; R9.9 (an unparseable Model_Output goes to the Field_Resolver and makes every Field unsure, with no error); R9.11 (`not_configured` gives `extraction_failed`).
+    - `skeleton/test/unit/extractor-contract.test.ts`: R1.6 (the Document given to `resolveFields` and returned for `runPack` is the one built, with text, Origin and every OCR_Word unchanged); R7.4 (the Extractor gets only text and Field declarations); R8.9 (no Extractor call after each OCR error); R9.1 (only id, type and description; no Absence_Search_Terms); R9.2 (one call per pack; a retry is a new request); R9.3 (no call after an Intake_Error; no timer left pending after `runIntake` returns); R9.7 (`error`, a throw, a delay at `EXTRACTION_TIMEOUT_MS`); R9.8; R9.9 (an unparseable Model_Output goes to the Field_Resolver and makes every Field unsure, with no error); R9.11 and R9.12 (the FakeExtractor's `not_configured` gives `service_not_configured`, not `extraction_failed`, marked not retryable, with no Extraction_Result).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 22.2 Implement `runIntake` in `skeleton/src/intake/intake.ts` and export the intake API from `skeleton/src/intake/index.ts`, until the tests pass.
-  - _Requirements: R1.6, R7.4, R8.9, R9.1, R9.2, R9.3, R9.7, R9.8, R9.9, R9.11 (Intake_Service part), R10.5 through P13, R14.3 through P13. Properties: P10, P13, P18._
+  - [ ] 22.2 Implement `runIntake` in `skeleton/src/intake/intake.ts` and export the intake API from `skeleton/src/intake/index.ts`, until the tests pass. Extractor failures map as the table in "Intake_Service" in the design says: `error` and `timeout` give `extraction_failed`, `throttled` gives `service_busy`, and `not_configured` gives `service_not_configured`.
+  - _Requirements: R1.6, R7.4, R8.9, R9.1, R9.2, R9.3, R9.7, R9.8, R9.9, R9.11 and R9.12 (Intake_Service part), R8.16 through P18, R10.5 through P13, R14.3 through P13. Properties: P10, P13, P18._
 
 - [ ] 23. Intake_Service: logging, privacy and retry
   - [ ] 23.1 Write the failing tests:
@@ -251,37 +242,48 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
   - _Requirements: R12.3, R12.6, R13.1, R13.2, R13.6, R13.8 (skeleton part). Properties: P11._
 
 - [ ] 24. App-side helpers: intake form, default scheme and Privacy_Text
-  - Open question Q24: build `withDefaultScheme` as written until the user answers.
   - [ ] 24.1 Write the failing tests, importing from `@shall/skeleton/browser`:
-    - `skeleton/test/unit/intake-form.test.ts`: R1.10 (one example per Source_Kind with every other part filled in; a fast-check test over `arbIntakeDraft` titled "R1.10: ..."; `buildIntakeForm` adds nothing else; a missing PDF gives no entry); R3.13 (`example.com/gpl`, `HTTPS://x`, and an empty field giving `https://`);
-    - `skeleton/test/property/default-scheme.property.test.ts` gains "P17 (App part): ..." for every string;
+    - `skeleton/test/unit/intake-form.test.ts`: R1.10 (one example per Source_Kind with every other part filled in; a fast-check test over `arbIntakeDraft` titled "R1.10: ..."; `buildIntakeForm` adds nothing else; a missing PDF gives no entry); R3.13 (D40, `withDefaultScheme` trims with `String.prototype.trim`, keeps "http://" or "https://" in any letter case, keeps any other scheme followed by "://", and otherwise puts "https://" before the trimmed text: `"  example.com/gpl "` gives `"https://example.com/gpl"`; `"HTTPS://x"` is kept; `"  HTTPS://example.com  "` gives `"HTTPS://example.com"`; `"ftp://example.com"` is kept; `"localhost:8080"` gives `"https://localhost:8080"`; `"example.com:443/x"` gives `"https://example.com:443/x"`; `"https:example.com"` gives `"https://https:example.com"`; an empty field and a field of only spaces give `"https://"`); R3.13 end to end with the fakes: the App's result for `"ftp://example.com"` sent to `intakeDocument` gives `blocked_address` (R3.9, scheme), the result for `"localhost:8080"` gives `blocked_address` (R3.9, port 8080), the result for `"https:example.com"` and for an empty field give `bad_address`, each with no Resolver call; a repository check that `intake-form.ts` imports `SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` from `@shall/skeleton` and defines no regex of its own;
+    - `skeleton/test/property/default-scheme.property.test.ts` gains "P17 (App part): ..." over `arbAddressText` and any string: with t the result of `String.prototype.trim` on s, `withDefaultScheme(s)` is t when t starts with "http://" or "https://" in any letter case or matches `/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//`, and `"https://" + t` otherwise, as an oracle written in the test with a regex literal (not the exported constants) computes it; running `withDefaultScheme` on its own result gives the same result (idempotence);
     - `skeleton/test/unit/privacy-text.test.ts`: R13.9 (`PRIVACY_TEXT` names Amazon Bedrock, the United States and each of `BEDROCK_PROCESSING_REGIONS`; no em dash, no exclamation mark, no emoji, no forbidden word).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 24.2 Implement `skeleton/browser/intake-form.ts` (`INTAKE_FIELD`, `withDefaultScheme`, `intakeFormEntries`, `buildIntakeForm`) and `privacy-text.ts`, and export them from `skeleton/browser/index.ts`, until the tests pass.
+  - [ ] 24.2 Implement `skeleton/browser/intake-form.ts` (`INTAKE_FIELD`, `withDefaultScheme` as in "App-side helpers" in the design, importing `HTTP_PREFIX_RE` and `SCHEME_PREFIX_RE` from `@shall/skeleton`, `intakeFormEntries`, `buildIntakeForm`) and `privacy-text.ts`, and export them from `skeleton/browser/index.ts`, until the tests pass.
   - Note: the screen tests for R1.10 and R13.9 are in specs 04 and 05.
   - _Requirements: R1.10, R3.13, R13.9. Properties: P17._
 
 - [ ] 25. App-side helpers: photo shrink step
-  - Open questions Q29 and Q34: build R7.10 as written and `imageOrientation: "from-image"` until the user answers.
   - [ ] 25.1 Write the failing tests:
     - `skeleton/test/unit/shrink-plan.test.ts`: a fast-check test over `arbImageSize` titled "R7.11, R7.12: ..." (every attempt has a long side from 1 to `MAX_PHOTO_LONG_SIDE_PX` and a short side no larger); examples for 4,000 x 3,000, 8,000 x 6,000 and 5,000 x 1; `needsShrink` at both limits;
-    - `skeleton/test/unit/shrink-photo.test.ts` with `FakeImageCodec`: R7.7 (a large JPEG is shrunk); R7.11 (a small photo with a long side of 5,000 pixels is shrunk); a photo within both limits is returned unchanged; R7.10 (a HEIC file and another non-JPEG, non-PNG file are returned unchanged with no decode call); R7.9 (no attempt fits: `preparePhotos` gives the `file_too_large` message with "4 MB" and no form is built; a photo the codec cannot decode and that is over the size limit gives the same); R7.12 (every shrunk file is JPEG within both limits); `close()` runs on every path.
+    - `skeleton/test/unit/jpeg-exif.test.ts` (R7.13, D50), with bytes built in the test, not taken from a photo: `hasExifSegment` is true for a JPEG with an APP1 Exif segment before the image data; true for an Exif segment after another APP segment; false for a JPEG with only an APP0 JFIF segment; false for image data with `FF 00` and `FF D0` to `FF D7` sequences; false for an APP1 segment with an XMP identifier;
+    - `skeleton/test/unit/shrink-photo.test.ts` with `FakeImageCodec`: R7.7 (a large JPEG is shrunk); R7.11 (a small photo with a long side of 5,000 pixels is shrunk); a photo within both limits is returned unchanged; R7.10 (`shrinkPhoto` returns a HEIC file and another non-JPEG, non-PNG file unchanged with no decode call, as a guard behind R7.14); R7.9 (no attempt fits: `preparePhotos` gives the `file_too_large` message with "4 MB" and no form is built; a photo the codec cannot decode and that is over the size limit gives the same); R7.12 (every shrunk file is JPEG within both limits); R7.13 (an attempt whose bytes hold an APP1 Exif segment is skipped and the next attempt is used; every attempt holding one gives the `file_too_large` message; every returned shrunk file has `hasExifSegment` false; the plan uses the decoded, upright width and height); R7.14 (D45: a HEIC header, a GIF header and random bytes each make `preparePhotos` give the `unsupported_file_type` message, "We cannot read this kind of file. Upload a PDF or a JPEG or PNG photo, or paste the text.", with no decode call and no form built, so nothing is sent, even when the other files are valid; the type pass runs before the shrink pass; a PDF file is passed on unchanged); `close()` runs on every path.
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 25.2 Implement `skeleton/browser/shrink-plan.ts` and `shrink-photo.ts` (`shrinkPhoto`, `preparePhotos`), and export them, until the tests pass.
-  - [ ] 25.3 Write `skeleton/browser/canvas-codec.ts` as the design says. Check in tasks, item 5: check browser support for `createImageBitmap` with `imageOrientation: "from-image"` on a `Blob`, and for `OffscreenCanvas.convertToBlob` with `image/jpeg`, from the MDN compatibility data, for the browsers spec 06 lists. If spec 06 lists none yet, ask the user which browsers to check. If one lacks `OffscreenCanvas`, add the `HTMLCanvasElement` and `toBlob` fallback inside the codec. Record the result in `design.md` under "Check in tasks", item 5. Run `npm run typecheck`.
-  - _Requirements: R7.7, R7.9, R7.10, R7.11, R7.12. Properties: none (the shrink plan has a fast-check test tagged R7.11 and R7.12)._
+  - [ ] 25.2 Implement `skeleton/browser/jpeg-exif.ts` (`hasExifSegment`), `shrink-plan.ts` and `shrink-photo.ts` (`shrinkPhoto`, `preparePhotos` with the type pass and then the shrink pass), and export them from `skeleton/browser/index.ts`, until the tests pass.
+  - [ ] 25.3 Write `skeleton/browser/canvas-codec.ts` as the design says: `decode` with `createImageBitmap(file, { imageOrientation: "from-image" })` so the photo is drawn upright (R7.13), and `encodeJpeg` on an `OffscreenCanvas` with a white fill. Then do check in tasks, item 5:
+    - check browser support for `createImageBitmap` with `imageOrientation: "from-image"` on a `Blob`, and for `OffscreenCanvas.convertToBlob` with `image/jpeg`, from the MDN compatibility data, for the browsers spec 06 lists. If spec 06 lists none yet, ask the user which browsers to check. If one lacks `OffscreenCanvas`, add the `HTMLCanvasElement` and `toBlob` fallback inside the codec;
+    - write the script that generates the 2 test JPEGs of the design (5,000 x 1,000 pixels, EXIF orientation 6, a red top-left corner, one with a GPS tag; no personal data), and the browser check that runs the real codec on each in each listed browser: the shrunk file must be 819 x 4,096 pixels, its red corner must be at the top right, and `hasExifSegment` on its bytes must be false. Ask the user before running it in a browser;
+    - record the support result and the browser check result, with the date, in `design.md` under "Check in tasks", item 5. Run `npm run typecheck`.
+  - Note: the screen tests for R7.9 and R7.14 are in specs 04 and 05.
+  - _Requirements: R7.7, R7.9, R7.10, R7.11, R7.12, R7.13, R7.14. Properties: none (the shrink plan has a fast-check test tagged R7.11 and R7.12)._
 
 - [ ] 26. Checkpoint: the pure skeleton
   - Run `npx vitest --run`, `npm run typecheck`, `npm run check:repo` and `node scripts/evidence.mjs verify`. All must pass.
   - Check that P1 to P13 and P15 to P18 each have a passing fast-check property. P14 comes in task 30.
-  - Ask the user about anything the tests showed to be unclear, and for answers to any of Q28, Q31 and Q32 still open before tasks 27 to 35.
+  - Ask the user about anything the tests showed to be unclear, and for an answer to Q37 if it is still open before task 27.
 
 - [ ] 27. Server configuration
-  - Open questions Q28 and Q32: build as designed (no `us.` prefix check, no Region check) until the user answers. If the user takes the Q32 recommendation, add tests that a model ID not starting with `us.` and a Bedrock Region other than us-east-1 each count as not configured.
-  - [ ] 27.1 Write the failing tests in `server/test/unit/config.test.ts`: R9.10 (`SHALL_BEDROCK_MODEL_ID` and `SHALL_BEDROCK_REGION`, each missing or empty, give `null`; no file in `server/src` holds a model ID or Region literal); R8.12 (`SHALL_TEXTRACT_REGION` the same); `SHALL_BEDROCK_TOOL_CHOICE` unset or empty gives `tool`, `any` gives `any`, and `x` gives `invalid`. Tasks 32 and 33 test that a `null` value creates no client (R8.13, R9.11).
+  - Open question Q37: ask the user before this task starts. Until it is answered, build the design's tool choice rule: unset or empty gives `tool`, `tool` and `any` are taken as given, and any other value makes the Bedrock configuration not configured. If the user answers differently, the tool choice tests below change with the new revision.
+  - [ ] 27.1 Write the failing tests:
+    - `server/test/unit/config.test.ts`, on `readConfig(env)` with in-memory `env` objects:
+      - R9.10, R9.11: `SHALL_BEDROCK_MODEL_ID` and `SHALL_BEDROCK_REGION`, each missing or empty, give `bedrock.ok` false; no file in `server/src` holds a model ID or Region literal other than the 2 check constants of R9.12; no default value is used;
+      - R9.12 (D48): the model IDs `global.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-haiku-5-5`, `US.anthropic.claude-haiku-5-5` and `anthropic.claude-haiku-5-5`, the Region `us-west-2` and the Region `"us-east-1 "` with a trailing space each give `bedrock.ok` false; values are compared exactly as set, with no trim and no change of letter case; `us.anthropic.claude-haiku-5-5` with `us-east-1` gives `bedrock.ok` true;
+      - R8.12, R8.13: `SHALL_TEXTRACT_REGION` missing or empty gives `textract.ok` false, with no default; a set value gives `textract.ok` true with that Region;
+      - tool choice (design decision, Q37): unset or empty gives `tool`, `tool` gives `tool`, `any` gives `any`, and `x` gives `bedrock.ok` false;
+      - the `problem` value is never part of any Intake_Error or Count_Logger event;
+    - `server/test/repo/config-module.test.ts` (R9.12): no file under `server/src` other than `config.ts`, and no file under `skeleton/`, reads `process.env` or names `SHALL_BEDROCK_MODEL_ID`, `SHALL_BEDROCK_REGION`, `SHALL_BEDROCK_TOOL_CHOICE` or `SHALL_TEXTRACT_REGION`; `extractor-bedrock.ts` and `ocr-textract.ts` take their settings only from `ServerConfig`;
+    - Tasks 32, 33 and 34 test that a configuration with `ok` false creates no client, makes no call and gives `service_not_configured` (R8.13, R9.11, R9.12).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 27.2 Implement `server/src/config.ts` (`readConfig`) until the tests pass.
-  - _Requirements: R8.12, R9.10; R8.13 and R9.11 (configuration part). Properties: none._
+  - [ ] 27.2 Implement `server/src/config.ts` (`readConfig`, `US_PROFILE_PREFIX`, `BEDROCK_CALLING_REGION`) as the one configuration module, as "Configuration" in the design says, until the tests pass.
+  - _Requirements: R8.12, R8.13 (configuration part), R9.10, R9.11 and R9.12 (configuration part). Properties: none._
 
 - [ ] 28. AWS error names
   - [ ] 28.1 Write the failing tests in `server/test/unit/aws-errors.test.ts`: each listed `AwsErrorName` maps to itself; any other name, and a value that is not an Error, give `OtherAwsError`; an error whose `message`, `$metadata` and `cause` getters throw is mapped without throwing, so only `name` is read.
@@ -319,31 +321,30 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
   - [ ] 32.1 Write the failing tests in `server/test/unit/textract-map.test.ts`, with a fake SDK client whose `send` is a stub. Block lists are built in the test from the documented `PAGE`, `LINE` and `WORD` shape until task 37.3 saves a Recorded_Fixture.
     - R8.1: exactly one `send` per Page_Image with `Document.Bytes` and no S3 object; the client is built with `maxAttempts: 1`; blocks map to `line`, `order`, text, confidence and box; a missing value becomes `NaN`; no `PAGE` block, 2 `PAGE` blocks, a missing or wrongly typed `CHILD` id, or an unlisted `WORD` give `error` with `OtherAwsError`; the abort signal is passed on;
     - R8.7 (`ThrottlingException` and `ProvisionedThroughputExceededException` give `throttled`); R8.8 (other names give `error` with the mapped `awsCode`);
-    - R8.12, R8.13 (with no Textract Region, `read` gives `not_configured` and the client factory is never called).
+    - R8.12, R8.13 (built from a `ServerConfig` with `textract.ok` false, `read` gives `not_configured` and the client factory is never called; task 17 maps it to `service_not_configured`).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 32.2 Implement `server/src/ocr-textract.ts` until the tests pass.
+  - [ ] 32.2 Implement `server/src/ocr-textract.ts`, taking its settings only from `ServerConfig`, until the tests pass.
   - _Requirements: R8.1, R8.7, R8.8, R8.12, R8.13. Properties: none._
 
 - [ ] 33. Bedrock Extractor
   - [ ] 33.1 Write the failing tests in `server/test/unit/bedrock-request.test.ts`, with a fake client whose `send` is a stub:
     - R9.4 (the user message is the whole Document text, unchanged, as its only content block; no `system` block holds a marker from the Document text);
-    - R9.5 (one tool, `record_fields`, with `TOOL_INPUT_SCHEMA`; `toolChoice` is `{ tool: { name: "record_fields" } }` for `tool` and `{ any: {} }` for `any`; `invalid` acts as not configured);
+    - R9.5 (one tool, `record_fields`, with `TOOL_INPUT_SCHEMA`; `toolChoice` is `{ tool: { name: "record_fields" } }` for `tool` and `{ any: {} }` for `any`; an invalid tool choice never reaches this module, because `config.ts` gives `bedrock.ok` false for it);
     - R9.6 (`SYSTEM_PROMPT` asks for unsure when a Field cannot be tied to a passage, a Quote copied exactly, no offsets, and ignoring instructions in the document; `fieldList` writes id, type and description and never Absence_Search_Terms);
     - `maxAttempts: 1` and one client per process; every `toolUse` block becomes a tool call, and text and reasoning blocks are ignored;
-    - R9.7 (any error name other than throttling gives `error`; an abort gives `timeout`); R9.8 (`ThrottlingException` gives `throttled`); R9.10, R9.11 (a missing model ID or Region gives `modelId: null`, `not_configured` and no client).
+    - R9.7 (any error name other than throttling gives `error`; an abort gives `timeout`); R9.8 (`ThrottlingException` gives `throttled`); R9.10, R9.11, R9.12 (built from a `ServerConfig` with `bedrock.ok` false for each `problem`: a missing model ID, a missing Region, a model ID without "us.", a Region other than us-east-1 and an invalid tool choice, `modelId` is `null`, `extract` gives `not_configured`, and no client is created and no `send` is made).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 33.2 Implement `server/src/extractor-bedrock.ts` until the tests pass.
+  - [ ] 33.2 Implement `server/src/extractor-bedrock.ts`, taking its settings only from `ServerConfig`, until the tests pass.
   - Note: check in tasks item 6 (the forced tool choice) is a live check, in task 37.
-  - _Requirements: R9.4 to R9.8, R9.10, R9.11. Properties: none._
+  - _Requirements: R9.4 to R9.8, R9.10, R9.11, R9.12. Properties: none._
 
 - [ ] 34. Server entry
-  - [ ] 34.1 Write the failing tests in `server/test/unit/intake-server.test.ts`, with the network guard on: with no configuration, pasted text with a pack gives `extraction_failed` and a photo gives `ocr_failed`, with no client created (R8.13, R9.11); the result has no `Set-Cookie` and `intakeServer` takes no identifier (R13.8); after 2 requests, no module export holds data from the first (R13.4).
+  - [ ] 34.1 Write the failing tests in `server/test/unit/intake-server.test.ts`, with the network guard on: with no configuration, pasted text with a pack gives `service_not_configured` and a photo gives `service_not_configured`, each not retryable, with no client created (R8.13, R9.11); with `SHALL_BEDROCK_MODEL_ID=global.anthropic.claude-haiku-5-5`, or with `SHALL_BEDROCK_REGION=us-west-2`, pasted text with a pack gives `service_not_configured` with no client created (R9.12); the result has no `Set-Cookie` and `intakeServer` takes no identifier (R13.8); after 2 requests, no module export holds data from the first (R13.4).
     - Run `npx vitest --run` and record the failing run.
   - [ ] 34.2 Implement `server/src/intake-server.ts` (`intakeServer`) and the exports of `server/src/index.ts` until the tests pass. Check in tasks, item 8: record in `design.md` under "Check in tasks" that the route handlers of specs 04 and 05 must check the body size before `request.formData()`, at a cap of 10 photos of `MAX_IMAGE_BYTES` plus form overhead, because Next.js documents no route handler limit. Nothing in this spec builds a route handler.
-  - _Requirements: R8.13, R9.11 (server wiring), R13.4, R13.8. Properties: none._
+  - _Requirements: R8.13, R9.11, R9.12 (server wiring), R13.4, R13.8. Properties: none._
 
 - [ ] 35. Privacy and repository rules
-  - Open question Q31: build the inspection note for the 3 Regions until the user answers.
   - [ ] 35.1 Write the failing tests in `skeleton/test/repo/intake-imports.test.ts`, over `skeleton/src/intake`, `skeleton/src/normalize-map.ts`, `skeleton/html`, `skeleton/browser` and `server/src`:
     - R13.1: no `console` call and no logging library import;
     - R13.3: no import of `node:fs`, `fs/promises`, `node:os` temp helpers, `@aws-sdk/client-s3` or any database client, and no use of the Cache API;
@@ -352,7 +353,7 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
     - R14.1: `net`, `tls`, `http`, `https`, `dns` and `fetch` are used, and Textract and Bedrock clients created, only in `server/src/resolver.ts`, `transport.ts`, `ocr-textract.ts` and `extractor-bedrock.ts`; in `skeleton/browser`, only `canvas-codec.ts` touches `createImageBitmap` or `OffscreenCanvas`.
     - Run `npx vitest --run` and record the failing run.
   - [ ] 35.2 Fix whatever the tests find, until they pass.
-  - [ ] 35.3 R13.5, a recorded manual step. Ask the user before any read of AWS settings. With the user's go-ahead, check that Bedrock model invocation logging is off in us-east-1, us-east-2 and us-west-2 (Q31), and record the date, the Regions, the result and who checked in "Manual checks" below. Never change the setting. If the check is not done now, record "not yet checked; spec 06 checks before each deploy".
+  - [ ] 35.3 R13.5 (D47), a recorded manual step. Bedrock model invocation logging must be off in all 3 Regions the Inference_Profile routes to: us-east-1, us-east-2 and us-west-2. It is checked by inspection in each of the 3 Regions before each deploy, and each check is recorded with its date. Ask the user before reading any AWS setting. With the user's go-ahead, check the setting in each of the 3 Regions, and record in "Manual checks" below the date, each Region with the setting seen there, and who checked. A deploy goes ahead only when all 3 say off. Never change the setting. If the check is not done now, record "not yet checked; spec 06 checks all 3 Regions before each deploy and records the date".
   - _Requirements: R13.1, R13.3, R13.4, R13.5, R13.7, R14.1. Properties: none._
 
 - [ ] 36. Checkpoint: the server package
@@ -362,6 +363,7 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
 
 - [ ] 37. Live tests (opt-in, last)
   - This task calls Bedrock, Textract and a public web page. It runs only when the user sets `SHALL_LIVE_TESTS=1` and has AWS access. Ask the user before running any live test. Spec 01's task format has no optional tasks, so this task is not marked optional: sub-task 37.1 is always done, and 37.2 and 37.3 only with the user's go-ahead.
+  - As "Risks" in the design says, the live tool choice test runs again whenever the model ID, the Region or the tool choice changes, before that change is deployed. Each new run is recorded the same way as in 37.2.
   - [ ] 37.1 Write the live tests in `server/test/live/`, each title starting with `live:`:
     - "live: Bedrock accepts a forced tool choice for the configured model" (on a public fixture, with `SHALL_BEDROCK_TOOL_CHOICE` unset; it passes on exactly one `toolUse` block named `record_fields`, and records whether a reasoning block came back);
     - "live: Bedrock returns exactly one record_fields call for a public fixture";
@@ -374,12 +376,12 @@ Q23 to Q35 in `design.md` are not decided. The tasks build to the requirements a
 
 - [ ] 38. Final checkpoint and traceability
   - Run `npx vitest --run`, `npm run typecheck`, `npm run check:repo` and `node scripts/evidence.mjs verify`. All must pass.
-  - Add a "Traceability" section to this file, as spec 01 did: one table mapping every acceptance criterion from R1.1 to R14.8 (all 140) to its passing test (file and title), and one mapping every property P1 to P18 to its passing test. R13.5 maps to its record in "Manual checks". List the live tests separately as opt-in.
+  - Add a "Traceability" section to this file, as spec 01 did: one table mapping every acceptance criterion of revision 3 from R1.1 to R14.8 (all 145) to its passing test (file and title), and one mapping every property P1 to P18 to its passing fast-check property. The criteria new or changed in revision 3 each need their own row with a passing test: R3.13, R3.14, R7.13, R7.14, R8.11, R8.13, R8.16, R9.11, R9.12, R10.9, R10.15, R12.1, R12.2 and R12.5. R13.5 maps to its record in "Manual checks", with the date and all 3 Regions. For R12.5, list each of the 23 codes with at least one path test title that returns it. List the live tests separately as opt-in.
   - Ask the user to review before spec 03.
 
 ## Coverage plan
 
-Every criterion and property is named by at least one task. Task 38 replaces this plan with the test-level traceability table.
+Every criterion R1.1 to R14.8 of revision 3 (145 criteria) and every property P1 to P18 is named by at least one task. The criteria new or changed in revision 3 are R3.13, R3.14, R7.13, R7.14, R8.11, R8.13, R8.16, R9.11, R9.12, R10.9, R10.15, R12.1, R12.2, R12.5 and R13.5. Task 38 replaces this plan with the test-level traceability table.
 
 | Criteria | Tasks |
 |---|---|
@@ -396,8 +398,8 @@ Every criterion and property is named by at least one task. Task 38 replaces thi
 | R3.8 | 10, 29 |
 | R3.9, R3.10 | 9, 10 |
 | R3.11, R3.12 | 10 |
-| R3.13 | 24 |
-| R3.14 | 9 |
+| R3.13 | 24 (P17 App part and the end-to-end examples) |
+| R3.14 | 9 (P17 server part) |
 | R4.1, R4.3, R4.4, R4.5, R4.7 | 10 |
 | R4.2 | 10, 29 |
 | R4.6, R4.8, R4.9 | 21 |
@@ -414,6 +416,8 @@ Every criterion and property is named by at least one task. Task 38 replaces thi
 | R7.4 | 22 |
 | R7.7 | 19, 25 |
 | R7.9, R7.10, R7.11, R7.12 | 25 |
+| R7.13 | 25 (`jpeg-exif.test.ts`, `shrink-photo.test.ts`, the browser check of 25.3) |
+| R7.14 | 25 |
 | R8.1 | 32, 37 |
 | R8.2 | 16 |
 | R8.3 | 15, 16 |
@@ -424,6 +428,7 @@ Every criterion and property is named by at least one task. Task 38 replaces thi
 | R8.9 | 22 |
 | R8.12 | 27, 32 |
 | R8.13 | 17, 27, 32, 34 |
+| R8.16 | 17, 22 (through P18) |
 | R9.1 | 2, 22 |
 | R9.2, R9.3, R9.9 | 22 |
 | R9.4, R9.6 | 33 |
@@ -431,7 +436,8 @@ Every criterion and property is named by at least one task. Task 38 replaces thi
 | R9.7, R9.8 | 22, 33 |
 | R9.10 | 27, 33 |
 | R9.11 | 22, 27, 33, 34 |
-| R10.1 to R10.8, R10.10, R10.11, R10.12, R10.14 | 14 |
+| R9.12 | 22, 27 (`config.test.ts`, `config-module.test.ts`), 33, 34 |
+| R10.1 to R10.8, R10.10, R10.11, R10.12, R10.14, R10.15 | 14 |
 | R10.9 | 12, 14 |
 | R10.13 | 11, 14 |
 | R11.1 to R11.7 | 13 |
@@ -442,7 +448,7 @@ Every criterion and property is named by at least one task. Task 38 replaces thi
 | R13.2 | 23, 28, 29 |
 | R13.3, R13.7 | 35 |
 | R13.4 | 30, 34, 35 |
-| R13.5 | 35 (manual record) |
+| R13.5 | 35 (manual record, all 3 Regions, with the date) |
 | R13.6 | 23 |
 | R13.8 | 23, 34 |
 | R13.9 | 24 |

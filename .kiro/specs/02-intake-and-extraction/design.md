@@ -4,10 +4,11 @@
 
 | Rev | Date | Author | Change | Approval |
 |---|---|---|---|---|
-| Draft | Nov 18, 2026 | Kiro | First draft, for requirements revision 1. Committed as 84ee179. | Not approved |
-| 1 | Nov 19, 2026 | Kiro | Design revision 1, for requirements revision 2. Writes the decided behaviour of D18 to D38 in place of every open mark for Q1 to Q22. Adds the App-side helpers in `skeleton/browser/` (R1.10, R3.13, R7.7, R7.9 to R7.12), the server check for a missing scheme (R3.14), the 4 new non-public ranges (R3.4), the byte order mark rule (R5.2), the PDF split failure (R6.10, R6.13), the OCR box clamp (R8.3, R8.6, R8.11), the Textract Region setting and page order (R8.12 to R8.15), the Passage_Number scan (R10.9), claims with no field name (R10.14) and the Privacy_Text (R13.9). Records the Regions the US inference profile routes to, the IAM policy shape, the tool choice check and the sources checked on Nov 19, 2026. Properties P16 to P18 added. New open questions Q23 to Q35. | Pending |
+| Draft | Nov 18, 2026 | Kiro | First draft, for requirements revision 1. Committed as 84ee179. | Superseded by revision 1 |
+| 1 | Nov 19, 2026 | Kiro | Design revision 1, for requirements revision 2. Writes the decided behaviour of D18 to D38 in place of every open mark for Q1 to Q22. Adds the App-side helpers in `skeleton/browser/` (R1.10, R3.13, R7.7, R7.9 to R7.12), the server check for a missing scheme (R3.14), the 4 new non-public ranges (R3.4), the byte order mark rule (R5.2), the PDF split failure (R6.10, R6.13), the OCR box clamp (R8.3, R8.6, R8.11), the Textract Region setting and page order (R8.12 to R8.15), the Passage_Number scan (R10.9), claims with no field name (R10.14) and the Privacy_Text (R13.9). Records the Regions the US inference profile routes to, the IAM policy shape, the tool choice check and the sources checked on Nov 19, 2026. Properties P16 to P18 added. New open questions Q23 to Q35. | Approved (in revision 2) |
+| 2 | Nov 19, 2026 | Kiro | Design revision 2, for requirements revision 3. Writes the decided behaviour of D39 to D51 in place of every open mark for Q23 to Q35. The Passage_Number scan reads a "-" or an en dash between 2 digit runs as a range dash (R10.9, D39). `withDefaultScheme` trims and adds "https://" unless the text starts with a scheme and "://", and the server's no-scheme test uses the same shared constant `SCHEME_PREFIX_RE` (R3.13, R3.14, D40, D51). New code `service_not_configured`, giving 23 codes, and `server/src/config.ts` as the one configuration module that also refuses a model ID without "us." and a Bedrock Region other than us-east-1 (R8.13, R9.11, R9.12, R12, D44, D48). The App refuses files that are not PDF, JPEG or PNG in the browser, and shrunk photos are drawn upright and checked for no EXIF segment (R7.13, R7.14, D45, D50). The OCR box rule and page order match R8.11 and R8.16 word for word (D41, D42). Invocation logging is inspected in all 3 Regions (R13.5, D47). New "Risks" section. Properties P7, P8, P12, P16, P17 and P18 updated. New open questions Q36 and Q37. | Approved |
 
-Requirement and property IDs refer to `requirements.md` revision 2 in this folder. "Spec 01 R<n>.<m>" refers to spec 01. Decisions D1 to D38 are in `requirements.md`. Open questions Q23 onward are listed in "Open questions". The design follows the requirements as written in each of them, and gives a recommendation.
+Requirement and property IDs refer to `requirements.md` revision 3 in this folder. "Spec 01 R<n>.<m>" refers to spec 01. Decisions D1 to D51 are in `requirements.md`. The questions Q1 to Q35 are decided and listed below. Questions still open are in "Open questions".
 
 ### Decided questions
 
@@ -35,6 +36,19 @@ Requirement and property IDs refer to `requirements.md` revision 2 in this folde
 | Q20 Byte order mark | D36 | HTML_Converter charset |
 | Q21 OCR page order | D37 | OCR path |
 | Q22 Claims with no field name | D38 | Field_Resolver |
+| Q23 Hyphen ranges | D39 | Passage_Number |
+| Q24 Address text with leading spaces or "host:port" forms | D40 | App-side helpers |
+| Q25 Floating point in R8.11 | D41 | OCR box clamp |
+| Q26 Error order inside one OCR page | D42 | OCR path |
+| Q27 Parallel OCR | D43 | OCR path |
+| Q28 A missing configuration gives a retryable code | D44 | Error messages, Configuration |
+| Q29 HEIC in the App | D45 | Photo shrink step |
+| Q30 Claims with no field name against the schema | D46 | Field_Resolver |
+| Q31 Invocation logging and routed Regions | D47 | Privacy (R13) |
+| Q32 Nothing in code enforces the US profile | D48 | Configuration |
+| Q33 192.0.0.0/24 | D49 | Address_Policy |
+| Q34 EXIF orientation on re-encode | D50 | Photo shrink step |
+| Q35 The URL parser finds a scheme the regex does not | D51 | Address_Policy |
 
 ## Overview
 
@@ -45,16 +59,16 @@ This spec adds four groups of code. Pure code goes in the skeleton. App-side hel
 | Limits, error codes, messages | `skeleton/src/intake/limits.ts`, `intake-errors.ts` | everywhere | Limits table, R12 |
 | Request classification | `skeleton/src/intake/classify.ts`, `sniff.ts` | everywhere | R1.7 to R1.9, R6.1, R7.2 |
 | Intake_Service (orchestration) | `skeleton/src/intake/intake.ts`, `pdf-path.ts`, `photo-path.ts`, `ocr-path.ts` | everywhere, with injected ports | R1, R2, R4.6, R4.8, R4.9, R6, R7.1 to R7.8, R8.5 to R8.10, R8.14, R8.15, R9.2, R9.3, R9.7 to R9.9 |
-| Address_Policy | `skeleton/src/intake/address-policy.ts`, `ip.ts` | everywhere | R3.1, R3.2, R3.4, R3.9, R3.10, R3.14 |
+| Address_Policy | `skeleton/src/intake/address-policy.ts` (holds `SCHEME_PREFIX_RE`), `ip.ts` | everywhere | R3.1, R3.2, R3.4, R3.9, R3.10, R3.14 |
 | Web_Fetcher loop | `skeleton/src/intake/fetch-loop.ts` | everywhere, with injected Resolver and transport | R3.3, R3.5 to R3.8, R3.11, R3.12, R4.1 to R4.5, R4.7 |
 | OCR box clamp and OCR_Assembler | `skeleton/src/intake/ocr-box.ts`, `ocr-assemble.ts` | everywhere | R8.2 to R8.4, R8.6, R8.11 |
 | Mapped normalization | `skeleton/src/normalize-map.ts` | everywhere | R10.13 |
 | Field_Resolver | `skeleton/src/intake/quote.ts`, `passage-number.ts`, `value-shapes.ts`, `resolve-fields.ts`, `model-format.ts` | everywhere | R10, R11 |
 | Ports (interfaces) and log events | `skeleton/src/intake/ports.ts`, `log.ts` | types only | R9.1, R13.1, R13.2, R14.1 |
 | HTML_Converter | `skeleton/html/convert.ts`, `charset.ts`, `elements.ts` (subpath `@shall/skeleton/html`) | everywhere | R5 |
-| App-side helpers | `skeleton/browser/intake-form.ts`, `shrink-plan.ts`, `shrink-photo.ts`, `privacy-text.ts` (subpath `@shall/skeleton/browser`) | browser, and Node in tests | R1.10, R3.13, R7.7, R7.9 to R7.12, R13.9 |
-| Canvas codec | `skeleton/browser/canvas-codec.ts` | browser only | R7.7, R7.11, R7.12 (I/O half) |
-| Real ports | `server/src/*.ts` (package `@shall/server`) | Node server only | R3.3 transport, R6 PDF parsing, R8.1, R8.12, R8.13, R9.4 to R9.11, R13.3 to R13.5 |
+| App-side helpers | `skeleton/browser/intake-form.ts`, `shrink-plan.ts`, `shrink-photo.ts`, `jpeg-exif.ts`, `privacy-text.ts` (subpath `@shall/skeleton/browser`) | browser, and Node in tests | R1.10, R3.13, R7.7, R7.9 to R7.14, R13.9 |
+| Canvas codec | `skeleton/browser/canvas-codec.ts` | browser only | R7.7, R7.11 to R7.13 (I/O half) |
+| Real ports | `server/src/*.ts` (package `@shall/server`) | Node server only | R3.3 transport, R6 PDF parsing, R8.1, R8.12, R8.13, R9.4 to R9.12, R13.3 to R13.5 |
 
 Rules carried over from spec 01:
 
@@ -73,7 +87,7 @@ skeleton/
                  ocr-box.ts ocr-assemble.ts quote.ts passage-number.ts value-shapes.ts
                  model-format.ts resolve-fields.ts index.ts
   html/     convert.ts charset.ts elements.ts index.ts       (dependency: parse5)
-  browser/  intake-form.ts shrink-plan.ts shrink-photo.ts canvas-codec.ts privacy-text.ts index.ts
+  browser/  intake-form.ts shrink-plan.ts shrink-photo.ts jpeg-exif.ts canvas-codec.ts privacy-text.ts index.ts
   test/  arbitraries.ts (re-exports arbitraries-intake.ts)  arbitraries-intake.ts
          fakes/  resolver.ts transport.ts ocr.ts extractor.ts pdf.ts clock.ts codec.ts
          setup/  no-network.ts empty.ts
@@ -84,7 +98,7 @@ server/
   src/  index.ts (import "server-only")  config.ts aws-errors.ts resolver.ts
         transport.ts pdf-reader.ts page-splitter.ts ocr-textract.ts
         extractor-bedrock.ts intake-server.ts
-  test/  unit/  property/  live/  fixtures/<fixture-name>/  <file>  source.json
+  test/  unit/  property/  repo/  live/  fixtures/<fixture-name>/  <file>  source.json
 ```
 
 ## Architecture
@@ -123,21 +137,23 @@ Data flow for one Intake_Request:
 
 ```
 App (browser)
-  photos chosen  --> preparePhotos(files, codec)        shrink JPEG and PNG only (R7.7, R7.9 to R7.12)
-                     any photo cannot be shrunk --> show file_too_large message, send nothing
+  files chosen   --> preparePhotos(files, codec)
+                     any file not PDF, JPEG or PNG --> show unsupported_file_type message, send nothing (R7.14)
+                     shrink JPEG and PNG only, drawn upright, no EXIF (R7.7, R7.9 to R7.13)
+                     any photo cannot be shrunk --> show file_too_large message, send nothing (R7.9)
   buildIntakeForm(draft)                                only the chosen kind's fields (R1.10)
-    web address  --> withDefaultScheme(text)            "https://" when no scheme (R3.13)
+    web address  --> withDefaultScheme(text)            trim, then "https://" unless "scheme://" (R3.13)
 --multipart--> app route handler --RawIntakeRequest--> @shall/server intakeServer()
   runIntake(raw, packs, ports)                          (skeleton/src/intake/intake.ts)
     classify(raw)          no_input, more_than_one_input        (R1.7 to R1.9)
     pasted_text  --> text
-    web_address  --> scheme check (R3.14), fetchWebAddress(resolver, transport) --> bytes + Fetch_Record
+    web_address  --> SCHEME_PREFIX_RE on the text as received (R3.14), fetchWebAddress(resolver, transport) --> bytes + Fetch_Record
                      text/html --> convertHtml   application/pdf --> PDF path
     pdf          --> PDF path: size, magic, pdfReader.read, page counts, text layers
                      all Text_Layer_Pages --> text            else --> pageSplitter, OCR path
     photos       --> photo checks (count, type, size) --> OCR path
     OCR path     --> one page at a time, in order (R8.14):
-                     ocr.read --> clamp boxes (R8.11) --> check words (R8.6) --> drop blanks (R8.4)
+                     ocr.read --> clamp every box (R8.11) --> check every word (R8.6) --> drop blanks (R8.4) (R8.16)
                      --> no words? --> next page; first failure ends the request (R8.15)
                      --> assembleOcr --> Document (ocr)
     length check, empty check                      (R1.4, R1.5)
@@ -187,7 +203,7 @@ export type IntakeErrorCode =
   | "unreadable_file" | "pdf_protected" | "unreadable_photo" | "unreadable_page"
   | "ocr_failed" | "bad_address" | "blocked_address" | "too_many_redirects"
   | "fetch_timeout" | "fetch_too_large" | "fetch_failed" | "unsupported_content_type"
-  | "service_busy" | "extraction_failed";      // exactly 22 (R12.5)
+  | "service_busy" | "extraction_failed" | "service_not_configured";      // exactly 23 (R12.5)
 
 /** Which constant fills <limit>, for the codes whose limit depends on the rule. */
 export type LimitKey = "MAX_DOCUMENT_CHARS" | "MAX_PDF_BYTES" | "MAX_IMAGE_BYTES" | "MAX_PDF_PAGES" | "MAX_OCR_PAGES" | "MAX_FETCH_BYTES";
@@ -281,7 +297,8 @@ export interface OcrService {
   /**
    * Exactly one Textract call, no retry (R8.1). The caller enforces
    * OCR_PAGE_TIMEOUT_MS through `signal`. "not_configured" means the Textract
-   * Region is not set, and no client was created and no call made (R8.13).
+   * Region is not set, and no client was created and no call made. The
+   * Intake_Service maps it to service_not_configured (R8.13).
    */
   read(page: PageImage, signal: AbortSignal):
     Promise<| { readonly ok: true; readonly words: readonly RawOcrWord[] }
@@ -304,7 +321,7 @@ export type ExtractorResult =
   | { readonly ok: false; readonly failure: "error" | "throttled" | "timeout" | "not_configured"; readonly awsCode?: AwsErrorName };
 
 export interface Extractor {
-  /** null when not configured (R9.11). */
+  /** null when not configured under R9.11 or R9.12; extract then returns "not_configured". */
   readonly modelId: ModelId | null;
   extract(input: ExtractorInput, signal: AbortSignal): Promise<ExtractorResult>;
 }
@@ -401,14 +418,23 @@ export declare function planShrink(width: number, height: number): readonly Shri
 // shrink-photo.ts (pure apart from the codec it is given)
 export interface DecodedImage { readonly width: number; readonly height: number; close(): void }
 export interface ImageCodec {
-  /** createImageBitmap(file, { imageOrientation: "from-image" }) in the real codec. null if it cannot decode. */
+  /**
+   * createImageBitmap(file, { imageOrientation: "from-image" }) in the real codec, so the
+   * decoded image is upright and width and height are after the EXIF orientation (R7.13).
+   * null if it cannot decode.
+   */
   decode(file: Blob): Promise<DecodedImage | null>;
-  /** Draws the image at width x height on a white background and encodes JPEG. null on failure. */
+  /** Draws the upright image at width x height on a white background and encodes JPEG with no EXIF. null on failure. */
   encodeJpeg(image: DecodedImage, width: number, height: number, quality: number): Promise<Blob | null>;
 }
 export declare function shrinkPhoto(file: Blob, codec: ImageCodec): Promise<{ readonly ok: true; readonly file: Blob } | { readonly ok: false }>;
+/** Type check of every file first (R7.14), then the shrink step (R7.7, R7.9 to R7.13). */
 export declare function preparePhotos(files: readonly Blob[], codec: ImageCodec):
-  Promise<{ readonly ok: true; readonly photos: readonly Blob[] } | { readonly ok: false; readonly error: IntakeError }>;
+  Promise<{ readonly ok: true; readonly photos: readonly Blob[] }
+        | { readonly ok: false; readonly error: IntakeError }>;   // unsupported_file_type or file_too_large
+
+// jpeg-exif.ts (pure)
+export declare function hasExifSegment(bytes: Uint8Array): boolean;   // R7.13
 
 // privacy-text.ts
 export declare const BEDROCK_PROCESSING_REGIONS: readonly string[];
@@ -418,15 +444,23 @@ export declare const PRIVACY_TEXT: string;   // R13.9
 Server configuration, in `server/src/config.ts`:
 
 ```ts
+/** Why a part is not configured. Kept for tests only; never logged, never shown (R12.1 names no setting). */
+export type BedrockConfigProblem =
+  | "missing_model_id" | "missing_region" | "model_id_not_us_profile" | "region_not_us_east_1" | "invalid_tool_choice";
+
+export type BedrockConfig =
+  | { readonly ok: true; readonly modelId: ModelId; readonly region: "us-east-1"; readonly toolChoice: "tool" | "any" }
+  | { readonly ok: false; readonly problem: BedrockConfigProblem };
+
+export type TextractConfig =
+  | { readonly ok: true; readonly region: string }
+  | { readonly ok: false; readonly problem: "missing_region" };
+
 export interface ServerConfig {
-  /** SHALL_BEDROCK_MODEL_ID. No default (R9.10). */
-  readonly bedrockModelId: ModelId | null;
-  /** SHALL_BEDROCK_REGION, the Region the client calls. No default (R9.10). */
-  readonly bedrockRegion: string | null;
-  /** SHALL_TEXTRACT_REGION. No default (R8.12, D30). */
-  readonly textractRegion: string | null;
-  /** SHALL_BEDROCK_TOOL_CHOICE: "tool" or "any". Unset gives "tool". Any other value is "invalid". */
-  readonly toolChoice: "tool" | "any" | "invalid";
+  /** From SHALL_BEDROCK_MODEL_ID, SHALL_BEDROCK_REGION and SHALL_BEDROCK_TOOL_CHOICE. No default model or Region (R9.10 to R9.12). */
+  readonly bedrock: BedrockConfig;
+  /** From SHALL_TEXTRACT_REGION. No default (R8.12, R8.13). */
+  readonly textract: TextractConfig;
 }
 export declare function readConfig(env: Readonly<Record<string, string | undefined>>): ServerConfig;
 ```
@@ -478,16 +512,40 @@ export const MAX_PHOTO_LONG_SIDE_PX = 4_096;                // approved (D32)
 
 These are the App behaviour of R1.10 and R3.13, in a pure form the tests can call. Specs 04 and 05 build the screens and call them. The App never builds a multipart body by hand.
 
-**`withDefaultScheme(address)` (R3.13, D34).**
+**`withDefaultScheme(address)` (R3.13, D34, D40).**
+
+The one shared constant lives in `skeleton/src/intake/address-policy.ts` and is exported from `@shall/skeleton`. `skeleton/browser/intake-form.ts` imports it from there, and the server's check of R3.14 uses the same export, so the App and the server can never use 2 different patterns. It replaces the revision 1 constant `SCHEME_RE`, which had no "//" and is removed.
 
 ```ts
-export const SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;   // exported from skeleton/src/intake/address-policy.ts
+// skeleton/src/intake/address-policy.ts
+/** A scheme followed by "://", at the very start of the text (R3.13, R3.14). */
+export const SCHEME_PREFIX_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
+/** "http://" or "https://" in any letter case (R3.13). Every match is also a match of SCHEME_PREFIX_RE. */
+export const HTTP_PREFIX_RE = /^https?:\/\//i;
+
+// skeleton/browser/intake-form.ts
+import { HTTP_PREFIX_RE, SCHEME_PREFIX_RE } from "@shall/skeleton";
 export function withDefaultScheme(address: string): string {
-  return SCHEME_RE.test(address) ? address : "https://" + address;
+  const t = address.trim();                                  // String.prototype.trim (R3.13)
+  if (HTTP_PREFIX_RE.test(t)) return t;                      // "http://" or "https://", any case
+  if (SCHEME_PREFIX_RE.test(t)) return t;                    // another scheme and "://"
+  return "https://" + t;
 }
 ```
 
-The text is not trimmed or changed in any other way, as R3.13 says. So `example.com/gpl` becomes `https://example.com/gpl`, and an empty field becomes `https://`, which the server refuses with `bad_address`. Q24 covers texts with leading spaces and `host:port` forms.
+The 2 tests mirror the 2 cases of R3.13. The first is a subset of the second, so the result is the same as testing `SCHEME_PREFIX_RE` alone. Both are kept so the code reads like the criterion.
+
+| Person types | App sends | Server result |
+|---|---|---|
+| `example.com/gpl` | `https://example.com/gpl` | fetched |
+| `  HTTPS://example.com  ` | `HTTPS://example.com` | fetched (the parser lower-cases the scheme) |
+| `localhost:8080` | `https://localhost:8080` | `blocked_address`, port 8080 (R3.9) |
+| `example.com:443/x` | `https://example.com:443/x` | fetched, 443 is the https default |
+| `ftp://example.com` | `ftp://example.com` | `blocked_address`, scheme (R3.9) |
+| `https:example.com` | `https://https:example.com` | `bad_address`, port "example.com" does not parse (R3.2) |
+| empty, or only spaces | `https://` | `bad_address`, no host (R3.2) |
+
+The step is idempotent: its result is already trimmed (the added prefix has no space, and `t` has none at either end), and it matches `SCHEME_PREFIX_RE`, so a second run returns it unchanged. P17 checks this.
 
 **`intakeFormEntries(draft)` (R1.10, D21).** It reads only `draft.chosen` and the one matching part of the draft:
 
@@ -535,20 +593,43 @@ For every positive integer width and height, each attempt has a long side of at 
 
 **Run (`shrink-photo.ts`).** `shrinkPhoto(file, codec)`:
 
-1. Read the first 8 bytes. If `sniffImage` gives `null`, return the file unchanged. This covers HEIC and every other non-JPEG, non-PNG file: the App neither shrinks nor converts it (R7.10, D23). The server then gives `unsupported_file_type` (R7.5). Q29 recommends refusing these in the browser instead.
+1. Read the first 8 bytes. If `sniffImage` gives `null`, return the file unchanged. `preparePhotos` has already refused every such file (R7.14), so this is a guard: the App never shrinks or converts a file that is not JPEG or PNG (R7.10, D23).
 2. `codec.decode(file)`. If it gives `null`, return the file unchanged when `file.size <= MAX_IMAGE_BYTES`, and `{ ok: false }` otherwise. An image the browser cannot decode has an unknown long side, so the App cannot apply R7.11 to it. The server and Textract still check it.
 3. If `needsShrink(file.size, width, height)` is false, return the file unchanged. It keeps its bytes and its metadata.
-4. For each attempt of `planShrink(width, height)`, in order: `codec.encodeJpeg(image, w, h, q)`. Return the first result that is not `null`, has `size <= MAX_IMAGE_BYTES`, and whose first bytes are JPEG under `sniffImage`.
-5. If no attempt fits, return `{ ok: false }` (R7.9, D22).
+4. For each attempt of `planShrink(width, height)`, in order: `codec.encodeJpeg(image, w, h, q)`. Return the first result that is not `null`, has `size <= MAX_IMAGE_BYTES`, whose first bytes are JPEG under `sniffImage`, and for which `hasExifSegment(bytes)` is false (R7.12, R7.13).
+5. If no attempt fits, return `{ ok: false }` (R7.9, D22). An encoder that kept EXIF data on every attempt also ends here. R7.13 makes "no EXIF" part of a valid shrink, so such a photo counts as one the App cannot shrink and shows the `file_too_large` message. No real canvas encoder is known to write EXIF, so this is a guard.
 6. `image.close()` runs in a `finally`.
 
-`preparePhotos(files, codec)` runs `shrinkPhoto` on each file in order. At the first `{ ok: false }` it stops and returns `intakeError("file_too_large", "MAX_IMAGE_BYTES")`, so the App shows the fixed Error_Message with the `MAX_IMAGE_BYTES` limit and sends no Intake_Request (R7.9). The server checks every photo's size again (R7.3, R7.7).
+`width` and `height` in steps 3 and 4 are those of the decoded, upright image, so the long-side cap of R7.11 and R7.12 applies to the photo as the person sees it.
+
+`preparePhotos(files, codec)` runs in 2 passes, so the type error comes before any decode, as on the server (R7.8):
+
+1. **Type pass (R7.14, D45).** For each file in order, read its first 8 bytes. A file for which `isPdf` is true is passed on unchanged, and the server classifies it (R1.8, R6.1). A file for which `sniffImage` gives `null` stops the pass: the result is `intakeError("unsupported_file_type")`, so the App shows "We cannot read this kind of file. Upload a PDF or a JPEG or PNG photo, or paste the text." and sends no Intake_Request. HEIC is one such file.
+2. **Shrink pass.** `shrinkPhoto` on each JPEG or PNG file in order. At the first `{ ok: false }` it stops and returns `intakeError("file_too_large", "MAX_IMAGE_BYTES")`, so the App shows the fixed Error_Message with the `MAX_IMAGE_BYTES` limit and sends no Intake_Request (R7.9).
+
+The server checks every file's type and size again (R7.3, R7.5, R7.7), whatever the App sent.
+
+**EXIF scan (`jpeg-exif.ts`, pure).** An EXIF block in a JPEG is an APP1 segment (marker `FF E1`) whose payload starts with the 6 bytes `Exif\0\0`. In the entropy-coded data of a JPEG, every `FF` byte is followed by `00` or a restart marker `D0` to `D7`, so `FF E1` never appears there. A plain scan of the whole file therefore finds every APP1 Exif segment, wherever it sits, with no false match in image data:
+
+```ts
+const EXIF_ID = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00];   // "Exif\0\0"
+export function hasExifSegment(b: Uint8Array): boolean {
+  for (let i = 0; i + 9 < b.length; i++) {
+    if (b[i] !== 0xff || b[i + 1] !== 0xe1) continue;     // APP1 marker
+    // b[i + 2], b[i + 3] are the segment length; the identifier follows
+    if (EXIF_ID.every((x, k) => b[i + 4 + k] === x)) return true;
+  }
+  return false;
+}
+```
+
+A match inside the payload of another segment, such as a comment holding those bytes, also counts. That can only make the App reject an attempt, never accept EXIF data.
 
 **Canvas codec (`canvas-codec.ts`, browser only).**
 
-- `decode`: `createImageBitmap(file, { imageOrientation: "from-image" })`. MDN documents `"from-image"` as orienting the bitmap by its EXIF orientation, and as the default. Passing it explicitly keeps a sideways phone photo upright after re-encoding (Q34). A rejection gives `null`.
+- `decode`: `createImageBitmap(file, { imageOrientation: "from-image" })`. MDN documents `"from-image"` as orienting the bitmap by its EXIF orientation, and as the default. Passing it explicitly draws a sideways phone photo upright (R7.13, D50). The bitmap's `width` and `height` are then the upright size. A rejection gives `null`.
 - `encodeJpeg`: `new OffscreenCanvas(w, h)`, a white `fillRect` so a transparent PNG does not turn black, `drawImage(bitmap, 0, 0, w, h)`, then `convertToBlob({ type: "image/jpeg", quality })`. A rejection gives `null`.
-- Re-encoding drops EXIF data, including location, which also keeps it out of the upload.
+- A canvas holds only pixels. It has no EXIF orientation, location or camera data to write, so `convertToBlob` produces a JPEG with no EXIF segment (R7.13). `shrinkPhoto` still checks each result with `hasExifSegment`, and item 5 of "Check in tasks" checks it in real browsers.
 
 ### Intake_Service (`intake.ts`)
 
@@ -568,8 +649,9 @@ For every positive integer width and height, each attempt has a long side of at 
 
 | Extractor failure | Intake_Error |
 |---|---|
-| `error`, `timeout`, `not_configured` | `extraction_failed` (R9.7, R9.11) |
+| `error`, `timeout` | `extraction_failed` (R9.7) |
 | `throttled` | `service_busy` (R9.8) |
+| `not_configured` | `service_not_configured` (R9.11, R9.12, D44, D48) |
 
 The timeout is enforced here with an `AbortController` aborted after `EXTRACTION_TIMEOUT_MS`, and the call result is raced against it. A Model_Output of any content goes to `resolveFields` (R9.9). The Extractor input is `{ text: document.text, fields: pack.fields.map(({ id, type, description }) => ({ id, type, description })) }`, so no image byte can reach it (R7.4).
 
@@ -603,14 +685,16 @@ The checks run in the order of R7.8: count, then type, then size.
 
 Page_Images are read one at a time, in page order, and a page is sent only after the page before it gave no Intake_Error (R8.14, D37). For page k, in this order:
 
-1. `ocr.read(page, signal)`, with `signal` aborted after `OCR_PAGE_TIMEOUT_MS`. A timeout or `throttled` gives `service_busy` (R8.7). `error` gives `ocr_failed` (R8.8). `not_configured` gives `ocr_failed` (R8.13).
-2. For every word the service returned, blank words included: `clampBox(word.box)` (R8.11), then `checkOcrWord` on the clamped word (R8.6). Then no `order` may be shared by two words on the page. Any failure gives `ocr_failed`.
-3. Words whose text has no `/\S/u` match are dropped. The rest are trimmed with `String.prototype.trim()`, which removes leading and trailing whitespace and keeps internal whitespace (R8.4).
-4. A page with no word left gives `unreadable_photo` for a photo (R8.5) or `unreadable_page` for a PDF page (R8.10).
+1. `ocr.read(page, signal)`, with `signal` aborted after `OCR_PAGE_TIMEOUT_MS`. A timeout or `throttled` gives `service_busy` (R8.7). `error` gives `ocr_failed` (R8.8). `not_configured` gives `service_not_configured` (R8.13, D44). The real OcrService returns `not_configured` before any client exists, so with no Textract Region the first page ends the request with no Textract call.
+2. For every word the service returned, blank words included: `clampBox(word.box)` (R8.11), then `checkOcrWord` on the clamped word (R8.6). Then no `order` may be shared by two words on the page, blank words included. Any failure gives `ocr_failed`.
+3. Only now, words whose text has no `/\S/u` match are dropped. The rest are trimmed with `String.prototype.trim()`, which removes leading and trailing whitespace and keeps internal whitespace (R8.4).
+4. Only now, a page with no word left gives `unreadable_photo` for a photo (R8.5) or `unreadable_page` for a PDF page (R8.10).
 
-The first page to fail decides the Intake_Error, and no later page is sent (R8.15). No Extractor call follows any of these errors (R8.9). Step 2 comes before step 4 within one page, so a page with a bad box and no readable word gives `ocr_failed` (Q26).
+This is the order of R8.16 (D42): the clamp and the checks run on every word, then blank words are dropped, then the no-words check runs. So a page whose only words are blank words and one word with a bad box gives `ocr_failed`, and a page whose words are all blank and pass R8.6 gives `unreadable_photo` or `unreadable_page`.
 
-Spec 06 measures the time for 10 sequential pages. Parallel reading is ruled out by R8.14 (Q27).
+The first page to fail decides the Intake_Error, and no later page is sent (R8.15). No Extractor call follows any of these errors (R8.9).
+
+Pages are read one at a time (R8.14, D43). Spec 06 measures the time for 10 sequential pages.
 
 ### OCR box clamp (`ocr-box.ts`)
 
@@ -632,10 +716,10 @@ export function clampBox(b: OcrBox): OcrBox {
   const top = clampValue(b.top);
   let width = clampValue(b.width);
   let height = clampValue(b.height);
-  const sx = left + width;                        // step 2
-  if (sx > 1 && sx <= BOX_HIGH) width = 1 - left;
+  const sx = left + width;                        // step 2, on the values after step 1
+  if (sx > 1 && sx <= BOX_HIGH) width = Math.min(width, 1 - left);
   const sy = top + height;
-  if (sy > 1 && sy <= BOX_HIGH) height = 1 - top;
+  if (sy > 1 && sy <= BOX_HIGH) height = Math.min(height, 1 - top);
   return { left, top, width, height };
 }
 
@@ -648,10 +732,17 @@ export function boxInPage(b: OcrBox): boolean {   // the box part of R8.6
 
 `checkOcrWord(w)` is `Number.isFinite(w.confidence) && w.confidence >= 0 && w.confidence <= 100 && boxInPage(w.box)`.
 
-**The exact rule (Q25).** The sum checks use plain `left + width <= 1` and `top + height <= 1`, with no epsilon. This is safe for this reason:
+**The exact rule (R8.11, D41).** The code follows the words of R8.11:
+
+- Every comparison and sum is on IEEE 754 double values, with no epsilon. `BOX_LOW` and `BOX_HIGH` are each computed once.
+- Step 1 sets a value from `BOX_LOW` to below 0 to 0, and a value above 1 up to `BOX_HIGH` to 1. Every other value stays.
+- Step 2 runs on the values after step 1. When `left + width` is above 1 and at most `BOX_HIGH`, the new width is `Math.min(width, 1 - left)`. The same holds for `top`, `height` and `1 - top`.
+- R8.6 then checks `left + width <= 1` and `top + height <= 1` exactly, in `boxInPage`.
+
+Why a box that step 2 changed always passes the exact check:
 
 - For any double `left` from 0 to 1, `left + (1 - left)` evaluates to exactly 1. When `left` is at least 0.5, `1 - left` is exact (Sterbenz lemma), so the sum is exactly 1. When `left` is below 0.5, `1 - left` lies from 0.5 to 1, so its rounding error is at most 2^-54. The exact sum is then within 2^-54 of 1, and round-to-nearest gives exactly 1. A Node check of 5 million random and edge values on Nov 19, 2026 found no case above 1.
-- Rounded addition is monotone. So if `left + width > 1`, then `width` is larger than `1 - left`, and step 2 setting `width = 1 - left` equals `min(width, 1 - left)`.
+- Rounded addition is monotone. So if `left + width > 1`, then `width` is larger than `1 - left`, and `Math.min(width, 1 - left)` is `1 - left`. The `Math.min` is kept so the code says what R8.11 says, and P16 checks both forms agree.
 - An epsilon such as `1 + 1e-9` would accept sums that R8.6 says give `ocr_failed`, so it is not used.
 
 Other details:
@@ -686,8 +777,8 @@ The Textract confidence is on a 0 to 100 scale and the box values are ratios of 
 
 **Parsing the person's address (R3.1, R3.2, R3.9, R3.14).**
 
-1. If `SCHEME_RE.test(webAddress)` is false, the result is `bad_address`, with no Resolver call (R3.14, D34). The server adds no scheme. This check comes before `new URL` because the WHATWG URL parser removes leading and trailing spaces and control characters, and tabs and newlines anywhere. Without it, `" https://example.com"` or `"ht\ttps://example.com"` would parse, although under R3.13 they have no scheme (Q35).
-2. `new URL(webAddress)` in a `try`. A throw, or an empty `hostname`, gives `bad_address` (R3.2). So `localhost:8080` and `example.com:443/x`, which the scheme check reads as schemes `localhost` and `example.com`, parse with an empty host and give `bad_address` (Q24).
+1. If `SCHEME_PREFIX_RE.test(webAddress)` is false, the result is `bad_address`, with no Resolver call (R3.14, D34, D51). The test runs on the text exactly as received, with no trim. The server adds no scheme. This check comes before `new URL` because the WHATWG URL parser removes leading and trailing spaces and control characters, and tabs and newlines anywhere. Without it, `" https://example.com"` or `"ht\ttps://example.com"` would parse, although R3.14 says they have no scheme. `SCHEME_PREFIX_RE` is the constant the App uses in `withDefaultScheme`, imported from this same module.
+2. `new URL(webAddress)` in a `try`. A throw, or an empty `hostname`, gives `bad_address` (R3.2). A text that passed step 1 has "://" after its scheme, so `localhost:8080` never reaches this step from the server side: it fails step 1. From the App it arrives as `https://localhost:8080` and step 3 refuses its port (R3.13).
 3. `protocol` must be `http:` or `https:`. `username` and `password` must be empty. `port` must be `""` or the one value in `ALLOWED_PORTS` for the scheme. The WHATWG parser already turns a default port into `""`. Any failure gives `blocked_address` (R3.9).
 
 **IP literal hosts (R3.10).** The WHATWG URL host parser turns IPv4 hosts written in decimal, octal, hexadecimal or with fewer than 4 parts into dotted-quad form, and keeps IPv6 hosts in brackets. So after parsing:
@@ -705,7 +796,7 @@ The Textract confidence is on a 0 to 100 scale and the box values are ratios of 
 | IPv4 | 0.0.0.0/8, 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32, 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 198.18.0.0/15, 240.0.0.0/4, 192.0.0.0/24 |
 | IPv6 | ::/128, ::1/128, fe80::/10, fc00::/7, ff00::/8, 2001:db8::/32, 2001:2::/48, 2001::/32, 64:ff9b:1::/48, 100::/64 |
 
-The whole of 192.0.0.0/24 is blocked, including 192.0.0.9 and 192.0.0.10 (Q33). 2001::/32 (Teredo) is blocked whole, so its obfuscated IPv4 part is never read.
+The whole of 192.0.0.0/24 is blocked, including 192.0.0.9 and 192.0.0.10, which IANA lists as globally reachable (D49). No criterion changes for this. 2001::/32 (Teredo) is blocked whole, so its obfuscated IPv4 part is never read.
 
 `isPublicAddress(s)`:
 
@@ -722,7 +813,7 @@ The whole of 192.0.0.0/24 is blocked, including 192.0.0.9 and 192.0.0.10 (Q33). 
 `fetchWebAddress(webAddress, { resolver, transport, clock }): Promise<FetchResult>`.
 
 ```
-url = parse the person's address (scheme check, then URL)   bad_address | blocked_address
+url = parse the person's address (SCHEME_PREFIX_RE, then URL)   bad_address | blocked_address
 deadline = AbortController, aborted FETCH_TIMEOUT_MS after the first Resolver call
            (or after the first connection, when the first host is an IP literal)   (R4.1)
 followed = 0
@@ -747,7 +838,7 @@ loop:
 any abort of `signal` at any step --> fetch_timeout
 ```
 
-- The scheme check of R3.14 applies only to the person's address. A Location is resolved against the request URL, so a relative Location has no scheme and is still valid (R3.6).
+- The `SCHEME_PREFIX_RE` check of R3.14 applies only to the person's address. A Location is resolved against the request URL, so a relative Location has no scheme and is still valid (R3.6).
 - The deadline covers every Resolver call, connection, Redirect and the last body byte (R4.1).
 - The media type is the part of `contentType` before the first `;`, trimmed and lower-cased. The accepted set is `text/html`, `application/xhtml+xml` and `application/pdf`. The body bytes are never sniffed (R4.3).
 - A Redirect back to an earlier URL counts as a new Redirect (R3.7). There is no visited set.
@@ -849,12 +940,32 @@ After building, `normalizeMapped` checks that `text === normalize(s)`. If they d
 
 ### Passage_Number (`passage-number.ts`)
 
-`passageNumbers(text: string, span: Span): number[]` reads the Passage_Numbers of a Span for R10.9 (D18, D28). It scans the whole Document text, not only the Span, so a run cut by a Span edge is seen whole.
+`passageNumbers(text: string, span: Span): number[]` reads the Passage_Numbers of a Span for R10.9 (D18, D39). It scans the whole Document text, not only the Span, so a run cut by a Span edge is seen whole.
 
 ```ts
 const RUN = /[0-9](?:[0-9.,]*[0-9])?/g;                  // maximal runs that start and end with a digit
 const SHAPE = /^[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?$/;      // digits, comma groups of 3, optional decimals
-const MINUS = new Set(["\u002D", "\u2212"]);              // HYPHEN-MINUS, MINUS SIGN
+const MINUS_SIGN = "\u2212";                              // MINUS SIGN: always a minus sign
+const DASHES = new Set(["\u002D", "\u2013"]);             // HYPHEN-MINUS, EN DASH: minus sign or range dash
+const SPACE = "\u0020";
+
+function isDigit(c: string): boolean {
+  return c >= "0" && c <= "9";
+}
+
+/** R10.9: is the character directly before the run at `start` a minus sign? */
+function minusBefore(text: string, span: Span, start: number): boolean {
+  if (start === 0) return false;                     // nothing before the run
+  const c = text[start - 1];
+  if (c === MINUS_SIGN) return true;                 // U+2212 is always a minus sign
+  if (!DASHES.has(c)) return false;                  // any other character is no minus sign
+  const dash = start - 1;
+  let i = dash - 1;
+  while (i >= span.start && text[i] === SPACE) i--;  // nearest character before the dash in the Span, skipping U+0020
+  if (i < span.start) return true;                   // no such character: the dash is first in the Span,
+                                                     // lies outside it, or has only spaces before it (Q36)
+  return !isDigit(text[i]);                          // a digit before it makes it a range dash
+}
 
 export function passageNumbers(text: string, span: Span): number[] {
   const out: number[] = [];
@@ -863,7 +974,7 @@ export function passageNumbers(text: string, span: Span): number[] {
     const end = start + m[0].length;
     if (start < span.start || end > span.end) continue;          // not wholly inside the Span
     if (!SHAPE.test(m[0])) continue;                             // e.g. "1,2345", "555.123.4567"
-    if (start > 0 && MINUS.has(text[start - 1])) continue;       // directly after a minus sign
+    if (minusBefore(text, span, start)) continue;                // directly after a minus sign
     out.push(Number(m[0].replaceAll(",", "")));
   }
   return out;
@@ -871,9 +982,23 @@ export function passageNumbers(text: string, span: Span): number[] {
 ```
 
 - `RUN` is greedy and `matchAll` resumes after each match, so each match is one maximal run of digits, commas and decimal points, trimmed to its first and last digit. The next match cannot start inside the previous stretch, because the previous match consumed it up to its last digit, and what follows holds no digit before a character outside the set.
-- The character before the run is read from the Document text, so a minus sign just outside the Span still counts.
-- A value number matches when some Passage_Number is numerically equal (`===`). So `"$1,200.00"` holds 1200, `"$85k"` holds only 85, `"$85"` inside `"$850"` holds nothing, and `"-5"` holds nothing.
-- `"$50,000-60,000"` holds only 50000, because the run `60,000` follows a hyphen-minus. A `money_range` of 50000 to 60000 quoted that way is unsure (Q23).
+- The character directly before the run is read from the Document text, so a dash just outside the Span is seen. Such a dash has no character of the Span before it, so it is a minus sign, as R10.9 says.
+- The look-back for a digit stops at `span.start`. It never reads Document text before the Span, so a Quote "60,000" inside "50,000-60,000" holds no Passage_Number, as R10.9 requires.
+- Only U+0020 is skipped. A tab, a newline or a no-break space between the digit and the dash is a character that is not a digit, so the dash is a minus sign. This is what R10.9 says, and it is the cautious reading.
+- A value number matches when some Passage_Number is numerically equal (`===`).
+
+| Passage (the whole Span) | Passage_Numbers |
+|---|---|
+| `$1,200.00` | 1200 |
+| `$85k` | 85 |
+| `$85` inside `$850` | none, the run crosses the Span's end |
+| `-5`, `pay: -5`, `–5`, `−5` | none |
+| `$50,000-60,000`, `$50,000 - 60,000`, `$50,000 –60,000`, `$50,000–60,000` | 50000 and 60000 |
+| `50,000−60,000` (U+2212) | 50000 only |
+| `60,000` inside `50,000-60,000` | none |
+| `1,2345`, `555.123.4567` | none |
+
+So a `money_range` of 50000 to 60000 quoted as "$50,000-60,000" now gives found when the rest of R10.7 holds.
 
 ### Field_Resolver (`model-format.ts`, `value-shapes.ts`, `resolve-fields.ts`)
 
@@ -904,7 +1029,7 @@ export const TOOL_INPUT_SCHEMA = {
 export function parseModelOutput(o: ModelOutput): { ok: true; claims: readonly unknown[] } | { ok: false };
 ```
 
-`parseModelOutput` gives `ok: false` unless there is exactly one tool call, its `name` is `TOOL_NAME`, its `input` is a non-null, non-array object, and `input.claims` is an array (R10.2). That is the whole of the "fixed output format" check. The items of `claims` are not checked against the schema here. A claim that breaks the item schema is handled claim by claim under R10.3, R10.4 and R10.14 (Q30). Extra keys anywhere are ignored, so a `confidence` or `offset` key changes nothing (R10.10).
+`parseModelOutput` gives `ok: false` unless there is exactly one tool call, its `name` is `TOOL_NAME`, its `input` is a non-null, non-array object, and `input.claims` is an array (R10.2). That is the whole of the "fixed output format" check. The items of `claims` are not checked against the schema here. A claim that breaks the item schema is handled claim by claim under R10.3 to R10.9, R10.13 and R10.14, and never makes every Field unsure (R10.15, D46). Extra keys anywhere are ignored, so a `confidence` or `offset` key changes nothing (R10.10).
 
 **Value shapes (`value-shapes.ts`).** `fitsShape(type: FieldType, v: unknown): boolean` follows R11 exactly, with no conversion first (R11.7):
 
@@ -920,9 +1045,9 @@ export function parseModelOutput(o: ModelOutput): { ok: true; claims: readonly u
 
 A plain object is `typeof v === "object" && v !== null && !Array.isArray(v)`. Keys are read with `Object.keys`, so key order does not matter.
 
-**Resolving (`resolve-fields.ts`).** `resolveFields(output, doc, pack)`. The order is fixed (Q30):
+**Resolving (`resolve-fields.ts`).** `resolveFields(output, doc, pack)`. The order is the order of R10.15 (D46): R10.2 on the top level only, then R10.14, then R10.4, then R10.3, then R10.5 to R10.9 and R10.13 on the one claim left for each Field.
 
-1. `parseModelOutput(output)`. On `ok: false`, every declared Field is unsure (R10.2).
+1. `parseModelOutput(output)`. On `ok: false`, every declared Field is unsure (R10.2). This is the only step that can make every Field unsure at once.
 2. Each claim that is not a plain object, or whose `field` key is missing or not a string, is dropped (R10.14, D38).
 3. Each remaining claim whose `field` is not a declared Field id is dropped (R10.4).
 4. For each declared Field, in pack order:
@@ -953,14 +1078,46 @@ The function reads no clock, no random source and no model confidence, so deeply
 
 The model card's "Geo: US" table lists, for the source Region us-east-1 (N. Virginia), the destination Regions **us-east-1 (N. Virginia), us-east-2 (Ohio) and us-west-2 (Oregon)**. The "supported Regions and models for inference profiles" page now points to each model card for this table, and says that a profile tied to a geography never changes its destination list. It also says the routing can be read at any time with `GetInferenceProfile` from the source Region. Spec 06 runs that call before deploy and records the result next to the date.
 
-The source Region matters. The same table lists 4 destinations for us-west-1, so the Privacy_Text and the IAM policy hold only for calls made from us-east-1.
+The source Region matters. The same table lists 4 destinations for us-west-1, so the Privacy_Text and the IAM policy hold only for calls made from us-east-1. `config.ts` refuses any other calling Region and any model ID without the "us." prefix (R9.12, D48), so the code cannot send text outside the 3 Regions the Privacy_Text lists. See also "Risks".
 
-**Configuration (`config.ts`).** `readConfig(env)` reads `SHALL_BEDROCK_MODEL_ID`, `SHALL_BEDROCK_REGION`, `SHALL_TEXTRACT_REGION` and `SHALL_BEDROCK_TOOL_CHOICE`. A missing or empty value is `null`. The code holds no default model ID or Region (R8.12, R9.10).
+**Configuration (`config.ts`).** `server/src/config.ts` is the one configuration module (R9.12). It is the only file that reads `SHALL_BEDROCK_MODEL_ID`, `SHALL_BEDROCK_REGION`, `SHALL_BEDROCK_TOOL_CHOICE` and `SHALL_TEXTRACT_REGION`, and `extractor-bedrock.ts` and `ocr-textract.ts` take their settings only from its `ServerConfig`. The code holds no default model ID or Region (R8.12, R9.10).
 
-- When either Bedrock value is `null`, `extractor.modelId` is `null` and `extract` returns `{ ok: false, failure: "not_configured" }` without creating a client or calling Bedrock (R9.11).
-- When `SHALL_TEXTRACT_REGION` is `null`, `ocr.read` returns `{ ok: false, failure: "not_configured" }` without creating a client or calling Textract (R8.13, D30).
-- `SHALL_BEDROCK_TOOL_CHOICE` unset or empty gives `"tool"`. `"tool"` and `"any"` are taken as given. Any other value gives `"invalid"`, and the Extractor then behaves as not configured. The no-default rule covers only the model ID and the Regions, so the tool choice may default.
-- The code does not check that the model ID starts with `us.` or that the Region is us-east-1. Q32 recommends adding both checks.
+```ts
+const US_PROFILE_PREFIX = "us.";                 // R9.12, D48
+const BEDROCK_CALLING_REGION = "us-east-1";      // R9.12, D48
+
+export function readConfig(env: Readonly<Record<string, string | undefined>>): ServerConfig {
+  return { bedrock: readBedrock(env), textract: readTextract(env) };
+}
+
+function value(env: Readonly<Record<string, string | undefined>>, name: string): string | null {
+  const v = env[name];
+  return v === undefined || v === "" ? null : v;  // a missing or empty value is not set
+}
+
+function readBedrock(env: Readonly<Record<string, string | undefined>>): BedrockConfig {
+  const modelId = value(env, "SHALL_BEDROCK_MODEL_ID");
+  const region = value(env, "SHALL_BEDROCK_REGION");
+  const choice = value(env, "SHALL_BEDROCK_TOOL_CHOICE");
+  if (modelId === null) return { ok: false, problem: "missing_model_id" };                  // R9.11
+  if (region === null) return { ok: false, problem: "missing_region" };                     // R9.11
+  if (!modelId.startsWith(US_PROFILE_PREFIX)) return { ok: false, problem: "model_id_not_us_profile" };   // R9.12
+  if (region !== BEDROCK_CALLING_REGION) return { ok: false, problem: "region_not_us_east_1" };          // R9.12
+  if (choice !== null && choice !== "tool" && choice !== "any") return { ok: false, problem: "invalid_tool_choice" };
+  return { ok: true, modelId: modelId as ModelId, region: BEDROCK_CALLING_REGION, toolChoice: choice ?? "tool" };
+}
+
+function readTextract(env: Readonly<Record<string, string | undefined>>): TextractConfig {
+  const region = value(env, "SHALL_TEXTRACT_REGION");
+  return region === null ? { ok: false, problem: "missing_region" } : { ok: true, region };   // R8.12, R8.13
+}
+```
+
+- The values are compared exactly as set, with no trim and no change of letter case. So `US.anthropic...` or `us-east-1 ` with a trailing space is not configured. A deploy setting is typed once, so being strict costs nothing and adds no default.
+- When `bedrock.ok` is false, `extractor.modelId` is `null` and `extract` returns `{ ok: false, failure: "not_configured" }` without creating a client or calling Bedrock. The Intake_Service maps that to `service_not_configured` (R9.11, R9.12, D44, D48).
+- When `textract.ok` is false, `ocr.read` returns `{ ok: false, failure: "not_configured" }` without creating a client or calling Textract, and the Intake_Service gives `service_not_configured` (R8.13, D30, D44).
+- `problem` is kept for the config tests. It is never logged, because the Count_Logger takes only Intake_Error codes and AWS error names (R13.1), and the Error_Message names no setting (R12.1).
+- **Tool choice (design decision).** `SHALL_BEDROCK_TOOL_CHOICE` unset or empty gives `"tool"`. `"tool"` and `"any"` are taken as given. Any other value makes the whole Bedrock configuration not configured, so the result is `service_not_configured`, with no client and no call. The reason: a typo in a deploy setting should stop the service plainly, not pick a choice the person running it did not ask for. The no-default rule of R9.10 covers only the model ID and the Region, so the tool choice may default. No criterion states this rule. R9.12 asks only that the one configuration module make the checks of R9.11 and R9.12, and this check sits in that module beside them.
 
 Deploy configuration (spec 06), as names and values in deploy settings and as names only in `.env.example`:
 
@@ -1097,7 +1254,7 @@ The README line is exactly:
 
 - There is no root README yet. Spec 06 writes it and copies this line into it. A spec 06 repository test checks that the README holds `PRIVACY_TEXT` exactly.
 - Specs 04 and 05 show `PRIVACY_TEXT` on each App's intake screen as its Privacy_Text, with a test that the screen holds it (R13.9).
-- The list is for the source Region us-east-1. If the configuration changes the model or the calling Region, the constant and the README change in the same commit (Q32).
+- The list is for the source Region us-east-1 and the US profile, which `config.ts` enforces (R9.12, D48). Changing either needs a new revision of this spec, and the constant, the README and the IAM policy change in the same commit.
 - "Shall does not store it" matches R13.3 and R13.4. The Bedrock abuse detection page, checked Nov 19, 2026, lists stored inputs only for some OpenAI models and Claude Fable 5, 5.1 and 5.2, and for image inputs flagged as CSAM. It lists no storage for Claude Haiku 5.5, and Shall sends Bedrock text only.
 - Photos and scans go to Amazon Textract in the Region set by `SHALL_TEXTRACT_REGION`. R13.9 does not ask the Privacy_Text to say this. Spec 06 may add one sentence for Textract once the Region is set.
 
@@ -1105,11 +1262,23 @@ The README line is exactly:
 
 `intakeError(code: IntakeErrorCode, limit?: LimitKey): IntakeError`.
 
-- `MESSAGES: Record<IntakeErrorCode, string>` holds the 22 texts of R12.1, with `<limit>` as a placeholder.
+- `MESSAGES: Record<IntakeErrorCode, string>` holds the 23 texts of R12.1, with `<limit>` as a placeholder. The `Record` type makes a missing or extra code a compile error (R12.5). The new entry is:
+
+  | Code | Error_Message |
+  |---|---|
+  | `service_not_configured` | The reading service is not set up, so we cannot check documents right now. This is a problem on our side, not with your document. |
+
+  It names no setting, Region or model (D44).
 - `file_too_large` and `too_many_pages` require a `limit` argument. Each call site names the constant its rule uses (R6.2, R6.6, R6.9, R7.3, R7.6). The App's `preparePhotos` uses `MAX_IMAGE_BYTES` (R7.9). `document_too_long` and `fetch_too_large` use their one constant.
 - `formatCount(n)` writes digits with a comma every 3 digits from the right, by string slicing. It does not use `toLocaleString`, so the output never depends on the server locale.
 - `formatMb(bytes)` computes `bytes / 1_048_576`. A whole number is written as is. Otherwise it is rounded down to 1 decimal place.
-- `RETRYABLE = new Set(["fetch_timeout", "service_busy", "ocr_failed", "extraction_failed"])` (R12.2). A missing Textract Region also gives `ocr_failed`, which is marked retryable although a retry cannot fix it (Q28).
+- `RETRYABLE = new Set(["fetch_timeout", "service_busy", "ocr_failed", "extraction_failed"])` (R12.2). The set is unchanged. `service_not_configured` is not in it, so it is not retryable, because a retry cannot fix a missing or wrong setting (D44).
+- Which code each `not_configured` failure gives:
+
+  | Port | Failure | Intake_Error |
+  |---|---|---|
+  | OcrService | `not_configured` (no Textract Region) | `service_not_configured` (R8.13) |
+  | Extractor | `not_configured` (no model ID or Region, a model ID without "us.", a Region other than us-east-1, or an invalid tool choice) | `service_not_configured` (R9.11, R9.12) |
 - The message is built from the fixed text and the constant only (R12.3).
 
 Retry (R12.6) is the App's job. The App keeps the person's input in page memory, and a retry sends the same input as a new request. The server keeps nothing between requests.
@@ -1121,7 +1290,11 @@ Retry (R12.6) is the App's job. The App keeps the person's input in page memory,
 - **Errors from codes.** Every Intake_Error comes from `intakeError(code, limit)`. Port failures carry codes, never caught error objects. `ShallInternalError` takes only a code.
 - **Memory only (R13.3, R13.4).** Bytes, Page_Images, Documents, Fetch_Records, Model_Outputs and Extraction_Results live in local variables of one request. The only module-level values are constants, the AWS SDK clients and the configuration, and none of them holds request data. A repository test fails if `skeleton/src/intake`, `skeleton/html`, `skeleton/browser` or `server/src` imports `node:fs`, `fs/promises`, `node:os` temp helpers, any `@aws-sdk/client-s3` or database client, or the Cache API. pdf.js reads its own CMaps, fonts and wasm files from the installed package, which holds no request data.
 - **No S3.** Textract gets `Document.Bytes`. No bucket exists for documents.
-- **Bedrock invocation logging (R13.5).** It is off by default and can capture full requests and responses for Converse. Before each deploy, spec 06 checks the setting and records the result and date. An AWS blog post on cross-Region inference says invocation logs, CloudWatch and CloudTrail record entries only in the source Region. The Bedrock user guide pages read for this design do not say this. So spec 06 checks the setting in us-east-1, us-east-2 and us-west-2 (Q31).
+- **Bedrock invocation logging (R13.5, D47).** It is off by default and, when on, can capture full requests and responses for Converse ([Bedrock model invocation logging](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)). R13.5 is met by an inspection note, not a test:
+  - Before each deploy, spec 06 opens the Bedrock settings in each of the 3 Regions the Inference_Profile routes to: us-east-1, us-east-2 and us-west-2.
+  - The note lists all 3 Regions, the setting seen in each ("off"), and the date checked. A deploy goes ahead only when all 3 say off.
+  - The note sits in the spec 06 deploy record, next to the `GetInferenceProfile` result.
+  - Why all 3: the only source found for "invocation logs are written in the calling Region" is an AWS Machine Learning blog post on cross-Region inference for EU data processing and model access, at [aws.amazon.com/blogs/machine-learning](https://aws.amazon.com/blogs/machine-learning/unlocking-ai-flexibility-in-europe-a-guide-to-cross-region-inference-for-eu-data-processing-and-model-access/), read on Nov 19, 2026. It says that under cross-Region inference, model invocation logging, CloudWatch and CloudTrail record entries only in the source Region. No Bedrock user guide page read for this design confirms it: not the model card, the inference profile pages, the Geographic cross-Region inference page, the Converse page or the invocation logging page. A blog post is not the service documentation, so the design does not rely on it, and checks all 3 Regions.
 - **Fetch_Record (R13.6).** It is returned only in the HTTP response to the person who sent the request. It is never logged.
 - **Browser (R13.7).** The App keeps the Document, Fetch_Record, Extraction_Result and files in React state only. The App-side helpers keep nothing at module level. A repository test fails if any file under `apps/*/` (outside tests) or `skeleton/browser` uses `localStorage`, `sessionStorage`, `indexedDB`, `caches`, `document.cookie` or `history.pushState` with document data.
 - **No account, no cookie (R13.8).** `intakeServer` returns a body and a status, with no `Set-Cookie` header, and takes no identifier.
@@ -1137,12 +1310,12 @@ Retry (R12.6) is the App's job. The App keeps the person's input in page memory,
 ## Error Handling
 
 - **Invalid request or input:** `runIntake` returns `ok: false` with one `IntakeError`. No port is called after the first failed check, and no Extractor call follows any Intake_Error (R8.9, R9.3).
-- **Error order:** classification first (R1.9); then the path's own order: R2.2 before R2.3; the scheme check, then R3.2, then R3.9 for addresses; R6.10 for PDFs; R7.8 for photos; within the OCR path, page by page, the service result, then R8.11 and R8.6, then R8.4, then R8.5 or R8.10 (R8.14, R8.15).
+- **Error order:** classification first (R1.9); then the path's own order: R2.2 before R2.3; the scheme check, then R3.2, then R3.9 for addresses; R6.10 for PDFs; R7.8 for photos; within the OCR path, page by page, the service result, then R8.11 and R8.6 on every word, then R8.4, then R8.5 or R8.10 (R8.14 to R8.16); in the App, the type pass before the shrink pass (R7.14, R7.9).
 - **Port failures:** ports return result objects with a failure kind and, for AWS, an `AwsErrorName`. A port that throws is treated as its generic failure: `fetch_failed`, `unreadable_file`, `ocr_failed` or `extraction_failed`.
-- **Missing configuration:** a missing Textract Region gives `ocr_failed` (R8.13). A missing model ID or Bedrock Region, or an invalid tool choice, gives `extraction_failed` (R9.11). Neither creates a client.
+- **Missing or wrong configuration:** a missing Textract Region (R8.13), a missing model ID or Bedrock Region (R9.11), a model ID that does not start with "us." or a Bedrock Region other than us-east-1 (R9.12), and an invalid tool choice (design decision, see "Configuration") each give `service_not_configured`, which is not retryable (R12.2). None of them creates a client or makes a call.
 - **Model output problems:** never errors. A bad Model_Output, claim, value or quote makes Fields unsure (R10). Spec 01 then gives "needs human review".
 - **Low OCR confidence:** never an error here. The Field stays found and spec 01 R7.4 decides (R10.12).
-- **App-side:** a photo that cannot be shrunk shows the `file_too_large` Error_Message and sends nothing (R7.9). Everything else is decided on the server.
+- **App-side:** a chosen file that is not a PDF, JPEG or PNG shows the `unsupported_file_type` Error_Message and sends nothing (R7.14). A photo that cannot be shrunk shows the `file_too_large` Error_Message and sends nothing (R7.9). The server checks both again. Everything else is decided on the server.
 - **Impossible state:** `ShallInternalError` with a code only.
 
 No error, failure or log line holds Document text, OCR words, Field values, Quotes, Model_Output, file names or bytes, any part of a URL, IP addresses, or the content type or hash from a Fetch_Record (R13.2).
@@ -1151,7 +1324,17 @@ No error, failure or log line holds Document text, OCR words, Field values, Quot
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
 
-The properties are P1 to P18 from `requirements.md` revision 2, unchanged in meaning. The prework for revision 2 found that every new or changed criterion classified as a property is covered by P1, P5, P7, P8 or one of the new P16 to P18, and that none of them is redundant. P16 is not implied by P3, because P3 uses boxes inside the page. P17 covers R3.13 and R3.14 in one property. P18 covers the page order that the single-page examples cannot. The shrink plan of R7.11 and R7.12 is pure and gets a fast-check test, tagged with those requirement IDs, because the requirements give it no numbered property.
+The properties are P1 to P18 from `requirements.md` revision 3, unchanged in meaning. Revision 3 changed P7, P8, P12, P16, P17 and P18. The prework for revision 3 classified R3.13, R3.14, R8.11, R8.16, R10.9 and R10.15 as properties, and each is covered by one of those 6. R7.13, R7.14, R8.13, R9.11, R9.12, R12.2 and R12.5 are examples or repository checks, and R13.5 is an inspection. The reflection found no redundancy: P16 is not implied by P3, because P3 uses boxes inside the page; P17 covers R3.13 and R3.14 in one property; P18 covers page order and the word order within a page, which the single-page examples cannot. The shrink plan of R7.11 and R7.12 is pure and gets a fast-check test, tagged with those requirement IDs, because the requirements give it no numbered property.
+
+| Property | Changed in revision 3 | What changed |
+|---|---|---|
+| P7 | yes | Claims that break the schema for one Model_Claim follow the order of R10.15 and do not make every Field unsure |
+| P8 | yes | Ranges "a-b", "a - b" and "a -b" in U+002D and U+2013 give both numbers; leading minus forms and U+2212 between runs still give none |
+| P12 | yes | 23 codes, `service_not_configured` included |
+| P16 | yes | Step 2 sets the new width to the smaller of the width after step 1 and 1 minus left, and the same for height; exact double comparisons |
+| P17 | yes | The App trims first and keeps any "scheme://"; the server tests the same pattern on the text as received |
+| P18 | yes | Within one page, the clamp and the checks run on every word before blank words are dropped (R8.16) |
+| P1 to P6, P9 to P11, P13 to P15 | no | |
 
 Each property is one fast-check property with the default run count, titled `"P<n>: ..."`. Each that takes a Rule_Pack runs against generated packs and every pack from `loadPacksForTests`.
 
@@ -1193,13 +1376,13 @@ Each property is one fast-check property with the default run count, titled `"P<
 
 ### Property 7: The Field_Resolver is total
 
-*For any* Rule_Pack, Document and Model_Output (valid, no tool call, many tool calls, broken input, extra, missing and duplicate claims, and claims with no field name or a field name that is not a string), the Extraction_Result has exactly the pack's Field ids as keys with valid statuses, `runPack` gives none of `field_status_missing`, `field_status_extra` or `field_status_malformed`, adding a claim with no string field name changes no status, and a second run gives an equal result.
+*For any* Rule_Pack, Document and Model_Output (valid, no tool call, many tool calls, broken input, extra, missing and duplicate claims, and claims with no field name or a field name that is not a string), the Extraction_Result has exactly the pack's Field ids as keys with valid statuses, `runPack` gives none of `field_status_missing`, `field_status_extra` or `field_status_malformed`, adding a claim with no string field name changes no status, and a second run gives an equal result. *For any* Model_Output with a valid top level (one `record_fields` call whose input is an object with a `claims` array) whose claims break the schema for one Model_Claim (not an object, no field name, a non-string field name, a status outside the 3, a missing value or quote, values of any type), each declared Field gets the status an independent oracle gives by applying R10.14, then R10.4, then R10.3, then R10.5 to R10.9 and R10.13, and not every Field is unsure unless the oracle says so.
 
-**Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.11, 10.14**
+**Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.11, 10.14, 10.15**
 
 ### Property 8: Found means verified
 
-*For any* result, each found Field's passage is Verbatim equal to its Quote, is the only Quote_Place, passes `checkPassage` except possibly for `low_ocr_confidence`, has a value that fits its shape, and for numeric types holds each value number as a Passage_Number under `passageNumbers`. A Quote placed once gives found when the value fits and the numbers match. A Quote placed twice (overlapping or not), with one letter changed, or blank after normalization gives unsure. A value number present only inside a longer digit run (including a run cut by the Span edge), directly after U+002D or U+2212, in words, or with a letter suffix gives unsure. The same file also checks, *for any* string, that `normalizeMapped(s)` is `null` or has `text === normalize(s)` and maps every hit back to a Verbatim equal Span.
+*For any* result, each found Field's passage is Verbatim equal to its Quote, is the only Quote_Place, passes `checkPassage` except possibly for `low_ocr_confidence`, has a value that fits its shape, and for numeric types holds each value number as a Passage_Number under `passageNumbers`. A Quote placed once gives found when the value fits and the numbers match. A Quote placed twice (overlapping or not), with one letter changed, or blank after normalization gives unsure. A value number present only inside a longer digit run (including a run cut by the Span edge), in words, or with a letter suffix gives unsure. *For any* 2 generated numbers a and b with a at most b, a `money_range` of a to b quoted as "a-b", "a - b" or "a -b", each with U+002D and with U+2013, gives found when the rest of R10.7 holds. *For any* value number that appears only after a minus sign under R10.9 (U+002D, U+2013 or U+2212 at the start of the Span, just outside the Span, or after a character that is not a digit or U+0020, such as "-5" or "pay: -5"; or U+2212 between 2 digit runs, such as "a−b"), the Field is unsure. The test compares `passageNumbers` with an independent oracle written from the words of R10.9. The same file also checks, *for any* string, that `normalizeMapped(s)` is `null` or has `text === normalize(s)` and maps every hit back to a Verbatim equal Span.
 
 **Validates: Requirements 10.7, 10.9, 10.13, 11.1, 11.2, 11.3, 11.4, 11.5**
 
@@ -1223,7 +1406,7 @@ Each property is one fast-check property with the default run count, titled `"P<
 
 ### Property 12: Error messages are plain
 
-*For any* of the 22 codes and any value of the constants it names, the Error_Message has no em dash, no exclamation mark, no emoji and no forbidden word from spec 01 R10.4, writes counts with comma groups, and writes byte constants in MB as a whole number or rounded down to 1 decimal place.
+*For any* of the 23 codes, `service_not_configured` included, and any value of the constants it names, the Error_Message has no em dash, no exclamation mark, no emoji and no forbidden word from spec 01 R10.4, writes counts with comma groups, and writes byte constants in MB as a whole number or rounded down to 1 decimal place.
 
 **Validates: Requirements 12.1, 12.3, 12.4**
 
@@ -1247,21 +1430,21 @@ Each property is one fast-check property with the default run count, titled `"P<
 
 ### Property 16: OCR boxes are clamped only within the tolerance
 
-*For any* word box whose 4 values are finite doubles from -1 to 2, `clampBox` follows R8.11 step 1 and step 2 exactly, as computed by an independent oracle in the test. When every clamped value is from 0 to 1 and both clamped sums are at most 1, the OcrWord box equals the clamped box (compared with `Object.is`) and passes `boxInPage`. Otherwise the result is `ocr_failed`. A value below `BOX_LOW` or above `BOX_HIGH`, or a sum above `BOX_HIGH` after step 1, always gives `ocr_failed`. A box already inside the page is unchanged. *For any* double `left` from 0 to 1, `left + (1 - left) <= 1`.
+*For any* word box whose 4 values are finite doubles from -1 to 2, `clampBox` follows R8.11 step 1 and step 2 exactly, as computed by an independent oracle in the test. When every clamped value is from 0 to 1 and both clamped sums are at most 1, the OcrWord box equals the clamped box (compared with `Object.is`) and passes `boxInPage`. Otherwise the result is `ocr_failed`. A value below `BOX_LOW` or above `BOX_HIGH`, or a sum above `BOX_HIGH` after step 1, always gives `ocr_failed`. A box already inside the page is unchanged. When step 2 changes width, the new width equals `Math.min` of the width after step 1 and `1 - left`, and `left` plus the new width is at most 1 under the exact check of R8.6; the same holds for height and top. All comparisons are plain double comparisons with no epsilon. The generators include sums exactly at 1 and at `BOX_HIGH`, and the doubles next to each. *For any* double `left` from 0 to 1, `left + (1 - left) <= 1`, and *for any* `width` with `left + width > 1`, `Math.min(width, 1 - left) === 1 - left`.
 
 **Validates: Requirements 8.3, 8.6, 8.11**
 
 ### Property 17: The App adds a scheme only when there is none
 
-*For any* string s, `withDefaultScheme(s)` is `"https://" + s` when `SCHEME_RE` does not match s, and s unchanged when it does. *For any* string s that `SCHEME_RE` does not match, including strings with leading spaces, tabs or newlines, an Intake_Request with Web_Address s gives `bad_address` and the FakeResolver and FakeTransport record no call.
+*For any* string s, with t = `s.trim()`, `withDefaultScheme(s)` is t when t starts with "http://" or "https://" in any letter case or matches `/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//`, and `"https://" + t` otherwise, as an oracle written from R3.13 computes it (the oracle uses a regex literal, not the exported constant). Running it on its own result gives the same result. The generators include leading and trailing whitespace, mixed letter case in "http" and "https", other schemes followed by "://", and "host:port" forms such as "localhost:8080". *For any* string s that `/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//` does not match exactly as received, including a string with a valid scheme after leading whitespace or with a tab inside the scheme, an Intake_Request with Web_Address s gives `bad_address` and the FakeResolver and FakeTransport record no call.
 
 **Validates: Requirements 3.13, 3.14**
 
 ### Property 18: The first failing OCR page decides
 
-*For any* list of 1 to `MAX_OCR_PAGES` Page_Images, all photos or all PDF pages, in which the FakeOcrService makes page k the first to fail (no words, a bad confidence or box outside the tolerance, a shared order, `throttled`, a delay past `OCR_PAGE_TIMEOUT_MS`, `error` or `not_configured`), the result is the Intake_Error for page k under R8.5 to R8.8, R8.10 or R8.13, the FakeOcrService records calls for pages 1 to k only, in page order, and the FakeExtractor records no call.
+*For any* list of 1 to `MAX_OCR_PAGES` Page_Images, all photos or all PDF pages, in which the FakeOcrService makes page k the first to fail (no words, only blank words, a bad confidence or box outside the tolerance, a shared order, `throttled`, a delay past `OCR_PAGE_TIMEOUT_MS`, or `error`), the result is the Intake_Error for page k under R8.5 to R8.8 or R8.10, the FakeOcrService records calls for pages 1 to k only, in page order, and the FakeExtractor records no call. *For any* page whose words include at least one word that fails R8.6 after the clamp of R8.11, mixed with any number of blank words and good words, the error for that page is `ocr_failed`. *For any* page whose words are all blank and pass R8.6, the error is `unreadable_photo` for a photo or `unreadable_page` for a PDF page.
 
-**Validates: Requirements 8.9, 8.14, 8.15**
+**Validates: Requirements 8.9, 8.14, 8.15, 8.16**
 
 ## Testing Strategy
 
@@ -1290,10 +1473,10 @@ Property tests and example tests are both needed. The properties above cover the
 | `FakeOcrService` | Per Page_Image: words (any text, confidence, box, line, order, including out-of-range values and values just inside or outside the tolerance), no words, `throttled`, `error`, `not_configured`, or a delay past `OCR_PAGE_TIMEOUT_MS`. Records each Page_Image in call order. |
 | `FakeExtractor` | Per Field: found with a value and Quote, absent, unsure, duplicate claim or missing claim. Whole output: unparseable input, no tool call, many tool calls, a claim for an undeclared Field, a claim with no field name or a non-string field name. Failures: `error`, `throttled`, `not_configured`, or a delay past `EXTRACTION_TIMEOUT_MS`. Records each call's text and Field declarations. |
 | `FakePdfReader`, `FakePageSplitter` | Scripted page counts, page texts, `protected`, `unreadable`, split pages of chosen sizes, split failure, split throw, wrong page count. |
-| `FakeImageCodec` (`codec.ts`) | Scripted decode result (width, height or `null`) and, per attempt, an encoded Blob of a chosen size and first bytes, or `null`. Records each attempt's width, height and quality. |
+| `FakeImageCodec` (`codec.ts`) | Scripted decode result (width, height or `null`) and, per attempt, an encoded Blob of a chosen size and first bytes, with or without an APP1 Exif segment, or `null`. Records each decode call and each attempt's width, height and quality. |
 | `FakeClock` | Fixed `now()`. |
 
-**Generators.** They live in `skeleton/test/arbitraries-intake.ts` and are re-exported from `skeleton/test/arbitraries.ts`, so tests import one shared module. They are: `arbRawIntakeRequest` (including 2 or more PDFs, and a PDF with photos), `arbPastedText`, `arbWebAddress`, `arbNoSchemeText` (strings that `SCHEME_RE` does not match, including leading spaces, tabs and newlines), `arbIpLiteral` (dotted, decimal, octal, hexadecimal, short and bracketed forms), `arbNonPublicAddress` (from every R3.4 range, the 4 new ones included, and every embedded IPv6 form), `arbPublicAddress`, `arbRedirectChain` (absolute and relative Locations, https to http steps, hostless Locations), `arbFetchResponse`, `arbHtmlPage` (markers in visible, excluded, inline-split and block positions, plus malformed mutations), `arbOcrPages`, `arbOcrBox` (values from -1 to 2, weighted towards 0, 1, `BOX_LOW`, `BOX_HIGH` and their neighbouring doubles), `arbOcrFailurePlan` (page count, first failing page and failure kind), `arbPhotoBytes`, `arbFakePdf`, `arbPdfSpec` (page texts only, built into a PDF by `server/test/pdf-builder.ts` with pdf-lib), `arbModelOutputFor(pack, doc)`, `arbQuotePlacement` (once, twice, overlapping twice, one letter changed, blank after normalization, cut digit runs, after a minus sign), `arbValueFor(type)`, `arbNearValue(type)`, `arbIntakeDraft` (every part filled, any chosen kind), `arbImageSize` and `arbMarker`.
+**Generators.** They live in `skeleton/test/arbitraries-intake.ts` and are re-exported from `skeleton/test/arbitraries.ts`, so tests import one shared module. They are: `arbRawIntakeRequest` (including 2 or more PDFs, and a PDF with photos), `arbPastedText`, `arbWebAddress`, `arbAddressText` (any strings, plus leading and trailing whitespace, mixed-case "http" and "https", other schemes with "://", "host:port" forms and "scheme:" with no "//"), `arbNoSchemeText` (strings that `/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//` does not match as received, including a valid address after leading spaces, tabs or newlines, a tab inside the scheme, and "scheme:" with no "//"), `arbIpLiteral` (dotted, decimal, octal, hexadecimal, short and bracketed forms), `arbNonPublicAddress` (from every R3.4 range, the 4 new ones included, and every embedded IPv6 form), `arbPublicAddress`, `arbRedirectChain` (absolute and relative Locations, https to http steps, hostless Locations), `arbFetchResponse`, `arbHtmlPage` (markers in visible, excluded, inline-split and block positions, plus malformed mutations), `arbOcrPages`, `arbOcrBox` (values from -1 to 2, weighted towards 0, 1, `BOX_LOW`, `BOX_HIGH` and their neighbouring doubles), `arbOcrFailurePlan` (page count, first failing page and failure kind, including a page of blank words with one bad box and a page of only blank words), `arbPhotoBytes`, `arbFakePdf`, `arbPdfSpec` (page texts only, built into a PDF by `server/test/pdf-builder.ts` with pdf-lib), `arbModelOutputFor(pack, doc)`, `arbQuotePlacement` (once, twice, overlapping twice, one letter changed, blank after normalization, cut digit runs), `arbNumberContext` (ranges "a-b", "a - b" and "a -b" with U+002D and U+2013; a leading U+002D, U+2013 or U+2212 at the Span start, just outside it, after a letter or punctuation, or after only spaces of the Span; U+2212 between 2 runs; a tab or no-break space before a dash), `arbValueFor(type)`, `arbNearValue(type)`, `arbIntakeDraft` (every part filled, any chosen kind), `arbImageSize` and `arbMarker`.
 
 **Property test files.**
 
@@ -1305,8 +1488,8 @@ Property tests and example tests are both needed. The properties above cover the
 | P4 | `skeleton/test/property/html.property.test.ts` | HTML pages with markers and malformed mutations |
 | P5 | `skeleton/test/property/address-policy.property.test.ts` | Addresses, literals, Redirect chains and resolver answers over every R3.4 range |
 | P6 | `skeleton/test/property/fetch-limits.property.test.ts` | Body sizes around the cap, content types with case and parameters |
-| P7 | `skeleton/test/property/resolve-total.property.test.ts` | Packs, Documents and arbitrary Model_Outputs, with nameless and non-string-named claims |
-| P8 | `skeleton/test/property/resolve-found.property.test.ts` | Quote placements, values and digit contexts (edge-cut runs, minus signs, suffixes); strings for `normalizeMapped` |
+| P7 | `skeleton/test/property/resolve-total.property.test.ts` | Packs, Documents and arbitrary Model_Outputs, with nameless and non-string-named claims, and valid top levels with schema-breaking claims checked against an R10.15 oracle |
+| P8 | `skeleton/test/property/resolve-found.property.test.ts` | Quote placements, values and digit contexts from `arbNumberContext` (ranges, minus signs, edge-cut runs, suffixes) checked against an R10.9 oracle; strings for `normalizeMapped` |
 | P9 | `skeleton/test/property/resolve-no-upgrade.property.test.ts` | Claims with statuses, noise keys and low-confidence OCR Documents |
 | P10 | `skeleton/test/property/extractor-calls.property.test.ts` | Long and accepted intakes with one or more packs |
 | P11 | `skeleton/test/property/intake-privacy.property.test.ts` | Requests and fake responses with markers in every private place |
@@ -1315,30 +1498,32 @@ Property tests and example tests are both needed. The properties above cover the
 | P14 | `server/test/property/pdf-reader.property.test.ts` | PDFs built from `arbPdfSpec` |
 | P15 | `skeleton/test/property/value-shapes.property.test.ts` | Values of every type and near misses |
 | P16 | `skeleton/test/property/ocr-box.property.test.ts` | Boxes from `arbOcrBox`, and doubles `left` from 0 to 1 for the sum identity |
-| P17 | `skeleton/test/property/default-scheme.property.test.ts` | Any strings, strings with valid schemes, and `arbNoSchemeText` sent to the Intake_Service with the fakes |
-| P18 | `skeleton/test/property/ocr-first-failure.property.test.ts` | `arbOcrFailurePlan` for photos and for PDF pages, with valid words on the other pages |
+| P17 | `skeleton/test/property/default-scheme.property.test.ts` | `arbAddressText` through `withDefaultScheme` against an R3.13 oracle and twice for idempotence; `arbNoSchemeText` sent to the Intake_Service with the fakes |
+| P18 | `skeleton/test/property/ocr-first-failure.property.test.ts` | `arbOcrFailurePlan` for photos and for PDF pages, with valid words on the other pages, and blank words mixed into the failing page |
 
 **Example test files.**
 
 | File | Covers |
 |---|---|
 | `skeleton/test/unit/intake-request.test.ts` | R1.6, R1.8 (two PDFs, a PDF with a photo) |
-| `skeleton/test/unit/intake-form.test.ts` | R1.10 (one example per Source_Kind with every other part filled, plus a fast-check test over `arbIntakeDraft` titled "R1.10: ..."), R3.13 (`example.com/gpl`, `HTTPS://x`, empty text) |
-| `skeleton/test/unit/address-examples.test.ts` | R3.2, R3.4 (one address in each of the 4 new ranges, and 192.0.0.9), R3.9 (one per rule), R3.11, R3.12, R3.14 (`example.com`, `" https://example.com"`, `"ht\ttps://x"`, `localhost:8080`) |
+| `skeleton/test/unit/intake-form.test.ts` | R1.10 (one example per Source_Kind with every other part filled, plus a fast-check test over `arbIntakeDraft` titled "R1.10: ..."), R3.13 (each row of the table in "App-side helpers": `example.com/gpl`, `  HTTPS://example.com  `, `localhost:8080`, `example.com:443/x`, `ftp://example.com`, `https:example.com`, empty and spaces only; and an end-to-end check with the fakes that `localhost:8080` and `ftp://example.com` each give `blocked_address`); a test that `intake-form.ts` imports `SCHEME_PREFIX_RE` from `@shall/skeleton` and defines no regex of its own |
+| `skeleton/test/unit/address-examples.test.ts` | R3.2, R3.4 (one address in each of the 4 new ranges, and 192.0.0.9 and 192.0.0.10 under D49), R3.9 (one per rule), R3.11, R3.12, R3.14 (`example.com`, `" https://example.com"`, `"https://example.com "`, `"ht\ttps://x"`, `localhost:8080`, `https:example.com` each give `bad_address` with no Resolver call; `https://example.com` passes the check) |
 | `skeleton/test/unit/fetch-examples.test.ts` | R4.1 (fake timers), R4.4, R4.6, R4.8, R4.9 |
 | `skeleton/test/unit/html-examples.test.ts` | R5.2 (each of the 3 byte order marks against a different declared charset in the content type and in a `meta` element; content type over `meta`; `meta` over the default; an unknown label; no leading U+FEFF in any result), R5.6, R5.7 |
 | `skeleton/test/unit/pdf-path.test.ts` | R6.1 to R6.3, R6.6, R6.8, R6.9, R6.10 (each adjacent pair of the order 2, 3, 8, 9, 6, 13, 11 failing together), R6.11, R6.12, R6.13 (split failure, split throw, wrong page count; no OCR call) |
 | `skeleton/test/unit/photo-path.test.ts` | R7.2, R7.3, R7.5, R7.6, R7.8, and R7.7 on the server (an oversized photo still gives `file_too_large`) |
 | `skeleton/test/unit/shrink-plan.test.ts` | R7.11, R7.12 (fast-check over `arbImageSize`: every attempt has a long side from 1 to `MAX_PHOTO_LONG_SIDE_PX` and a short side no larger; examples for 4,000 x 3,000, 8,000 x 6,000 and 5,000 x 1) |
-| `skeleton/test/unit/shrink-photo.test.ts` | R7.7, R7.9 to R7.12 with `FakeImageCodec`: a large JPEG is shrunk; a small photo with a long side above 4,096 pixels is shrunk; a small photo within both limits is returned unchanged; a HEIC file and another non-JPEG, non-PNG file are returned unchanged with no decode call; no attempt fits gives the `file_too_large` message and no form is built; every returned shrunk file is JPEG within both limits |
-| `skeleton/test/unit/ocr-errors.test.ts` | R8.5 to R8.10, R8.11 (`-0.01` becomes 0, `-0.0100001` fails, `1.01` becomes 1, a left of 0.3 with a width of 0.705 gives a width of `1 - 0.3`, `-0` stays), R8.13 (`not_configured` gives `ocr_failed`), R8.14, R8.15 (page 1 blank and page 2 throttled gives `unreadable_photo` with 1 call), Q26 order (a bad box on a page with only blank words gives `ocr_failed`) |
-| `skeleton/test/unit/resolve-examples.test.ts` | R10.9 (`"$1,200.00"`, `"$85k"`, `"$85"` inside `"$850"`, `"-5"`, `"−5"`, `"$50,000-60,000"`, `"1,2345"`, `"555.123.4567"`), R10.14 (a nameless claim beside a valid claim for the same Field leaves it found) |
-| `skeleton/test/unit/extractor-contract.test.ts` | R9.1, R9.3, R9.7, R9.8, R9.9, R9.11 |
-| `skeleton/test/unit/intake-errors.test.ts` | R12.2, R12.5, R12.6 |
+| `skeleton/test/unit/shrink-photo.test.ts` | R7.7, R7.9 to R7.12 with `FakeImageCodec`: a large JPEG is shrunk; a small photo with a long side above 4,096 pixels is shrunk; a small photo within both limits is returned unchanged; no attempt fits gives the `file_too_large` message and no form is built; every returned shrunk file is JPEG within both limits. R7.13: an attempt whose bytes hold an APP1 Exif segment is skipped and the next attempt is used; every attempt holding one gives the `file_too_large` message; every returned shrunk file has `hasExifSegment` false; the plan uses the decoded (upright) width and height. R7.14: a HEIC header, a GIF header and random bytes each give the `unsupported_file_type` message with no decode call and no form built, even when the other files are valid; a PDF file is passed on unchanged |
+| `skeleton/test/unit/jpeg-exif.test.ts` | R7.13: `hasExifSegment` is true for a JPEG with an APP1 Exif segment before the image data, false for a JPEG with only an APP0 JFIF segment, false for image data with `FF 00` and `FF D0` to `FF D7` sequences, false for an APP1 segment with an XMP identifier, and true for an Exif segment after another APP segment. These bytes are built in the test, not taken from a photo |
+| `skeleton/test/unit/ocr-errors.test.ts` | R8.5 to R8.10, R8.11 (`-0.01` becomes 0, `-0.0100001` fails, `1.01` becomes 1, a left of 0.3 with a width of 0.705 gives a width of `Math.min(0.705, 1 - 0.3)`, `-0` stays), R8.13 (`not_configured` gives `service_not_configured`, with 1 OCR call and no Extractor call), R8.14, R8.15 (page 1 blank and page 2 throttled gives `unreadable_photo` with 1 call), R8.16 (a page with only blank words and one bad box gives `ocr_failed`; a page with only blank words gives `unreadable_photo` or `unreadable_page`; a shared order between a blank word and a good word gives `ocr_failed`) |
+| `skeleton/test/unit/resolve-examples.test.ts` | R10.9 (each row of the table in "Passage_Number", among them `"$50,000-60,000"`, `"$50,000 - 60,000"` and `"$50,000 –60,000"` giving found for a `money_range` of 50000 to 60000, a Quote `"60,000"` inside `"50,000-60,000"` giving unsure, and `"pay: -5"` giving unsure), R10.14 (a nameless claim beside a valid claim for the same Field leaves it found), R10.15 (one example per adjacent pair of the order: a top level with 2 tool calls makes every Field unsure even when claims are valid; a nameless claim and a claim for an undeclared Field are both dropped before R10.3 counts; a duplicate claim with a bad status gives unsure under R10.3; a claim with `status` 5 for one Field leaves another Field found) |
+| `skeleton/test/unit/extractor-contract.test.ts` | R9.1, R9.3, R9.7, R9.8, R9.9, R9.11 and R9.12 (`not_configured` gives `service_not_configured`, not `extraction_failed`, and no Extraction_Result) |
+| `skeleton/test/unit/intake-errors.test.ts` | R12.1 (`MESSAGES` equals the 23-row table of R12.1, read from `requirements.md` so the text is not retyped), R12.2 (one example per code; `service_not_configured` is not retryable, and `RETRYABLE` holds exactly the 4 codes), R12.5 (the union has 23 members, each appears once in the table, and each is returned by at least one path test, checked by a list of test titles), R12.6 |
 | `skeleton/test/unit/privacy.test.ts` | R13.6, R13.8 |
 | `skeleton/test/unit/privacy-text.test.ts` | R13.9 (`PRIVACY_TEXT` names Amazon Bedrock, the United States and each of `BEDROCK_PROCESSING_REGIONS`, and passes the copy rules: no em dash, no exclamation mark, no emoji) |
 | `skeleton/test/unit/fakes.test.ts` | R14.3, R14.4, R14.8 |
-| `server/test/unit/config.test.ts` | R8.12, R8.13, R9.10, R9.11 (each missing or empty value gives `null` and no client is created; no default value in code; `SHALL_BEDROCK_TOOL_CHOICE` unset gives `tool`, `any` gives `any`, `x` gives not configured) |
+| `server/test/unit/config.test.ts` | R8.12, R8.13 (no or empty `SHALL_TEXTRACT_REGION` gives `textract.ok` false and the OcrService creates no client), R9.10, R9.11 (each missing or empty Bedrock value gives `bedrock.ok` false and no client is created; no default value in code), R9.12 (`global.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-haiku-5-5`, `US.anthropic.claude-haiku-5-5`, `anthropic.claude-haiku-5-5`, the Region `us-west-2` and the Region `us-east-1 ` with a trailing space each give `bedrock.ok` false and no client; `us.anthropic.claude-haiku-5-5` with `us-east-1` gives `bedrock.ok` true), tool choice (unset gives `tool`, `any` gives `any`, `x` gives `bedrock.ok` false and so `service_not_configured`) |
+| `server/test/repo/config-module.test.ts` | R9.12 (no file under `server/src` other than `config.ts`, and no file under `skeleton/`, reads `process.env` or names `SHALL_BEDROCK_MODEL_ID`, `SHALL_BEDROCK_REGION`, `SHALL_BEDROCK_TOOL_CHOICE` or `SHALL_TEXTRACT_REGION`) |
 | `server/test/unit/bedrock-request.test.ts` | R9.4, R9.5 (both tool choice forms), R9.6 (request built with no network call) |
 | `server/test/unit/textract-map.test.ts` | R8.1 (Recorded_Fixture blocks to RawOcrWords; `maxAttempts: 1`) |
 | `server/test/unit/transport.test.ts` | R3.3 and R3.8 (pinned `lookup`, fixed headers, against a stubbed `https.request`) |
@@ -1348,7 +1533,7 @@ Property tests and example tests are both needed. The properties above cover the
 | `skeleton/test/repo/network-guard.test.ts` | R14.2 |
 | `skeleton/test/repo/live-gate.test.ts` | R14.5 |
 
-R13.5 is an inspection, not a test. Spec 06 records it with its date before each deploy, in all 3 Regions (Q31). The App screen tests for R1.10, R7.9 and R13.9 are written in specs 04 and 05 against the helpers above.
+R13.5 is an inspection, not a test. Before each deploy, spec 06 records a note that lists us-east-1, us-east-2 and us-west-2, the invocation logging setting seen in each, and the date checked (D47). The App screen tests for R1.10, R7.9, R7.14 and R13.9 are written in specs 04 and 05 against the helpers above.
 
 **Live tests.** They sit in `server/test/live/`, and each title starts with `live:`.
 
@@ -1372,28 +1557,24 @@ They run only with `SHALL_LIVE_TESTS=1`.
 2. `pdf-reader.ts`: that with `useWorkerFetch: false` in Node, pdf.js 6.5.438 reads `cMapUrl`, `standardFontDataUrl`, `wasmUrl` and `iccUrl` from local disk and makes no network request (run under the network guard).
 3. `pdf-reader.ts`: grep the pinned `legacy/build/pdf.worker.mjs` for `new Function` and `eval(` and record what is found, since `isEvalSupported` no longer exists to turn font code generation off.
 4. `charset.ts`: that Node 24's `TextDecoder` accepts the labels `utf-16le` and `utf-16be`, and drops the leading U+FEFF for each.
-5. `canvas-codec.ts`: browser support for `createImageBitmap` with `imageOrientation: "from-image"` on a `Blob`, and for `OffscreenCanvas.convertToBlob` with `image/jpeg`, in the browsers spec 06 lists. If one lacks `OffscreenCanvas`, an `HTMLCanvasElement` with `toBlob` is the fallback inside the same codec.
+5. `canvas-codec.ts` (R7.13): browser support for `createImageBitmap` with `imageOrientation: "from-image"` on a `Blob`, and for `OffscreenCanvas.convertToBlob` with `image/jpeg`, in the browsers spec 06 lists. If one lacks `OffscreenCanvas`, an `HTMLCanvasElement` with `toBlob` is the fallback inside the same codec. A browser check in each listed browser runs the real codec on 2 built test JPEGs of 5,000 x 1,000 pixels, each with EXIF orientation 6 (rotate 90 degrees) and a red top-left corner, one with a GPS tag: the upright photo is 1,000 x 5,000 pixels, so the shrunk file must be 819 x 4,096 pixels, its red corner must be at the top right, and `hasExifSegment` on its bytes must be false. The fixture JPEGs are generated by a script and hold no personal data.
 6. `extractor-bedrock.ts`: the tool choice live test, and whether adaptive thinking affects the forced choice (see "Tool choice check").
-7. Spec 06: `GetInferenceProfile` for `us.anthropic.claude-haiku-5-5` from us-east-1 lists us-east-1, us-east-2 and us-west-2; the requests-per-minute quota for Claude Haiku 5.5 in the Service Quotas console; invocation logging off in all 3 Regions; no SCP blocks us-east-2 or us-west-2.
+7. Spec 06: `GetInferenceProfile` for `us.anthropic.claude-haiku-5-5` from us-east-1 lists us-east-1, us-east-2 and us-west-2; the requests-per-minute quota for Claude Haiku 5.5 in the Service Quotas console; the inspection note of R13.5 for all 3 Regions, with the date; no SCP blocks us-east-2 or us-west-2; and the model card's lifecycle notice for the US profile (see "Risks").
 8. Specs 04 and 05: the route handler body size check, since Next.js documents no route handler limit.
+
+## Risks
+
+- **The US profile might not get new model versions.** The [Bedrock model card for Claude Haiku 5.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html), checked on Nov 19, 2026, has an "Important" notice in its "Programmatic Access" section. It says the model is offered through one or more inference profiles designated as "inference profiles with limited model selection", that these profiles are expected to offer a narrower selection of models, and that new models or model versions might not be released for them. It asks readers to plan for model lifecycle events. The same table lists `us.anthropic.claude-haiku-5-5` as a Geo inference ID, beside `ca.`, `eu.`, `au.`, `jp.` and `global.` IDs. The notice does not say which of these profiles are the limited ones. So the design cannot tell from this page whether the `us.` profile is one of them, and treats it as possibly limited.
+  - **Effect.** A later Claude Haiku version might be released only through other profiles, such as `global.`. Moving to it would break the rule of R9.12 and the Regions of R13.9. The current model would keep working until its own lifecycle ends.
+  - **Mitigation.** The model ID lives in configuration only, with no default in code (R9.10), and the one configuration module checks it (R9.12). Changing the model is a configuration change plus a spec revision, not a code change. The opt-in Live_Test `live: Bedrock accepts a forced tool choice for the configured model` runs again on any change of model ID, Region or tool choice, before that change is deployed. A model that is not offered through a `us.` profile from us-east-1 cannot be configured at all, so the text cannot leave the 3 listed Regions by mistake.
+  - **Follow-up.** The notice links to a page on inference profiles with limited model selection. The design has not read that page. Spec 06 reads it before deploy and records whether the `us.` profile is named there.
 
 ## Open questions
 
-Each question below came from the requirements pass for revision 2. The design follows the requirements as written, states the consequence, and gives a recommendation. None of them blocks the tasks.
+These are open after requirements revision 3. The design follows the requirements as written and states the reading it uses. Neither blocks the tasks.
 
-- **Q23. Hyphen ranges.** R10.9 drops a run directly after U+002D. So `"$50,000-60,000"` holds only 50000, and a `money_range` of 50000 to 60000 quoted that way is unsure, which leads to "needs human review". Job postings often write ranges like this. Recommendation: treat `-` as a minus sign only when no digit, ignoring spaces, comes directly before it. Then `"-5"` and `"pay: -5"` still hold no number, and `"50,000-60,000"` and `"50,000 - 60,000"` hold both.
-- **Q24. Address text with leading spaces or "host:port" forms.** R3.13 adds `https://` only when the text does not match `SCHEME_RE`. `localhost:8080` and `example.com:443/x` match it, as schemes `localhost` and `example.com`, so the App sends them unchanged and the server gives `bad_address`. A text with a leading space, such as `" example.com"`, gets `https://` in front of the space and also gives `bad_address`. Recommendation: the App trims the text first, then adds `https://` unless the text starts with `http://` or `https://`, compared without letter case. Then `ftp://x` would become `https://ftp://x` and give `bad_address` instead of `blocked_address`, which is acceptable.
-- **Q25. Floating point in R8.11.** The design uses plain double comparisons with bounds `0 - OCR_BOX_TOLERANCE` and `1 + OCR_BOX_TOLERANCE`, and plain `left + width <= 1` in R8.6, with no epsilon. Setting `width = 1 - left` always gives a sum of exactly 1 (see "OCR box clamp"), so a clamped box always passes. Recommendation: accept this rule and state it in R8.11.
-- **Q26. Error order inside one OCR page.** The design checks R8.11 and R8.6 on every returned word, blank words included, before it drops blank words and checks for no words. So a page with only blank words and one bad box gives `ocr_failed`, not `unreadable_photo` or `unreadable_page`. Recommendation: confirm this order and add it to R8.
-- **Q27. Parallel OCR.** R8.14 rules out reading pages in parallel. 10 pages at a few seconds each may approach the person's patience. Recommendation: keep sequential reading until spec 06 measures the time for 10 pages, and revisit R8.14 only if that time is too long.
-- **Q28. A missing Textract Region gives a retryable code.** `ocr_failed` is retryable (R12.2), and its message says "Try again", but a retry cannot fix a missing Textract Region (R8.13). The same holds for `extraction_failed` from a missing model configuration (R9.11). Recommendation: add one non-retryable code `service_not_configured`, used for both, with a message such as "This service is not set up yet. Try again later." This changes R12 to 23 codes. Accepting the current rule is also safe, because the person only sees a retry that fails the same way.
-- **Q29. HEIC in the App.** As written, the App sends a HEIC file unchanged (R7.10), and the server refuses it with `unsupported_file_type` after the upload. A large HEIC file is uploaded for nothing. Recommendation: the App refuses any file that is not JPEG or PNG under R7.2 in the browser, shows the `unsupported_file_type` Error_Message, and sends nothing. The server rule stays.
-- **Q30. Claims with no field name against a schema that requires one.** The tool schema marks `field` as required, so a claim without it breaks the schema. The design reads R10.2's "does not parse in the fixed output format" as the top-level shape only (one tool call, the right name, an object with a `claims` array). Items are then handled in this order: claims with no string field name are dropped (R10.14), then claims for undeclared Fields are dropped (R10.4), then each declared Field is checked for zero, one or many claims (R10.3). Recommendation: confirm this order and say in R10.2 that it covers the top level only.
-- **Q31. Invocation logging and routed Regions.** An AWS blog post on cross-Region inference says model invocation logs are written only in the source Region. The Bedrock user guide pages read for this design (the model card, the inference profile pages and the Converse page) do not say so. Recommendation: before each deploy, spec 06 checks that invocation logging is off in us-east-1, us-east-2 and us-west-2, and records the date. The cost is 3 console checks.
-- **Q32. Nothing in code enforces the US profile.** R9.10 forbids a default, and R9.11 covers only a missing value. A configured `global.` profile or a different calling Region would send text outside the Regions the Privacy_Text lists. Recommendation: `readConfig` treats a model ID that does not start with `us.` as not configured, with the same `extraction_failed` result as R9.11. Also treat a Bedrock Region other than us-east-1 as not configured, because the Privacy_Text and the IAM policy are written for that source Region. Neither check adds a default.
-- **Q33. 192.0.0.0/24 includes globally reachable addresses.** IANA lists 192.0.0.9 and 192.0.0.10 as globally reachable. R3.4 blocks the whole /24, so they give `blocked_address`. No price list or job posting is expected there. Recommendation: keep blocking the whole /24.
-- **Q34. EXIF orientation on re-encode.** Drawing a phone photo on a canvas and encoding it again drops its EXIF data. If the orientation is not applied while drawing, a sideways photo stays sideways, and Textract may read it worse. Recommendation: apply the orientation when drawing, through `createImageBitmap(file, { imageOrientation: "from-image" })`, as the design does. Browser support needs checking in tasks (item 5 of "Check in tasks").
-- **Q35. The URL parser finds a scheme the regex does not.** The WHATWG URL parser removes leading and trailing spaces and control characters, and tabs and newlines anywhere, before it reads the scheme. So `new URL(" https://example.com")` succeeds, although `SCHEME_RE` says that text has no scheme. To meet R3.14 and P17 as written, the server runs `SCHEME_RE` before `new URL` and gives `bad_address` when it does not match. Recommendation: confirm this, and say in R3.14 that "no scheme" means "does not match the R3.13 regular expression".
+- **Q36. A dash with only spaces of the Span before it.** R10.9 makes a U+002D or U+2013 a minus sign "when no character of the Span comes before it", or when "the nearest character before it in the Span, skipping spaces (U+0020), is not a digit". For a Span such as `"  -5"`, characters of the Span (spaces) come before the dash, but after skipping spaces there is no nearest character at all. The words do not settle this case. The design treats it as a minus sign (see `minusBefore` in "Passage_Number"), because that can only make a Field unsure, never found. Recommendation: confirm this reading and add "or only spaces" to R10.9 in a later revision.
+- **Q37. The tool choice setting has no criterion.** The design treats an invalid `SHALL_BEDROCK_TOOL_CHOICE` as not configured, giving `service_not_configured` (see "Configuration"). R9.12 asks only that the one configuration module make the checks of R9.11 and R9.12, and no criterion names the tool choice setting. Recommendation: add the rule to R9.12 in a later revision, or accept it as a design decision.
 
 ## Sources
 
@@ -1401,7 +1582,7 @@ Every source below was opened on the date given. Facts not listed here are not c
 
 Checked on Nov 19, 2026 for this revision:
 
-- [Bedrock model card, Claude Haiku 5.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html): base model ID `anthropic.claude-haiku-5-5` with no In-Region endpoint on `bedrock-runtime`; US profile `us.anthropic.claude-haiku-5-5`; from source us-east-1 the US profile routes to us-east-1, us-east-2 and us-west-2 (us-west-1 as a source routes to 4 Regions); Converse, client-side tool calling and invocation logs supported; adaptive thinking on by default.
+- [Bedrock model card, Claude Haiku 5.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html): base model ID `anthropic.claude-haiku-5-5` with no In-Region endpoint on `bedrock-runtime`; US profile `us.anthropic.claude-haiku-5-5`; from source us-east-1 the US profile routes to us-east-1, us-east-2 and us-west-2 (us-west-1 as a source routes to 4 Regions); Converse, client-side tool calling and invocation logs supported; adaptive thinking on by default. Opened again on Nov 19, 2026 for design revision 2: the "Programmatic Access" section holds an "Important" notice that the model is offered through one or more inference profiles designated as "inference profiles with limited model selection", which may not get new models or model versions. The notice does not name which profiles (see "Risks").
 - [Supported Regions and models for inference profiles](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html): per-model routing tables now live on each model card; a geography-tied profile's destination list never changes; `GetInferenceProfile` from the source Region returns the routing.
 - [Geographic cross-Region inference](https://docs.aws.amazon.com/bedrock/latest/userguide/geographic-cross-region-inference.html): IAM must allow the profile, the foundation model in the source Region and in every destination Region; example policy with `bedrock:InvokeModel` and a `bedrock:InferenceProfileArn` condition; the condition key is filled only for the foundation model checks; SCPs blocking a destination Region make calls fail; data may be stored in the destination Region for abuse detection where a model requires it.
 - [Prerequisites for inference profiles](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-prereq.html): naming an inference profile in a policy requires the foundation model in each of its Regions; the `bedrock:InferenceProfileArn` condition limits model access to one profile.
@@ -1411,7 +1592,7 @@ Checked on Nov 19, 2026 for this revision:
 - [Quotas for the bedrock-runtime endpoint](https://docs.aws.amazon.com/bedrock/latest/userguide/quotas-runtime.html): per-model token and request quotas are shared across InvokeModel and Converse; requests-per-minute quotas apply to some models only, with values in the Service Quotas console.
 - [Amazon Bedrock endpoints and quotas](https://docs.aws.amazon.com/general/latest/gr/bedrock.html): "Cross-region model inference tokens per minute for Anthropic Claude Haiku 5.5" is 10,000,000 in each supported Region, adjustable; the requests-per-minute rows read (Claude 3 Haiku through Claude Opus 4.6) include Claude Haiku 4.5 and no Claude Haiku 5.5 row.
 - [Amazon Bedrock abuse detection](https://docs.aws.amazon.com/bedrock/latest/userguide/abuse-detection.html): stored inputs and outputs are listed for some OpenAI models and Claude Fable 5, 5.1 and 5.2, plus image inputs flagged as CSAM; Claude Haiku 5.5 is not listed.
-- [AWS blog: Unlocking AI flexibility in Europe, cross-region inference](https://aws.amazon.com/blogs/machine-learning/unlocking-ai-flexibility-in-europe-a-guide-to-cross-region-inference-for-eu-data-processing-and-model-access/): model invocation logging, CloudWatch and CloudTrail record entries only in the source Region under cross-Region inference. This is a blog post, not the user guide (Q31).
+- [AWS blog: Unlocking AI flexibility in Europe, cross-region inference](https://aws.amazon.com/blogs/machine-learning/unlocking-ai-flexibility-in-europe-a-guide-to-cross-region-inference-for-eu-data-processing-and-model-access/): model invocation logging, CloudWatch and CloudTrail record entries only in the source Region under cross-Region inference. Read on Nov 19, 2026. This is a blog post, not the user guide, and no user guide page read for this design confirms it, so R13.5 checks all 3 Regions (D47).
 - [npm @aws-sdk/client-textract latest](https://registry.npmjs.org/@aws-sdk/client-textract/latest): version 3.1172.0, Apache-2.0, Node 20 or later, repository aws/aws-sdk-js-v3.
 - [pdfjs-dist 6.5.438 package.json](https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/package.json): Apache-2.0, `engines.node` `>=22.13.0 || >=24`, optional dependency `@napi-rs/canvas`.
 - [pdfjs-dist 6.5.438 file list](https://data.jsdelivr.com/v1/packages/npm/pdfjs-dist@6.5.438?structure=flat): `legacy/build/pdf.mjs` and `legacy/build/pdf.worker.mjs` exist; `cmaps/`, `standard_fonts/`, `iccs/` and `wasm/` folders exist.
