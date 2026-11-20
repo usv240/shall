@@ -1141,3 +1141,127 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `skeleton/src/intake/ip.ts` and `address-policy.ts` (`whiteSpaceTrim`, `SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` as the design names them; the address parse that applies `whiteSpaceTrim` first, then the `SCHEME_PREFIX_RE` test on the trimmed text, then `new URL` on the trimmed text; `NON_PUB
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: 8892d946e0de270a4c02ab7f78e4012042b0b16463ad79ab6c8dea72999e2a25
+
+## 2026-11-20T20:26:22.700Z note
+
+- head: be97d4c
+- via: manual
+- note: Task 9's failing run (Nov 20, 2026) had 8 failing property tests titled 'P5 (policy part)' and 'P17 (server part, ...)'. The reporter did not log them, because it matched only titles starting 'P<n>:'. The reporter now also matches 'P<n> (label):'. The missed entries are not written after the fact.
+- prev: 0024fefe8611bf35b6eed6df38e379ba05eaa974ffcf210c3e555312dd0360e5
+
+## 2026-11-20T21:17:31.692Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P5: every Redirect chain is fetched as the R3 walk says, with connections only to public addresses
+- file: skeleton/test/property/address-policy.property.test.ts
+- seed: -1109780750
+- prev: be591c6c30526784026cd503151e44afc647df55b790b928a9d3c2c73224e954
+
+## 2026-11-20T21:17:31.943Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P5: a non-public answer at any step, alone or mixed with public ones, gives blocked_address and no connection to that host
+- file: skeleton/test/property/address-policy.property.test.ts
+- seed: 766080168
+- prev: 360c9c0a828dfabbd156d6a69077917105191652dcbde945d2247fa6f497120a
+
+## 2026-11-20T21:17:32.129Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P5: an https to http Redirect gives blocked_address with no Resolver call or connection for the http URL
+- file: skeleton/test/property/address-policy.property.test.ts
+- seed: -1555743622
+- prev: 5b67fcde49c16060e860221d2c5710f3b966149531bf8ad1aa9c64ca5d22db3e
+
+## 2026-11-20T21:17:32.533Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P5: a Location with no host gives fetch_failed, never bad_address
+- file: skeleton/test/property/address-policy.property.test.ts
+- seed: 948751949
+- prev: bb46774f8f77e661092a2081984489b367b6359f3c2ed0eb44f830d9b82d2f4b
+
+## 2026-11-20T21:17:32.910Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P5: an all-public chain longer than MAX_REDIRECTS gives too_many_redirects with no connection to the last Location
+- file: skeleton/test/property/address-policy.property.test.ts
+- seed: 1887225580
+- prev: 5a1d6122203dd967b6c7ca759a004bd8eaffea2307eb24be84f4b875927be545
+
+## 2026-11-20T21:17:33.118Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P5: every recorded request is a GET with an empty header map and no body
+- file: skeleton/test/property/address-policy.property.test.ts
+- seed: -1702467247
+- prev: 2210f8f908d059413f4b4786c66047af2404189cab9aed4e97fda98aee2c2ee2
+
+## 2026-11-20T21:17:35.453Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P17 (server part): s and whiteSpaceTrim(s) sent to intakeDocument give the same result, Resolver calls and recorded requests
+- file: skeleton/test/property/default-scheme.property.test.ts
+- seed: 572532679
+- prev: 1b52b9ecffbbd6f6fc967e4692b2f6d8b5be974609585fe915fe86e9588648c0
+
+## 2026-11-20T21:17:48.428Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P6: a body longer than MAX_FETCH_BYTES gives fetch_too_large, and the response is cancelled
+- file: skeleton/test/property/fetch-limits.property.test.ts
+- seed: -1516795171
+- prev: 857459c36fcc1b06cf3c4e491f8a041b6cfd382552bb5d51ccd93cb98e79f266
+
+## 2026-11-20T21:17:53.957Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P6: a content type outside R4.3, or none, gives unsupported_content_type
+- file: skeleton/test/property/fetch-limits.property.test.ts
+- seed: 214945328
+- prev: 0b3569c182a8a78e90ebe6387a6d55dc849cc71da18b7f600e04783c693bccd2
+
+## 2026-11-20T21:17:54.312Z property_failure
+
+- head: be97d4c
+- via: reporter
+- test: P6: an accepted response gives its bytes and a Fetch_Record whose byte count and SHA-256 match them
+- file: skeleton/test/property/fetch-limits.property.test.ts
+- seed: 1460519886
+- prev: c15bb028fe4760650839479795cb62a2fef5efc6ce7ee80138ab83d03e5c9297
+
+## 2026-11-20T21:19:29.793Z task_completed
+
+- head: be97d4c
+- via: hook
+- task: 10.1
+- title: Write the failing tests:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 7657366bd8ff473784c9eeb70517dad0a239ad0d48b624ab99f017e4740c1a15
+
+## 2026-11-20T21:29:10.276Z task_completed
+
+- head: be97d4c
+- via: hook
+- task: 10
+- title: Web_Fetcher loop with the fakes
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 2408faae067f7ffd669b95475a9718c4a768ec83497d8a32bc477ff22bdc025a
+
+## 2026-11-20T21:29:10.289Z task_completed
+
+- head: be97d4c
+- via: hook
+- task: 10.2
+- title: Implement `skeleton/src/intake/fetch-loop.ts` (`fetchWebAddress`, which parses the person's address with `whiteSpaceTrim`, then `SCHEME_PREFIX_RE`, then `new URL`) until the tests pass. Wire it into the web address branch of `intakeDocument`, returning its errors. Task 21 routes accepted responses.
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 4bc1caca80789c8f1f5210c630f2b3d3b489868743ef7dd398239b7bf954851f

@@ -89,6 +89,34 @@ describe("evidence reporter: scripts/evidence-reporter.ts", () => {
     expect(text).not.toContain("- cause:");
   });
 
+  it("logs a failed property titled \"P<n> (label): ...\" with the full title", () => {
+    const { r, path } = reporter();
+    r.onTestCaseResult(fakeCase("P5 (policy part): x", { state: "failed", errors: [{ message: "boom" }] }) as never);
+    expect(entryFields(readFileSync(path, "utf8"))).toEqual([
+      "- head: abc1234",
+      "- via: reporter",
+      "- test: P5 (policy part): x",
+      "- file: skeleton/test/property/x.property.test.ts",
+    ]);
+  });
+
+  it("logs a failed property whose label has a comma, with the full title", () => {
+    const { r, path } = reporter();
+    r.onTestCaseResult(fakeCase("P17 (server part, trim and no scheme): x", { state: "failed", errors: [{ message: "boom" }] }) as never);
+    expect(entryFields(readFileSync(path, "utf8"))).toEqual([
+      "- head: abc1234",
+      "- via: reporter",
+      "- test: P17 (server part, trim and no scheme): x",
+      "- file: skeleton/test/property/x.property.test.ts",
+    ]);
+  });
+
+  it.each(["P5x: y", "Prop 5: y", "P5 (policy part) x", "P5 (a)(b): y"])("ignores a failed test titled %j, which is not a property title", (name) => {
+    const { r, path } = reporter();
+    r.onTestCaseResult(fakeCase(name, { state: "failed", errors: [{ message: "boom" }] }) as never);
+    expect(existsSync(path)).toBe(false);
+  });
+
   it("gives no cause field to a failed property with no seed and no timeout message", () => {
     const { r, path } = reporter();
     r.onTestCaseResult(fakeCase("P13: idempotent", { state: "failed", errors: [{ message: "expected a to be b" }] }) as never);

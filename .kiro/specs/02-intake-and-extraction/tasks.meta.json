@@ -284,6 +284,37 @@
         "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
         "timestamp": 1795205555368
       }
+    ],
+    "10.1 Write the failing tests:": [
+      {
+        "executionId": "65285176-b951-4577-a500-c4ff8bdae963",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795206809855
+      },
+      {
+        "executionId": "65285176-b951-4577-a500-c4ff8bdae963",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795209569159
+      }
+    ],
+    "10.2 Implement `skeleton/src/intake/fetch-loop.ts` (`fetchWebAddress`, which parses the person's address with `whiteSpaceTrim`, then `SCHEME_PREFIX_RE`, then `new URL`) until the tests pass. Wire it into the web address branch of `intakeDocument`, returning its errors. Task 21 routes accepted responses.": [
+      {
+        "executionId": "65285176-b951-4577-a500-c4ff8bdae963",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795209569371
+      },
+      {
+        "executionId": "65285176-b951-4577-a500-c4ff8bdae963",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795210148006
+      }
+    ],
+    "10. Web_Fetcher loop with the fakes": [
+      {
+        "executionId": "65285176-b951-4577-a500-c4ff8bdae963",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795210148659
+      }
     ]
   }
 }

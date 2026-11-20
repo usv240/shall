@@ -8,6 +8,7 @@
 // | Test | Covers |
 // |---|---|
 // | "R2.1: CRLF, leading and trailing spaces and U+FB01 are kept, with no OCR words" | R2.1 |
+// | "R2.1: pasted text of only U+0085 is accepted as a Document" | R2.1 |
 // | "R2.2: 200,001 units of text give document_too_long" | R2.2 |
 // | "R2.2: 200,001 units of whitespace give document_too_long, not empty_document" | R2.2 |
 // | "R2.3: an empty text gives empty_document" | R2.3 |
@@ -46,6 +47,19 @@ describe("R2.1: pasted text is used as is", () => {
     expect(got.document.text === text).toBe(true);
     expect(Object.hasOwn(got.document, "words")).toBe(false);
     expect(portCalls(fakes)).toEqual(NO_PORT_CALLS);
+  });
+
+  it("R2.1: pasted text of only U+0085 is accepted as a Document", async () => {
+    // Requirements revision 8 (D66): U+0085 is White_Space but not matched by \s with the u flag,
+    // so a text of only U+0085 has a non-whitespace character.
+    for (const text of ["\u0085", "\u0085\u0085"]) {
+      const { fakes, ports } = makeFakePorts();
+      const got = await intakeDocument({ text }, ports);
+      expect(got).toStrictEqual({ ok: true, document: { origin: "pasted_text", text }, fetchRecord: null });
+      if (!got.ok) return;
+      expect(Object.hasOwn(got.document, "words")).toBe(false);
+      expect(portCalls(fakes)).toEqual(NO_PORT_CALLS);
+    }
   });
 });
 

@@ -15,7 +15,9 @@
 // For R3.10 that means intakeDocument checks an IP literal host before any Resolver call.
 //
 // Modules that do not exist yet are loaded inside each test, so each case counts on its own.
-// The fetch half of the R3.14 trim examples comes in task 10.1.
+// Task 10.1 adds the fetch half of the R3.14 trim examples, through
+// fetchWebAddress(webAddress, { resolver, transport, clock }) from fetch-loop.ts, and a repository
+// check that fetch-loop.ts and intake.ts call whiteSpaceTrim and no .trim( on the address.
 //
 // Every special character is built with an escape.
 //
@@ -30,6 +32,8 @@
 // | "R3.14: whiteSpaceTrim ..." | R3.14 and the Glossary's White_Space_Trim (D57) |
 // | "R3.14: ..." (scheme test) | R3.14, the trim, the scheme test and the parse (D57) |
 // | "R3.13, R3.14: ..." (exports) | the shared exports from @shall/skeleton |
+// | "R3.14: ... is fetched like ..." | R3.14 fetch half (D57): same result, Resolver call and recorded request |
+// | "R3.14: fetch-loop.ts and intake.ts ..." | R3.14, the one shared trim, by a repository check |
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,11 +42,15 @@ import { describe, expect, it } from "vitest";
 import { intakeError } from "../../src/intake/intake-errors.ts";
 import type { IntakeErrorCode } from "../../src/intake/ports.ts";
 import { arbAddressText } from "../arbitraries.ts";
+import { FakeClock } from "../fakes/clock.ts";
 import { makeFakePorts, NO_PORT_CALLS, portCalls, refusalLogOk } from "../fakes/ports.ts";
+import { FakeResolver } from "../fakes/resolver.ts";
+import { FakeTransport } from "../fakes/transport.ts";
 
 const loadPolicy = () => import("../../src/intake/address-policy.ts");
 const loadIp = () => import("../../src/intake/ip.ts");
 const loadIntake = () => import("../../src/intake/intake.ts");
+const loadFetch = () => import("../../src/intake/fetch-loop.ts");
 
 const NEL = "\u0085";
 const NBSP = "\u00A0";
@@ -306,5 +314,48 @@ describe("R3.13, R3.14: shared exports", () => {
         if (HTTP_PREFIX_RE.test(s)) expect(SCHEME_PREFIX_RE.test(s)).toBe(true);
       }),
     );
+  });
+});
+
+describe("R3.14: the fetch half of the trim examples (D57)", () => {
+  const ADDRESS = "93.184.216.34";
+  const fetchPorts = () => ({
+    resolver: new FakeResolver({ "example.com": [ADDRESS] }),
+    transport: new FakeTransport([
+      { url: "https://example.com/", address: ADDRESS, response: { status: 200, contentType: "text/html", chunks: [new TextEncoder().encode("<p>Price list</p>")] } },
+    ]),
+    clock: new FakeClock(Date.UTC(2026, 10, 20, 12, 0, 0)),
+  });
+
+  for (const text of ["https://example.com ", " https://example.com"]) {
+    it(`R3.14: ${JSON.stringify(text)} is fetched like "https://example.com", with the same Resolver call and the same recorded request`, async () => {
+      const { fetchWebAddress } = await loadFetch();
+      const plainPorts = fetchPorts();
+      const textPorts = fetchPorts();
+      const plain = await fetchWebAddress("https://example.com", plainPorts);
+      const got = await fetchWebAddress(text, textPorts);
+      expect(plain.ok).toBe(true);
+      expect(got).toStrictEqual(plain);
+      expect(textPorts.resolver.calls).toEqual(["example.com"]);
+      expect(textPorts.resolver.calls).toEqual(plainPorts.resolver.calls);
+      expect(textPorts.transport.calls).toEqual([{ address: ADDRESS, url: "https://example.com/", method: "GET", headers: {}, body: null }]);
+      expect(textPorts.transport.calls).toEqual(plainPorts.transport.calls);
+    });
+  }
+
+  it("R3.14: fetch-loop.ts and intake.ts call whiteSpaceTrim from address-policy.ts and call no .trim( on the address", () => {
+    const root = fileURLToPath(new URL("../../../", import.meta.url));
+    const problems: string[] = [];
+    for (const file of ["skeleton/src/intake/fetch-loop.ts", "skeleton/src/intake/intake.ts"]) {
+      const src = readFileSync(join(root, file), "utf8");
+      if (!/import\s*\{[^}]*\bwhiteSpaceTrim\b[^}]*\}\s*from\s*"\.\/address-policy\.ts"/.test(src)) problems.push(`${file} does not import whiteSpaceTrim from ./address-policy.ts`);
+      if (!/\bwhiteSpaceTrim\(/.test(src)) problems.push(`${file} does not call whiteSpaceTrim`);
+      // A .trim(), .trimStart() or .trimEnd() on anything named like an address. The media type
+      // in fetch-loop.ts may still be trimmed.
+      for (const m of src.matchAll(/([\w$.\]]+)\s*\.trim(?:Start|End|Left|Right)?\(/g)) {
+        if (/address|url|location|href|host/i.test(m[1]!)) problems.push(`${file} calls ${m[0]}`);
+      }
+    }
+    expect(problems).toEqual([]);
   });
 });

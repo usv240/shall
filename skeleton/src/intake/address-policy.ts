@@ -153,8 +153,11 @@ export function parseWebAddress(
   return { ok: true, url };
 }
 
-/** The scheme, credentials and port rules of R3.9. The URL parser already writes a default port as "". */
-function passesUrlRules(url: URL): boolean {
+/**
+ * The scheme, credentials and port rules of R3.9. The URL parser already writes a default port as "".
+ * The Web_Fetcher loop applies the same rules to each Redirect target (R3.6).
+ */
+export function passesUrlRules(url: URL): boolean {
   if (url.protocol !== "http:" && url.protocol !== "https:") return false;
   if (url.username !== "" || url.password !== "") return false;
   return url.port === "" || url.port === String(ALLOWED_PORTS[url.protocol]);

@@ -1,8 +1,20 @@
-// P5 (policy part), tasks.md sub-task 9.1. Task 10.1 adds the Redirect chain part of P5 to this file.
+// P5 (policy part), tasks.md sub-task 9.1, and P5 over Redirect chains, sub-task 10.1.
 //
 // The R3.4 ranges and the embedded IPv6 forms are this file's own copy, written from
 // requirements.md, with its own small address reader. Nothing here reads the code's lists.
-// arbNonPublicAddress, arbPublicAddress and arbIpLiteral come from the shared generators.
+// arbNonPublicAddress, arbPublicAddress, arbIpLiteral and arbRedirectChain come from the shared
+// generators.
+//
+// The Redirect chain tests (task 10.1) fix this API for task 10.2:
+// - fetchWebAddress(webAddress: string, { resolver, transport, clock }): Promise<FetchResult>,
+//   from skeleton/src/intake/fetch-loop.ts;
+// - the Resolver gets url.hostname, once per connection, and never for an IP literal host;
+// - the transport gets the URL and the first address of the answer, or the IP literal host
+//   without brackets, as the URL parser writes it.
+// The walk in this file is its own copy of R3.3, R3.5 to R3.7 and R3.9 to R3.12, run over the same
+// scripted Resolver and transport answers. The skeleton port carries no response headers, so the
+// R3.8 test checks that every recorded request is a GET with an empty header map and no body. The
+// Set-Cookie half of R3.8 is tested on the real transport in task 29.1.
 //
 // The API these tests fix (see skeleton/test/unit/address-examples.test.ts for the rest):
 // - isPublicAddress(s: string): boolean, on an address without brackets;
@@ -25,15 +37,27 @@
 // | "P5 (policy part): an IP literal host that is not public gives blocked_address with no Resolver call" | P5, R3.10 |
 // | "P5 (policy part): checkAddresses blocks a list with any non-public address and gives the first address of an all-public list" | P5, R3.5 |
 // | "P5 (policy part): a disallowed scheme, credentials or port gives blocked_address with no Resolver call" | P5, R3.9 |
+// | "P5: every Redirect chain is fetched as the R3 walk says, with connections only to public addresses" | P5, R3.1, R3.3 to R3.7, R3.9 to R3.12 |
+// | "P5: a non-public answer at any step, alone or mixed with public ones, gives blocked_address and no connection to that host" | P5, R3.4, R3.5 |
+// | "P5: an https to http Redirect gives blocked_address with no Resolver call or connection for the http URL" | P5, R3.11 |
+// | "P5: a Location with no host gives fetch_failed, never bad_address" | P5, R3.6, R3.12 |
+// | "P5: an all-public chain longer than MAX_REDIRECTS gives too_many_redirects with no connection to the last Location" | P5, R3.7 |
+// | "P5: every recorded request is a GET with an empty header map and no body" | P5, R3.8 |
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { intakeError } from "../../src/intake/intake-errors.ts";
-import { arbIpLiteral, arbNonPublicAddress, arbPublicAddress } from "../arbitraries.ts";
+import { MAX_REDIRECTS } from "../../src/intake/limits.ts";
+import type { FetchResult } from "../../src/intake/ports.ts";
+import { arbIpLiteral, arbNonPublicAddress, arbPublicAddress, arbRedirectChain } from "../arbitraries.ts";
+import { FakeClock } from "../fakes/clock.ts";
 import { makeFakePorts, NO_PORT_CALLS, portCalls, refusalLogOk } from "../fakes/ports.ts";
+import { FakeResolver } from "../fakes/resolver.ts";
+import { FakeTransport, type ResponseScript, type TransportRoute } from "../fakes/transport.ts";
 
 const loadPolicy = () => import("../../src/intake/address-policy.ts");
 const loadIp = () => import("../../src/intake/ip.ts");
 const loadIntake = () => import("../../src/intake/intake.ts");
+const loadFetch = () => import("../../src/intake/fetch-loop.ts");
 
 // ---------- This file's own copy of R3.4 ----------
 
@@ -199,6 +223,304 @@ describe("P5 (policy part)", () => {
         expect(got).toStrictEqual({ ok: false, error: intakeError("blocked_address") });
         expect(portCalls(fakes)).toEqual(NO_PORT_CALLS);
         expect(refusalLogOk(fakes, "blocked_address")).toBe(true);
+      }),
+    );
+  });
+});
+
+// ---------- P5 over Redirect chains (task 10.1) ----------
+
+/** Every host the chain generators can name. arbWebAddress uses the first 6. */
+const CHAIN_HOSTS = ["example.com", "www.example.com", "gpl.example.org", "jobs.example.net", "example.test", "a.b.example.co", "other.example.com"] as const;
+const REDIRECT_STATUSES = [301, 302, 303, 307, 308] as const;
+const PAGE = new TextEncoder().encode("<p>Price list</p>");
+const NOW = Date.UTC(2026, 10, 20, 12, 0, 0);
+
+type Dns = Readonly<Record<string, readonly string[]>>;
+type FetchCode = Extract<FetchResult, { ok: false }>["code"];
+
+const arbPublicAnswer = fc.array(arbPublicAddress, { minLength: 1, maxLength: 3 });
+/** One non-public address, alone or among public ones, at any position. */
+const arbBlockedAnswer = fc
+  .tuple(fc.array(arbPublicAddress, { maxLength: 2 }), arbNonPublicAddress, fc.nat())
+  .map(([pub, g, k]) => {
+    const a = [...pub];
+    a.splice(k % (a.length + 1), 0, g.address);
+    return a;
+  });
+const arbAnswer = fc.oneof({ weight: 5, arbitrary: arbPublicAnswer }, { weight: 1, arbitrary: arbBlockedAnswer });
+const arbDns: fc.Arbitrary<Dns> = fc.record(Object.fromEntries(CHAIN_HOSTS.map((h) => [h, arbAnswer])) as Record<string, fc.Arbitrary<string[]>>);
+const allPublicDns = (hosts: readonly string[], address: string): Dns => Object.fromEntries(hosts.map((h) => [h, [address]]));
+
+/** Locations the shared chain generator does not make: IP literal hosts, and the R3.9 faults. */
+const arbExtraLocation = fc.oneof(
+  fc.tuple(fc.constantFrom("http", "https"), arbIpLiteral).map(([s, lit]) => `${s}://${lit.host}/lit`),
+  fc.constantFrom("ftp://example.com/x", "https://user@example.com/x", "https://user:pw@gpl.example.org/x", "https://example.com:8443/x", "http://example.com:443/x"),
+);
+
+interface Chain {
+  readonly start: string;
+  readonly locations: readonly string[];
+  readonly statuses: readonly number[];
+}
+
+/** arbRedirectChain, with up to 2 Locations swapped for extra ones, and a Redirect status per step. */
+const arbChain: fc.Arbitrary<Chain> = fc
+  .tuple(
+    arbRedirectChain,
+    fc.array(fc.tuple(fc.nat(), arbExtraLocation), { maxLength: 2 }),
+    fc.array(fc.constantFrom(...REDIRECT_STATUSES), { minLength: MAX_REDIRECTS + 1, maxLength: MAX_REDIRECTS + 1 }),
+  )
+  .map(([c, extras, statuses]) => {
+    const locations = [...c.locations];
+    if (locations.length > 0) for (const [k, loc] of extras) locations[k % locations.length] = loc;
+    return { start: c.start, locations, statuses };
+  });
+
+/** The address of an IP literal host, without brackets, or null for a name (R3.10). */
+function literalOf(url: URL): string | null {
+  const h = url.hostname;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) return h;
+  if (h.startsWith("[")) return h.slice(1, -1);
+  return null;
+}
+
+/** The address a connection to this URL would use, or null when R3.5 or R3.10 blocks the host. */
+function addressFor(url: URL, dns: Dns): string | null {
+  const lit = literalOf(url);
+  if (lit !== null) return oraclePublic(lit) ? lit : null;
+  const answer = dns[url.hostname];
+  if (answer === undefined || answer.length === 0 || !answer.every(oraclePublic)) return null;
+  return answer[0]!;
+}
+
+/** R3.9, written here: http or https, no user name or password, no port or the scheme's one port. */
+function passesR3_9(url: URL): boolean {
+  if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+  if (url.username !== "" || url.password !== "") return false;
+  const allowed = url.protocol === "http:" ? "80" : "443";
+  return url.port === "" || url.port === allowed;
+}
+
+/**
+ * The transport script for a chain: each URL the chain names gets a Redirect to its Location, and
+ * the URL after the last Location gets a 200 page. A URL named twice keeps its first answer, as
+ * the FakeTransport does, so a chain that comes back to a URL loops.
+ */
+function routesFor(chain: Chain, dns: Dns): TransportRoute[] {
+  const routes = new Map<string, TransportRoute>();
+  let url = new URL(chain.start);
+  for (let i = 0; ; i++) {
+    const address = addressFor(url, dns);
+    if (address === null) break;
+    const loc = chain.locations[i];
+    const response: ResponseScript =
+      loc === undefined ? { status: 200, contentType: "text/html", chunks: [PAGE] } : { status: chain.statuses[i % chain.statuses.length]!, location: loc };
+    if (!routes.has(url.href)) routes.set(url.href, { url: url.href, address, response });
+    if (loc === undefined) break;
+    let next: URL;
+    try {
+      next = new URL(loc, url);
+    } catch {
+      break;
+    }
+    if (next.hostname === "") break;
+    url = next;
+  }
+  return [...routes.values()];
+}
+
+interface Walk {
+  readonly code: FetchCode | null;
+  readonly finalUrl: string | null;
+  readonly resolverCalls: readonly string[];
+  readonly requests: readonly (readonly [string, string])[];
+}
+
+/** The fetch as R3 says it goes, over the same scripted answers. code null means a 200 page. */
+function walk(start: string, routes: readonly TransportRoute[], dns: Dns): Walk {
+  const byUrl = new Map(routes.map((r) => [r.url, r]));
+  const resolverCalls: string[] = [];
+  const requests: (readonly [string, string])[] = [];
+  const end = (code: FetchCode | null, finalUrl: string | null = null): Walk => ({ code, finalUrl, resolverCalls, requests });
+  let url = new URL(start);
+  let followed = 0;
+  for (;;) {
+    const lit = literalOf(url);
+    let address: string;
+    if (lit !== null) {
+      if (!oraclePublic(lit)) return end("blocked_address");
+      address = lit;
+    } else {
+      resolverCalls.push(url.hostname);
+      const answer = dns[url.hostname];
+      if (answer === undefined || answer.length === 0) return end("fetch_failed");
+      if (!answer.every(oraclePublic)) return end("blocked_address");
+      address = answer[0]!;
+    }
+    requests.push([url.href, address]);
+    const route = byUrl.get(url.href);
+    if (route === undefined || route.address !== address || route.response === "fail") return end("fetch_failed");
+    const r = route.response;
+    if ((REDIRECT_STATUSES as readonly number[]).includes(r.status) && r.location !== undefined) {
+      if (followed === MAX_REDIRECTS) return end("too_many_redirects");
+      let next: URL;
+      try {
+        next = new URL(r.location, url);
+      } catch {
+        return end("fetch_failed");
+      }
+      if (next.hostname === "") return end("fetch_failed");
+      if (url.protocol === "https:" && next.protocol === "http:") return end("blocked_address");
+      if (!passesR3_9(next)) return end("blocked_address");
+      followed += 1;
+      url = next;
+      continue;
+    }
+    return end(null, url.href);
+  }
+}
+
+async function fetchIn(start: string, dns: Dns, routes: readonly TransportRoute[]) {
+  const { fetchWebAddress } = await loadFetch();
+  const resolver = new FakeResolver(dns);
+  const transport = new FakeTransport(routes);
+  const clock = new FakeClock(NOW);
+  const got = await fetchWebAddress(start, { resolver, transport, clock });
+  return { got, resolver, transport, requests: transport.calls.map((c) => [c.url, c.address] as const) };
+}
+
+const stepUrl = (scheme: string, host: string, i: number): string => `${scheme}://${host}/s${i}`;
+
+/** A linear chain of distinct URLs: url i redirects to url i + 1, and the last one is a 200 page. */
+function linearRoutes(urls: readonly string[], address: string, last: ResponseScript | string): TransportRoute[] {
+  return urls.map((url, i) => {
+    const next = urls[i + 1];
+    const response: ResponseScript =
+      next !== undefined ? { status: 302, location: next } : typeof last === "string" ? { status: 302, location: last } : last;
+    return { url, address, response };
+  });
+}
+
+const PUBLIC_ADDRESS = "93.184.216.34";
+const OK_PAGE: ResponseScript = { status: 200, contentType: "text/html", chunks: [PAGE] };
+
+describe("P5", () => {
+  it("P5: every Redirect chain is fetched as the R3 walk says, with connections only to public addresses", async () => {
+    await fc.assert(
+      fc.asyncProperty(arbChain, arbDns, async (chain, dns) => {
+        const routes = routesFor(chain, dns);
+        const want = walk(chain.start, routes, dns);
+        const { got, resolver, requests } = await fetchIn(chain.start, dns, routes);
+        if (want.code === null) {
+          expect(got.ok).toBe(true);
+          if (got.ok) expect(got.record.finalUrl).toBe(want.finalUrl);
+        } else {
+          expect(got).toStrictEqual({ ok: false, code: want.code });
+        }
+        expect(got.ok || got.code !== "bad_address").toBe(true);
+        expect(resolver.calls).toEqual(want.resolverCalls);
+        expect(requests).toEqual(want.requests);
+        expect(requests.every(([, address]) => oraclePublic(address))).toBe(true);
+      }),
+    );
+  });
+
+  it("P5: a non-public answer at any step, alone or mixed with public ones, gives blocked_address and no connection to that host", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.constantFrom(...CHAIN_HOSTS), { minLength: 1, maxLength: MAX_REDIRECTS + 1 }),
+        fc.nat(),
+        arbBlockedAnswer,
+        async (hosts, k, blocked) => {
+          const poisoned = hosts[k % hosts.length]!;
+          const dns: Dns = { ...allPublicDns(CHAIN_HOSTS, PUBLIC_ADDRESS), [poisoned]: blocked };
+          const urls = hosts.map((h, i) => stepUrl("https", h, i));
+          const { got, resolver, requests } = await fetchIn(urls[0]!, dns, linearRoutes(urls, PUBLIC_ADDRESS, OK_PAGE));
+          const first = hosts.indexOf(poisoned);
+          expect(got).toStrictEqual({ ok: false, code: "blocked_address" });
+          expect(resolver.calls).toEqual(hosts.slice(0, first + 1));
+          expect(requests).toEqual(urls.slice(0, first).map((u) => [u, PUBLIC_ADDRESS]));
+          expect(requests.some(([u]) => new URL(u).hostname === poisoned)).toBe(false);
+        },
+      ),
+    );
+  });
+
+  it("P5: an https to http Redirect gives blocked_address with no Resolver call or connection for the http URL", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.constantFrom(...CHAIN_HOSTS), { minLength: 1, maxLength: MAX_REDIRECTS }),
+        fc.constantFrom(...CHAIN_HOSTS),
+        async (hosts, httpHost) => {
+          const urls = hosts.map((h, i) => stepUrl("https", h, i));
+          const httpUrl = `http://${httpHost}/plain`;
+          const dns = allPublicDns(CHAIN_HOSTS, PUBLIC_ADDRESS);
+          const routes = [...linearRoutes(urls, PUBLIC_ADDRESS, httpUrl), { url: httpUrl, address: PUBLIC_ADDRESS, response: OK_PAGE }];
+          const { got, resolver, requests } = await fetchIn(urls[0]!, dns, routes);
+          expect(got).toStrictEqual({ ok: false, code: "blocked_address" });
+          expect(resolver.calls).toEqual(hosts);
+          expect(requests).toEqual(urls.map((u) => [u, PUBLIC_ADDRESS]));
+        },
+      ),
+    );
+  });
+
+  it("P5: a Location with no host gives fetch_failed, never bad_address", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.constantFrom(...CHAIN_HOSTS), { minLength: 1, maxLength: MAX_REDIRECTS }),
+        fc.constantFrom("http", "https"),
+        fc.constantFrom("http://", "https://", "http:///", "file:///etc/hosts"),
+        async (hosts, scheme, location) => {
+          const urls = hosts.map((h, i) => stepUrl(scheme, h, i));
+          const { got, resolver, requests } = await fetchIn(urls[0]!, allPublicDns(CHAIN_HOSTS, PUBLIC_ADDRESS), linearRoutes(urls, PUBLIC_ADDRESS, location));
+          expect(got).toStrictEqual({ ok: false, code: "fetch_failed" });
+          expect(resolver.calls).toEqual(hosts);
+          expect(requests).toEqual(urls.map((u) => [u, PUBLIC_ADDRESS]));
+        },
+      ),
+    );
+  });
+
+  it("P5: an all-public chain longer than MAX_REDIRECTS gives too_many_redirects with no connection to the last Location", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.constantFrom(...CHAIN_HOSTS),
+        fc.array(fc.option(fc.constantFrom(...CHAIN_HOSTS), { nil: null }), { minLength: MAX_REDIRECTS + 1, maxLength: MAX_REDIRECTS + 1 }),
+        arbPublicAnswer,
+        async (firstHost, steps, answer) => {
+          // A null step is a relative Location on the same host. Every URL is distinct.
+          const hosts = [firstHost];
+          const urls = [stepUrl("https", firstHost, 0)];
+          const routes: TransportRoute[] = [];
+          for (const [i, h] of steps.entries()) {
+            const host = h ?? hosts[i]!;
+            const location = h === null ? `/s${i + 1}` : stepUrl("https", host, i + 1);
+            routes.push({ url: urls[i]!, address: answer[0]!, response: { status: 307, location } });
+            hosts.push(host);
+            urls.push(stepUrl("https", host, i + 1));
+          }
+          routes.push({ url: urls[urls.length - 1]!, address: answer[0]!, response: OK_PAGE });
+          const dns: Dns = Object.fromEntries(CHAIN_HOSTS.map((h) => [h, answer]));
+          const { got, resolver, requests } = await fetchIn(urls[0]!, dns, routes);
+          expect(got).toStrictEqual({ ok: false, code: "too_many_redirects" });
+          expect(resolver.calls).toEqual(hosts.slice(0, MAX_REDIRECTS + 1));
+          expect(requests).toEqual(urls.slice(0, MAX_REDIRECTS + 1).map((u) => [u, answer[0]!]));
+        },
+      ),
+    );
+  });
+
+  it("P5: every recorded request is a GET with an empty header map and no body", async () => {
+    await fc.assert(
+      fc.asyncProperty(arbChain, arbDns, async (chain, dns) => {
+        const { transport } = await fetchIn(chain.start, dns, routesFor(chain, dns));
+        for (const call of transport.calls) {
+          expect(call.method).toBe("GET");
+          expect(call.headers).toStrictEqual({});
+          expect(call.body).toBeNull();
+        }
       }),
     );
   });

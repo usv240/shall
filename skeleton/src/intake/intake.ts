@@ -1,17 +1,19 @@
 // The Intake_Service: builds one Document from one request (design.md, "Intake_Service (intake.ts)").
 // No I/O and no runtime dependency. It calls only the ports it is given (R14.1).
-// This file imports only ./ports.ts, ./classify.ts, ./intake-errors.ts, ./limits.ts and
-// ./address-policy.ts.
+// This file imports only ./ports.ts, ./classify.ts, ./intake-errors.ts, ./limits.ts,
+// ./address-policy.ts and ./fetch-loop.ts.
 //
 // Task 8.2 covers classify, the pasted text path and the common end checks.
-// Task 9.2 adds the address checks at the start of the web address path.
-// The rest of the web address path and the PDF and photo paths are stubs for now.
-// The fetch comes in task 10, the PDF path in task 18 and the photo path in task 19.
-// Task 21 wires them into intakeDocument.
+// Task 9.2 added the address checks at the start of the web address path: the parse of R3.1,
+// R3.2, R3.9 and R3.14, and the check of an IP literal host (R3.10).
+// Task 10.2 hands the web address to fetchWebAddress, which now does both of those checks, and
+// returns its error unchanged. An accepted fetch is still a stub, and so are the PDF and photo
+// paths. Task 21 routes accepted responses, task 18 adds the PDF path and task 19 the photo path.
 // Log events are added in task 23.2, so nothing is logged yet.
 
-import { checkAddresses, parseWebAddress } from "./address-policy.ts";
+import { whiteSpaceTrim } from "./address-policy.ts";
 import { classify } from "./classify.ts";
+import { fetchWebAddress } from "./fetch-loop.ts";
 import { intakeError } from "./intake-errors.ts";
 import { MAX_DOCUMENT_CHARS } from "./limits.ts";
 import type { IntakeErrorCode, IntakePorts, IntakeResult, RawIntakeRequest } from "./ports.ts";
@@ -29,15 +31,15 @@ export async function intakeDocument(raw: RawIntakeRequest, ports: IntakePorts):
     case "pasted_text":
       return pastedText(request.text);
     case "web_address": {
-      // Task 9.2: the address is read and an IP literal host is checked, before any port call.
-      const parsed = parseWebAddress(request.webAddress);
-      if (!parsed.ok) return refuse(parsed.code);
-      const literal = ipLiteralHost(parsed.url);
-      if (literal !== null) {
-        const checked = checkAddresses([literal]);
-        if (!checked.ok) return refuse(checked.code);
-      }
-      // The fetch comes in task 10. Task 21 wires the rest of the web address path in here.
+      // fetchWebAddress parses the address before any port call, and checks an IP literal host
+      // with no Resolver call (R3.10). Its error is returned unchanged.
+      const fetched = await fetchWebAddress(whiteSpaceTrim(request.webAddress), {
+        resolver: ports.resolver,
+        transport: ports.transport,
+        clock: ports.clock,
+      });
+      if (!fetched.ok) return refuse(fetched.code);
+      // Task 21 routes accepted responses to the HTML_Converter or the PDF path.
       throw new Error("not implemented");
     }
     case "pdf":
@@ -65,17 +67,6 @@ function pastedText(text: string): IntakeResult {
 function commonEndChecks(text: string): Extract<IntakeErrorCode, "document_too_long" | "empty_document"> | null {
   if (text.length > MAX_DOCUMENT_CHARS) return "document_too_long";
   if (!/\S/u.test(text)) return "empty_document";
-  return null;
-}
-
-/**
- * The address of an IP literal host, without brackets, or null for a name (R3.10).
- * The URL parser writes every IPv4 notation as a dotted quad and keeps IPv6 hosts in brackets.
- */
-function ipLiteralHost(url: URL): string | null {
-  const host = url.hostname;
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return host;
-  if (host.startsWith("[")) return host.slice(1, -1);
   return null;
 }
 

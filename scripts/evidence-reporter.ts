@@ -1,5 +1,5 @@
-// Vitest reporter: appends each failed property test (title "P<n>: ...") to .kiro/EVIDENCE.md
-// through scripts/evidence.mjs. See spec 01 design.md, "Developer tooling".
+// Vitest reporter: appends each failed property test to .kiro/EVIDENCE.md through scripts/evidence.mjs.
+// It logs titles that start "P<n>:" or "P<n> (label):". See spec 01 design.md, "Developer tooling".
 import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Reporter, TestCase } from "vitest/node";
@@ -12,7 +12,7 @@ export interface EvidenceReporterOptions {
   head?: () => string;
 }
 
-const PROPERTY_TITLE = /^P\d+:/;
+const PROPERTY_TITLE = /^P\d+(?: \([^)]*\))?:/;
 const SEED = /seed: (-?\d+)/;
 const TIMED_OUT = /Test timed out/;
 const DEFAULT_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
