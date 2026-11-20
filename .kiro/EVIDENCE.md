@@ -999,3 +999,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - test: P12: two runs on the same generated pack, Document, extraction and Answers give deep-equal Reports
 - file: skeleton/test/property/engine-total.property.test.ts
 - prev: 3b6807fabfe625911ab0f37c324144b3968319c193418b419f123aa57547c370
+
+## 2026-11-20T05:39:47.739Z task_completed
+
+- head: 177da66
+- via: hook
+- task: 5.1
+- title: Write the failing tests in `skeleton/test/repo/workspace.test.ts`:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 21fa645e8227b9d290d8cc26525181bbddb5d082a030b2df62692bd18e93219e
+
+## 2026-11-20T06:01:58.386Z task_completed
+
+- head: 177da66
+- via: hook
+- task: 5
+- title: Workspace: server package, skeleton subpaths and dependencies
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 2b048a5254bc2aceb54a85056635c7ed2e2df17d5cea071a9cc015fa47e11de7
+
+## 2026-11-20T06:01:58.408Z task_completed
+
+- head: 177da66
+- via: hook
+- task: 5.2
+- title: Make the changes until the tests pass:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 6d027d6308dfcad7c37473a8a3af66958a2c9ef808663f3f6cfe3feb766150f7

@@ -7,7 +7,8 @@
     "node": ">=24"
   },
   "workspaces": [
-    "skeleton"
+    "skeleton",
+    "server"
   ],
   "scripts": {
     "test": "vitest --run",

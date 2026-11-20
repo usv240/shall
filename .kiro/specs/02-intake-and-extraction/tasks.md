@@ -79,8 +79,8 @@ There are none. Q36 and Q37 are decided as D53 and D55 in `requirements.md` revi
   - [ ] 4.3 After task 5.2, ask the user to approve the public documents to save: 1 public web page (a posted General Price List or a public job posting), 1 public PDF with a text layer, and 1 photo of a printed public document. Save each in its own folder with `source.json` (source URL, retrieval date). Replace any personal data with a fixed placeholder and set `changed` and `changeNote`. Run `npx vitest --run` and confirm the fixture record test passes.
   - _Requirements: R14.6, R14.7._
 
-- [ ] 5. Workspace: server package, skeleton subpaths and dependencies
-  - [ ] 5.1 Write the failing tests in `skeleton/test/repo/workspace.test.ts`:
+- [x] 5. Workspace: server package, skeleton subpaths and dependencies
+  - [x] 5.1 Write the failing tests in `skeleton/test/repo/workspace.test.ts`:
     - the root `package.json` workspaces are exactly `skeleton` and `server`;
     - `@shall/skeleton` exports the subpaths `@shall/skeleton/html` and `@shall/skeleton/browser`, and spec 01's exports still resolve;
     - `skeleton/src` imports no package; `skeleton/html` imports only `parse5`; nothing under `skeleton/` imports `@shall/server`; `skeleton/browser` imports only from `skeleton/src`, by relative path or through `@shall/skeleton` (the design's `intake-form.ts` imports `whiteSpaceTrim`, `SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` from `@shall/skeleton`, and `shrink-photo.ts` imports `firstPhotoError`, `photoCheckError` and `SIZE_STEP_DEFERRED` from it), and no other package;
@@ -88,7 +88,8 @@ There are none. Q36 and Q37 are decided as D53 and D55 in `requirements.md` revi
     - `server/src/index.ts` starts with `import "server-only"`, and under Vitest `server-only` resolves to `skeleton/test/setup/empty.ts`;
     - `network-guard.test.ts` gains 2 cases: `send` on a `TextractClient` and on a `BedrockRuntimeClient`, with dummy credentials, fails with `NetworkBlockedError` (R14.2).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 5.2 Make the changes until the tests pass:
+    - Failing run: Nov 20, 2026, 17 failing tests in 2 files (`skeleton/test/repo/workspace.test.ts`, 15 tests: no `server` workspace, no `./html` and `./browser` exports, no parse5 pin, no `skeleton/html` files, no `server/package.json`, no `server/src/index.ts`, no `server-only` alias; `skeleton/test/repo/network-guard.test.ts`, 2 tests: the AWS SDK packages are not installed), 419 tests passing. Run with `--maxWorkers=4`: the default worker count failed to start workers on this machine (spawn error, exit code 3221225773, with about 3.6 GB of RAM free), which is not a test result.
+  - [x] 5.2 Make the changes until the tests pass:
     - add `server` to the workspaces; add the `./html` and `./browser` exports to `skeleton/package.json`, with `skeleton/html/index.ts` and `skeleton/browser/index.ts` as stubs; add `parse5` to `skeleton/package.json` at the exact version the design cites;
     - create `server/package.json`, `server/src/index.ts` (with `import "server-only"`) and stub files for the modules in "Server package" in the design;
     - add `server` to `tsconfig.json`; in `vitest.config.ts` add `server/test/**/*.test.ts` to `include` and alias `server-only` to `skeleton/test/setup/empty.ts`;

@@ -317,3 +317,61 @@ describe("R14.2: the network guard also blocks the socket method, lookupService 
     },
   );
 });
+
+// ---- Spec 02 task 5 (R14.2): the AWS SDK clients ----
+//
+// send on a TextractClient and on a BedrockRuntimeClient must fail with NetworkBlockedError. The
+// SDK's Node handler calls https.request, which the guard replaces. Each client gets dummy
+// credentials, so no credential provider looks anything up, and maxAttempts 1, so the error comes
+// back with no retry. Each client also points at https://192.0.2.1:9 (TEST-NET-1), so even if the
+// guard were missing the request could not reach AWS or any other real host.
+//
+// The SDKs are imported inside each test, by a specifier held in a variable, so this file still
+// loads while the packages are not installed. Until task 5.2 installs them, each of these 2 tests
+// fails on the import.
+
+const DUMMY_AWS = {
+  region: "us-east-1",
+  credentials: { accessKeyId: "AKIDEXAMPLE", secretAccessKey: "test" },
+  endpoint: "https://192.0.2.1:9",
+  maxAttempts: 1,
+} as const;
+
+interface SdkClient {
+  send(command: unknown): Promise<unknown>;
+  destroy(): void;
+}
+
+type SdkClientClass = new (config: unknown) => SdkClient;
+type SdkCommandClass = new (input: unknown) => unknown;
+
+async function importPackage(specifier: string): Promise<Record<string, unknown>> {
+  return (await import(/* @vite-ignore */ specifier)) as Record<string, unknown>;
+}
+
+async function expectSendBlocked(pkg: string, clientName: string, commandName: string, input: unknown): Promise<void> {
+  const sdk = await importPackage(pkg);
+  const Client = sdk[clientName] as SdkClientClass;
+  const Command = sdk[commandName] as SdkCommandClass;
+  const client = new Client(DUMMY_AWS);
+  try {
+    await expectBlocked(() => client.send(new Command(input)));
+  } finally {
+    client.destroy();
+  }
+}
+
+describe("R14.2: the network guard blocks AWS SDK calls outside a live: test", () => {
+  it("R14.2: send on a TextractClient with dummy credentials fails with NetworkBlockedError in a test whose title does not start with live:", async () => {
+    await expectSendBlocked("@aws-sdk/client-textract", "TextractClient", "DetectDocumentTextCommand", {
+      Document: { Bytes: new Uint8Array([0]) },
+    });
+  });
+
+  it("R14.2: send on a BedrockRuntimeClient with dummy credentials fails with NetworkBlockedError in a test whose title does not start with live:", async () => {
+    await expectSendBlocked("@aws-sdk/client-bedrock-runtime", "BedrockRuntimeClient", "ConverseCommand", {
+      modelId: "us.example-model",
+      messages: [{ role: "user", content: [{ text: "test" }] }],
+    });
+  });
+});

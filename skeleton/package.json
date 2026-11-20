@@ -6,6 +6,11 @@
   "license": "Apache-2.0",
   "exports": {
     ".": "./src/index.ts",
-    "./repo-check": "./repo-check/index.ts"
+    "./repo-check": "./repo-check/index.ts",
+    "./html": "./html/index.ts",
+    "./browser": "./browser/index.ts"
+  },
+  "dependencies": {
+    "parse5": "8.1.1"
   }
 }

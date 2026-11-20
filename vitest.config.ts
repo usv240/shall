@@ -1,8 +1,14 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-
 export default defineConfig({
+  resolve: {
+    // server/src/index.ts starts with import "server-only", whose default export throws outside a
+    // React server bundle. Tests load an empty module in its place (spec 02 design, "Server package").
+    // The path is absolute, so the alias does not depend on the importing file's folder.
+    alias: { "server-only": fileURLToPath(new URL("./skeleton/test/setup/empty.ts", import.meta.url)) },
+  },
   test: {
-    include: ["skeleton/test/**/*.test.ts", "scripts/test/**/*.test.ts"],
+    include: ["skeleton/test/**/*.test.ts", "server/test/**/*.test.ts", "scripts/test/**/*.test.ts"],
     // The network guard (spec 02, R14.2, R14.5): no test reaches the network unless it is a
     // "live:" test and SHALL_LIVE_TESTS is 1.
     setupFiles: ["./skeleton/test/setup/no-network.ts"],
