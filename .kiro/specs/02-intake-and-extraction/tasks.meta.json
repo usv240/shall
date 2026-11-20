@@ -160,6 +160,37 @@
         "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
         "timestamp": 1795154517297
       }
+    ],
+    "6.1 Write the failing tests:": [
+      {
+        "executionId": "6ff99ed7-bf3d-40f5-976a-769976fd83d6",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795184219138
+      },
+      {
+        "executionId": "6ff99ed7-bf3d-40f5-976a-769976fd83d6",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795184549485
+      }
+    ],
+    "6.2 Implement `skeleton/src/intake/intake-errors.ts` (`MESSAGES` as a `Record<IntakeErrorCode, string>` of 24 entries, `intakeError`, `formatCount`, `formatMb`, `RETRYABLE` with the 5 codes, `unreadable_request` included) until the tests pass. The `IntakeErrorCode` union in `skeleton/src/intake/ports.ts` already holds the 24 codes; check that it still does, and change nothing else in it.": [
+      {
+        "executionId": "6ff99ed7-bf3d-40f5-976a-769976fd83d6",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795184555542
+      },
+      {
+        "executionId": "6ff99ed7-bf3d-40f5-976a-769976fd83d6",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795184761382
+      }
+    ],
+    "6. Limits and error messages": [
+      {
+        "executionId": "6ff99ed7-bf3d-40f5-976a-769976fd83d6",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795184761770
+      }
     ]
   }
 }

@@ -10,6 +10,14 @@ This file follows D52: it holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2
 
 There are none. Q36 and Q37 are decided as D53 and D55 in `requirements.md` revision 4, D62 and D63 are recorded in revision 5, and D64 is recorded in revision 6. The tasks below build those decisions.
 
+## Test infrastructure
+
+Nov 20, 2026. Two spec 01 property tests failed only under load. Vitest's default test timeout is 5,000 ms, and with no worker cap it starts up to 21 workers on this 22-logical-CPU machine, which had about 3.6 GB of free memory. The test "generated cases reach every verdict, so P2, P5 and P8 are not vacuous" in `skeleton/test/property/engine-report.property.test.ts` takes about 5.2 s in a full run and timed out in 1 of 4 runs. The P12 `property_failure` entry at 2026-11-20T05:06:12Z has no seed line, unlike every fast-check counterexample entry, so it was most likely a timeout too.
+
+The fixes are these. The evidence reporter adds a `cause: timeout` field to a failed property with no seed whose error says "Test timed out". `vitest.config.ts` sets `testTimeout` to 20000 and `maxWorkers` to 4. The one slow test gets its own 30000 ms timeout and keeps all 2,000 samples. A manual evidence note records that the P12 entry was most likely a timeout.
+
+Failing run: Nov 20, 2026, 1 failing test in scripts/test/evidence-reporter.test.ts (the timeout case had no `cause: timeout` field; the seed case and the no-seed, no-timeout case already pass and guard the current output). Failing run: Nov 20, 2026, 1 failing test in scripts/test/evidence.test.ts (`appendEntry` threw "field "cause" is not allowed for property_failure").
+
 ## Tasks
 
 - [x] 1. Network guard and live-test gate
@@ -97,13 +105,15 @@ There are none. Q36 and Q37 are decided as D53 and D55 in `requirements.md` revi
     - Run `npx vitest --run`, `npm run typecheck` and `npm run check:repo`. All must pass.
   - _Requirements: R14.1 (network and AWS code sits in the server package only), R14.2 (SDK calls blocked); D3, D17, D27. Properties: none._
 
-- [ ] 6. Limits and error messages
-  - [ ] 6.1 Write the failing tests:
+- [x] 6. Limits and error messages
+  - [x] 6.1 Write the failing tests:
     - `skeleton/test/unit/limits.test.ts`: "Limits: ..." each constant equals the Limits table; `MAX_IMAGE_BYTES` is below `TEXTRACT_SYNC_MAX_BYTES`; `MAX_PHOTO_LONG_SIDE_PX` is below 10,000;
     - `skeleton/test/unit/intake-errors.test.ts`: R12.1 (`MESSAGES` equals the 24-row table of R12.1, read from `requirements.md` so the text is not retyped, with "200,000", "4 MB", "50", "10" and "5 MB" filled in from the named constants; "R12.1 (D61): ..." `service_not_configured` gives exactly the D61 text of the R12.1 table, read from `requirements.md` in the same way and not retyped, which is "Shall cannot read documents right now, because its reading service is not set up. Nothing in your document caused this.", and names no setting, Region or model; "R12.1 (D64): ..." `unreadable_request` gives exactly the text of its row in the R12.1 table, read from `requirements.md` in the same way and not retyped, and names no file; "R12.1 (D64): ..." the `unreadable_file` text is unchanged, compared with its row of the R12.1 table read from `requirements.md`); R12.2 (one example per code; `RETRYABLE` holds exactly the 5 codes `fetch_timeout`, `service_busy`, `ocr_failed`, `extraction_failed` and `unreadable_request`; "R12.2 (D64): ..." `unreadable_request` is retryable; `service_not_configured` is not retryable); R12.4 (`formatCount` and `formatMb` examples: 1,048,576 bytes gives "1", 1,572,864 gives "1.5", 1,153,434 gives "1.1"); R12.5 (the `IntakeErrorCode` union in `ports.ts` and the table each hold exactly 24 codes, `unreadable_request` included, each code appears once in the table, and the codes named in Requirements 1 to 11 of `requirements.md`, read from the file, are exactly the table's codes; task 38 checks that each code is returned by at least one path test, from the list of test titles);
     - `skeleton/test/property/intake-errors.property.test.ts` (P12): for every one of the 24 codes, `service_not_configured` and `unreadable_request` included, and generated constant values, no em dash, no exclamation mark, no emoji, no forbidden word from spec 01's `words.ts`, digits with comma groups, MB whole or rounded down to 1 decimal place.
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 6.2 Implement `skeleton/src/intake/intake-errors.ts` (`MESSAGES` as a `Record<IntakeErrorCode, string>` of 24 entries, `intakeError`, `formatCount`, `formatMb`, `RETRYABLE` with the 5 codes, `unreadable_request` included) until the tests pass. The `IntakeErrorCode` union in `skeleton/src/intake/ports.ts` already holds the 24 codes; check that it still does, and change nothing else in it.
+    - Failing run: Nov 20, 2026, 2 failing files and no failing test (`skeleton/test/unit/intake-errors.test.ts` and `skeleton/test/property/intake-errors.property.test.ts` each fail to load because `skeleton/src/intake/intake-errors.ts` does not exist), 459 tests passing (the 440 earlier tests and the 19 new tests in `skeleton/test/unit/limits.test.ts`, which pass already because `limits.ts` exists from task 2.1). A first run had 1 failing limits test, a miscount in the test (16 rows in place of the table's 15); the test was fixed and no check was weakened.
+    - Test fix (Nov 20, 2026, during 6.2): `cases` in the P12 error message property took its flatMap element type from the first branch only, which failed typecheck (TS2322); it now names the element type. A typing change only; no check was weakened.
+  - [x] 6.2 Implement `skeleton/src/intake/intake-errors.ts` (`MESSAGES` as a `Record<IntakeErrorCode, string>` of 24 entries, `intakeError`, `formatCount`, `formatMb`, `RETRYABLE` with the 5 codes, `unreadable_request` included) until the tests pass. The `IntakeErrorCode` union in `skeleton/src/intake/ports.ts` already holds the 24 codes; check that it still does, and change nothing else in it.
   - _Requirements: R12.1 to R12.5 (24 codes, D64); Limits table. Properties: P12._
 
 - [ ] 7. Request classification and byte sniffing

@@ -1026,3 +1026,37 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Make the changes until the tests pass:
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: 6d027d6308dfcad7c37473a8a3af66958a2c9ef808663f3f6cfe3feb766150f7
+
+## 2026-11-20T14:16:06.254Z note
+
+- head: c0e4ffa
+- via: manual
+- note: The property_failure entry for P12 at 2026-11-20T05:06:12Z has no seed and was most likely a Vitest timeout under load, not a counterexample. See the Test infrastructure note in tasks.md.
+- prev: fd5d72c39f33cf83dc3678049ffaf8690f11cc829c4cc459b16330a0303864a6
+
+## 2026-11-20T14:22:30.617Z task_completed
+
+- head: c0e4ffa
+- via: hook
+- task: 6.1
+- title: Write the failing tests:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 161d66abf3d398f2c604f9cba9093d39dda028f6dc43807a1ea76aa7a067a1ab
+
+## 2026-11-20T14:26:02.158Z task_completed
+
+- head: c0e4ffa
+- via: hook
+- task: 6
+- title: Limits and error messages
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: bad7d0966766c77556240177b122f51ca7a4cfdd843b5a9e7bfcc075573b1681
+
+## 2026-11-20T14:26:02.165Z task_completed
+
+- head: c0e4ffa
+- via: hook
+- task: 6.2
+- title: Implement `skeleton/src/intake/intake-errors.ts` (`MESSAGES` as a `Record<IntakeErrorCode, string>` of 24 entries, `intakeError`, `formatCount`, `formatMb`, `RETRYABLE` with the 5 codes, `unreadable_request` included) until the tests pass. The `IntakeErrorCode` union in `skeleton/src/intake/ports.ts
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 2f761c52d3c9d0e9c2875802a683a9df4b79a95a0d1c79885b1ad8956a81466e

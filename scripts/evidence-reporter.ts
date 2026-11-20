@@ -14,6 +14,7 @@ export interface EvidenceReporterOptions {
 
 const PROPERTY_TITLE = /^P\d+:/;
 const SEED = /seed: (-?\d+)/;
+const TIMED_OUT = /Test timed out/;
 const DEFAULT_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
 
 export default class EvidenceReporter implements Reporter {
@@ -31,6 +32,8 @@ export default class EvidenceReporter implements Reporter {
     const file = relative(root, testCase.module.moduleId).split("\\").join("/");
     const fields: Record<string, string> = { via: "reporter", test: testCase.name, file };
     if (seed !== undefined) fields["seed"] = seed;
+    // A failure with no seed and a Vitest timeout message is a timeout, not a counterexample.
+    else if ((result.errors ?? []).some((e) => TIMED_OUT.test(e.message ?? ""))) fields["cause"] = "timeout";
     const deps: { now?: () => Date; head?: () => string } = {};
     if (this.options.now) deps.now = this.options.now;
     if (this.options.head) deps.head = this.options.head;

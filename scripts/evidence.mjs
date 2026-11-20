@@ -27,7 +27,8 @@ export const HEADER =
 /** The only fields each kind may record. `via` is required on every entry. */
 export const FIELDS = Object.freeze({
   task_completed: Object.freeze(["via", "task", "title", "spec"]),
-  property_failure: Object.freeze(["via", "test", "file", "seed"]),
+  // cause is last, so entries without it keep the same fields in the same order.
+  property_failure: Object.freeze(["via", "test", "file", "seed", "cause"]),
   note: Object.freeze(["via", "note"]),
 });
 // hook: run by a Kiro hook. manual: run by hand. reporter: written by scripts/evidence-reporter.ts inside Vitest.

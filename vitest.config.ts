@@ -14,5 +14,9 @@ export default defineConfig({
     setupFiles: ["./skeleton/test/setup/no-network.ts"],
     // The evidence reporter appends failed property tests ("P<n>: ...") to .kiro/EVIDENCE.md.
     reporters: ["default", "./scripts/evidence-reporter.ts"],
+    // The 5 s default fails correct properties when workers are starved of CPU.
+    testTimeout: 20_000,
+    // 22 logical CPUs and low free memory made the default worker count fail to start workers.
+    maxWorkers: 4,
   },
 });

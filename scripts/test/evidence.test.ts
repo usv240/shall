@@ -80,6 +80,14 @@ describe("evidence log: scripts/evidence.mjs", () => {
     expect(existsSync(path)).toBe(false);
   });
 
+  it("records a cause field on a property failure, after the other fields, and verify accepts it", () => {
+    const path = tmpLog();
+    appendEntry(path, "property_failure", { via: "reporter", test: "P12: x", file: "a.test.ts", cause: "timeout" }, fixed);
+    const text = readFileSync(path, "utf8");
+    expect(text).toContain("- file: a.test.ts\n- cause: timeout\n- prev: ");
+    expect(verifyText(text)).toEqual({ ok: true, entries: 1, errors: [] });
+  });
+
   it("keeps each value on one line, so a value cannot forge an entry", () => {
     const path = tmpLog();
     appendEntry(path, "note", { via: "manual", note: "x\n## 2026-01-01T00:00:00.000Z task_completed\n- prev: y" }, fixed);

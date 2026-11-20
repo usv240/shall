@@ -47,7 +47,8 @@ describe("generator coverage", () => {
       for (const r of runCase(c).results) seen.set(r.verdict, (seen.get(r.verdict) ?? 0) + 1);
     }
     for (const v of VERDICTS) expect(seen.get(v) ?? 0, v).toBeGreaterThan(5);
-  });
+    // It draws 2,000 samples synchronously and takes about 5 s in a full run.
+  }, 30_000);
 });
 
 describe("P12 (Check error part): a failing Check gives check_error and the others still run", () => {
