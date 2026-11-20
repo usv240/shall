@@ -126,12 +126,13 @@ Failing run: Nov 20, 2026, 1 failing test in scripts/test/evidence-reporter.test
   - [x] 7.2 Implement `skeleton/src/intake/sniff.ts` and `classify.ts` until the tests pass.
   - _Requirements: R1.7, R1.8, R1.9, R6.1, R7.2. Properties: P1 (classification part, skeleton)._
 
-- [ ] 8. Pasted text
-  - [ ] 8.1 Write the failing tests:
+- [x] 8. Pasted text
+  - [x] 8.1 Write the failing tests:
     - `skeleton/test/property/intake-paste.property.test.ts` (P2), through `intakeDocument` with every fake, checking that no fake is called on either error;
     - `skeleton/test/unit/intake-paste.test.ts`: R2.1 (CRLF, leading and trailing spaces and an NFKC-changeable character are kept; no OCR words), R2.2 (200,001 units gives `document_too_long`, also when it is all whitespace), R2.3 (empty and whitespace-only; exactly 200,000 units of text is accepted).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 8.2 Implement `intakeDocument` in `skeleton/src/intake/intake.ts`: `classify`, the pasted text path and the common end checks (length, then non-whitespace). The other Source_Kinds stay stubs that throw "not implemented" until tasks 9, 10 and 21.
+    - Failing run: Nov 20, 2026, 7 failing tests and 2 failing files (`skeleton/test/unit/intake-request.test.ts`, 7 tests: the R1.9 `intakeDocument` half, one per refused request, cannot load `skeleton/src/intake/intake.ts`; `skeleton/test/property/intake-paste.property.test.ts` and `skeleton/test/unit/intake-paste.test.ts` fail to load because `skeleton/src/intake/intake.ts` does not exist), 47 files and 604 existing tests passing. One run.
+  - [x] 8.2 Implement `intakeDocument` in `skeleton/src/intake/intake.ts`: `classify`, the pasted text path and the common end checks (length, then non-whitespace). The other Source_Kinds stay stubs that throw "not implemented" until tasks 9, 10 and 21.
   - _Requirements: R2.1, R2.2, R2.3, R1.4 and R1.5 (pasted text). Properties: P2._
 
 - [ ] 9. IP parsing and the Address_Policy

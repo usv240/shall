@@ -222,6 +222,37 @@
         "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
         "timestamp": 1795195393325
       }
+    ],
+    "8.1 Write the failing tests:": [
+      {
+        "executionId": "138339c7-00bd-4050-bb36-8b1c0a60db84",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795203795312
+      },
+      {
+        "executionId": "138339c7-00bd-4050-bb36-8b1c0a60db84",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795204098520
+      }
+    ],
+    "8.2 Implement `intakeDocument` in `skeleton/src/intake/intake.ts`: `classify`, the pasted text path and the common end checks (length, then non-whitespace). The other Source_Kinds stay stubs that throw \"not implemented\" until tasks 9, 10 and 21.": [
+      {
+        "executionId": "138339c7-00bd-4050-bb36-8b1c0a60db84",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795204105235
+      },
+      {
+        "executionId": "138339c7-00bd-4050-bb36-8b1c0a60db84",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795204233028
+      }
+    ],
+    "8. Pasted text": [
+      {
+        "executionId": "138339c7-00bd-4050-bb36-8b1c0a60db84",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795204233202
+      }
     ]
   }
 }

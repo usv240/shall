@@ -1087,3 +1087,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `skeleton/src/intake/sniff.ts` and `classify.ts` until the tests pass.
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: b801d5c422ddb458bc38a0c4fc3eca27cd5dc93fad6527557c8371b762f1b189
+
+## 2026-11-20T19:48:19.686Z task_completed
+
+- head: 591785d
+- via: hook
+- task: 8.1
+- title: Write the failing tests:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 2404e5e93985fd5f22f9569b832a23184dc46ce310c5babf9b479fc1ab9ba76b
+
+## 2026-11-20T19:50:33.742Z task_completed
+
+- head: 591785d
+- via: hook
+- task: 8
+- title: Pasted text
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: cae96587a2df0c8ca8652ec9644d304160a33409c42a8656e8b3e6a923195ab2
+
+## 2026-11-20T19:50:33.756Z task_completed
+
+- head: 591785d
+- via: hook
+- task: 8.2
+- title: Implement `intakeDocument` in `skeleton/src/intake/intake.ts`: `classify`, the pasted text path and the common end checks (length, then non-whitespace). The other Source_Kinds stay stubs that throw "not implemented" until tasks 9, 10 and 21.
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: f0976293f6ccd75ab9e2d70d2cb1526102e516a6076ccf1321f52403d5d5d58d

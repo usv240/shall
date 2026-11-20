@@ -7,15 +7,22 @@
 // | "R1.7: an empty file list gives no_input" | R1.7 |
 // | "R1.7: a present but empty text field is not no_input and classifies as pasted_text" | R1.7 |
 // | "R1.8: <pair> gives more_than_one_input" | R1.8, one test per pair |
-// | "R1.9: classify takes only the raw request and no port" | R1.9 (classify half) |
+// | "R1.9: classify takes only the raw request and no port" | R1.9 (classify) |
+// | "R1.9: intakeDocument refuses <case> with <code> and no port call" | R1.9 (intakeDocument), one test per case |
 //
-// R1.9 has 2 halves. This file checks that classify takes only the raw request, so it cannot call
-// a port. The other half, that intakeDocument makes no fake call when classify refuses a request,
-// comes in task 8, which builds intakeDocument. The configuration check and the body read that
-// come before classify on the server are built in task 34.
+// R1.9 has 2 halves, and this file covers both (tasks 7.1 and 8.1). The first checks that classify
+// takes only the raw request, so it cannot call a port. The second checks that intakeDocument,
+// for each request classify refuses, returns that code and no port fake records a call. R1.9 names
+// the Resolver, Web_Fetcher, OCR_Service and Extractor, not the logger, and the design's log events
+// include "intake_refused". So the logger may record only "intake_refused" with the returned code,
+// and the clock may be read for the event time (see refusalLogOk in skeleton/test/fakes/ports.ts).
+// The configuration check and the body read that come before classify on the server are built in
+// task 34.
 import { describe, expect, it } from "vitest";
 import { classify } from "../../src/intake/classify.ts";
-import type { RawIntakeRequest } from "../../src/intake/ports.ts";
+import { intakeError } from "../../src/intake/intake-errors.ts";
+import type { IntakeErrorCode, RawIntakeRequest } from "../../src/intake/ports.ts";
+import { makeFakePorts, NO_PORT_CALLS, portCalls, refusalLogOk } from "../fakes/ports.ts";
 
 const ascii = (s: string): Uint8Array => Uint8Array.from(Array.from(s, (c) => c.charCodeAt(0)));
 
@@ -60,4 +67,26 @@ describe("R1.9: classification comes first and calls no port", () => {
     expect(classify({})).toEqual({ ok: false, code: "no_input" });
     expect(classify({ text: "a", webAddress: ADDRESS })).toEqual({ ok: false, code: "more_than_one_input" });
   });
+
+  // The second half: intakeDocument stops at the refusal, before any port. intake.ts is loaded
+  // inside each test, so the classify tests above still run while intake.ts is missing.
+  const refused: ReadonlyArray<readonly [string, RawIntakeRequest, IntakeErrorCode]> = [
+    ["no field", {}, "no_input"],
+    ["an empty file list", { files: [] }, "no_input"],
+    ["text and an address", { text: "Price list", webAddress: ADDRESS }, "more_than_one_input"],
+    ["text and a file", { text: "Price list", files: [PDF] }, "more_than_one_input"],
+    ["an address and photos", { webAddress: ADDRESS, files: [JPEG, JPEG] }, "more_than_one_input"],
+    ["2 PDFs", { files: [PDF, PDF_2] }, "more_than_one_input"],
+    ["a PDF with a photo", { files: [PDF, JPEG] }, "more_than_one_input"],
+  ];
+  for (const [name, raw, code] of refused) {
+    it(`R1.9: intakeDocument refuses ${name} with ${code} and no port call`, async () => {
+      const { intakeDocument } = await import("../../src/intake/intake.ts");
+      const { fakes, ports } = makeFakePorts();
+      const got = await intakeDocument(raw, ports);
+      expect(got).toStrictEqual({ ok: false, error: intakeError(code) });
+      expect(portCalls(fakes)).toEqual(NO_PORT_CALLS);
+      expect(refusalLogOk(fakes, code)).toBe(true);
+    });
+  }
 });
