@@ -1114,3 +1114,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `intakeDocument` in `skeleton/src/intake/intake.ts`: `classify`, the pasted text path and the common end checks (length, then non-whitespace). The other Source_Kinds stay stubs that throw "not implemented" until tasks 9, 10 and 21.
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: f0976293f6ccd75ab9e2d70d2cb1526102e516a6076ccf1321f52403d5d5d58d
+
+## 2026-11-20T20:07:57.789Z task_completed
+
+- head: eeb6846
+- via: hook
+- task: 9.1
+- title: Write the failing tests:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 4728c408f05eabcbae3991c4eabdd366548c37c22b23ce7b9b9625071bf277d3
+
+## 2026-11-20T20:12:36.140Z task_completed
+
+- head: eeb6846
+- via: hook
+- task: 9
+- title: IP parsing and the Address_Policy
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 245a1f37e786929ff72d057e7634695df703f165f089bee1b554de6c88a78fe1
+
+## 2026-11-20T20:12:36.164Z task_completed
+
+- head: eeb6846
+- via: hook
+- task: 9.2
+- title: Implement `skeleton/src/intake/ip.ts` and `address-policy.ts` (`whiteSpaceTrim`, `SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` as the design names them; the address parse that applies `whiteSpaceTrim` first, then the `SCHEME_PREFIX_RE` test on the trimmed text, then `new URL` on the trimmed text; `NON_PUB
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 8892d946e0de270a4c02ab7f78e4012042b0b16463ad79ab6c8dea72999e2a25

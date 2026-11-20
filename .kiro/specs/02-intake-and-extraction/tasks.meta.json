@@ -253,6 +253,37 @@
         "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
         "timestamp": 1795204233202
       }
+    ],
+    "9.1 Write the failing tests:": [
+      {
+        "executionId": "cffb7670-04a0-4eec-a7b3-6460ccc71319",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795204797782
+      },
+      {
+        "executionId": "cffb7670-04a0-4eec-a7b3-6460ccc71319",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795205276798
+      }
+    ],
+    "9.2 Implement `skeleton/src/intake/ip.ts` and `address-policy.ts` (`whiteSpaceTrim`, `SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` as the design names them; the address parse that applies `whiteSpaceTrim` first, then the `SCHEME_PREFIX_RE` test on the trimmed text, then `new URL` on the trimmed text; `NON_PUBLIC_V4`, `NON_PUBLIC_V6`, `isPublicAddress`, and `checkAddresses` as the only maker of `CheckedAddress`). Export `whiteSpaceTrim`, `SCHEME_PREFIX_RE` and `HTTP_PREFIX_RE` from `skeleton/src/index.ts`, so task 24 imports them from `@shall/skeleton`. Add the web address branch of `intakeDocument` up to the parse, using the trimmed text from then on. Run until the tests pass.": [
+      {
+        "executionId": "cffb7670-04a0-4eec-a7b3-6460ccc71319",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795205284250
+      },
+      {
+        "executionId": "cffb7670-04a0-4eec-a7b3-6460ccc71319",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795205555084
+      }
+    ],
+    "9. IP parsing and the Address_Policy": [
+      {
+        "executionId": "cffb7670-04a0-4eec-a7b3-6460ccc71319",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795205555368
+      }
     ]
   }
 }

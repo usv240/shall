@@ -12,6 +12,7 @@ Spec: 02-intake-and-extraction
 | 4 | Nov 19, 2026 | Kiro | The user's answers to Q36 and Q37 and 6 more changes, recorded as D52 to D61. The file holds no literal en dash, em dash or minus sign character, and writes them by name, such as "[U+2013]" (D52). New `service_not_configured` Error_Message (R12.1, D61). A dash with only White_Space of the Span before it is a minus sign, and the look-back skips every White_Space character (R10.9, D53, D54). An invalid tool choice setting gives `service_not_configured` (R9.13, D55). The server checks configuration first, before it reads the request body, for every Source_Kind (R1.9, R1.11, D56). The App and the server trim a Web_Address with one shared White_Space_Trim rule, so " https://example.com" passes the scheme check (Glossary, R3.13, R3.14, D57). One shared photo check order for the App and the server: count, then type, then size (R7.9, R7.14, R7.15, D58). A dash just outside the Span and U+2212 are minus signs, as before (D59, D60). Properties P1, P8 and P17 updated, P19 and P20 added. | Approved |
 | 5 | Nov 19, 2026 | Kiro | 2 changes, recorded as D62 and D63. A request body the server entry cannot read gives `unreadable_file`, checked after the configuration check and before `no_input` and `more_than_one_input`, with the existing Error_Message and no new code (R1.9, R1.12, D62). The App sets PDF files aside before its photo checks, so a PDF is never counted, typed or sized as a photo (R7.15, D63). Properties P1 and P20 updated, and an example test added for R1.12. | Approved |
 | 6 | Nov 19, 2026 | Kiro | 1 change, recorded as D64. A request body the server entry cannot read is a transport problem, not a file problem, so it now gives the new code `unreadable_request` in place of `unreadable_file`. The new code is retryable, and its Error_Message is "Shall could not read what you sent. Please try again." There are now 24 codes. `unreadable_file` keeps its Error_Message and still covers files that cannot be opened (R6.8, R6.13). D44 and D62 carry a note that D64 changes them (R1.12, R12.1, R12.2, R12.5, D64). Properties P1, P12 and P19 and the example tests for R1.12, R12.1 and R12.2 updated. | Approved |
+| 7 | Nov 20, 2026 | Kiro | 1 change, recorded as D65. The requirements use lowercase "whitespace" (R1.4, R2.1 to R2.3, R5.7, R8.4 and the `MIN_TEXT_LAYER_CHARS` row of "Limits") but defined only White_Space. The glossary now defines lowercase whitespace as a character matched by the JavaScript RegExp `\s` with the u flag, which includes U+FEFF, unlike White_Space. No criterion text changes, and no behaviour changes (Glossary, D65). | Approved |
 
 ## Introduction
 
@@ -36,6 +37,7 @@ The rules in `.kiro/steering/legal.md`, `aws.md`, `copy.md` and `testing.md` are
 - **Web_Address**: the text the person enters as the address of a public page.
 - **White_Space**: a character with the Unicode White_Space property, such as U+0020 SPACE, U+0009 tab, U+000A line feed, U+0085 next line, U+00A0 no-break space, U+2028 line separator or U+3000 ideographic space. U+FEFF is not White_Space.
 - **White_Space_Trim**: the removal of every White_Space character at the start and at the end of a text, keeping every other character. It is one shared definition, used by both the App (R3.13) and the Intake_Service (R3.14).
+- **whitespace** (lowercase): a character matched by the JavaScript RegExp `\s` with the u flag. It includes U+FEFF, unlike White_Space, so a text of only U+FEFF has no non-whitespace character.
 - **Configuration_Module**: the one server module of R9.12 that reads every service setting: the Bedrock model identifier and Region, the tool choice setting, and the Textract Region.
 - **Web_Fetcher**: the component that reads one Web_Address over the network and returns its bytes, content type and Fetch_Record.
 - **Resolver**: the component that turns a host name into IP addresses (DNS).
@@ -174,6 +176,10 @@ D62 and D63 are the user's changes, recorded on Nov 19, 2026 for revision 5.
 D64 is the user's change, recorded on Nov 19, 2026 for revision 6.
 
 - **D64. An unreadable request body is a transport problem.** This replaces the `unreadable_file` part of D62. A request body the server entry cannot read is a problem with how the request arrived, not with a file, so it gets its own code. The new code `unreadable_request` is retryable, and its Error_Message is "Shall could not read what you sent. Please try again." There are now 24 codes. The check stays where D62 puts it: after the configuration check of R1.11 and before R1.7 and R1.8, with no Resolver, Web_Fetcher, OCR_Service or Extractor call. `unreadable_file` and its Error_Message do not change, and it still covers files that cannot be opened (R6.8, R6.13). (R1.12, R12.1, R12.2, R12.5, P1, P12, P19)
+
+D65 is the user's change, recorded on Nov 20, 2026 for revision 7.
+
+- **D65. Lowercase whitespace is defined.** The requirements use lowercase "whitespace" (R1.4, R2.1 to R2.3, R5.7, R8.4 and the `MIN_TEXT_LAYER_CHARS` row of "Limits") but defined only White_Space. The glossary now defines lowercase whitespace: a character matched by the JavaScript RegExp `\s` with the u flag. It includes U+FEFF, unlike White_Space. No criterion text changes, and no behaviour changes. (Glossary)
 
 ## Requirements
 

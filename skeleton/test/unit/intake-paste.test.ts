@@ -12,6 +12,7 @@
 // | "R2.2: 200,001 units of whitespace give document_too_long, not empty_document" | R2.2 |
 // | "R2.3: an empty text gives empty_document" | R2.3 |
 // | "R2.3: a whitespace-only text gives empty_document" | R2.3 |
+// | "R2.3: pasted text of only U+FEFF gives empty_document" | R2.3 |
 // | "R2.3: exactly 200,000 units of text are accepted" | R2.3, R2.2 |
 import { describe, expect, it } from "vitest";
 import { intakeDocument } from "../../src/intake/intake.ts";
@@ -66,6 +67,12 @@ describe("R2.3: empty", () => {
 
   it("R2.3: a whitespace-only text gives empty_document", async () => {
     await expectRefused(` \t\r\n${NBSP}${IDEOGRAPHIC_SPACE}\n`, "empty_document");
+  });
+
+  it("R2.3: pasted text of only U+FEFF gives empty_document", async () => {
+    // Requirements revision 7: whitespace means a \s match with the u flag, which includes U+FEFF.
+    await expectRefused("\uFEFF", "empty_document");
+    await expectRefused("\uFEFF\uFEFF", "empty_document");
   });
 
   it("R2.3: exactly 200,000 units of text are accepted", async () => {
