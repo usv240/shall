@@ -116,13 +116,14 @@ Failing run: Nov 20, 2026, 1 failing test in scripts/test/evidence-reporter.test
   - [x] 6.2 Implement `skeleton/src/intake/intake-errors.ts` (`MESSAGES` as a `Record<IntakeErrorCode, string>` of 24 entries, `intakeError`, `formatCount`, `formatMb`, `RETRYABLE` with the 5 codes, `unreadable_request` included) until the tests pass. The `IntakeErrorCode` union in `skeleton/src/intake/ports.ts` already holds the 24 codes; check that it still does, and change nothing else in it.
   - _Requirements: R12.1 to R12.5 (24 codes, D64); Limits table. Properties: P12._
 
-- [ ] 7. Request classification and byte sniffing
-  - [ ] 7.1 Write the failing tests:
+- [x] 7. Request classification and byte sniffing
+  - [x] 7.1 Write the failing tests:
     - `skeleton/test/unit/sniff.test.ts`: R6.1 (`%PDF-` in the first 5 bytes only; name and declared type ignored; files shorter than 5 bytes); R7.2 (JPEG on `FF D8 FF`, PNG on the 8-byte signature, everything else `null`);
     - `skeleton/test/unit/intake-request.test.ts`: R1.7 (no field, an empty file list, a present but empty text field is not `no_input`); R1.8 (text and address, text and a file, address and photos, 2 PDFs, a PDF with a photo); R1.9 (`classify` is the first step of `runIntake` and takes no port; the configuration check and the body read that come before it on the server are built in task 34);
     - `skeleton/test/property/intake-total.property.test.ts`: "P1 (classification part): ..." over `arbRawIntakeRequest`, run on `classify` and `intakeDocument` in the skeleton: a request with no field gives `no_input`, and a request with more than one Source_Kind, or more than one file that `isPdf` accepts, gives `more_than_one_input`, with no fake call. Its input is the RawIntakeRequest a successful body read returns under a valid configuration (R1.11, R1.12). This part stays in the skeleton, because the skeleton never imports `@shall/server`. The full P1 is in `server/test/property/intake-total.property.test.ts`, as "Property test files" in the design says: task 21 adds the readable `RecordingBody` variant there, and task 34 adds the throwing and rejecting variants through `intakeServer`, which give `unreadable_request`. The invalid configuration case is P19, in task 34. A comment block at the top of this file says so.
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 7.2 Implement `skeleton/src/intake/sniff.ts` and `classify.ts` until the tests pass.
+    - Failing run: Nov 20, 2026, 3 failing files and no failing test (`skeleton/test/unit/sniff.test.ts` fails to load because `skeleton/src/intake/sniff.ts` does not exist; `skeleton/test/unit/intake-request.test.ts` and `skeleton/test/property/intake-total.property.test.ts` fail to load because `skeleton/src/intake/classify.ts` does not exist), 45 files and 586 existing tests passing. One run. `intakeDocument` does not exist yet, so R1.9 and P1 here run on `classify` alone; the `intakeDocument` half (no fake call when `classify` refuses) comes in task 8.
+  - [x] 7.2 Implement `skeleton/src/intake/sniff.ts` and `classify.ts` until the tests pass.
   - _Requirements: R1.7, R1.8, R1.9, R6.1, R7.2. Properties: P1 (classification part, skeleton)._
 
 - [ ] 8. Pasted text

@@ -1060,3 +1060,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `skeleton/src/intake/intake-errors.ts` (`MESSAGES` as a `Record<IntakeErrorCode, string>` of 24 entries, `intakeError`, `formatCount`, `formatMb`, `RETRYABLE` with the 5 codes, `unreadable_request` included) until the tests pass. The `IntakeErrorCode` union in `skeleton/src/intake/ports.ts
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: 2f761c52d3c9d0e9c2875802a683a9df4b79a95a0d1c79885b1ad8956a81466e
+
+## 2026-11-20T17:18:54.803Z task_completed
+
+- head: 804a1aa
+- via: hook
+- task: 7.1
+- title: Write the failing tests:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: c0d5d3362436a419de522929c6c55fa5b450114392e68949d585d79706f834d1
+
+## 2026-11-20T17:23:14.940Z task_completed
+
+- head: 804a1aa
+- via: hook
+- task: 7
+- title: Request classification and byte sniffing
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: e16cbe7cfdd79512d44e1e2c324f5370cfe83c13f0f12b5176a2beb6bd3ceb3c
+
+## 2026-11-20T17:23:14.969Z task_completed
+
+- head: 804a1aa
+- via: hook
+- task: 7.2
+- title: Implement `skeleton/src/intake/sniff.ts` and `classify.ts` until the tests pass.
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: b801d5c422ddb458bc38a0c4fc3eca27cd5dc93fad6527557c8371b762f1b189

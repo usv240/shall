@@ -191,6 +191,37 @@
         "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
         "timestamp": 1795184761770
       }
+    ],
+    "7.1 Write the failing tests:": [
+      {
+        "executionId": "76f50164-3742-40ff-a5bf-7c48a02db97f",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795194773970
+      },
+      {
+        "executionId": "76f50164-3742-40ff-a5bf-7c48a02db97f",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795195131837
+      }
+    ],
+    "7.2 Implement `skeleton/src/intake/sniff.ts` and `classify.ts` until the tests pass.": [
+      {
+        "executionId": "76f50164-3742-40ff-a5bf-7c48a02db97f",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795195140317
+      },
+      {
+        "executionId": "76f50164-3742-40ff-a5bf-7c48a02db97f",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795195392910
+      }
+    ],
+    "7. Request classification and byte sniffing": [
+      {
+        "executionId": "76f50164-3742-40ff-a5bf-7c48a02db97f",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795195393325
+      }
     ]
   }
 }
