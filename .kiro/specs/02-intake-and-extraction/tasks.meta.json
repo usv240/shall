@@ -105,6 +105,30 @@
         "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
         "timestamp": 1795114489679
       }
+    ],
+    "4.1 Write the failing tests in `skeleton/test/repo/fixtures-record.test.ts`:": [
+      {
+        "executionId": "abcba0a4-4c8f-43e3-acd9-2662dd3d5f29",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795122320384
+      },
+      {
+        "executionId": "abcba0a4-4c8f-43e3-acd9-2662dd3d5f29",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795122334045
+      }
+    ],
+    "4.2 Implement the checker as a test helper, `skeleton/test/repo/fixture-records.ts`, until the tests pass.": [
+      {
+        "executionId": "abcba0a4-4c8f-43e3-acd9-2662dd3d5f29",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795122335676
+      },
+      {
+        "executionId": "abcba0a4-4c8f-43e3-acd9-2662dd3d5f29",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795122732610
+      }
     ]
   }
 }

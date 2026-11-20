@@ -68,12 +68,14 @@ There are none. Q36 and Q37 are decided as D53 and D55 in `requirements.md` revi
   - _Requirements: supports R1.11, R3.4, R3.13, R3.14, R7.15 (with D63), R8.11, R8.16, R9.11 to R9.13, R10.9, R14.3. Properties: generators for P1 to P20._
 
 - [ ] 4. Fixture layout and fixture records
-  - [ ] 4.1 Write the failing tests in `skeleton/test/repo/fixtures-record.test.ts`:
+  - [x] 4.1 Write the failing tests in `skeleton/test/repo/fixtures-record.test.ts`:
     - R14.6, on in-memory folder layouts: a fixture folder with no `source.json` fails; a missing or malformed `sourceUrl`, a `retrieved` that is not a real YYYY-MM-DD date or is after today, and a missing `changed` each fail;
     - R14.7: a text fixture with an email address, a phone number or a street address pattern fails; `changed: true` with an empty `changeNote` fails;
     - on the real repository: every folder under `skeleton/test/fixtures/intake/` and `server/test/fixtures/` passes, a missing root counts as no fixtures, and `skeleton/test/fixtures/packs/` is outside the rule.
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 4.2 Implement the checker as a test helper, `skeleton/test/repo/fixture-records.ts`, until the tests pass.
+    - Failing run: Nov 19, 2026, 1 failing file (`skeleton/test/repo/fixtures-record.test.ts`, 28 tests, fails to load because `skeleton/test/repo/fixture-records.ts` does not exist), 40 files and 382 existing tests passing.
+    - Test fix (Nov 19, 2026, during 4.2): "R14.6: each folder is checked on its own" sorted the received pairs but not the expected ones, so the expected order did not match the default string sort; both sides are now sorted the same way. No check was weakened.
+  - [x] 4.2 Implement the checker as a test helper, `skeleton/test/repo/fixture-records.ts`, until the tests pass.
   - [ ] 4.3 After task 5.2, ask the user to approve the public documents to save: 1 public web page (a posted General Price List or a public job posting), 1 public PDF with a text layer, and 1 photo of a printed public document. Save each in its own folder with `source.json` (source URL, retrieval date). Replace any personal data with a fixed placeholder and set `changed` and `changeNote`. Run `npx vitest --run` and confirm the fixture record test passes.
   - _Requirements: R14.6, R14.7._
 

@@ -973,3 +973,29 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Write `skeleton/test/arbitraries-intake.ts` with every generator listed under "Generators" in the design, `arbWhiteSpaceRun`, `arbGoodConfig`, `arbBadConfig` and `arbPhotoList` included, and re-export it from `skeleton/test/arbitraries.ts`. Build every U+2013, U+2212, U+00A0, U+0085, U+2028, U+3000
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: a89a095822e2d4db5ea935fcc1a5594bc994ef877a87889668aab88d6fb9d817
+
+## 2026-11-19T21:05:34.629Z task_completed
+
+- head: 6911416
+- via: hook
+- task: 4.1
+- title: Write the failing tests in `skeleton/test/repo/fixtures-record.test.ts`:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 5c5898da9218ab55d0150ec9b04b0796eec7802730252fd100a4e6604a34b5c3
+
+## 2026-11-19T21:12:13.149Z task_completed
+
+- head: 6911416
+- via: hook
+- task: 4.2
+- title: Implement the checker as a test helper, `skeleton/test/repo/fixture-records.ts`, until the tests pass.
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: dfd16346d17aa1a56d8613494e863ae88a194c8c904f5d68f3e5281d113ac657
+
+## 2026-11-20T05:06:12.027Z property_failure
+
+- head: 6911416
+- via: reporter
+- test: P12: two runs on the same generated pack, Document, extraction and Answers give deep-equal Reports
+- file: skeleton/test/property/engine-total.property.test.ts
+- prev: 3b6807fabfe625911ab0f37c324144b3968319c193418b419f123aa57547c370
