@@ -33,6 +33,7 @@
 // | arbNumberContext | "Generators: arbNumberContext ..." | R10.9, P8 |
 // | arbValueFor, arbNearValue | "Generators: arbValueFor ...", "Generators: arbNearValue ..." | R11, P15 |
 // | arbMarker | "Generators: arbMarker ..." | R12.3, R13.2, P11 |
+// | arbMappingCase | "Generators: arbMappingCase ..." | R10.13, P8 (mapping part) |
 //
 // Every oracle here is written in this file from the requirements text. None is imported from the
 // code under test. The R3.4 range list is this file's own copy. Error_Message texts are read from
@@ -79,6 +80,7 @@ import {
   arbImageSize,
   arbIntakeDraft,
   arbIpLiteral,
+  arbMappingCase,
   arbMarker,
   arbModelOutputFor,
   arbNearValue,
@@ -103,6 +105,8 @@ import {
   arbWhiteSpaceRun,
   fileBytes,
   mustValidate,
+  type GeneratedMappingCase,
+  type MappingPieceKind,
 } from "../arbitraries.ts";
 
 // ---------- The API these tests fix for sub-task 3.2 ----------
@@ -1262,5 +1266,29 @@ describe("extraction", () => {
         for (const t of [...messages, ...limits]) expect(t.includes(m), `${m} in ${t}`).toBe(false);
       }),
     );
+  });
+
+  it("Generators: arbMappingCase joins its pieces into the text, reaches every piece kind, and mostly quotes the text itself", () => {
+    const values = sample<GeneratedMappingCase>(arbMappingCase);
+    for (const g of values) {
+      expect(g.text).toBe(g.pieces.map((p) => p.text).join(""));
+      expect(g.text.length).toBeGreaterThan(0);
+    }
+    const kinds: readonly MappingPieceKind[] = [
+      "word", "money", "line_end_hyphen", "hyphen_before_digit", "soft_hyphen", "quote_mark", "dash", "white_space", "expansion", "combining", "any",
+    ];
+    const cases: Record<string, (g: GeneratedMappingCase) => boolean> = {};
+    for (const k of kinds) cases[k] = (g) => g.pieces.some((p) => p.kind === k);
+    cases["U+FB01"] = (g) => g.text.includes("\uFB01");
+    cases["U+00AD"] = (g) => g.text.includes("\u00AD");
+    cases["U+2013"] = (g) => g.text.includes(EN_DASH);
+    cases["U+2014"] = (g) => g.text.includes(EM_DASH);
+    cases["U+2212"] = (g) => g.text.includes(MINUS_SIGN);
+    cases["White_Space other than U+0020"] = (g) => /[^\S ]/u.test(g.text);
+    cases["a combining mark"] = (g) => /\p{M}/u.test(g.text);
+    cases["a quote of f with a ligature in the text"] = (g) => g.quote === "f" && /[\uFB01-\uFB03]/.test(g.text);
+    expect(unreached(values, cases)).toEqual([]);
+    const fromText = values.filter((g) => g.quote.length > 0 && g.text.includes(g.quote)).length;
+    expect(fromText / values.length).toBeGreaterThan(0.5);
   });
 });

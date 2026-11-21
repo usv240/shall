@@ -1330,3 +1330,95 @@ export const arbNumberContext: fc.Arbitrary<GeneratedNumberContext> = fc.oneof(
 
 /** Lowercase markers of the form "zq<letters>qz". No Error_Message text or filled limit holds "zq". */
 export const arbMarker: fc.Arbitrary<string> = fc.stringMatching(/^[a-p]{4,8}$/).map((s) => `zq${s}qz`);
+
+// ---------- Mapped normalization (R10.13, P8 mapping part) ----------
+
+export type MappingPieceKind =
+  | "word"
+  | "money"
+  | "line_end_hyphen"
+  | "hyphen_before_digit"
+  | "soft_hyphen"
+  | "quote_mark"
+  | "dash"
+  | "white_space"
+  | "expansion"
+  | "combining"
+  | "any";
+export interface GeneratedMappingPiece {
+  readonly kind: MappingPieceKind;
+  readonly text: string;
+}
+export interface GeneratedMappingCase {
+  /** The Document text: the pieces joined with nothing between them. */
+  readonly text: string;
+  readonly pieces: readonly GeneratedMappingPiece[];
+  /** A slice of the text at any offsets, a run of whole pieces, a single letter, or any short string. */
+  readonly quote: string;
+}
+
+/** Hyphens that step 1 of the Verbatim normalization joins at a line end, built with escapes. */
+const LINE_END_HYPHENS = ["-", "\u2010", "\u2011", SOFT_HYPHEN] as const;
+const LINE_BREAKS = ["\n", "\r\n", "\r", NEL, LINE_SEPARATOR, "\u2029"] as const;
+const QUOTE_MARKS = ["\u2018", "\u2019", "\u201C", "\u201D", "'", '"'] as const;
+const MAPPING_DASHES = ["-", "\u2010", "\u2011", EN_DASH, "\u2014", MINUS_SIGN] as const;
+/**
+ * Characters NFKC turns into more than one unit (ligatures fi, fl, ffi, one half, trade mark sign,
+ * the MHz square), or into a different single unit (fullwidth A, circled digit one).
+ */
+const EXPANSIONS = ["\uFB01", "\uFB02", "\uFB03", "\u00BD", "\u2122", "\u3392", "\uFF21", "\u2460"] as const;
+/** Base letters with combining marks, and Hangul jamo that NFKC composes, plus a mark after a space. */
+const COMBINING = ["e\u0301", "a\u0308", "n\u0303", "c\u0327", "\u1100\u1161", "\u1100\u1161\u11A8", " \u0301", "o\u0302\u0323"] as const;
+
+const arbMappingLetter = fc.constantFrom(..."abcdefghijklmnopqrstuvwxyzABCZ");
+const arbMappingPiece: fc.Arbitrary<GeneratedMappingPiece> = fc.oneof(
+  { weight: 4, arbitrary: fc.stringMatching(/^[a-z]{1,5}$/).map((text) => ({ kind: "word" as const, text })) },
+  { weight: 1, arbitrary: fc.constantFrom("$1,200", "$950.00", "85", "2026").map((text) => ({ kind: "money" as const, text })) },
+  {
+    weight: 2,
+    arbitrary: fc
+      .tuple(arbMappingLetter, fc.constantFrom(...LINE_END_HYPHENS), fc.constantFrom("", " ", "\t", " \t"), fc.constantFrom(...LINE_BREAKS), fc.constantFrom("", " ", "  ", "\t", NBSP), arbMappingLetter)
+      .map(([a, h, before, br, after, b]) => ({ kind: "line_end_hyphen" as const, text: `${a}${h}${before}${br}${after}${b}` })),
+  },
+  {
+    weight: 1,
+    arbitrary: fc
+      .tuple(arbMappingLetter, fc.constantFrom(...LINE_END_HYPHENS), fc.constantFrom(...LINE_BREAKS), fc.constantFrom("2", "9"))
+      .map(([a, h, br, d]) => ({ kind: "hyphen_before_digit" as const, text: `${a}${h}${br}${d}` })),
+  },
+  { weight: 2, arbitrary: fc.tuple(arbMappingLetter, arbMappingLetter).map(([a, b]) => ({ kind: "soft_hyphen" as const, text: `${a}${SOFT_HYPHEN}${b}` })) },
+  { weight: 2, arbitrary: fc.constantFrom(...QUOTE_MARKS).map((text) => ({ kind: "quote_mark" as const, text })) },
+  { weight: 2, arbitrary: fc.constantFrom(...MAPPING_DASHES).map((text) => ({ kind: "dash" as const, text })) },
+  { weight: 3, arbitrary: arbWhiteSpaceRun.map((text) => ({ kind: "white_space" as const, text })) },
+  { weight: 2, arbitrary: fc.constantFrom(...EXPANSIONS).map((text) => ({ kind: "expansion" as const, text })) },
+  { weight: 2, arbitrary: fc.constantFrom(...COMBINING).map((text) => ({ kind: "combining" as const, text })) },
+  { weight: 1, arbitrary: fc.string({ unit: "grapheme", minLength: 1, maxLength: 2 }).map((text) => ({ kind: "any" as const, text })) },
+);
+
+/**
+ * Texts that exercise every step of the Verbatim normalization, each with one quote. Most quotes come
+ * from the text itself, so the quote often has one or more Quote_Places.
+ */
+export const arbMappingCase: fc.Arbitrary<GeneratedMappingCase> = fc
+  .array(arbMappingPiece, { minLength: 1, maxLength: 16 })
+  .chain((pieces) => {
+    const text = pieces.map((p) => p.text).join("");
+    const anySlice = fc.tuple(fc.nat(), fc.integer({ min: 1, max: 24 })).map(([s, l]) => {
+      const start = s % text.length;
+      return text.slice(start, start + l);
+    });
+    const pieceRun = fc.tuple(fc.nat(), fc.integer({ min: 1, max: 4 })).map(([s, l]) => {
+      const i = s % pieces.length;
+      return pieces
+        .slice(i, i + l)
+        .map((p) => p.text)
+        .join("");
+    });
+    const quote = fc.oneof(
+      { weight: 3, arbitrary: anySlice },
+      { weight: 3, arbitrary: pieceRun },
+      { weight: 1, arbitrary: fc.constantFrom("f", "i", "l", "1", "a", "TM", "Hz") },
+      { weight: 1, arbitrary: fc.string({ maxLength: 6 }) },
+    );
+    return quote.map((q) => ({ text, pieces, quote: q }));
+  });

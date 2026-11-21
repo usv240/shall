@@ -315,6 +315,37 @@
         "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
         "timestamp": 1795210148659
       }
+    ],
+    "11.1 Write the failing tests:": [
+      {
+        "executionId": "92aaec47-9efe-4ded-bc3e-46c3faf142ac",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795218392254
+      },
+      {
+        "executionId": "92aaec47-9efe-4ded-bc3e-46c3faf142ac",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795220095889
+      }
+    ],
+    "11.2 Implement `skeleton/src/normalize-map.ts` (`normalizeMapped`) and `skeleton/src/intake/quote.ts` (`findQuotePlaces`), and export `LINE_END_HYPHEN` from `skeleton/src/normalize.ts`, until the tests pass.": [
+      {
+        "executionId": "92aaec47-9efe-4ded-bc3e-46c3faf142ac",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795220105574
+      },
+      {
+        "executionId": "92aaec47-9efe-4ded-bc3e-46c3faf142ac",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795220346291
+      }
+    ],
+    "11. Mapped normalization and Quote location": [
+      {
+        "executionId": "92aaec47-9efe-4ded-bc3e-46c3faf142ac",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795220346571
+      }
     ]
   }
 }

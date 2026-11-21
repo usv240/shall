@@ -2,7 +2,7 @@
 
 ## Overview
 
-Test first. In every task, write the failing tests, run `npx vitest --run` and record the failing run, then write the code until they pass. Never start watch mode. Record the failing run as one "Failing run:" line under the test sub-task, with the date, the number of failing tests and the test files. The Vitest reporter logs failing `P<n>:` and `P<n> (label):` tests to `.kiro/EVIDENCE.md` by itself; never edit that file by hand. Requirement and property IDs refer to `requirements.md` (revision 8). Design references are to `design.md` (revision 8). Property test titles start with `P<n>:` or `P<n> (label):`, and the evidence reporter logs both forms. Example test titles start with `R<n>.<m>:`. Each property that takes a Rule_Pack runs against generated packs and every pack from `loadPacksForTests`. Unit and property tests never call the network, Textract or Bedrock.
+Test first. In every task, write the failing tests, run `npx vitest --run` and record the failing run, then write the code until they pass. Never start watch mode. Record the failing run as one "Failing run:" line under the test sub-task, with the date, the number of failing tests and the test files. The Vitest reporter logs failing `P<n>:` and `P<n> (label):` tests to `.kiro/EVIDENCE.md` by itself; never edit that file by hand. Requirement and property IDs refer to `requirements.md` (revision 8). Design references are to `design.md` (revision 10). Property test titles start with `P<n>:` or `P<n> (label):`, and the evidence reporter logs both forms. Example test titles start with `R<n>.<m>:`. Each property that takes a Rule_Pack runs against generated packs and every pack from `loadPacksForTests`. Unit and property tests never call the network, Textract or Bedrock.
 
 This file follows D52: it holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2212 MINUS SIGN character. It writes each by name in brackets, for example "$50,000[U+2013]60,000" and "[U+2212]5". A "-" in this file is always U+002D HYPHEN-MINUS. Tests and generators build these characters, and U+00A0, U+0085, U+2028, U+3000 and U+FEFF, with escapes such as `"\u2013"`, `"\u2212"`, `"\u00A0"` and `"\uFEFF"`, never as literals.
 
@@ -166,12 +166,13 @@ Nov 20, 2026. The evidence reporter's title match was widened to `/^P\d+(?: \([^
   - [x] 10.2 Implement `skeleton/src/intake/fetch-loop.ts` (`fetchWebAddress`, which parses the person's address with `whiteSpaceTrim`, then `SCHEME_PREFIX_RE`, then `new URL`) until the tests pass. Wire it into the web address branch of `intakeDocument`, returning its errors. Task 21 routes accepted responses.
   - _Requirements: R3.3, R3.5 to R3.8, R3.9 and R3.10 on Redirect targets, R3.11, R3.12, R3.14 (fetch half), R4.1 to R4.5, R4.7. Properties: P5, P6, P17 (server part)._
 
-- [ ] 11. Mapped normalization and Quote location
-  - [ ] 11.1 Write the failing tests:
-    - `skeleton/test/unit/quote.test.ts` (R10.13): "aa" in "aaa" gives 2 Quote_Places; a hyphen at a line end; a soft hyphen; curly quotes and dashes; whitespace runs; a quote of "f" inside the ligature U+FB01 gives the unsure marker; every Span's text is `verbatimEqual` to the quote;
+- [x] 11. Mapped normalization and Quote location
+  - [x] 11.1 Write the failing tests:
+    - `skeleton/test/unit/quote.test.ts` (R10.13): "aa" in "aaa" gives 2 Quote_Places; a hyphen at a line end; a soft hyphen; curly quotes and dashes; whitespace runs; a quote of "f" inside the ligature U+FB01 gives `{ ok: false, cause: "split_expansion" }`; every Span's text is `verbatimEqual` to the quote;
     - `skeleton/test/property/resolve-found.property.test.ts`: "P8 (mapping part): for any string, normalizeMapped is null or its text equals normalize, and every hit maps back to a Verbatim equal Span".
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 11.2 Implement `skeleton/src/normalize-map.ts` (`normalizeMapped`) and `skeleton/src/intake/quote.ts` (`findQuotePlaces`) until the tests pass.
+    - Failing run: Nov 20, 2026, 2 failing test files (`skeleton/test/unit/quote.test.ts`, 14 tests; `skeleton/test/property/resolve-found.property.test.ts`, 1 test). Both files fail on import because `skeleton/src/normalize-map.ts` does not exist (and `skeleton/src/intake/quote.ts` does not either), so Vitest collects none of their 15 tests and reports 0 failing tests. 56 files and 834 existing tests passing, among them the new "Generators: arbMappingCase ..." test for the new `arbMappingCase` generator in `skeleton/test/arbitraries-intake.ts`. The reporter logged no `property_failure` entry, because a file that fails on import runs no property. One run.
+  - [x] 11.2 Implement `skeleton/src/normalize-map.ts` (`normalizeMapped`) and `skeleton/src/intake/quote.ts` (`findQuotePlaces`), and export `LINE_END_HYPHEN` from `skeleton/src/normalize.ts`, until the tests pass.
   - _Requirements: R10.13. Properties: P8 (mapping part)._
 
 - [ ] 12. Passage_Number

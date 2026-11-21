@@ -1265,3 +1265,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `skeleton/src/intake/fetch-loop.ts` (`fetchWebAddress`, which parses the person's address with `whiteSpaceTrim`, then `SCHEME_PREFIX_RE`, then `new URL`) until the tests pass. Wire it into the web address branch of `intakeDocument`, returning its errors. Task 21 routes accepted responses.
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: 4bc1caca80789c8f1f5210c630f2b3d3b489868743ef7dd398239b7bf954851f
+
+## 2026-11-21T00:14:56.504Z task_completed
+
+- head: 2636d8d
+- via: hook
+- task: 11.1
+- title: Write the failing tests:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 5387f9ff9b41d846f71df91ecf78f83311198394f32be52c387fe61cd77b904c
+
+## 2026-11-21T00:19:07.439Z task_completed
+
+- head: 2636d8d
+- via: hook
+- task: 11
+- title: Mapped normalization and Quote location
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: ea7ba50c9518af1223268525a2e0a2ef5154fa459fc2d45a5c20de91c5d25908
+
+## 2026-11-21T00:19:07.445Z task_completed
+
+- head: 2636d8d
+- via: hook
+- task: 11.2
+- title: Implement `skeleton/src/normalize-map.ts` (`normalizeMapped`) and `skeleton/src/intake/quote.ts` (`findQuotePlaces`), and export `LINE_END_HYPHEN` from `skeleton/src/normalize.ts`, until the tests pass.
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 3c97c7274462165d24e1a1f2ca416dde740f6a5781e61ca5caa5b9c43471d3ce

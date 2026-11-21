@@ -13,6 +13,8 @@
 | 6 | Nov 19, 2026 | Kiro | Documentation change only: the test-file table names skeleton/test/property/intake-total.property.test.ts for P1's classification part, as tasks.md does. No behaviour changes. | Approved (in revision 7) |
 | 7 | Nov 20, 2026 | Kiro | Documentation change only, for requirements revision 8. The Address_Policy section names `parseWebAddress(webAddress)` in `skeleton/src/intake/address-policy.ts` and its result type, and states its 3 steps once, in the order the code runs them. It says that `parseWebAddress` does not refuse an IP literal host, that `intakeDocument` checks one with `checkAddresses` before any Resolver call (R3.10), and that task 10 moves the fetch into `fetchWebAddress`. No behaviour changes. | Approved (in revision 8) |
 | 8 | Nov 20, 2026 | Kiro | Documentation change only: P5's skeleton test checks that every recorded request is a GET with an empty header map and no body, because the port carries no response headers; the Set-Cookie half is tested in task 29.1. No behaviour changes. | Approved |
+| 9 | Nov 20, 2026 | Kiro | Documentation change only, for requirements revision 8. The "Web_Fetcher loop" pseudocode names `parseWebAddress(whiteSpaceTrim(webAddress))` as its first step and `passesUrlRules` for each Redirect target, as `fetch-loop.ts` does. No behaviour changes. | Approved |
+| 10 | Nov 20, 2026 | Kiro | Documentation change only, for requirements revision 8. Names the `NormalizedMap` type and gives `findQuotePlaces` the result type `QuotePlaces`, a union of `{ ok: true, spans }` and `{ ok: false, cause: "empty_quote" or "split_expansion" }`, so an unsure result differs from no Quote_Place. The Field_Resolver step reads "ok with exactly one Span". `LINE_END_HYPHEN` is exported from `normalize.ts` for `normalizeMapped`. No behaviour changes. | Approved |
 
 Requirement and property IDs refer to `requirements.md` revision 8 in this folder. "Spec 01 R<n>.<m>" refers to spec 01. Decisions D1 to D66 are in `requirements.md`. The questions Q1 to Q37 are decided and listed below. "Open questions" says there are none.
 
@@ -938,7 +940,9 @@ The whole of 192.0.0.0/24 is blocked, including 192.0.0.9 and 192.0.0.10, which 
 `fetchWebAddress(webAddress, { resolver, transport, clock }): Promise<FetchResult>`.
 
 ```
-url = parse the person's address (whiteSpaceTrim, SCHEME_PREFIX_RE, then URL)   bad_address | blocked_address
+url = parseWebAddress(whiteSpaceTrim(webAddress))   bad_address | blocked_address   (R3.2, R3.9, R3.14)
+      (parseWebAddress trims again with the same function, and a second trim changes nothing;
+       then it tests SCHEME_PREFIX_RE, then parses with new URL, as the Address_Policy section states)
 deadline = AbortController, aborted FETCH_TIMEOUT_MS after the first Resolver call
            (or after the first connection, when the first host is an IP literal)   (R4.1)
 followed = 0
@@ -952,7 +956,7 @@ loop:
      if followed === MAX_REDIRECTS --> too_many_redirects       (R3.7)
      next = new URL(location, url), in a try; throw or empty hostname --> fetch_failed   (R3.12)
      if url.protocol === "https:" and next.protocol === "http:" --> blocked_address    (R3.11)
-     scheme, credentials and port rules on next --> blocked_address                (R3.9 via R3.6)
+     !passesUrlRules(next) --> blocked_address                                     (R3.9 via R3.6)
      followed += 1; url = next; continue
   status !== 200 --> fetch_failed                       (R4.4)
   media type of contentType not in accepted set --> unsupported_content_type   (R4.3, R4.5)
@@ -964,6 +968,8 @@ any abort of `signal` at any step --> fetch_timeout
 ```
 
 - The `whiteSpaceTrim` and `SCHEME_PREFIX_RE` steps of R3.14 apply only to the person's address. A Location is resolved against the request URL, so a relative Location has no scheme and is still valid (R3.6).
+- `parseWebAddress` runs only on the person's address. A Redirect target gets `passesUrlRules`, after the R3.6 parse check and the R3.11 https to http check.
+- `passesUrlRules` is exported from `address-policy.ts` but not from `skeleton/src/index.ts`. `fetch-loop.ts` checks for an IP literal host itself, with `ipLiteralHost`, so an IP literal host gets no Resolver call (R3.10).
 - The deadline covers every Resolver call, connection, Redirect and the last body byte (R4.1).
 - The media type is the part of `contentType` before the first `;`, trimmed and lower-cased. The accepted set is `text/html`, `application/xhtml+xml` and `application/pdf`. The body bytes are never sniffed (R4.3).
 - A Redirect back to an earlier URL counts as a new Redirect (R3.7). There is no visited set.
@@ -1042,9 +1048,13 @@ Both PDF libraries sit in `@shall/server`, for three reasons. pdfjs-dist is a la
 R10.13 needs the Quote's places in the original Document text, while matching happens under spec 01's Verbatim normalization. `normalize-map.ts` adds one function next to spec 01's `normalize`:
 
 ```ts
+export type NormalizedMap = { readonly text: string; readonly from: Int32Array; readonly to: Int32Array };
+
 /** The same six steps as normalize(), with, for each UTF-16 unit of the output, the original range that produced it. */
-export function normalizeMapped(s: string): { readonly text: string; readonly from: Int32Array; readonly to: Int32Array } | null;
+export function normalizeMapped(s: string): NormalizedMap | null;
 ```
+
+`LINE_END_HYPHEN` in `skeleton/src/normalize.ts` is private today, and task 11.2 exports it so `normalizeMapped` uses the same pattern as `normalize`.
 
 It works on a list of pieces. A piece is output text with an original range `[from, to)`:
 
@@ -1056,12 +1066,21 @@ It works on a list of pieces. A piece is output text with an original range `[fr
 
 After building, `normalizeMapped` checks that `text === normalize(s)`. If they differ, which can happen only for rare compatibility characters at a cluster edge, it returns `null`. The Field_Resolver then gives every found claim in that Document the status unsure. This never upgrades anything, and P8 covers it.
 
-`findQuotePlaces(doc: Document, quote: string, map): Span[]`:
+`findQuotePlaces(doc: Document, quote: string, map: NormalizedMap): QuotePlaces`, where `quote.ts` exports:
 
-1. `q = normalize(quote).trim()`. If `q === ""`, the claim is unsure (R10.7).
+```ts
+export type QuotePlaces =
+  | { readonly ok: true; readonly spans: readonly Span[] }
+  | { readonly ok: false; readonly cause: "empty_quote" | "split_expansion" };
+```
+
+This follows the `{ ok: true } | { ok: false; cause }` style of spec 01's `PassageCheck` in `skeleton/src/evidence.ts`. An `ok: false` result means the claim is unsure, which differs from `ok: true` with no Span (no Quote_Place).
+
+1. `q = normalize(quote).trim()`. If `q === ""`, return `{ ok: false, cause: "empty_quote" }` (R10.7).
 2. Find every `k` with `map.text.startsWith(q, k)`, stepping `k` by 1 after each hit, so overlapping occurrences count as separate Quote_Places (R10.13, D19).
 3. For each hit, `start = map.from[k]` and `end = map.to[k + q.length - 1]`. The Span is `{ start, end, text: doc.text.slice(start, end) }`.
-4. If any Span's text is not `verbatimEqual` to the quote, the claim is unsure. This happens when a hit starts or ends inside the output of one NFKC expansion, such as a quote of `f` inside the ligature `ﬁ`. Treating it as unsure is the cautious choice, because the count of places would otherwise be uncertain.
+4. If any Span's text is not `verbatimEqual` to the quote, return `{ ok: false, cause: "split_expansion" }`. This happens when a hit starts or ends inside the output of one NFKC expansion, such as a quote of `f` inside the ligature `ﬁ`. Treating it as unsure is the cautious choice, because the count of places would otherwise be uncertain.
+5. Otherwise return `{ ok: true, spans }`. `spans` may be empty (no Quote_Place) or hold more than one (D19).
 
 ### Passage_Number (`passage-number.ts`)
 
@@ -1192,7 +1211,7 @@ A plain object is `typeof v === "object" && v !== null && !Array.isArray(v)`. Ke
       2. `normalize(quote).trim() !== ""`.
       3. `fitsShape(field.type, value)`.
       4. `normalizeMapped(doc.text)` is not `null` (built once per Document).
-      5. `findQuotePlaces` gives exactly one Span.
+      5. `findQuotePlaces` gives `ok` with exactly one Span. Check 2 already catches an empty quote, so the `empty_quote` cause is never reached from the Field_Resolver, but it keeps `findQuotePlaces` total.
       6. `checkPassage(doc, span, pack.ocrThreshold)` from spec 01 is `ok`, or fails only with `low_ocr_confidence` (R10.7, R10.12). This is its one call.
       7. For `money`, `money_range` and `number`, every value number is in `passageNumbers(doc.text, span)` (R10.9).
    5. On success: `{ status: "found", value, passage: span }`. The value is the claim's value, unchanged, and the passage is the Span given to `checkPassage` (R10.8).
