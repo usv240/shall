@@ -176,7 +176,8 @@ type NumberContextKind =
   | "minus_after_other"
   | "minus_after_feff"
   | "minus_after_white_space"
-  | "minus_sign_between";
+  | "minus_sign_between"
+  | "minus_sign_then_white_space";
 interface GeneratedNumberContext {
   readonly kind: NumberContextKind;
   /** The whole Document text. */
@@ -185,7 +186,7 @@ interface GeneratedNumberContext {
   readonly span: { readonly start: number; readonly end: number };
   /** The dash or minus character the case is about. */
   readonly dash: "-" | "\u2013" | "\u2212";
-  /** For "range": none ("a-b"), both ("a - b") or before ("a -b"). For "minus_sign_between": none or both. Otherwise null. */
+  /** For "range": none ("a-b"), both ("a - b") or before ("a -b"). For "minus_sign_between": none or before (D67). Otherwise null. */
   readonly spacing: "none" | "both" | "before" | null;
 }
 
@@ -1195,11 +1196,15 @@ describe("extraction", () => {
         case "minus_after_white_space":
           return new RegExp(`^\\p{White_Space}+${d}\\d`, "u").test(s);
         case "minus_sign_between": {
+          // U+2212 is directly before the second run, with White_Space before the sign or none (D67).
           if (g.dash !== MINUS_SIGN) return false;
-          const m = /\d(\p{White_Space}*)\u2212(\p{White_Space}*)\d/u.exec(s);
+          const m = /\d(\p{White_Space}*)\u2212\d/u.exec(s);
           if (m === null) return false;
-          return g.spacing === "none" ? m[1] === "" && m[2] === "" : m[1] !== "" && m[2] !== "";
+          return g.spacing === "none" ? m[1] === "" : g.spacing === "before" && m[1] !== "";
         }
+        case "minus_sign_then_white_space":
+          // "a[U+2212]<White_Space run>b" (D67).
+          return g.dash === MINUS_SIGN && g.spacing === null && new RegExp(`^${N}\\u2212${W}${N}$`, "u").test(s);
       }
     }
 
@@ -1240,7 +1245,10 @@ describe("extraction", () => {
       cases["minus_after_white_space with 2 spaces"] = (g) => g.kind === "minus_after_white_space" && spanText(g).startsWith("  ");
       cases["minus_after_white_space with U+00A0"] = (g) => g.kind === "minus_after_white_space" && spanText(g).startsWith("\u00A0");
       cases["minus_sign_between with no White_Space"] = (g) => g.kind === "minus_sign_between" && g.spacing === "none";
-      cases["minus_sign_between with White_Space"] = (g) => g.kind === "minus_sign_between" && g.spacing === "both";
+      cases["minus_sign_between with White_Space before the sign"] = (g) => g.kind === "minus_sign_between" && g.spacing === "before";
+      cases["minus_sign_then_white_space with U+0020"] = (g) => g.kind === "minus_sign_then_white_space" && spanText(g).includes(`${MINUS_SIGN} `);
+      cases["minus_sign_then_white_space with White_Space other than U+0020"] = (g) =>
+        g.kind === "minus_sign_then_white_space" && [...spanText(g)].some((c) => isWs(c) && c !== " ");
       expect(unreached(values, cases)).toEqual([]);
     });
 

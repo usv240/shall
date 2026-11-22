@@ -1237,7 +1237,8 @@ export type NumberContextKind =
   | "minus_after_other"
   | "minus_after_feff"
   | "minus_after_white_space"
-  | "minus_sign_between";
+  | "minus_sign_between"
+  | "minus_sign_then_white_space";
 export type Dash = "-" | "\u2013" | "\u2212";
 export interface GeneratedNumberContext {
   readonly kind: NumberContextKind;
@@ -1247,7 +1248,11 @@ export interface GeneratedNumberContext {
   readonly span: { readonly start: number; readonly end: number };
   /** The dash or minus character the case is about. */
   readonly dash: Dash;
-  /** For "range": none ("a-b"), both ("a - b") or before ("a -b"). For "minus_sign_between": none or both. Otherwise null. */
+  /**
+   * For "range": none ("a-b"), both ("a - b") or before ("a -b"). For "minus_sign_between": none
+   * ("a[U+2212]b") or before ("a [U+2212]b"), so the sign is always directly before the second run
+   * (D67). Otherwise null.
+   */
   readonly spacing: "none" | "both" | "before" | null;
 }
 
@@ -1317,13 +1322,17 @@ export const arbNumberContext: fc.Arbitrary<GeneratedNumberContext> = fc.oneof(
   fc
     .tuple(arbMinusDash, arbNumberText, fc.oneof(fc.constant("  "), fc.constant(NBSP), arbWhiteSpaceRun))
     .map(([d, n, ws]) => context("minus_after_white_space", "Pay:", `${ws}${d}${n}`, ".", d, null)),
+  // U+2212 directly before the second run, with White_Space before the sign or none (D67).
   fc
-    .tuple(arbNumberText, arbNumberText, fc.constantFrom("none" as const, "both" as const), arbSpaceRun, arbSpaceRun)
-    .map(([a, b, spacing, w1, w2]) =>
-      spacing === "none"
-        ? context("minus_sign_between", "Pay ", `${a}${MINUS_SIGN}${b}`, ".", MINUS_SIGN as Dash, spacing)
-        : context("minus_sign_between", "Pay ", `${a}${w1}${MINUS_SIGN}${w2}${b}`, ".", MINUS_SIGN as Dash, spacing),
+    .tuple(arbNumberText, arbNumberText, fc.constantFrom("none" as const, "before" as const), arbSpaceRun)
+    .map(([a, b, spacing, w1]) =>
+      context("minus_sign_between", "Pay ", `${a}${spacing === "none" ? "" : w1}${MINUS_SIGN}${b}`, ".", MINUS_SIGN as Dash, spacing),
     ),
+  // U+2212, then White_Space, then a run. The character directly before the second run is White_Space,
+  // so under R10.9 that run is a Passage_Number (D67).
+  fc
+    .tuple(arbNumberText, arbNumberText, arbSpaceRun)
+    .map(([a, b, w]) => context("minus_sign_then_white_space", "Pay ", `${a}${MINUS_SIGN}${w}${b}`, ".", MINUS_SIGN as Dash, null)),
 );
 
 // ---------- Markers (R12.3, R13.2) ----------

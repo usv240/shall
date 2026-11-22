@@ -1292,3 +1292,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `skeleton/src/normalize-map.ts` (`normalizeMapped`) and `skeleton/src/intake/quote.ts` (`findQuotePlaces`), and export `LINE_END_HYPHEN` from `skeleton/src/normalize.ts`, until the tests pass.
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: 3c97c7274462165d24e1a1f2ca416dde740f6a5781e61ca5caa5b9c43471d3ce
+
+## 2026-11-22T15:42:29.319Z task_completed
+
+- head: 66b8836
+- via: hook
+- task: 12.1
+- title: Write the failing tests:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 79acd599b9be4a7f0e30fdfee353f8b807e69be3bcc18147b239b7a0fbb48a14
+
+## 2026-11-22T15:46:35.324Z task_completed
+
+- head: 66b8836
+- via: hook
+- task: 12
+- title: Passage_Number
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 202c1423e2ad9e72312e5e4bd6e142cb01a97e18e49aa53311f13a96328a7860
+
+## 2026-11-22T15:46:35.339Z task_completed
+
+- head: 66b8836
+- via: hook
+- task: 12.2
+- title: Implement `skeleton/src/intake/passage-number.ts` (`passageNumbers`, with `RUN`, `SHAPE`, `MINUS_SIGN`, `DASHES`, `WHITE_SPACE_CHAR_RE` and `minusBefore` as in the design, each dash and minus character written as an escape) until the tests pass.
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: bdaf07808a5a87bcdc6dadb83106bb515d6e9d75ad8fa66dc2f4e34c1a096b8d
