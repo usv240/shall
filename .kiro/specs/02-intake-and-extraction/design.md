@@ -16,8 +16,9 @@
 | 9 | Nov 20, 2026 | Kiro | Documentation change only, for requirements revision 8. The "Web_Fetcher loop" pseudocode names `parseWebAddress(whiteSpaceTrim(webAddress))` as its first step and `passesUrlRules` for each Redirect target, as `fetch-loop.ts` does. No behaviour changes. | Approved |
 | 10 | Nov 20, 2026 | Kiro | Documentation change only, for requirements revision 8. Names the `NormalizedMap` type and gives `findQuotePlaces` the result type `QuotePlaces`, a union of `{ ok: true, spans }` and `{ ok: false, cause: "empty_quote" or "split_expansion" }`, so an unsure result differs from no Quote_Place. The Field_Resolver step reads "ok with exactly one Span". `LINE_END_HYPHEN` is exported from `normalize.ts` for `normalizeMapped`. No behaviour changes. | Approved |
 | 11 | Nov 21, 2026 | Kiro | Documentation change only, for requirements revision 9. Writes D67 in Property 8 and in the `arbNumberContext` entry of "Generators": U+2212 stays directly before the second run, with or without White_Space before the sign, and the form "U+2212, then White_Space, then a run" gives that run, as R10.9 and `minusBefore` already do. R10.9, D60 and the code do not change. No behaviour changes. | Approved |
+| 12 | Nov 22, 2026 | Kiro | Documentation change only, for requirements revision 10. Writes D68 in the `location` row of the value-shape table: the state codes are the 51 listed in requirements.md "State codes". R11.5 and the code do not change. No behaviour changes. | Approved |
 
-Requirement and property IDs refer to `requirements.md` revision 9 in this folder. "Spec 01 R<n>.<m>" refers to spec 01. Decisions D1 to D67 are in `requirements.md`. The questions Q1 to Q37 are decided and listed below. "Open questions" says there are none.
+Requirement and property IDs refer to `requirements.md` revision 10 in this folder. "Spec 01 R<n>.<m>" refers to spec 01. Decisions D1 to D68 are in `requirements.md`. The questions Q1 to Q37 are decided and listed below. "Open questions" says there are none.
 
 This file follows D52: it holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2212 MINUS SIGN character. Prose and tables write each by name in brackets, such as "$50,000[U+2013]60,000". Code builds them with escapes, such as `"\u2013"` in a string and `\u2212` inside a regex literal. A "-" in this file is always U+002D HYPHEN-MINUS.
 
@@ -1194,7 +1195,7 @@ export function parseModelOutput(o: ModelOutput): { ok: true; claims: readonly u
 | `number` | finite number, not `-0` |
 | `boolean` | `v === true` or `v === false` |
 | `list` | array of 1 or more items, each fitting `text` |
-| `location` | plain object with key `text` and optional `state`, no other key; `text` fits `text`; `state`, when present, is one of the 50 USPS state codes or `DC` |
+| `location` | plain object with key `text` and optional `state`, no other key; `text` fits `text`; `state`, when present, is one of the 50 USPS state codes or `DC`, the 51 codes listed in requirements.md "State codes" (D68) |
 
 A plain object is `typeof v === "object" && v !== null && !Array.isArray(v)`. Keys are read with `Object.keys`, so key order does not matter.
 

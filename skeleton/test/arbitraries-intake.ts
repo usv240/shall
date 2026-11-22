@@ -30,6 +30,7 @@ import type { Document, FieldDecl, FieldType, OcrBox, RulePack } from "../src/ty
 import type { OcrPageScript } from "./fakes/ocr.ts";
 import type { PdfReadScript, SplitScript } from "./fakes/pdf.ts";
 import type { ResponseScript } from "./fakes/transport.ts";
+import { STATE_CODES } from "./state-codes.ts";
 
 // ---------- Characters, built with escapes (D52) ----------
 
@@ -1035,7 +1036,7 @@ export const arbOcrFailurePlan: fc.Arbitrary<GeneratedOcrFailurePlan> = fc
 
 // ---------- Value shapes (R11) ----------
 
-const US_STATES = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split(" ");
+// The state codes are read from requirements.md, "State codes" (D68), by ./state-codes.ts.
 const PERIODS = ["hour", "day", "week", "month", "year", "once"] as const;
 
 const arbTextValue = fc
@@ -1067,7 +1068,7 @@ export function arbValueFor(type: FieldType): fc.Arbitrary<unknown> {
     case "list":
       return fc.array(arbTextValue, { minLength: 1, maxLength: 4 });
     case "location":
-      return fc.tuple(arbTextValue, fc.option(fc.constantFrom(...US_STATES), { nil: undefined })).map(([text, state]) => (state === undefined ? { text } : { text, state }));
+      return fc.tuple(arbTextValue, fc.option(fc.constantFrom(...STATE_CODES), { nil: undefined })).map(([text, state]) => (state === undefined ? { text } : { text, state }));
   }
 }
 
@@ -1100,6 +1101,32 @@ export function arbNearValue(type: FieldType): fc.Arbitrary<unknown> {
         { text: "   " }, { text: "Seattle", zip: "98101" }, { state: "WA" }, null,
       );
   }
+}
+
+/** Strings that Number() reads as a finite number, such as "85000", "-12.5" and "1e3" (R11.7). */
+export const arbNumericString: fc.Arbitrary<string> = fc.oneof(
+  fc.integer({ min: -1_000_000, max: 1_000_000 }).map(String),
+  fc.double({ noNaN: true, noDefaultInfinity: true }).map(String),
+  fc.constantFrom("85000", "0", "-0", "12.50", "1e3", " 42 "),
+);
+
+/** The value types whose shape is an object (R11.2, R11.3, R11.5), with the keys each shape allows. */
+const SHAPE_KEYS = { money: ["amount", "currency"], money_range: ["min", "max", "period"], location: ["text", "state"] } as const;
+export type ObjectFieldType = keyof typeof SHAPE_KEYS;
+const KEY_NAMES = ["amount", "currency", "min", "max", "period", "text", "state", "zip", "extra", "value"];
+
+/**
+ * A value that fits its type under R11, with one more key that the type's shape does not allow. The
+ * extra key is often a key of another shape, and its value is often null.
+ */
+export function arbWithExtraKey(type: ObjectFieldType): fc.Arbitrary<Record<string, unknown>> {
+  const allowed: readonly string[] = SHAPE_KEYS[type];
+  const key = fc.oneof(
+    fc.constantFrom(...KEY_NAMES.filter((k) => !allowed.includes(k))),
+    fc.string({ maxLength: 10 }).filter((k) => !allowed.includes(k) && k !== "__proto__"),
+  );
+  const extra = fc.oneof(fc.constant(null), fc.jsonValue({ maxDepth: 1 }));
+  return fc.tuple(arbValueFor(type), key, extra).map(([v, k, x]) => ({ ...(v as Record<string, unknown>), [k]: x }));
 }
 
 // ---------- Model outputs (R10.2 to R10.4, R10.14) ----------

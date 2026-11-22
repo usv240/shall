@@ -377,6 +377,37 @@
         "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
         "timestamp": 1795362394306
       }
+    ],
+    "13.1 Write the failing tests:": [
+      {
+        "executionId": "0fd5baed-a4a9-408b-aa0d-e9501e195d29",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795366201505
+      },
+      {
+        "executionId": "0fd5baed-a4a9-408b-aa0d-e9501e195d29",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795369885097
+      }
+    ],
+    "13.2 Implement `skeleton/src/intake/value-shapes.ts` (`fitsShape`) until the tests pass.": [
+      {
+        "executionId": "0fd5baed-a4a9-408b-aa0d-e9501e195d29",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795369888821
+      },
+      {
+        "executionId": "6d1d14d8-e212-49c9-ade0-82b53e2ac3ee",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795370737431
+      }
+    ],
+    "13. Value shapes": [
+      {
+        "executionId": "6d1d14d8-e212-49c9-ade0-82b53e2ac3ee",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1795370737849
+      }
     ]
   }
 }

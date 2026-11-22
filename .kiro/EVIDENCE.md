@@ -1319,3 +1319,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `skeleton/src/intake/passage-number.ts` (`passageNumbers`, with `RUN`, `SHAPE`, `MINUS_SIGN`, `DASHES`, `WHITE_SPACE_CHAR_RE` and `minusBefore` as in the design, each dash and minus character written as an escape) until the tests pass.
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: bdaf07808a5a87bcdc6dadb83106bb515d6e9d75ad8fa66dc2f4e34c1a096b8d
+
+## 2026-11-22T17:51:25.583Z task_completed
+
+- head: c44af60
+- via: hook
+- task: 13.1
+- title: Write the failing tests:
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 5d099af1faba200e0d93379b9c46f66309a16efb549f840dd0e8ff9d86cb8424
+
+## 2026-11-22T18:05:38.926Z task_completed
+
+- head: c44af60
+- via: hook
+- task: 13
+- title: Value shapes
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: ef8ee622cd9e6821d37bfa8f460aed9e848616664f7a681bdda299f0d7cb5a3e
+
+## 2026-11-22T18:05:38.954Z task_completed
+
+- head: c44af60
+- via: hook
+- task: 13.2
+- title: Implement `skeleton/src/intake/value-shapes.ts` (`fitsShape`) until the tests pass.
+- spec: .kiro/specs/02-intake-and-extraction/tasks.md
+- prev: 1d9daaec528f86856da8d5f034da6995c50c732969cad6ee5b08c24dd1c4f942

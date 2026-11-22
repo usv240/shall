@@ -2,7 +2,7 @@
 
 ## Overview
 
-Test first. In every task, write the failing tests, run `npx vitest --run` and record the failing run, then write the code until they pass. Never start watch mode. Record the failing run as one "Failing run:" line under the test sub-task, with the date, the number of failing tests and the test files. The Vitest reporter logs failing `P<n>:` and `P<n> (label):` tests to `.kiro/EVIDENCE.md` by itself; never edit that file by hand. Requirement and property IDs refer to `requirements.md` (revision 9). Design references are to `design.md` (revision 11). Property test titles start with `P<n>:` or `P<n> (label):`, and the evidence reporter logs both forms. Example test titles start with `R<n>.<m>:`. Each property that takes a Rule_Pack runs against generated packs and every pack from `loadPacksForTests`. Unit and property tests never call the network, Textract or Bedrock.
+Test first. In every task, write the failing tests, run `npx vitest --run` and record the failing run, then write the code until they pass. Never start watch mode. Record the failing run as one "Failing run:" line under the test sub-task, with the date, the number of failing tests and the test files. The Vitest reporter logs failing `P<n>:` and `P<n> (label):` tests to `.kiro/EVIDENCE.md` by itself; never edit that file by hand. Requirement and property IDs refer to `requirements.md` (revision 10). Design references are to `design.md` (revision 12). Property test titles start with `P<n>:` or `P<n> (label):`, and the evidence reporter logs both forms. Example test titles start with `R<n>.<m>:`. Each property that takes a Rule_Pack runs against generated packs and every pack from `loadPacksForTests`. Unit and property tests never call the network, Textract or Bedrock.
 
 This file follows D52: it holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2212 MINUS SIGN character. It writes each by name in brackets, for example "$50,000[U+2013]60,000" and "[U+2212]5". A "-" in this file is always U+002D HYPHEN-MINUS. Tests and generators build these characters, and U+00A0, U+0085, U+2028, U+3000 and U+FEFF, with escapes such as `"\u2013"`, `"\u2212"`, `"\u00A0"` and `"\uFEFF"`, never as literals.
 
@@ -69,6 +69,7 @@ Nov 20, 2026. The evidence reporter's title match was widened to `/^P\d+(?: \([^
     - `arbOcrBox` reaches 0, 1, `0 - OCR_BOX_TOLERANCE`, `1 + OCR_BOX_TOLERANCE` and their neighbouring doubles, and sums exactly at 1 and at `1 + OCR_BOX_TOLERANCE`;
     - `arbQuotePlacement` gives each kind (once, twice, overlapping twice, one letter changed, blank after normalization, cut digit run);
     - `arbNumberContext` gives the ranges "a-b", "a - b" and "a -b", each with U+002D and with U+2013, with any `arbWhiteSpaceRun` in place of each space; digit runs joined by U+002D, such as "555-1234" and "2026-11-19"; a leading U+002D, U+2013 or U+2212 at the Span start, just outside the Span, after a letter or punctuation, after a U+FEFF, and after only White_Space of the Span (such as "  -5" or "[U+00A0]-5"); and U+2212 between 2 digit runs, with or without White_Space around it. The test checks that every dash and minus character the generator gives comes from an escape, by reading the generator source for the literal characters U+2013 and U+2212 and finding none;
+      - Superseded in part by D67 (requirements revision 9): a run after the sign and White_Space is a Passage_Number.
     - `arbOcrFailurePlan` gives each failure kind and every first failing page from 1 to `MAX_OCR_PAGES`, including a page of blank words with one bad box and a page of only blank words;
     - `arbMarker` never occurs in the fixed Error_Message texts.
     - Run `npx vitest --run` and record the failing run.
@@ -194,12 +195,13 @@ Nov 20, 2026. The evidence reporter's title match was widened to `/^P\d+(?: \([^
   - [x] 12.2 Implement `skeleton/src/intake/passage-number.ts` (`passageNumbers`, with `RUN`, `SHAPE`, `MINUS_SIGN`, `DASHES`, `WHITE_SPACE_CHAR_RE` and `minusBefore` as in the design, each dash and minus character written as an escape) until the tests pass.
   - _Requirements: R10.9. Properties: P8 (Passage_Number part)._
 
-- [ ] 13. Value shapes
-  - [ ] 13.1 Write the failing tests:
+- [x] 13. Value shapes
+  - [x] 13.1 Write the failing tests:
     - `skeleton/test/property/value-shapes.property.test.ts` (P15), with an independent oracle written in the test;
     - `skeleton/test/unit/value-shapes.test.ts`: R11.1 (whitespace-only text, 200,001 units); R11.2 (`-0`, a currency other than "USD", an extra key); R11.3 (min above max, `period: null`, each of the 6 periods); R11.4 (`-0`, `NaN`, an empty list); R11.5 (`state: "dc"` in lower case, "DC", each state code); R11.6 (null and arrays are not objects); R11.7 ("85000", "true", a bare number for `money`, a string for `location`).
     - Run `npx vitest --run` and record the failing run.
-  - [ ] 13.2 Implement `skeleton/src/intake/value-shapes.ts` (`fitsShape`) until the tests pass.
+    - Failing run: Nov 22, 2026, 2 failing test files (`skeleton/test/unit/value-shapes.test.ts`, 78 tests: 21 `it` calls, 6 cases of `it.each` over the periods and 51 cases of `it.each` over the state codes; `skeleton/test/property/value-shapes.property.test.ts`, 2 tests). Both files fail on import because `skeleton/src/intake/value-shapes.ts` does not exist, so Vitest collects none of their 80 tests and reports 0 failing tests. 60 files and 869 existing tests passing. For D68, the new helper `skeleton/test/state-codes.ts` reads the 51 codes from "State codes" in requirements.md and throws unless it finds 51 unique codes; `skeleton/test/arbitraries-intake.ts` and `skeleton/test/unit/arbitraries-intake.test.ts` now use it in place of their typed lists. The new generators `arbNumericString` and `arbWithExtraKey` in `skeleton/test/arbitraries-intake.ts` each have one "Generators: ..." test in `skeleton/test/unit/arbitraries-intake.test.ts`, and both pass. The reporter logged no `property_failure` entry, because a file that fails on import runs no property. One run.
+  - [x] 13.2 Implement `skeleton/src/intake/value-shapes.ts` (`fitsShape`) until the tests pass.
   - _Requirements: R11.1 to R11.7. Properties: P15._
 
 - [ ] 14. Model output format and Field_Resolver

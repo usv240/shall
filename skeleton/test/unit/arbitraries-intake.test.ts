@@ -32,6 +32,8 @@
 // | arbQuotePlacement | "Generators: arbQuotePlacement ..." | R10.7, R10.13, P8 |
 // | arbNumberContext | "Generators: arbNumberContext ..." | R10.9, P8 |
 // | arbValueFor, arbNearValue | "Generators: arbValueFor ...", "Generators: arbNearValue ..." | R11, P15 |
+// | arbNumericString | "Generators: arbNumericString ..." | R11.7, P15 |
+// | arbWithExtraKey | "Generators: arbWithExtraKey ..." | R11.2, R11.3, R11.5, R11.6, P15 |
 // | arbMarker | "Generators: arbMarker ..." | R12.3, R13.2, P11 |
 // | arbMappingCase | "Generators: arbMappingCase ..." | R10.13, P8 (mapping part) |
 //
@@ -87,6 +89,7 @@ import {
   arbNoSchemeText,
   arbNonPublicAddress,
   arbNumberContext,
+  arbNumericString,
   arbOcrBox,
   arbOcrFailurePlan,
   arbOcrPages,
@@ -103,11 +106,14 @@ import {
   arbValueFor,
   arbWebAddress,
   arbWhiteSpaceRun,
+  arbWithExtraKey,
   fileBytes,
   mustValidate,
   type GeneratedMappingCase,
   type MappingPieceKind,
+  type ObjectFieldType,
 } from "../arbitraries.ts";
+import { STATE_CODES } from "../state-codes.ts";
 
 // ---------- The API these tests fix for sub-task 3.2 ----------
 
@@ -392,9 +398,8 @@ const ordersUnique = (ws: readonly RawOcrWord[]) => new Set(ws.map((w) => w.orde
 
 // ---------- Value shape oracle (R11) ----------
 
-const STATES = new Set(
-  "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split(" "),
-);
+// The state codes are read from requirements.md, "State codes" (D68), by ../state-codes.ts.
+const STATES = new Set(STATE_CODES);
 const PERIODS = new Set(["hour", "day", "week", "month", "year", "once"]);
 const FIELD_TYPES: readonly FieldType[] = ["text", "money", "money_range", "number", "boolean", "list", "location"];
 
@@ -1110,6 +1115,49 @@ describe("extraction", () => {
     reach("location", { string: (v) => typeof v === "string", "null state": (v) => isObj(v) && "state" in v && v.state === null });
     reach("text", { "White_Space only": (v) => typeof v === "string" && v.length > 0 && !/[^\p{White_Space}]/u.test(v) });
     reach("list", { "empty list": (v) => Array.isArray(v) && v.length === 0 });
+  });
+
+  it("Generators: arbNumericString gives strings that Number reads as finite, and reaches each form", () => {
+    fc.assert(fc.property(arbNumericString, (s) => typeof s === "string" && Number.isFinite(Number(s))));
+    expect(
+      unreached(sample<string>(arbNumericString), {
+        "whole number": (s) => /^\d+$/.test(s),
+        negative: (s) => s.startsWith("-"),
+        decimal: (s) => /^-?\d*\.\d+$/.test(s),
+        exponent: (s) => /e/.test(s),
+        '"85000"': (s) => s === "85000",
+        "spaces around": (s) => s !== s.trim(),
+      }),
+    ).toEqual([]);
+  });
+
+  it("Generators: arbWithExtraKey gives a fitting value plus exactly one key its shape does not allow, and reaches a key of another shape and a null value", () => {
+    const allowedKeys: Record<ObjectFieldType, readonly string[]> = {
+      money: ["amount", "currency"],
+      money_range: ["min", "max", "period"],
+      location: ["text", "state"],
+    };
+    for (const t of Object.keys(allowedKeys) as ObjectFieldType[]) {
+      const allowed = allowedKeys[t];
+      fc.assert(
+        fc.property(arbWithExtraKey(t), (v) => {
+          const extra = Object.keys(v).filter((k) => !allowed.includes(k));
+          if (extra.length !== 1) return false;
+          const rest = Object.fromEntries(Object.entries(v).filter(([k]) => k !== extra[0]));
+          return fitsOracle(t, rest) && !fitsOracle(t, v);
+        }),
+      );
+      const otherShapeKeys = Object.values(allowedKeys).flat().filter((k) => !allowed.includes(k));
+      const extraOf = (v: Record<string, unknown>) => Object.keys(v).find((k) => !allowed.includes(k))!;
+      expect(
+        unreached(sample<Record<string, unknown>>(arbWithExtraKey(t)), {
+          "key of another shape": (v) => otherShapeKeys.includes(extraOf(v)),
+          "null value": (v) => v[extraOf(v)] === null,
+          "other key name": (v) => !otherShapeKeys.includes(extraOf(v)),
+        }),
+        t,
+      ).toEqual([]);
+    }
   });
 
   it("Generators: arbQuotePlacement reaches each kind, and each kind has the place count its name says", () => {

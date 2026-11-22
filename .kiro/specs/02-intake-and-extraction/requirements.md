@@ -15,6 +15,7 @@ Spec: 02-intake-and-extraction
 | 7 | Nov 20, 2026 | Kiro | 1 change, recorded as D65. The requirements use lowercase "whitespace" (R1.4, R2.1 to R2.3, R5.7, R8.4 and the `MIN_TEXT_LAYER_CHARS` row of "Limits") but defined only White_Space. The glossary now defines lowercase whitespace as a character matched by the JavaScript RegExp `\s` with the u flag, which includes U+FEFF, unlike White_Space. No criterion text changes, and no behaviour changes (Glossary, D65). | Approved |
 | 8 | Nov 20, 2026 | Kiro | 1 change, recorded as D66. The glossary entry for lowercase whitespace now names U+0085: it is White_Space but not matched by `\s`, so a text of only U+0085 has a non-whitespace character. An example test for R2.1 records this. No criterion text changes, and no behaviour changes (Glossary, D66). | Approved |
 | 9 | Nov 21, 2026 | Kiro | 1 change, recorded as D67. P8 said U+2212 between 2 digit runs gives nothing for the second run "with or without White_Space around it", but R10.9 drops a run only when the character directly before it is a minus sign. P8 now keeps U+2212 directly before the second run, with or without White_Space before the sign, and says that a run after "[U+2212] " (the sign, then White_Space) is a Passage_Number. No criterion text changes, and no behaviour changes (P8, D67). | Approved |
+| 10 | Nov 22, 2026 | Kiro | 1 change, recorded as D68. R11.5 and D9 named the 50 US Postal Service state codes and "DC" but listed none. The new section "State codes" lists the 51 codes in one fenced code block, and tests read them from this file. R11.5 now ends with a reference to that section, and its meaning does not change. No behaviour changes (R11.5, D9, D68). | Approved |
 
 ## Introduction
 
@@ -190,6 +191,10 @@ D66 is the user's change, recorded on Nov 20, 2026 for revision 8.
 D67 is the user's change, recorded on Nov 21, 2026 for revision 9.
 
 - **D67. U+2212 followed by White_Space.** A run whose directly preceding character is White_Space after a U+2212 is a Passage_Number, as R10.9 already says. P8 no longer says "around it". Approved with no change to R10.9.
+
+D68 is the user's change, recorded on Nov 22, 2026 for revision 10.
+
+- **D68. State codes written out.** R11.5 and D9 named "the 50 USPS state codes or DC" but listed none. The 51 codes are now written in "State codes", and tests read them from this file. No behaviour changes. (R11.5, D9)
 
 ## Requirements
 
@@ -394,7 +399,7 @@ Note on criterion 2: the order follows the "decode" algorithm of the [WHATWG Enc
 2. THE Field_Resolver SHALL accept a found value of type `money` only as an object with exactly the keys `amount` and `currency`, where `amount` is a finite number of 0 or more that is not negative zero, and `currency` is the string "USD".
 3. THE Field_Resolver SHALL accept a found value of type `money_range` only as an object with the keys `min` and `max` and, optionally, the key `period`, and no other key, where `min` and `max` each fit the `money` shape of criterion 2, `min.amount` is no more than `max.amount`, and `period`, when present, is one of the strings "hour", "day", "week", "month", "year" or "once".
 4. THE Field_Resolver SHALL accept a found value of type `number` only as a finite number that is not negative zero, of type `boolean` only as the value true or the value false, and of type `list` only as an array of 1 or more items in which every item fits the `text` shape of criterion 1.
-5. THE Field_Resolver SHALL accept a found value of type `location` only as an object with the key `text` and, optionally, the key `state`, and no other key, where `text` fits the `text` shape of criterion 1, and `state`, when present, is one of the 50 two-letter uppercase US Postal Service state codes or "DC".
+5. THE Field_Resolver SHALL accept a found value of type `location` only as an object with the key `text` and, optionally, the key `state`, and no other key, where `text` fits the `text` shape of criterion 1, and `state`, when present, is one of the 50 two-letter uppercase US Postal Service state codes or "DC", as listed in "State codes" below.
 6. THE Field_Resolver SHALL treat as an object in criteria 2, 3 and 5 only a value that is not null and not an array, and SHALL treat an optional key whose value is null as present with a value that does not fit.
 7. THE Field_Resolver SHALL check a found value only against the Value_Shape of its Field's declared value type, and SHALL apply no conversion first, so that a numeric string, the string "true", a bare number for `money`, or a string for `location` does not fit.
 
@@ -471,6 +476,14 @@ The shapes in this requirement were approved in revision 1 (D9). Specs 04 and 05
 6. THE test suite SHALL use as fixtures only public documents and Recorded_Fixtures made from public documents. Each fixture SHALL have its source URL and its retrieval date (YYYY-MM-DD) recorded beside it. A fixture without both SHALL fail a repository test.
 7. THE test suite SHALL hold no personal data in any fixture: no email address, phone number or street address of an individual person, and no name of a private person. Any such item in a source document SHALL be replaced with a fixed placeholder before the fixture is saved, and the record from criterion 6 SHALL say that the text was changed.
 8. THE Fake_OCR_Service SHALL let each test choose, per Page_Image, the words returned (text, any confidence, bounding box and reading order), no words, a throttling report, or a delay longer than `OCR_PAGE_TIMEOUT_MS`. Words can include Low_Confidence_Words and out-of-range confidence or box values. THE Fake_OCR_Service SHALL record each Page_Image it receives.
+
+## State codes
+
+These are the 51 values R11.5 accepts for `state`: the 50 US Postal Service state codes, then "DC" (D9, D68). Tests read the list from the one fenced code block in this section: one line, with the codes separated by single spaces.
+
+```
+AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC
+```
 
 ## Correctness properties
 
