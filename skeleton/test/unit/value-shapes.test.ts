@@ -20,6 +20,7 @@
 // | "R11.5: a state in lower case ..." | R11.5, `state: "dc"` |
 // | "R11.5: state "DC" fits location" | R11.5, "DC" |
 // | "R11.5: state "<code>" fits location" | R11.5, one test per state code |
+// | "R11.5: the product state code list equals the requirements.md list, in the same order" | R11.5, D68 |
 // | "R11.6: null is not an object ..." | R11.6, null |
 // | "R11.6: an array is not an object ..." | R11.6, arrays |
 // | "R11.6: an optional key whose value is null ..." | R11.6, null optional key |
@@ -137,6 +138,14 @@ describe("R11: value shapes", () => {
 
   it.each(STATE_CODES)('R11.5: state "%s" fits location', (state) => {
     expect(fitsShape("location", { text: "Main office", state })).toBe(true);
+  });
+
+  it("R11.5: the product state code list equals the requirements.md list, in the same order", async () => {
+    // STATE_CODES is read from requirements.md by ../state-codes.ts. The product keeps its own copy
+    // in skeleton/src/intake/value-shapes.ts, so it does not read that file in the browser.
+    // This test catches an extra code, such as "PR", that the other tests miss (D68).
+    const { STATE_CODES: PRODUCT_CODES } = await import("../../src/intake/value-shapes.ts");
+    expect(Array.from(PRODUCT_CODES)).toEqual(STATE_CODES);
   });
 
   it("R11.6: null is not an object for money, money_range and location", () => {

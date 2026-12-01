@@ -13,8 +13,9 @@ import { MAX_DOCUMENT_CHARS } from "./limits.ts";
  * "State codes" of .kiro/specs/02-intake-and-extraction/requirements.md (D68). Product code runs in
  * the browser and on the server, so it cannot read that file. The tests read the file and check
  * every code against this list.
+ * Exported for test verification only (D68).
  */
-const STATE_CODES: ReadonlySet<string> = new Set([
+export const STATE_CODES: ReadonlySet<string> = new Set([
   "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
   "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
   "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
