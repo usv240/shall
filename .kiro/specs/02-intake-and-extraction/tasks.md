@@ -205,6 +205,10 @@ Nov 20, 2026. The evidence reporter's title match was widened to `/^P\d+(?: \([^
   - [x] 13.2 Implement `skeleton/src/intake/value-shapes.ts` (`fitsShape`) until the tests pass.
   - _Requirements: R11.1 to R11.7. Properties: P15._
 
+
+## Deferred after Dec 4
+
+Tasks 14 to 38 (model output, OCR, PDF, photo, HTML, Bedrock, Textract, the server package, live tests) are deferred. Submission closes Dec 4, 2:00 PM PT. Spec 03 builds browser-only checks on pasted text using the existing normalization, absence detection and passage-number code. No model, no network, no AWS services.
 - [ ] 14. Model output format and Field_Resolver
   - [ ] 14.1 Write the failing tests:
     - `skeleton/test/unit/model-format.test.ts`: R9.5 (`TOOL_INPUT_SCHEMA` is the same for every generated pack and every pack from `loadPacksForTests`); R10.2 (`parseModelOutput` refuses 0 tool calls, 2 tool calls, a wrong name, a null input, an array input and a `claims` that is not an array, and checks only the top level: a `claims` array whose items break the item schema is accepted);
