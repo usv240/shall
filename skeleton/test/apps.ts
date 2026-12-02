@@ -21,3 +21,13 @@ export async function loadShippedPacks(root: string): Promise<LoadedShippedPack[
   }
   return out;
 }
+/** Every `config` of every apps/<app>/src/config.ts, in path order. Empty while there is none. */
+export async function loadApps(root: string): Promise<import("../browser/app-config.ts").AppConfig[]> {
+  const out: import("../browser/app-config.ts").AppConfig[] = [];
+  for (const rel of globSync("apps/*/src/config.ts", { cwd: root }).sort()) {
+    const mod = (await import(pathToFileURL(join(root, rel)).href)) as { config?: unknown };
+    if (mod.config === undefined) throw new Error(`${rel} must export "config"`);
+    out.push(mod.config as import("../browser/app-config.ts").AppConfig);
+  }
+  return out;
+}

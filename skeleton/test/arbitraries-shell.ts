@@ -7,8 +7,9 @@ import type { ExtractionPlan, ExtractionRule } from "../src/extract/plan.ts";
 import { PERIOD_PHRASES } from "../src/extract/period.ts";
 import { US_STATES } from "../src/extract/states.ts";
 import type { CheckDecl, CheckId, CheckInput, CheckProposal, ClauseId, FieldDecl, FieldId, FieldType, RemedyId, RulePack } from "../src/types.ts";
-import { loadShippedPacks, type LoadedShippedPack } from "./apps.ts";
-import { arbWhiteSpaceRun } from "./arbitraries-intake.ts";
+import type { AppConfig } from "../browser/app-config.ts";
+import { loadApps, loadShippedPacks, type LoadedShippedPack } from "./apps.ts";
+import { arbPastedText, arbWhiteSpaceRun } from "./arbitraries-intake.ts";
 import { makeClause, makePack } from "./arbitraries.ts";
 
 export type PlannedPack = LoadedShippedPack;
@@ -186,4 +187,56 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 export async function arbShippedOrPlanned(): Promise<fc.Arbitrary<PlannedPack>> {
   const shipped = await loadShippedPacks(ROOT);
   return shipped.length === 0 ? arbPlannedPack : fc.oneof(arbPlannedPack, fc.constantFrom(...shipped));
+}
+// ---------- Task 5: App_Configs and App texts ----------
+
+const SAMPLE_LABEL = "Sample document, not a real business";
+const arbSentence = fc.array(arbVocab, { minLength: 2, maxLength: 8 }).map((ws) => `${cap(ws.join(" "))}.`);
+/** Dark colours, so the contrast with white is at least 4.5 to 1 (each channel at most 0x50). */
+const arbAccent = fc.tuple(fc.nat(0x50), fc.nat(0x50), fc.nat(0x50)).map((cs) => `#${cs.map((c) => c.toString(16).padStart(2, "0")).join("")}`.toUpperCase());
+
+export const arbAppConfig: fc.Arbitrary<AppConfig> = fc
+  .record({
+    packs: fc.array(arbPlannedPack, { minLength: 1, maxLength: 2 }),
+    title: arbSentence,
+    forWhom: arbSentence,
+    accentColour: arbAccent,
+    notChecked: fc.array(arbSentence, { minLength: 1, maxLength: 3 }),
+  })
+  .chain((r) => {
+    const packs = r.packs.map((s, i) => ({ pack: { ...s.pack, id: `gen-planned-${i}` }, plan: { ...s.plan, packId: `gen-planned-${i}` } }));
+    const body = arbPackText(packs[0]!).map((t) => t.replace(/\r\n|[\r\u0085\u2028]/g, "\n").split("\n").filter((l) => /\S/u.test(l)));
+    return fc.tuple(body, fc.array(arbFillerLine, { minLength: 2, maxLength: 4 })).map(([lines, filler]) => ({
+      packs: packs as unknown as AppConfig["packs"],
+      title: r.title,
+      forWhom: r.forWhom,
+      accentColour: r.accentColour,
+      sampleDocument: [SAMPLE_LABEL, ...filler, ...lines].join("\n"),
+      notChecked: r.notChecked as unknown as AppConfig["notChecked"],
+    }));
+  });
+
+/** The Sample_Document with one Line removed, repeated, or two Lines swapped. */
+export function arbSampleVariant(c: AppConfig): fc.Arbitrary<string> {
+  const lines = c.sampleDocument.split("\n");
+  const n = lines.length;
+  const remove = fc.nat(n - 1).map((i) => (n > 1 ? lines.filter((_, k) => k !== i) : lines).join("\n"));
+  const repeat = fc.nat(n - 1).map((i) => [...lines.slice(0, i + 1), lines[i]!, ...lines.slice(i + 1)].join("\n"));
+  const swap = fc.tuple(fc.nat(n - 1), fc.nat(n - 1)).map(([i, j]) => {
+    const out = [...lines];
+    [out[i], out[j]] = [out[j]!, out[i]!];
+    return out.join("\n");
+  });
+  return fc.oneof(remove, repeat, swap);
+}
+
+/** Texts for an App: each pack's own vocabulary, variants of its sample, and spec 02's pasted texts. */
+export function arbAppText(c: AppConfig): fc.Arbitrary<string> {
+  return fc.oneof(...c.packs.map((s) => arbPackText(s)), arbSampleVariant(c), fc.constant(c.sampleDocument), arbPastedText.map((s) => s.slice(0, 20_000)));
+}
+
+/** Generated App_Configs, mixed with every App once one exists. */
+export async function arbAppOrLoaded(): Promise<fc.Arbitrary<AppConfig>> {
+  const apps = await loadApps(ROOT);
+  return apps.length === 0 ? arbAppConfig : fc.oneof(arbAppConfig, fc.constantFrom(...apps));
 }
