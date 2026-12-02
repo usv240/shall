@@ -4,8 +4,8 @@
     {
       "name": "Pack-to-spec check on pack save",
       "trigger": "PostFileSave",
-      "description": "When a pack module (apps/*/packs/**/*.ts) or a spec's requirements.md is saved, check that every pack module and its Pack_Spec cite the same clauses and scope questions (spec 01 R11).",
-      "matcher": "(^|[\\\\/])(apps[\\\\/][^\\\\/]+[\\\\/]packs[\\\\/].+\\.ts|\\.kiro[\\\\/]specs[\\\\/][^\\\\/]+[\\\\/]requirements\\.md)$",
+      "description": "When a pack module or extraction-plan.ts (apps/*/packs/**/*.ts), an apps/*/packs/index.ts, the test-only pack (skeleton/test/fixtures/packs/**) or a spec's requirements.md is saved, check that every pack module and its Pack_Spec cite the same clauses and scope questions (spec 01 R11).",
+      "matcher": "(^|[\\\\/])(apps[\\\\/][^\\\\/]+[\\\\/]packs[\\\\/].+\\.ts|skeleton[\\\\/]test[\\\\/]fixtures[\\\\/]packs[\\\\/].+(\\.ts|[\\\\/]requirements\\.md)|\\.kiro[\\\\/]specs[\\\\/][^\\\\/]+[\\\\/]requirements\\.md)$",
       "action": {
         "type": "command",
         "command": "npm run check:pack-spec",

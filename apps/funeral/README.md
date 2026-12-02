@@ -1,1 +1,1 @@
-App 1: checks a funeral home's General Price List against the FTC Funeral Rule (16 CFR Part 453).
+App 1: checks the text of a funeral home's general price list against 4 statements the FTC Funeral Rule (16 CFR Part 453) requires. See the root README to build and open it.

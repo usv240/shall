@@ -1,6 +1,16 @@
 ---
 inclusion: always
 ---
+## Shipped for Dec 4
+
+What exists in this version:
+
+- Both apps check text a person pastes into a page in the browser. Spec 03, 03-checks-on-pasted-text, built the shared page in `skeleton/browser/` and a deterministic extractor in `skeleton/src/extract/`. No model, no server, no network request, nothing stored.
+- `apps/funeral` runs the 16 CFR 453 pack: 4 required statements of a general price list.
+- `apps/pay-range` runs the California pack (Cal. Lab. Code 432.3) and the Washington pack (RCW 49.58.110).
+- Each app builds to a static folder with esbuild.
+
+Spec 03 is now 03-checks-on-pasted-text, so deeds move to a later spec. Next.js, AWS Amplify, Amazon Textract, Amazon Bedrock and the server come later, with spec 02 tasks 14 to 38. The rest of this file describes the full plan.
 
 # Product: Shall
 
