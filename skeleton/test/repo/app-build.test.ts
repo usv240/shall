@@ -30,3 +30,106 @@ describe("R20: static build", () => {
     expect(json("package.json").devDependencies?.esbuild).toBe("0.28.2");
   });
 });
+// Task 10: the builds.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll } from "vitest";
+import { buildApp } from "../../../scripts/build-app.mjs";
+import { loadApps } from "../apps.ts";
+
+const APPS = ["funeral", "pay-range"] as const;
+const out: Record<string, { dir: string; inputs: string[] }> = {};
+const tmp = mkdtempSync(join(tmpdir(), "shall-build-"));
+const file = (app: string, name: string) => readFileSync(join(out[app]!.dir, name), "utf8");
+
+describe("R20: the builds", () => {
+  beforeAll(async () => {
+    for (const app of APPS) {
+      const dir = join(tmp, app);
+      const r = await buildApp(app, { outdir: dir });
+      out[app] = { dir, inputs: r.inputs };
+    }
+  }, 120_000);
+  afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+  it("R20.2: build:funeral, build:pay-range and build exist", () => {
+    const s = (json("package.json") as unknown as { scripts: Record<string, string> }).scripts;
+    expect(s["build:funeral"]).toBe("node scripts/build-app.mjs funeral");
+    expect(s["build:pay-range"]).toBe("node scripts/build-app.mjs pay-range");
+    expect(s.build).toBe("npm run build:funeral && npm run build:pay-range");
+  });
+  it("R20.3: a build writes index.html, app.js and app.css", () => {
+    for (const app of APPS) expect(readdirSync(out[app]!.dir).sort(), app).toEqual(["app.css", "app.js", "index.html"]);
+  });
+  it("R20.4: the bundle reads only skeleton/src, skeleton/browser and its App", async () => {
+    for (const app of APPS) {
+      expect(out[app]!.inputs.length).toBeGreaterThan(10);
+      for (const k of out[app]!.inputs) expect(k.startsWith("skeleton/src/") || k.startsWith("skeleton/browser/") || k.startsWith(`apps/${app}/`), k).toBe(true);
+      expect(out[app]!.inputs).toContain("skeleton/src/engine.ts");
+    }
+    const stub = join(ROOT, "apps/funeral/src/__build-stub.ts");
+    writeFileSync(stub, 'import { readFileSync } from "node:fs";\nexport const x = readFileSync;\n');
+    try {
+      await expect(buildApp("funeral", { outdir: join(tmp, "stub"), entry: "apps/funeral/src/__build-stub.ts" })).rejects.toThrow(/node:fs/);
+    } finally {
+      rmSync(stub, { force: true });
+    }
+  });
+  it("R20.5: no UI framework, runtime dependency or server", () => {
+    expect(json("package.json").dependencies ?? {}).toEqual({});
+    for (const app of APPS) {
+      expect(existsSync(join(ROOT, `apps/${app}/package.json`))).toBe(false);
+      for (const k of out[app]!.inputs) expect(k).not.toMatch(/node_modules|^server\/|react|next|vue|svelte|preact/);
+      expect(file(app, "app.js")).not.toMatch(/\brequire\(|createRoot|__NEXT|React\./);
+    }
+  });
+  it("R20.6: index.html loads a classic same-folder script", () => {
+    for (const app of APPS) {
+      const html = file(app, "index.html");
+      const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+      expect(scripts).toHaveLength(1);
+      expect(scripts[0]![1]).toMatch(/\bsrc="app\.js"/);
+      expect(scripts[0]![1]).toMatch(/\bdefer\b/);
+      expect(scripts[0]![1]).not.toMatch(/type=/);
+      expect(scripts[0]![2]).toBe("");
+      expect(html).not.toMatch(/<style\b|\sstyle=|\son[a-z]+=/i);
+      expect(html).toMatch(/<link rel="stylesheet" href="app\.css">/);
+      expect(file(app, "app.js")).not.toMatch(/^\s*(import|export)\s/m);
+    }
+  });
+  it("R20.7: apps/*/dist is ignored by Git", () => {
+    for (const app of APPS) execFileSync("git", ["check-ignore", "-q", `apps/${app}/dist/index.html`], { cwd: ROOT });
+  });
+  it("R8.2: index.html carries the CSP", () => {
+    for (const app of APPS) {
+      const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(file(app, "index.html"));
+      expect(m, app).not.toBeNull();
+      const d = Object.fromEntries(m![1]!.split(";").map((x) => x.trim().split(/\s+/)).map(([k, ...v]) => [k, v.join(" ")]));
+      expect(d).toEqual({
+        "default-src": "'none'", "script-src": "'self'", "style-src": "'self'", "img-src": "'self'", "font-src": "'self'",
+        "connect-src": "'none'", "form-action": "'none'", "base-uri": "'none'", "object-src": "'none'",
+      });
+    }
+  });
+  it("R8.3: the built files load nothing from outside dist", () => {
+    for (const app of APPS) {
+      const html = file(app, "index.html");
+      expect(html).not.toMatch(/https?:|\/\//);
+      for (const m of html.matchAll(/\s(?:src|href)="([^"]*)"/g)) expect(existsSync(join(out[app]!.dir, m[1]!)), m[1]).toBe(true);
+      expect(file(app, "app.css")).not.toMatch(/url\(|@import|https?:|\/\//);
+      // Clause records hold their source URL as text, which the page never loads or shows.
+      // What the script must not do is load anything.
+      expect(file(app, "app.js")).not.toMatch(/\bimport\(|importScripts|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|createElement\("(script|link|img|iframe)"|\.src\s*=/);
+    }
+  });
+  it("R20.3: the title of each built index.html is its App_Config title", async () => {
+    const apps = await loadApps(ROOT);
+    const first = (app: string) => (app === "funeral" ? "ftc-funeral-rule" : "ca-lab-432-3");
+    for (const app of APPS) {
+      const cfg = apps.find((a) => a.packs[0].pack.id === first(app))!;
+      expect(/<title>([^<]*)<\/title>/.exec(file(app, "index.html"))![1]).toBe(cfg.title);
+    }
+  });
+});

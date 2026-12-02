@@ -1,0 +1,75 @@
+// Spec 03, the DOM binding's event handlers (R2.2, R2.3, R2.8), with small fake elements in Node.
+import fc from "fast-check";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { loadShell } from "../../browser/check-run.ts";
+import { onCheck, onInput, onSample, toDom, type DomLike, type ShellElements } from "../../browser/dom.ts";
+import { STATUS_CHECKING, STATUS_READY } from "../../browser/shell-text.ts";
+import type { IsoDate } from "../../src/types.ts";
+import { arbAppConfig } from "../arbitraries-shell.ts";
+
+interface FakeNode { tag?: string; text?: string; attrs: Record<string, string>; children: FakeNode[] }
+const fakeDoc: DomLike = {
+  createElement: (tag: string) => {
+    const n: FakeNode & { setAttribute(k: string, v: string): void; appendChild(c: FakeNode): void } = {
+      tag, attrs: {}, children: [],
+      setAttribute(k, v) { n.attrs[k] = v; },
+      appendChild(c) { n.children.push(c); },
+    };
+    return n as never;
+  },
+  createTextNode: (text: string) => ({ text, attrs: {}, children: [] }) as never,
+};
+function elements(): ShellElements & { focused: number; shown: FakeNode[][] } {
+  const e = {
+    focused: 0,
+    shown: [] as FakeNode[][],
+    paste: { value: "" },
+    check: { focus: () => void e.focused++ },
+    status: { textContent: "" as string | null },
+    results: { replaceChildren: (...n: unknown[]) => void e.shown.push(n as FakeNode[]) },
+  };
+  return e;
+}
+const config = fc.sample(arbAppConfig, { numRuns: 1, seed: 9 })[0]!;
+const state = loadShell(config, "2026-12-01" as IsoDate);
+
+describe("The DOM binding", () => {
+  afterEach(() => vi.useRealTimers());
+  it("R2.2: the sample button fills the box and moves focus to Check", () => {
+    const e = elements();
+    e.paste.value = "old text";
+    onSample(e, config);
+    expect(e.paste.value).toBe(config.sampleDocument);
+    expect(e.focused).toBe(1);
+    expect(e.shown.at(-1)).toEqual([]);
+  });
+  it("R2.3: editing the box after a run clears the results", () => {
+    vi.useFakeTimers();
+    const e = elements();
+    e.paste.value = config.sampleDocument;
+    onCheck(e, state, fakeDoc);
+    vi.runAllTimers();
+    expect(e.shown.at(-1)!.length).toBe(1);
+    onInput(e);
+    expect(e.shown.at(-1)).toEqual([]);
+    expect(e.status.textContent).toBe("");
+  });
+  it("R2.8: the live region says Checking, then Results are ready", () => {
+    vi.useFakeTimers();
+    const e = elements();
+    e.paste.value = config.sampleDocument;
+    onCheck(e, state, fakeDoc);
+    expect(e.status.textContent).toBe(STATUS_CHECKING);
+    expect(e.shown).toEqual([]);
+    vi.runAllTimers();
+    expect(e.status.textContent).toBe(STATUS_READY);
+    const empty = elements();
+    onCheck(empty, state, fakeDoc);
+    vi.runAllTimers();
+    expect(empty.status.textContent).toBe("Paste the text of a document first.");
+  });
+  it("R2.6: toDom builds elements and text nodes, never HTML", () => {
+    const n = toDom({ tag: "p", attrs: { class: "x" }, children: ["<b>not html</b>"] }, fakeDoc) as unknown as FakeNode;
+    expect(n).toMatchObject({ tag: "p", attrs: { class: "x" }, children: [{ text: "<b>not html</b>" }] });
+  });
+});

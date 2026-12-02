@@ -419,14 +419,14 @@ describe03("Workspace: spec 03 configuration", () => {
   it03("Workspace: tsconfig.json includes apps and excludes the 2 DOM paths", () => {
     const t = JSON.parse(read03("tsconfig.json")) as { include: string[]; exclude?: string[] };
     expect03(t.include).toContain("apps");
-    expect03(t.exclude ?? []).toEqual(expect03.arrayContaining(["skeleton/browser/dom.ts", "apps/*/src/main.ts"]));
+    expect03(t.exclude ?? []).toEqual(expect03.arrayContaining(["skeleton/browser/dom.ts", "apps/*/src/main.ts", "skeleton/test/unit/shell-dom.test.ts"]));
   });
   it03("Workspace: tsconfig.browser.json extends the base, adds DOM and includes the 2 DOM paths", () => {
     expect03(existsSync03(ROOT03 + "tsconfig.browser.json")).toBe(true);
     const t = JSON.parse(read03("tsconfig.browser.json")) as { extends: string; compilerOptions: { lib: string[] }; include: string[] };
     expect03(t.extends).toBe("./tsconfig.base.json");
     expect03(t.compilerOptions.lib).toContain("DOM");
-    expect03([...t.include].sort()).toEqual(["apps/*/src/main.ts", "skeleton/browser/dom.ts"]);
+    expect03([...t.include].sort()).toEqual(["apps/*/src/main.ts", "skeleton/browser/dom.ts", "skeleton/test/unit/shell-dom.test.ts"]);
   });
   it03("Workspace: the typecheck script checks both configurations", () => {
     const pkg = JSON.parse(read03("package.json")) as { scripts: Record<string, string> };
