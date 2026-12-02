@@ -39,7 +39,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - _Requirements: R20.1; R9.6 (the shared absence test). Properties: none._
 
 - [ ] 2. Extraction plan types and checkExtractionPlan
-  - [ ] 2.1 Write the failing tests in `skeleton/test/unit/extract-plan.test.ts`, on plans built in the test for generated packs from `arbValidPack`:
+  - [x] 2.1 Write the failing tests in `skeleton/test/unit/extract-plan.test.ts`, on plans built in the test for generated packs from `arbValidPack`:
     - "R9.2: a plan missing a rule, with an extra rule or with an unsupported type is refused" (`rule_missing`, `rule_extra`, `rule_type_unsupported`, and `plan_pack_mismatch` for a wrong `packId`);
     - "R10.1: a statement rule applies only to text and needs a Quote_Form" (`empty_quote_form` for a form that is empty after White_Space_Trim);
     - "R10.5: every Quote_Form has a searched run of 3 words" (`quote_form_not_searched`, with a 2-word term, a 3-word term not in the form, and a 3-word term that only matches inside a word);
@@ -48,16 +48,18 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - "R13.1: a search only rule applies to any type";
     - "R9.2: checkExtractionPlan reports unrelated_character for each of the characters # * ~ ^ | = _ in a Quote_Form, Label or Absence_Search_Term".
     - Run `npx vitest --run skeleton/test/unit/extract-plan.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+    - Failing run: Dec 1, 2026, 1 failing file and no failing test (`skeleton/test/unit/extract-plan.test.ts`, 7 tests, fails to load because `skeleton/src/extract/plan.ts` does not exist), so Vitest collects none of its tests. `npm run typecheck`: 2 errors in that file (TS2307 for the missing module, TS7006 that follows from it). One run. Ticked by hand: the task runner would not start the subtask.
   - [ ] 2.2 Implement `skeleton/src/extract/plan.ts` (`ExtractionRule`, `ExtractionPlan`, `RULE_TYPES`, `PlanProblem`, `checkExtractionPlan`) as "Extraction plan" in the design says, and create `skeleton/src/extract/index.ts` exporting it. Run `npx vitest --run skeleton/test/unit/extract-plan.test.ts --maxWorkers=1` and `npm run typecheck` until both pass.
   - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
   - _Requirements: R9.2, R10.1, R10.5, R11.1, R12.1, R13.1; supports P3 (`unrelated_character`). Properties: none directly._
 
 - [ ] 3. Text index, state names and Period_Phrases
-  - [ ] 3.1 Write the failing tests:
+  - [x] 3.1 Write the failing tests:
     - `skeleton/test/unit/text-index.test.ts`: "R11.2: Lines split at U+000A, U+000D, U+0085, U+2028 and U+2029, and U+000D U+000A counts as one break"; "R11.2: each Line_Span starts and ends outside White_Space and keeps its offsets into the text"; "R11.2: a Line of only White_Space gives no Line_Span"; "R9.9: indexText gives deeply equal indexes for equal texts"; `folded` equals `foldForSearch(text)` and `map` equals `normalizeMapped(text)`;
     - `skeleton/test/unit/states.test.ts`: "R11.5: a full state name sets the state in any case"; "R11.5: West Virginia names one state, WV"; "R11.5: Virginia and West Virginia name two states and set none"; "R11.5: Washington, DC and D.C. set no state" (also "D.C" with no last full stop and "District of Columbia"); "R11.5: CA and WA alone set no state"; "R11.5: Kansas City, Missouri names two states and sets none"; "R11.5: the 50 names map to the 50 state codes of spec 02" (read with `readStateCodes` from `skeleton/test/state-codes.ts`, every code but DC);
     - `skeleton/test/unit/period-phrase.test.ts`: "R12.2: each Period_Phrase maps to its period in any case and not inside a longer word" (each row of "Period_Phrase table", "/mo" not inside "/month", a White_Space run inside a phrase, no phrase maps to `once`).
     - Run `npx vitest --run skeleton/test/unit/text-index.test.ts skeleton/test/unit/states.test.ts skeleton/test/unit/period-phrase.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+    - Failing run: Dec 1, 2026, 3 failing files and no failing test (`skeleton/test/unit/text-index.test.ts`, 5 tests; `skeleton/test/unit/states.test.ts`, 7 tests; `skeleton/test/unit/period-phrase.test.ts`, 1 test), each failing to load because `skeleton/src/extract/text-index.ts`, `states.ts` and `period.ts` do not exist. `npm run typecheck`: 7 errors in those 3 files (3 TS2307 for the missing modules and 4 implicit-any errors that follow). One run. Ticked by hand: the task runner would not start the subtask.
   - [ ] 3.2 Implement `skeleton/src/extract/text-index.ts` (`TextIndex`, `LINE_BREAK`, `indexText`), `states.ts` (`US_STATES`, `stateOf`) and `period.ts` (the Period_Phrase table and its sticky matcher) as the design says, with no export from `skeleton/src/extract/index.ts` yet (task 4.2 adds them). Run `npx vitest --run skeleton/test/unit/text-index.test.ts skeleton/test/unit/states.test.ts skeleton/test/unit/period-phrase.test.ts --maxWorkers=1` and `npm run typecheck` until both pass.
   - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
   - _Requirements: R11.2 (Lines), R11.5, R12.2 (Period_Phrases), R9.9 (index part). Properties: none directly._
