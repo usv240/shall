@@ -92,3 +92,14 @@ describe("Extraction_Plan checks", () => {
     }
   });
 });
+// Task 8: the plans of the Shipped_Packs.
+import { fileURLToPath as fileURLToPath8 } from "node:url";
+import { loadShippedPacks as loadShippedPacks8 } from "../apps.ts";
+
+describe("Extraction_Plans of the Shipped_Packs", () => {
+  it("R9.2: every Shipped_Pack's plan passes", async () => {
+    const shipped = await loadShippedPacks8(fileURLToPath8(new URL("../../../", import.meta.url)));
+    expect(shipped.length).toBeGreaterThan(0);
+    for (const s of shipped) expect(checkExtractionPlan(s.pack, s.plan), s.pack.id).toEqual([]);
+  });
+});

@@ -32,3 +32,16 @@ describe("App_Config", () => {
     for (const [hex, ratio] of listed) expect(Math.round(contrastRatio(hex, "#FFFFFF") * 100) / 100, hex).toBeCloseTo(ratio, 1);
   });
 });
+// Task 8: the funeral App.
+import { fileURLToPath as fileURLToPath8 } from "node:url";
+import { loadApps as loadApps8 } from "../apps.ts";
+
+describe("App_Config of the Apps", () => {
+  it("R1.5: the funeral App lists exactly the funeral pack", async () => {
+    const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
+    const funeral = apps.find((a) => a.packs.some((s) => s.pack.id === "ftc-funeral-rule"));
+    expect(funeral).toBeDefined();
+    expect(funeral!.packs.map((s) => s.pack.id)).toEqual(["ftc-funeral-rule"]);
+    expect(checkAppConfig(funeral!)).toEqual([]);
+  });
+});
