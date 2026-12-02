@@ -149,3 +149,24 @@ describe("Deterministic_Extractor", () => {
     expect(r).toEqual({ s: { status: "unsure" }, e: { status: "unsure" } });
   });
 });
+// Task 5: R9.8.
+import fc from "fast-check";
+import { arbPackText as arbPackText5, arbShippedOrPlanned as arbShippedOrPlanned5 } from "../arbitraries-shell.ts";
+import { installGlobalSpies } from "../setup/global-spies.ts";
+
+describe("Deterministic_Extractor, no network", () => {
+  it("R9.8: the extractor runs with every network and storage global replaced by a throwing stub", async () => {
+    const arb = await arbShippedOrPlanned5();
+    fc.assert(
+      fc.property(arb.chain((s) => arbPackText5(s).map((text) => ({ s, text }))), ({ s, text }) => {
+        const spies = installGlobalSpies();
+        try {
+          extractFields(doc(text), s.pack, s.plan);
+        } finally {
+          spies.restore();
+        }
+        expect(spies.calls).toEqual([]);
+      }),
+    );
+  });
+});

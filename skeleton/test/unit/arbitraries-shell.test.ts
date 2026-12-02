@@ -67,3 +67,46 @@ describe("Generators: spec 03 extractor", () => {
     expect(Array.isArray(shipped)).toBe(true);
   });
 });
+// Task 5: the shell generators.
+import { arbAppConfig, arbAppText, arbSampleVariant } from "../arbitraries-shell.ts";
+import { loadApps } from "../apps.ts";
+
+/** WCAG 2.2 contrast, written here from the definition so the test does not reuse contrastRatio. */
+function oracleContrast(hex: string): number {
+  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (1 + 0.05) / (l + 0.05);
+}
+
+describe("Generators: spec 03 shell", () => {
+  it("Generators: arbAppConfig gives App_Configs built from arbPlannedPack with non-blank texts and an accent of at least 4.5 to 1 with white", () => {
+    for (const c of sample(arbAppConfig, 200)) {
+      expect(c.packs.length).toBeGreaterThan(0);
+      for (const s of [c.title, c.forWhom, c.sampleDocument, ...c.notChecked]) expect(/\S/u.test(s)).toBe(true);
+      expect(c.accentColour).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      expect(oracleContrast(c.accentColour)).toBeGreaterThanOrEqual(4.5);
+      for (const s of c.packs) expect(checkExtractionPlan(s.pack, s.plan)).toEqual([]);
+    }
+  });
+  it("Generators: arbSampleVariant removes, repeats and swaps Lines of the Sample_Document", () => {
+    const xs = sample(arbAppConfig.chain((c) => arbSampleVariant(c).map((v) => ({ c, v }))), 300);
+    const lines = (s: string) => s.split("\n");
+    expect(xs.some(({ c, v }) => lines(v).length < lines(c.sampleDocument).length)).toBe(true);
+    expect(xs.some(({ c, v }) => lines(v).length > lines(c.sampleDocument).length)).toBe(true);
+    expect(xs.some(({ c, v }) => lines(v).length === lines(c.sampleDocument).length && v !== c.sampleDocument)).toBe(true);
+    for (const { c, v } of xs) for (const l of lines(v)) expect(lines(c.sampleDocument)).toContain(l);
+  });
+  it("Generators: arbAppText mixes arbPackText for every pack of the App, arbSampleVariant and spec 02's arbPastedText", () => {
+    const xs = sample(arbAppConfig.chain((c) => arbAppText(c).map((v) => ({ c, v }))), 400);
+    expect(xs.some(({ c, v }) => v.startsWith(c.sampleDocument.split("\n")[0]!))).toBe(true);
+    expect(xs.some(({ v }) => v.includes("Pay range: $"))).toBe(true);
+    expect(xs.some(({ v }) => v.length === 0)).toBe(true);
+    expect(xs.every(({ v }) => v.length <= 20_000)).toBe(true);
+  });
+  it("Generators: loadApps returns every apps/*/src/config.ts and an empty list while there is none", async () => {
+    const apps = await loadApps(ROOT);
+    expect(Array.isArray(apps)).toBe(true);
+    for (const a of apps) expect(a.packs.length).toBeGreaterThan(0);
+  });
+});

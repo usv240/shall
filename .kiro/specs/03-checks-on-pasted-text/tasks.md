@@ -88,11 +88,12 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - _Requirements: R9.1, R9.3 to R9.7, R9.9, R10.2 to R10.4, R11.2 to R11.4, R12.2 to R12.6, R13.2, R13.3. Properties: P4 (Field part), P8, P9, P12 (extractor part)._
 
 - [ ] 5. Shared generators and spies for the shell
-  - [ ] 5.1 Write the failing tests:
+  - [x] 5.1 Write the failing tests:
     - `skeleton/test/unit/arbitraries-shell.test.ts` gains: "Generators: arbAppConfig gives App_Configs built from arbPlannedPack with non-blank texts and an accent of at least 4.5 to 1 with white" (checked by a contrast oracle written in the test from WCAG 2.2, not by `contrastRatio`); "Generators: arbSampleVariant removes, repeats and swaps Lines of the Sample_Document"; "Generators: arbAppText mixes arbPackText for every pack of the App, arbSampleVariant and spec 02's arbPastedText"; "Generators: loadApps returns every apps/*/src/config.ts and an empty list while there is none";
     - `skeleton/test/unit/global-spies.test.ts`: "Spies: installGlobalSpies records a fetch call, XMLHttpRequest construction, open and send, navigator.sendBeacon, the WebSocket constructor, and any read, write or call on localStorage, sessionStorage and indexedDB"; "Spies: after restore, fetch throws NetworkBlockedError again";
     - `skeleton/test/unit/extract-rules.test.ts` gains "R9.8: the extractor runs with every network and storage global replaced by a throwing stub", for every pack from `arbPlannedPack` and every Shipped_Pack.
     - Run `npx vitest --run skeleton/test/unit/arbitraries-shell.test.ts skeleton/test/unit/global-spies.test.ts skeleton/test/unit/extract-rules.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+    - Failing run: Dec 1, 2026, 4 failing tests and 3 failing files (`arbitraries-shell.test.ts`, 4 tests: `arbAppConfig`, `arbSampleVariant`, `arbAppText` and `loadApps` do not exist, while its 6 task 4 tests pass; `global-spies.test.ts`, 2 tests, and `extract-rules.test.ts`, 19 tests, fail to load because `skeleton/test/setup/global-spies.ts` does not exist). `npm run typecheck`: 27 errors, all from the missing names and module. One run. Ticked by hand: the task runner would not start the subtask.
   - [ ] 5.2 Implement until the tests pass:
     - add the `AppConfig` and `ShippedPack` types to `skeleton/browser/app-config.ts`, types only (task 6 adds the functions);
     - add `arbAppConfig`, `arbSampleVariant` and `arbAppText` to `skeleton/test/arbitraries-shell.ts`;
