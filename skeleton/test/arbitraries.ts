@@ -678,3 +678,4 @@ export function frozenRealCase(pack: ValidatedPack, doc: Document, extraction: E
   const outcomes = new Map<string, RunOutcome>(pack.checks.map((check) => [check.id as string, runner.run(check, buildCheckInput(check, doc, extraction, {}))]));
   return { pack, doc, extraction, outcomes };
 }
+export * from "./arbitraries-shell.ts";

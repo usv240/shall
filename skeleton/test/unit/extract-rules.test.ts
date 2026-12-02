@@ -82,8 +82,11 @@ describe("Deterministic_Extractor", () => {
   });
   it("R11.2: a label matches at line start after White_Space, not before a letter, with an amount when asked", () => {
     expect(one(price, PRICE, "  \u00A0Embalming: $795").status).toBe("found");
-    expect(one(price, PRICE, "Embalmings: $795")).toEqual({ status: "unsure" });
-    expect(one(price, PRICE, "Embalming: call us")).toEqual({ status: "unsure" });
+    // No Line matches, and no search term is in these texts, so the Field is absent (R9.6).
+    expect(one(price, PRICE, "Embalmings: $795")).toEqual({ status: "absent" });
+    expect(one(price, PRICE, "Embalming: call us")).toEqual({ status: "absent" });
+    // No Line matches, but a search term is in the text, so the Field is unsure.
+    expect(one(price, PRICE, "Embalming: call us about the embalming fee")).toEqual({ status: "unsure" });
     expect(one(price, PRICE, "We offer Embalming: $795")).toEqual({ status: "absent" });
   });
   it("R11.3: text, number and location values", () => {

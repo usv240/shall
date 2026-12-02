@@ -1,2 +1,7 @@
-// The Deterministic_Extractor (spec 03). Task 4.2 adds the rules and extractFields.
+// The Deterministic_Extractor (spec 03).
 export * from "./plan.ts";
+export * from "./text-index.ts";
+export * from "./states.ts";
+export * from "./period.ts";
+export * from "./rules.ts";
+export * from "./extract.ts";
