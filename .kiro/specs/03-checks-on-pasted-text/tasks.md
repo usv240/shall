@@ -1,0 +1,334 @@
+# Implementation Plan: 03-checks-on-pasted-text
+
+Approved Dec 1, 2026 by the user.
+
+## Overview
+
+Test first. In every task, write the failing tests, run them and record the failing run, then write the code until they pass. Never start watch mode. Every test command uses one worker: `npx vitest --run <files> --maxWorkers=1`. Each sub-task runs only the test files it touches, plus `npm run typecheck`. Each top-level task ends with one full run, `npx vitest --run --maxWorkers=1`, in which every test passes.
+
+Record the failing run as one "Failing run:" line under the test sub-task, with the date, the number of failing tests and the test files. A test file that fails on import counts as a failing file with 0 collected tests; say so. While the modules a sub-task tests do not exist yet, `npm run typecheck` fails on those imports; give its error count in the same line. The Vitest reporter logs failing `P<n>:` and `P<n> (label):` tests to `.kiro/EVIDENCE.md` by itself; never edit that file by hand.
+
+Requirement, decision and property IDs (R<n>.<m>, D1 to D14, P1 to P12) refer to `requirements.md` in this folder, and section names to `design.md`. Property test titles start with `P<n>:` or `P<n> (label):`. Example test titles start with `R<n>.<m>:`. Generator tests start with "Generators: " and workspace tests with "Workspace: ". Unit and property tests never call the network, Textract or Bedrock, and no test needs a browser (D14). Clause text in tests is read from `docs/sources/`, never retyped.
+
+Each property that takes a Rule_Pack or an App runs against generated packs and Apps and against every Shipped_Pack and App the repository registers. So the properties written in tasks 4 to 7 cover the funeral pack once task 8 registers it, and the pay-range packs once task 9 does, with no change to the test.
+
+This file holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2212 MINUS SIGN character and no exclamation mark. It writes each dash by name in brackets, for example "[EN DASH]". Tests and generators build these characters with escapes such as `"\u2013"`, `"\u2014"` and `"\u2212"`, never as literals. A "-" in this file is always U+002D HYPHEN-MINUS.
+
+## Open questions
+
+Q1 to Q7 in `design.md` each have a default, and the tasks below build the defaults. Q6 (opening from disk) is settled by the browser check in "Manual checks"; if a browser refuses the same-folder `app.js`, stop and ask the user before changing the build.
+
+## Tasks
+
+- [ ] 1. esbuild, configuration and the folded absence search
+  - [ ] 1.1 Write the failing tests:
+    - `skeleton/test/repo/app-build.test.ts`: "R20.1: esbuild is the only new dev dependency, pinned exactly". The test holds its own list of the root `devDependencies` before spec 03 (`@types/node`, `fast-check`, `typescript`, `vitest`) and of the `dependencies` and `devDependencies` of `skeleton/package.json` and `server/package.json`, and checks that the only addition anywhere is `esbuild` at "0.28.2" in the root `devDependencies`, with no `^`, `~` or other range operator;
+    - `skeleton/test/repo/workspace.test.ts` gains "Workspace: ..." cases: `vitest.config.ts` includes `apps/*/test/**/*.test.ts`; `tsconfig.json` includes `apps` and excludes `skeleton/browser/dom.ts` and `apps/*/src/main.ts`; `tsconfig.browser.json` exists, extends `tsconfig.base.json`, adds `DOM` to `lib` and includes exactly those 2 paths; the root `typecheck` script is `tsc -p tsconfig.json && tsc -p tsconfig.browser.json`;
+    - `skeleton/test/unit/absence-folded.test.ts`: "R9.6: absenceSearchFindsIn on the folded text gives the same answer as absenceSearchFinds", a fast-check test over spec 01's Document and Field generators in `skeleton/test/arbitraries.ts`, so the split cannot change behaviour.
+    - Run `npx vitest --run skeleton/test/repo/app-build.test.ts skeleton/test/repo/workspace.test.ts skeleton/test/unit/absence-folded.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 1.2 Make the changes until the tests pass:
+    - run `npm install --save-dev --save-exact esbuild@0.28.2` at the root;
+    - add `apps` to `include` in `tsconfig.json` and exclude the 2 DOM paths; write `tsconfig.browser.json` as "Overview" in the design says; change the `typecheck` script; add `apps/*/test/**/*.test.ts` to `include` in `vitest.config.ts` and change nothing else there;
+    - write `skeleton/browser/dom.ts` as a stub holding one comment and `export {};`, so `tsc -p tsconfig.browser.json` has an input; task 10 fills it;
+    - in `skeleton/src/absence.ts`, add `absenceSearchFindsIn(folded, field)` and make `absenceSearchFinds(doc, field)` return `absenceSearchFindsIn(foldForSearch(doc.text), field)`, as "Engine integration" in the design says;
+    - run `npx vitest --run skeleton/test/repo/app-build.test.ts skeleton/test/repo/workspace.test.ts skeleton/test/unit/absence-folded.test.ts --maxWorkers=1` and `npm run typecheck` until both pass, and check that every spec 01 absence test still passes.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R20.1; R9.6 (the shared absence test). Properties: none._
+
+- [ ] 2. Extraction plan types and checkExtractionPlan
+  - [ ] 2.1 Write the failing tests in `skeleton/test/unit/extract-plan.test.ts`, on plans built in the test for generated packs from `arbValidPack`:
+    - "R9.2: a plan missing a rule, with an extra rule or with an unsupported type is refused" (`rule_missing`, `rule_extra`, `rule_type_unsupported`, and `plan_pack_mismatch` for a wrong `packId`);
+    - "R10.1: a statement rule applies only to text and needs a Quote_Form" (`empty_quote_form` for a form that is empty after White_Space_Trim);
+    - "R10.5: every Quote_Form has a searched run of 3 words" (`quote_form_not_searched`, with a 2-word term, a 3-word term not in the form, and a 3-word term that only matches inside a word);
+    - "R11.1: a label rule applies to text, number and location only" (`empty_label` too);
+    - "R12.1: a pay range rule applies to money_range only";
+    - "R13.1: a search only rule applies to any type";
+    - "R9.2: checkExtractionPlan reports unrelated_character for each of the characters # * ~ ^ | = _ in a Quote_Form, Label or Absence_Search_Term".
+    - Run `npx vitest --run skeleton/test/unit/extract-plan.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 2.2 Implement `skeleton/src/extract/plan.ts` (`ExtractionRule`, `ExtractionPlan`, `RULE_TYPES`, `PlanProblem`, `checkExtractionPlan`) as "Extraction plan" in the design says, and create `skeleton/src/extract/index.ts` exporting it. Run `npx vitest --run skeleton/test/unit/extract-plan.test.ts --maxWorkers=1` and `npm run typecheck` until both pass.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R9.2, R10.1, R10.5, R11.1, R12.1, R13.1; supports P3 (`unrelated_character`). Properties: none directly._
+
+- [ ] 3. Text index, state names and Period_Phrases
+  - [ ] 3.1 Write the failing tests:
+    - `skeleton/test/unit/text-index.test.ts`: "R11.2: Lines split at U+000A, U+000D, U+0085, U+2028 and U+2029, and U+000D U+000A counts as one break"; "R11.2: each Line_Span starts and ends outside White_Space and keeps its offsets into the text"; "R11.2: a Line of only White_Space gives no Line_Span"; "R9.9: indexText gives deeply equal indexes for equal texts"; `folded` equals `foldForSearch(text)` and `map` equals `normalizeMapped(text)`;
+    - `skeleton/test/unit/states.test.ts`: "R11.5: a full state name sets the state in any case"; "R11.5: West Virginia names one state, WV"; "R11.5: Virginia and West Virginia name two states and set none"; "R11.5: Washington, DC and D.C. set no state" (also "D.C" with no last full stop and "District of Columbia"); "R11.5: CA and WA alone set no state"; "R11.5: Kansas City, Missouri names two states and sets none"; "R11.5: the 50 names map to the 50 state codes of spec 02" (read with `readStateCodes` from `skeleton/test/state-codes.ts`, every code but DC);
+    - `skeleton/test/unit/period-phrase.test.ts`: "R12.2: each Period_Phrase maps to its period in any case and not inside a longer word" (each row of "Period_Phrase table", "/mo" not inside "/month", a White_Space run inside a phrase, no phrase maps to `once`).
+    - Run `npx vitest --run skeleton/test/unit/text-index.test.ts skeleton/test/unit/states.test.ts skeleton/test/unit/period-phrase.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 3.2 Implement `skeleton/src/extract/text-index.ts` (`TextIndex`, `LINE_BREAK`, `indexText`), `states.ts` (`US_STATES`, `stateOf`) and `period.ts` (the Period_Phrase table and its sticky matcher) as the design says, with no export from `skeleton/src/extract/index.ts` yet (task 4.2 adds them). Run `npx vitest --run skeleton/test/unit/text-index.test.ts skeleton/test/unit/states.test.ts skeleton/test/unit/period-phrase.test.ts --maxWorkers=1` and `npm run typecheck` until both pass.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R11.2 (Lines), R11.5, R12.2 (Period_Phrases), R9.9 (index part). Properties: none directly._
+
+- [ ] 4. The four extraction rules and extractFields
+  - [ ] 4.1 Write the failing tests:
+    - `skeleton/test/unit/arbitraries-shell.test.ts`, the extractor generators: "Generators: arbRangeCandidate reaches each joiner, an optional second $, a letter suffix and a Period_Phrase in any case" (the test reads the generator source and finds no literal U+2013, U+2014 or U+2212); "Generators: arbLocationText reaches state names in any case, West Virginia, Virginia, DC, D.C., District of Columbia, Washington, DC, Remote, two-letter codes and city words"; "Generators: arbUnrelatedText gives only Unrelated_Alphabet characters, including the empty string"; "Generators: arbPlannedPack gives a pack and a plan that checkExtractionPlan accepts, and reaches each rule kind and each type it supports"; "Generators: arbPackText reaches whole Quote_Forms, changed, recased and split forms, Label lines with Qualifiers, Range_Candidates, single and shorthand amounts and Absence_Search_Terms, at most 20,000 characters"; "Generators: loadShippedPacks returns every shipped entry of every apps/*/packs/index.ts";
+    - `skeleton/test/unit/extract-rules.test.ts`: "R9.1: one status per declared Field and no other key"; "R9.4: a value that does not fit its shape is unsure"; "R9.5: a number not in the passage is unsure"; "R9.6: no place and a found term is unsure, no term is absent"; "R9.7: two labelled lines, two ranges or a qualified count are unsure" (each Qualifier of "Qualifiers", and "250+" read as 250); "R10.2: statements are found with findQuotePlaces"; "R10.3: the first place wins, and the first form on a tie"; "R10.4: a split expansion is unsure"; "R11.2: a label matches at line start after White_Space, not before a letter, with an amount when asked"; "R11.3: text, number and location values" (a location with and without a colon, and an empty location text giving unsure); "R11.4: two matching lines or not one number is unsure"; "R12.2: each joiner, optional second $, optional period" (U+002D, "[EN DASH]", "[EM DASH]" and "to" in any case, each built with an escape); "R12.3: $85k-$120k is unsure"; "R12.4: one range gives min, max, USD and period"; "R12.5: two different ranges are unsure" (also the same amounts with and without a period); "R12.6: $25 per hour alone is unsure"; "R13.2: search only gives absent or unsure"; a `normalizeMapped` null case gives unsure for statement and label Fields;
+    - `skeleton/test/property/extract-proves.property.test.ts`: "P8: the extractor fills only what the text proves";
+    - `skeleton/test/property/extract-statement.property.test.ts`: "P9: a Quote_Form makes its statement found, and its absence makes it absent";
+    - `skeleton/test/property/shell-offsets.property.test.ts`: "P4 (Field part): every found Field's passage text equals the text sliced at its offsets";
+    - `skeleton/test/property/shell-deterministic.property.test.ts`: "P12 (extractor part): two calls of extractFields give deeply equal Extraction_Results".
+    - Run `npx vitest --run skeleton/test/unit/arbitraries-shell.test.ts skeleton/test/unit/extract-rules.test.ts skeleton/test/property/extract-proves.property.test.ts skeleton/test/property/extract-statement.property.test.ts skeleton/test/property/shell-offsets.property.test.ts skeleton/test/property/shell-deterministic.property.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 4.2 Implement until the tests pass:
+    - `skeleton/test/arbitraries-shell.ts` with `arbRangeCandidate`, `arbLocationText`, `arbUnrelatedText`, `arbWord`, `arbPlannedPack` and `arbPackText`, as "Correctness Properties" in the design says, every dash character built with an escape; re-export it from `skeleton/test/arbitraries.ts`. `arbPlannedPack` gives no Quote_Form, Label or Absence_Search_Term with an Unrelated_Alphabet character other than U+0020, so P3 can use it in task 6;
+    - `skeleton/test/apps.ts` with `loadShippedPacks(root)`, which imports `shipped` from every `apps/*/packs/index.ts` found with `globSync` and returns an empty list while there is none;
+    - `skeleton/src/extract/rules.ts` (the absence decision, finishing a found value, the Statement_Rule, the Label_Line_Rule with Qualifiers, `RANGE_CANDIDATE` and the Pay_Range_Rule, the Search_Only_Rule) and `skeleton/src/extract/extract.ts` (`extractFields`), as "Deterministic_Extractor" in the design says;
+    - export `text-index.ts`, `states.ts`, `period.ts`, `rules.ts` and `extract.ts` from `skeleton/src/extract/index.ts`, and re-export that from `skeleton/src/index.ts`;
+    - run the 6 test files of 4.1 with `--maxWorkers=1` and `npm run typecheck` until both pass. If a property fails, keep its shrunk counterexample as a new example test in `extract-rules.test.ts`.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R9.1, R9.3 to R9.7, R9.9, R10.2 to R10.4, R11.2 to R11.4, R12.2 to R12.6, R13.2, R13.3. Properties: P4 (Field part), P8, P9, P12 (extractor part)._
+
+- [ ] 5. Shared generators and spies for the shell
+  - [ ] 5.1 Write the failing tests:
+    - `skeleton/test/unit/arbitraries-shell.test.ts` gains: "Generators: arbAppConfig gives App_Configs built from arbPlannedPack with non-blank texts and an accent of at least 4.5 to 1 with white" (checked by a contrast oracle written in the test from WCAG 2.2, not by `contrastRatio`); "Generators: arbSampleVariant removes, repeats and swaps Lines of the Sample_Document"; "Generators: arbAppText mixes arbPackText for every pack of the App, arbSampleVariant and spec 02's arbPastedText"; "Generators: loadApps returns every apps/*/src/config.ts and an empty list while there is none";
+    - `skeleton/test/unit/global-spies.test.ts`: "Spies: installGlobalSpies records a fetch call, XMLHttpRequest construction, open and send, navigator.sendBeacon, the WebSocket constructor, and any read, write or call on localStorage, sessionStorage and indexedDB"; "Spies: after restore, fetch throws NetworkBlockedError again";
+    - `skeleton/test/unit/extract-rules.test.ts` gains "R9.8: the extractor runs with every network and storage global replaced by a throwing stub", for every pack from `arbPlannedPack` and every Shipped_Pack.
+    - Run `npx vitest --run skeleton/test/unit/arbitraries-shell.test.ts skeleton/test/unit/global-spies.test.ts skeleton/test/unit/extract-rules.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 5.2 Implement until the tests pass:
+    - add the `AppConfig` and `ShippedPack` types to `skeleton/browser/app-config.ts`, types only (task 6 adds the functions);
+    - add `arbAppConfig`, `arbSampleVariant` and `arbAppText` to `skeleton/test/arbitraries-shell.ts`;
+    - add `loadApps(root)` to `skeleton/test/apps.ts`, importing `config` from every `apps/*/src/config.ts` found with `globSync`;
+    - write `skeleton/test/setup/global-spies.ts` (`installGlobalSpies`) as "Correctness Properties" in the design says, with `Object.defineProperty`, restoring the network guard's `fetch` afterwards;
+    - run the 3 test files of 5.1 with `--maxWorkers=1` and `npm run typecheck` until both pass.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R9.8; supports R1.1, R8.1 and every Shell property. Properties: generators and spies for P1 to P12._
+
+- [ ] 6. App_Config, Shell text, cards and the Check_Run
+  - [ ] 6.1 Write the failing tests:
+    - `skeleton/test/unit/shell-config.test.ts`: "R1.1: an App_Config has packs, title, sentence, accent, sample and Not_Checked_Lines"; "R1.2: a blank title, sentence, sample or Not_Checked_Line is refused" (each blank by White_Space only, such as U+00A0 and U+3000, built with escapes); "R1.3: a malformed accent or one below 4.5 to 1 with white is refused" (also `contrastRatio` examples: #FFFFFF with #000000 gives 21, and the colours of "Styles" give their listed ratios to 2 decimal places);
+    - `skeleton/test/unit/shell-reasons.test.ts`: "R6.1: each review code has its Reason_Line, compared with the table in requirements.md" (read from the file, not retyped); "R6.2: a reason with no Field ends at the colon with a full stop" (also a Field the pack does not declare); "R6.3: the check_error line equals CHECK_ERROR_TEXT";
+    - `skeleton/test/unit/shell-cards.test.ts`, each on constructed CheckResults and RunResults: "R4.1: one card per Check result, ordered by D5"; "R4.2: a card shows its parts in order"; "R4.3: each law clause shows text, citation, retrieval date and source file"; "R4.4: a passage shows the paste between its offsets"; "R4.5: an absence shows Not found in the document and the Field description"; "R4.6: a review card shows one reason line per reason"; "R4.7: guidance is labelled Agency guidance, not law"; "R4.8: a Not applicable card is collapsed and shows its reading and label"; "R4.9: the Verdict_Label is the verdictLine"; "R5.1: Found"; "R5.2: Missing"; "R5.3: Cannot tell"; "R5.4: Does not apply"; "R5.5: See the clause"; "R5.6: violation appears only after possible"; "R5.7: no Forbidden_Word outside quotes"; "R7.2: one section per pack, in order, headed by name and jurisdiction"; "R7.3: no Shell text speaks of what a court or agency may decide"; "R18.3: verdicts are named only by their 4 names and the 5 readings";
+    - `skeleton/test/unit/shell-run.test.ts`: "R3.1: packs are validated with the local calendar date" (`localIsoDate` near midnight under a fixed time zone offset); "R3.2: a failed validation gives load_failed and the load message" (a date before 2026-11-15); "R3.3: the Text_Document is the paste unchanged, with CRLF, NBSP and BOM kept"; "R3.4: a paste of only whitespace shows the empty message and runs no Check" (U+FEFF alone is empty, U+0085 alone is not); "R3.5: a paste over the limit shows the document_too_long message" (exactly `MAX_DOCUMENT_CHARS` is accepted); "R3.6: each pack runs once in person mode with no answers"; "R3.7: a pack with input errors shows the pack message and no cards" (a plan that leaves a Field out, so `runPack` returns `field_status_missing`, while the other pack still shows cards); "R3.8: the same paste gives the same screen";
+    - `skeleton/test/property/shell-unrelated-text.property.test.ts`: "P3: unrelated text around the paste changes no verdict or reading"; "P3: no Quote_Form, Label, Period_Phrase or Absence_Search_Term holds an unrelated character";
+    - `skeleton/test/property/shell-offsets.property.test.ts` gains "P4 (card part): every passage on a card equals the paste sliced at its offsets";
+    - `skeleton/test/property/shell-unsure.property.test.ts`: "P10: an unsure Field gives Cannot tell with its reason line".
+    - Run `npx vitest --run skeleton/test/unit/shell-config.test.ts skeleton/test/unit/shell-reasons.test.ts skeleton/test/unit/shell-cards.test.ts skeleton/test/unit/shell-run.test.ts skeleton/test/property/shell-unrelated-text.property.test.ts skeleton/test/property/shell-offsets.property.test.ts skeleton/test/property/shell-unsure.property.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 6.2 Implement until the tests pass:
+    - `skeleton/browser/app-config.ts`: `ACCENT_RE`, `contrastRatio`, `checkAppConfig`, as "App_Config" in the design says;
+    - `skeleton/browser/shell-text.ts`: every fixed string of "Fixed Shell text", `REASON_LINES` with `check_error` imported from `skeleton/src/reasons.ts`;
+    - `skeleton/browser/cards.ts`: `cardReading`, `reasonLine`, `buildCard`, `VERDICT_RANK`, `buildResultsScreen`, as "Cards" in the design says;
+    - `skeleton/browser/check-run.ts`: `localIsoDate`, `loadShell`, `runCheckRun`, as "Check run" in the design says, with one `indexText` per Check_Run shared by every pack;
+    - export them from `skeleton/browser/index.ts`, importing from `skeleton/src/` by relative path only;
+    - run the 7 test files of 6.1 with `--maxWorkers=1` and `npm run typecheck` until both pass.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R1.1 to R1.3, R3.1 to R3.8, R4.1 to R4.9, R5.1 to R5.7, R6.1 to R6.3, R7.2, R7.3, R18.3. Properties: P3, P4 (card part), P10._
+
+- [ ] 7. View, render, styles and the page properties
+  - [ ] 7.1 Write the failing tests:
+    - `skeleton/test/unit/shell-page.test.ts`, on `renderPage` and `renderResults` and the `ViewNode` tree: "R1.4: the accent is used only by the title bar and the Check_Button"; "R2.1: the page shows its parts in order"; "R2.4: the scope section lists packs, citations, Not_Checked_Lines and the 3 sentences"; "R2.5: buttons and collapsed cards are native keyboard controls with a focus style"; "R2.6: buttons, label, headings in order, block quotes and lists"; "R2.8: the page has a polite status live region" (the render half; task 10 tests the events); "R3.2: on load_failed the Check_Button is disabled and the status line holds the load message"; `toHtml` escapes `&`, `<`, `>`, `"` and `'` in text and attribute values, so a pasted "<script>" stays text;
+    - `skeleton/test/unit/shell-css.test.ts`: "R2.7: body text is 16px or more with line height 1.5 or more"; "R2.9: every text colour meets 4.5 to 1 and every border colour 3 to 1"; "R2.10: the styles hold no animation or transition";
+    - `skeleton/test/unit/shell-source-words.test.ts`: "R1.6: no file under skeleton/browser holds an app word"; "R8.4: no Shell or App source touches storage, cookies, location or history"; "R8.5: no Shell or App source calls console" (both scan `skeleton/browser/` and every `apps/*/src/` file);
+    - `skeleton/test/property/shell-no-network.property.test.ts`: "P1: a Check_Run makes no network or storage call";
+    - `skeleton/test/property/shell-card-wording.property.test.ts`: "P6: every Card_Reading and Verdict_Label follows D2";
+    - `skeleton/test/property/shell-copy.property.test.ts`: "P7: no accusing word, dash, emoji or exclamation mark in Shell copy";
+    - `skeleton/test/property/shell-disclaimer.property.test.ts`: "P11: the results screen holds the disclaimer once, before the first pack";
+    - `skeleton/test/property/shell-deterministic.property.test.ts` gains "P12 (screen part): two Check_Runs give deeply equal outcomes and equal toHtml output".
+    - Run `npx vitest --run skeleton/test/unit/shell-page.test.ts skeleton/test/unit/shell-css.test.ts skeleton/test/unit/shell-source-words.test.ts skeleton/test/property/shell-no-network.property.test.ts skeleton/test/property/shell-card-wording.property.test.ts skeleton/test/property/shell-copy.property.test.ts skeleton/test/property/shell-disclaimer.property.test.ts skeleton/test/property/shell-deterministic.property.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 7.2 Implement until the tests pass:
+    - `skeleton/browser/view.ts` (`ViewTag`, `ViewNode`, `el`, `toHtml`) and `skeleton/browser/render.ts` (`renderPage`, `renderResults`), as "View and rendering" in the design says;
+    - `skeleton/browser/shell.css`, as "Styles" in the design says, with the colours of its table, no `transition`, `animation` or `@keyframes`, and `var(--accent)` only on the title bar and the Check_Button;
+    - export `view.ts` and `render.ts` from `skeleton/browser/index.ts`;
+    - run the 8 test files of 7.1 with `--maxWorkers=1` and `npm run typecheck` until both pass.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R1.4, R1.6, R2.1, R2.4 to R2.7, R2.8 (render half), R2.9, R2.10, R3.2 (render half), R4.9, R5.1 to R5.7, R7.1, R8.1, R8.4, R8.5, R9.8, R18.1, R18.2, R3.8, R9.9. Properties: P1, P6, P7, P11, P12 (screen part)._
+
+- [ ] 8. Funeral pack, its plan, Pack_Spec, sample and App_Config
+  - [ ] 8.1 Write the failing tests:
+    - `apps/funeral/test/ftc-funeral-rule.test.ts`: "R14.1: the pack, plan and spec are where D13 says"; "R14.2: 4 law clauses with citations and source text" (read from `docs/sources/16-cfr-453_2026-11-15.txt` at the lines "Funeral pack" in the design names); "R14.3: one Check per clause, Checks 2 to 4 scoped on the caption"; "R14.4: caption found gives Pass, absent gives Needs human review"; "R14.5: choose-only statement Pass and Possible violation"; "R14.6: embalming Pass, Possible violation with the price line, and Needs human review with no price"; "R14.7: alternative container Pass, Possible violation with the price line, and Needs human review with no price"; "R14.8: the plan uses statement and label rules"; "R14.9: Quote_Forms are the quoted statements and their allowed variants"; "R14.10: a remedy relies only on law clauses"; "R14.2: price-line terms appear in no Quote_Form". The documents are built from the pack's own Quote_Forms, Labels and the Sample_Document, and give each Verdict the pack's Checks can return;
+    - `skeleton/test/repo/apps-packs.test.ts`: "P5: every Shipped_Pack passes validatePack and the Repository_Check"; "R17.1: each Pack_Spec has one requirement per law clause with cited criteria"; "R17.2: each Quoted_Text appears Verbatim in its Pack_Spec"; "R17.3: each Pack_Spec starts with the approval line"; "R17.4: every Shipped_Pack passes validatePack and the Repository_Check"; "R17.5: each App registers its packs in packs/index.ts"; "R17.6: pack text shown on cards follows Requirement 18". Each fails while no App registers a pack;
+    - `skeleton/test/property/shell-clause-text.property.test.ts`: "P2: every quoted clause on a card equals the pack text and its saved source";
+    - `skeleton/test/repo/sample-documents.test.ts`: "R19.1: each sample starts with the Sample_Label"; "R19.2: each sample gives a Found and a Missing card" (for the funeral sample, also the expected cards of "Sample documents" in the design); "R19.3: samples use placeholders for names, addresses and contacts"; "R19.4: no 7-digit run, @, http or www in a sample"; "R18.1: samples, App_Configs, reason lines, check reasons and Field descriptions hold no emoji, dash or exclamation mark";
+    - `skeleton/test/unit/shell-config.test.ts` gains "R1.5: the funeral App lists exactly the funeral pack";
+    - `skeleton/test/unit/extract-plan.test.ts` gains "R9.2: every Shipped_Pack's plan passes", which fails while no App registers a pack;
+    - `skeleton/test/repo/extract-budget.test.ts`: "R9.10: extraction takes under 500 ms for every Shipped_Pack on a 200,000 character text", one example per App at exactly `MAX_DOCUMENT_CHARS`, which fails while no App registers a pack.
+    - Run `npx vitest --run apps/funeral/test/ftc-funeral-rule.test.ts skeleton/test/repo/apps-packs.test.ts skeleton/test/property/shell-clause-text.property.test.ts skeleton/test/repo/sample-documents.test.ts skeleton/test/unit/shell-config.test.ts skeleton/test/unit/extract-plan.test.ts skeleton/test/repo/extract-budget.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 8.2 Implement until the tests pass:
+    - `apps/funeral/packs/ftc-funeral-rule/index.ts`: the pack of "Funeral pack" in the design, its 4 Clauses with Quoted_Text copied from the source lines the design names (never typed from memory), its 6 Fields, 4 Checks and the Remedy. The Quote_Forms are built from the same string constants as the Clause text;
+    - `apps/funeral/packs/ftc-funeral-rule/extraction-plan.ts`: the plan of the Fields table;
+    - `apps/funeral/packs/index.ts`, exporting `packs` and `shipped`;
+    - `.kiro/specs/04-funeral-pack/requirements.md`: the title, then "Approved Dec 1, 2026 by the user.", then one requirement per law Clause with a User Story, the Clause's Quoted_Text in a block quote, and one EARS criterion per decision-table row, each citing `[clause:<Clause_Id>]`. Note Q1 there (two direct cremation price lines give Cannot tell);
+    - `apps/funeral/src/sample.ts` (the funeral sample of the design, lines joined by U+000A) and `apps/funeral/src/config.ts` (the funeral column of "App configurations");
+    - run the 7 test files of 8.1 with `--maxWorkers=1`, `npm run typecheck` and `npm run check:repo` until all pass. If a property fails, keep its shrunk counterexample as a new example test in the matching unit file.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes, and properties P1 to P12 now also run on the funeral App.
+  - _Requirements: R1.5 (funeral half), R9.2, R9.10, R14.1 to R14.10, R17.1 to R17.6, R18.1, R19.1 to R19.4. Properties: P2, P5._
+
+- [ ] 9. California and Washington packs, plans, Pack_Specs, sample and App_Config
+  - [ ] 9.1 Write the failing tests:
+    - `apps/pay-range/test/ca-lab-432-3.test.ts`: "R15.1: ..." to "R15.11: ...", one title per criterion, each with a document that gives that row's verdict. "R15.2: ..." reads the Clause text from `docs/sources/ca-lab-432.3_2026-11-15.txt` and the guidance file, and checks that the 4 Clauses equal the test pack's Clauses member for member. "R15.6: ..." checks that the card quotes the FAQ Clause under "Agency guidance, not law";
+    - `apps/pay-range/test/wa-rcw-49-58-110.test.ts`: "R16.1: ..." to "R16.9: ...", one title per criterion, each with a document that gives that row's verdict, the Clause text read from `docs/sources/wa-rcw-49.58.110_2026-11-15.txt`;
+    - `skeleton/test/repo/apps-packs.test.ts` gains "R15.12: the test pack is unchanged and no App imports it", with the SHA-256 of each file under `skeleton/test/fixtures/packs/ca-432-3-test/` recorded in the test before 9.2 starts;
+    - `skeleton/test/unit/shell-config.test.ts` gains "R1.5: the pay-range App lists the California pack, then the Washington pack";
+    - `skeleton/test/repo/sample-documents.test.ts` gains the expected cards of the pay-range sample (Washington pay range "Found" at 78,000 to 96,000 USD per year, Washington benefits "Missing", California "Does not apply").
+    - Run `npx vitest --run apps/pay-range/test/ca-lab-432-3.test.ts apps/pay-range/test/wa-rcw-49-58-110.test.ts skeleton/test/repo/apps-packs.test.ts skeleton/test/unit/shell-config.test.ts skeleton/test/repo/sample-documents.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 9.2 Implement until the tests pass:
+    - `apps/pay-range/packs/ca-lab-432-3/index.ts`: the pack of "California pack" in the design. Its 4 Clauses are copied from the test pack module, with the same IDs, Citations, Quoted_Text, paths and `sourceUrl`s. Do not change or move any file under `skeleton/test/fixtures/packs/ca-432-3-test/`, and do not register it in any App;
+    - `apps/pay-range/packs/wa-rcw-49-58-110/index.ts`: the pack of "Washington pack" in the design, its 3 Clauses copied from the source lines it names;
+    - an `extraction-plan.ts` beside each pack, from its Fields table;
+    - `apps/pay-range/packs/index.ts`, exporting `packs` and `shipped` in the order California, Washington;
+    - `.kiro/specs/05-pay-range-ca-pack/requirements.md` and `.kiro/specs/05-pay-range-wa-pack/requirements.md`, built as in 8.2, the California spec also citing both guidance Clause IDs;
+    - `apps/pay-range/src/sample.ts` and `apps/pay-range/src/config.ts`, from the design;
+    - run the 5 test files of 9.1 with `--maxWorkers=1`, `npm run typecheck` and `npm run check:repo` until all pass, then rerun `skeleton/test/property/shell-clause-text.property.test.ts`, `skeleton/test/unit/extract-plan.test.ts` and `skeleton/test/repo/extract-budget.test.ts` with `--maxWorkers=1`, which now cover the 2 new packs.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes, and properties P1 to P12 now also run on the pay-range App.
+  - _Requirements: R1.5 (pay-range half), R9.2, R9.10, R15.1 to R15.12, R16.1 to R16.9, R17.1 to R17.6, R18.1, R19.1 to R19.4. Properties: P2, P5 (on the new packs)._
+
+- [ ] 10. DOM binding, page entry and the static build
+  - [ ] 10.1 Write the failing tests:
+    - `skeleton/test/repo/app-build.test.ts` gains, each building with `buildApp(app, { outdir })` into a new folder under `os.tmpdir()`: "R20.2: build:funeral, build:pay-range and build exist"; "R20.3: a build writes index.html, app.js and app.css" (and nothing else); "R20.4: the bundle reads only skeleton/src, skeleton/browser and its App" (from the metafile inputs, and a stub entry that imports `node:fs` makes `buildApp` fail with the key named); "R20.5: no UI framework, runtime dependency or server"; "R20.6: index.html loads a classic same-folder script" (`defer`, no `type="module"`, no inline script or style, no `style` attribute); "R20.7: apps/*/dist is ignored by Git" (with `git check-ignore`); "R8.2: index.html carries the CSP" (each directive of "Static build" in the design); "R8.3: the built files load nothing from outside dist" (no `http:`, `https:` or protocol-relative `//` URL, and no `src` or `href` outside the folder, in `index.html`, `app.js` and `app.css`); the `<title>` of each built `index.html` equals its App_Config title;
+    - `skeleton/test/unit/shell-dom.test.ts`: "R2.2: the sample button fills the box and moves focus to Check"; "R2.3: editing the box after a run clears the results"; "R2.8: the live region says Checking, then Results are ready" (with Vitest fake timers for the `setTimeout(..., 0)`). Each passes small fake elements to the handler functions that `dom.ts` exports. The file is typechecked by `tsconfig.browser.json`, so add it to that file's `include` and to the `exclude` of `tsconfig.json`.
+    - Run `npx vitest --run skeleton/test/repo/app-build.test.ts skeleton/test/unit/shell-dom.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 10.2 Implement until the tests pass:
+    - `skeleton/browser/dom.ts`: `mountShell`, `toDom` and the 3 handlers, as "DOM binding" in the design says, with no `innerHTML`, storage, cookie, `location`, `history`, `console` or network API. `skeleton/browser/index.ts` does not export `dom.ts`, because `tsconfig.json` typechecks `index.ts` without the DOM types; each `main.ts` imports `dom.ts` directly;
+    - `apps/funeral/index.html`, `apps/pay-range/index.html`, `apps/funeral/src/main.ts` and `apps/pay-range/src/main.ts`, as "Static build" and "App configurations" in the design say;
+    - `scripts/build-app.mjs` (`buildApp`, also run from the command line) and `scripts/build-app.d.mts`, as "Static build" in the design says;
+    - the root scripts `build:funeral`, `build:pay-range` and `build`;
+    - run the 2 test files of 10.1 with `--maxWorkers=1` and `npm run typecheck` until both pass, then run `npm run build` and check that each `apps/<app>/dist/` holds exactly `index.html`, `app.js` and `app.css`.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R2.2, R2.3, R2.8 (event half), R8.2, R8.3, R20.2 to R20.7. Properties: none directly (P1 covers the pure part of the Check_Run that `dom.ts` calls)._
+
+- [ ] 11. Root README
+  - [ ] 11.1 Write the failing tests in `skeleton/test/repo/readme.test.ts`: "R21.1: the README names Shall, the skeleton, both Apps, their packs and citations" (the citations read from the registered packs); "R21.2: the README gives install, test, build and open commands"; "R21.3: the README lists every deferred item"; "R21.4: the README holds the disclaimer and follows the copy rules" (no emoji, no U+2013, U+2014 or U+2212, no exclamation mark, no Forbidden_Word outside quotation marks, and "This is information, not legal advice." exactly once). Run `npx vitest --run skeleton/test/repo/readme.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 11.2 Write the root `README.md` from "README outline" in the design, including the Apache-2.0 licence line. Run `npx vitest --run skeleton/test/repo/readme.test.ts --maxWorkers=1` and `npm run typecheck` until both pass.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R21.1 to R21.4. Properties: none._
+
+- [ ] 12. Steering and hooks
+  - [ ] 12.1 Write the failing tests in `skeleton/test/repo/steering-hooks.test.ts`: "R22.1: design-system.md matches every Shell and App source file" (every file under `skeleton/browser/` and every source and HTML file under `apps/funeral/` and `apps/pay-range/`, matched with the front matter globs); "R22.2: the pack-spec hook matches every pack, plan, registry and spec file" (each module and `extraction-plan.ts` of every Shipped_Pack, each `apps/<app>/packs/index.ts`, each Pack_Spec `requirements.md`, and the test-only pack's module and `spec/requirements.md`); "R22.3: the hook matcher accepts / and \\ for every registered pack"; "R22.4: product.md starts with the Shipped for Dec 4 block" (directly after the front matter, naming 03-checks-on-pasted-text, deeds in a later spec, and Next.js, AWS Amplify, Amazon Textract, Amazon Bedrock and the server as later). Run `npx vitest --run skeleton/test/repo/steering-hooks.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+  - [ ] 12.2 Make the changes of "Steering and hooks" in the design: the `fileMatchPattern` of `.kiro/steering/design-system.md`; the matcher and description of `.kiro/hooks/pack-spec-check-on-save.json`; the "## Shipped for Dec 4" block at the top of `.kiro/steering/product.md`, directly after its front matter, with the rest of the file unchanged. Run `npx vitest --run skeleton/test/repo/steering-hooks.test.ts --maxWorkers=1` and `npm run typecheck` until both pass.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R22.1 to R22.4. Properties: none._
+
+- [ ] 13. Final checkpoint and traceability
+  - Run `npx vitest --run --maxWorkers=1`, `npm run typecheck`, `npm run check:repo` and `node scripts/evidence.mjs verify`. All must pass.
+  - Run `npm run build:funeral` and `npm run build:pay-range`. Add a "Build record" section to this file with the date, the esbuild version, and the size in bytes of `index.html`, `app.js` and `app.css` in each `apps/<app>/dist/`.
+  - Search this file, `requirements.md`, `design.md`, the 3 Pack_Spec `requirements.md` files, `README.md`, `.kiro/steering/product.md`, `.kiro/steering/design-system.md`, `.kiro/hooks/pack-spec-check-on-save.json`, and every new or changed source and test file for the literal characters U+2013, U+2014 and U+2212. Search the Markdown files and the hook description for the exclamation mark (U+0021). Record in this file that none is found, with the date and the list of files searched. Shell and App copy is also covered by P7, R18.1 and R21.4.
+  - Add a "Traceability" section to this file: one table mapping every acceptance criterion R1.1 to R22.4 (all 139) to its passing test (file and title), and one mapping every property P1 to P12 to its passing fast-check property (file and title). P4 and P12 each list both of their parts.
+  - Ask the user to review.
+
+## Coverage plan
+
+Every criterion R1.1 to R22.4 (139 criteria: R1 has 6, R2 10, R3 8, R4 9, R5 7, R6 3, R7 3, R8 5, R9 10, R10 5, R11 5, R12 6, R13 3, R14 10, R15 12, R16 9, R17 6, R18 3, R19 4, R20 7, R21 4, R22 4) and every property P1 to P12 is named by at least one task. Task 13 replaces this plan with the test-level traceability table.
+
+| Criteria | Tasks |
+|---|---|
+| R1.1 to R1.3 | 6 |
+| R1.4 | 7 |
+| R1.5 | 8 (funeral), 9 (pay-range) |
+| R1.6 | 7 |
+| R2.1 | 7 |
+| R2.2, R2.3 | 10 |
+| R2.4 to R2.7 | 7 |
+| R2.8 | 7 (live region), 10 (events) |
+| R2.9, R2.10 | 7 |
+| R3.1 | 6 |
+| R3.2 | 6 (load_failed), 7 (disabled button) |
+| R3.3 to R3.7 | 6 |
+| R3.8 | 6 (example, P3), 7 (P12 screen part) |
+| R4.1 to R4.8 | 6 (R4.3 also P2 in 8; R4.4 also P4 card part in 6) |
+| R4.9 | 6, 7 (P6) |
+| R5.1 to R5.5 | 6, 7 (P6) |
+| R5.6, R5.7 | 6, 7 (P7) |
+| R6.1 to R6.3 | 6 (R6.1 also P10) |
+| R7.1 | 7 (P11) |
+| R7.2, R7.3 | 6 |
+| R8.1 | 7 (P1) |
+| R8.2, R8.3 | 10 |
+| R8.4, R8.5 | 7 |
+| R9.1 | 4 (example, P8) |
+| R9.2 | 2, 8, 9 |
+| R9.3 | 4 (P4 Field part, P8) |
+| R9.4 to R9.7 | 4 (R9.6 also 1 and P9; R9.7 also P10 in 6) |
+| R9.8 | 5, 7 (P1) |
+| R9.9 | 3, 4 (P12 extractor part) |
+| R9.10 | 8, 9 |
+| R10.1 | 2 |
+| R10.2 to R10.4 | 4 (R10.3 also P9, P3) |
+| R10.5 | 2 |
+| R11.1 | 2 |
+| R11.2 | 3 (Lines), 4 |
+| R11.3, R11.4 | 4 (R11.3 also P3) |
+| R11.5 | 3, 4 |
+| R12.1 | 2 |
+| R12.2 | 3 (Period_Phrases), 4 |
+| R12.3 to R12.6 | 4 (R12.4 also P3) |
+| R13.1 | 2 |
+| R13.2, R13.3 | 4 (R13.3 through P8) |
+| R14.1 to R14.10 | 8 (R14.2 also P2) |
+| R15.1 to R15.12 | 9 (R15.2 also P2) |
+| R16.1 to R16.9 | 9 (R16.2 also P2) |
+| R17.1 to R17.6 | 8, 9 (R17.4 also P5) |
+| R18.1 | 7 (P7), 8, 9 |
+| R18.2 | 7 (P7) |
+| R18.3 | 6 |
+| R19.1 to R19.4 | 8, 9 |
+| R20.1 | 1 |
+| R20.2 to R20.7 | 10 |
+| R21.1 to R21.4 | 11 |
+| R22.1 to R22.4 | 12 |
+
+| Property | Task and file |
+|---|---|
+| P1 | 7, `shell-no-network.property.test.ts` |
+| P2 | 8, `shell-clause-text.property.test.ts` (rerun in 9) |
+| P3 | 6, `shell-unrelated-text.property.test.ts` |
+| P4 | 4 (Field part) and 6 (card part), `shell-offsets.property.test.ts` |
+| P5 | 8, `skeleton/test/repo/apps-packs.test.ts` (covers the new packs in 9) |
+| P6 | 7, `shell-card-wording.property.test.ts` |
+| P7 | 7, `shell-copy.property.test.ts` |
+| P8 | 4, `extract-proves.property.test.ts` |
+| P9 | 4, `extract-statement.property.test.ts` |
+| P10 | 6, `shell-unsure.property.test.ts` |
+| P11 | 7, `shell-disclaimer.property.test.ts` |
+| P12 | 4 (extractor part) and 7 (screen part), `shell-deterministic.property.test.ts` |
+
+## Manual checks
+
+These are the "Checks in tasks (manual)" of the design. They need a person and a browser, so they are not coding tasks. The user runs them after task 10 and records the result here. Check 1 decides Q6.
+
+| Check | Requirement | Date | Browsers | Result | Checked by |
+|---|---|---|---|---|---|
+| Open each built `index.html` from disk, press "Use the sample" and "Check", see the cards, and see no request after load in the network panel | R20.6, R8.1, R8.2 | not yet checked | Chrome, Edge, Firefox, Safari | not yet checked | |
+| Use the page with a keyboard only and with NVDA or VoiceOver, and hear both live region texts | R2.5, R2.8 | not yet checked | | not yet checked | |
+| Turn on reduced motion and see that nothing moves | R2.10 | not yet checked | | not yet checked | |
+
+## Notes
+
+- Every task is required. No sub-task is optional.
+- The design puts every generator in `skeleton/test/arbitraries-shell.ts`. Task 4 creates that file with the extractor generators (`arbRangeCandidate`, `arbLocationText`, `arbUnrelatedText`, `arbWord`, `arbPlannedPack`, `arbPackText`), because P8, P9 and the Field parts of P4 and P12 need them. Task 5 adds the shell generators (`arbAppConfig`, `arbSampleVariant`, `arbAppText`), `loadApps` and the global spies. Both re-export through `skeleton/test/arbitraries.ts`, as testing.md asks.
+- P4 and P12 each have 2 parts, titled `P4 (Field part):`, `P4 (card part):`, `P12 (extractor part):` and `P12 (screen part):`, so each part runs as soon as the code it tests exists. The evidence reporter logs both title forms.
+- The R9.8 example needs `installGlobalSpies`, so it is written in task 5, not task 4.
+- R3.2 and R2.8 are split: task 6 tests `load_failed` and task 7 the disabled Check_Button and the live region in the view; task 10 tests the live region texts set by the event handlers.
+- The design lists the R2.2, R2.3 and R2.8 event tests in `shell-page.test.ts`. They go in `skeleton/test/unit/shell-dom.test.ts` instead, because they import `dom.ts`, which needs the DOM types of `tsconfig.browser.json`. Task 10.1 adds that test file to `tsconfig.browser.json` and excludes it from `tsconfig.json`.
+- Task 1.2 writes `skeleton/browser/dom.ts` as a stub so `tsc -p tsconfig.browser.json` has an input before task 10.
+- R1.5 has one test per App, so task 8 can pass before the pay-range App exists.
+- Tests that iterate Shipped_Packs ("R9.2: every Shipped_Pack's plan passes", "R9.10: ...", "P5: ...", "R17.<m>: ...") fail while no App registers a pack, so each has a failing run in task 8.
+- Several tasks extend a test file an earlier task wrote (`app-build.test.ts` in 1 and 10, `arbitraries-shell.test.ts` in 4 and 5, `extract-rules.test.ts` in 4 and 5, `shell-offsets.property.test.ts` in 4 and 6, `shell-deterministic.property.test.ts` in 4 and 7, `shell-config.test.ts` in 6, 8 and 9, `extract-plan.test.ts` in 2 and 8, `apps-packs.test.ts` and `sample-documents.test.ts` in 8 and 9). The dependency graph puts each pair in different waves.
+- Tasks 2.2 and 4.2 both write `skeleton/src/extract/index.ts`; task 3.2 does not touch it, so tasks 2 and 3 can run in the same waves.
+- A shrunk counterexample from a failed property becomes a new example test in the matching unit file.
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1.1"] },
+    { "id": 1, "tasks": ["1.2"] },
+    { "id": 2, "tasks": ["2.1", "3.1"] },
+    { "id": 3, "tasks": ["2.2", "3.2"] },
+    { "id": 4, "tasks": ["4.1"] },
+    { "id": 5, "tasks": ["4.2"] },
+    { "id": 6, "tasks": ["5.1"] },
+    { "id": 7, "tasks": ["5.2"] },
+    { "id": 8, "tasks": ["6.1"] },
+    { "id": 9, "tasks": ["6.2"] },
+    { "id": 10, "tasks": ["7.1"] },
+    { "id": 11, "tasks": ["7.2"] },
+    { "id": 12, "tasks": ["8.1"] },
+    { "id": 13, "tasks": ["8.2"] },
+    { "id": 14, "tasks": ["9.1"] },
+    { "id": 15, "tasks": ["9.2"] },
+    { "id": 16, "tasks": ["10.1"] },
+    { "id": 17, "tasks": ["10.2"] },
+    { "id": 18, "tasks": ["11.1", "12.1"] },
+    { "id": 19, "tasks": ["11.2", "12.2"] }
+  ]
+}
+```

@@ -1,0 +1,938 @@
+# Design: 03-checks-on-pasted-text
+
+Approved Dec 1, 2026 by the user.
+
+Requirement, decision and property IDs (R<n>.<m>, D1 to D14, P1 to P12) refer to `requirements.md` in this folder. "Spec 01 R<n>.<m>" and "spec 02 R<n>.<m>" refer to those specs.
+
+This file holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2212 MINUS SIGN character and no exclamation mark. Prose writes each dash by name in brackets, such as "[EN DASH]". Code builds them with escapes, such as `\u2013` in a regex. A "-" in this file is always U+002D HYPHEN-MINUS.
+
+## Overview
+
+| Part | Where | Runs | Covers |
+|---|---|---|---|
+| Deterministic_Extractor | `skeleton/src/extract/` (`plan.ts`, `text-index.ts`, `states.ts`, `period.ts`, `rules.ts`, `extract.ts`) | everywhere | R9 to R13 |
+| Shell, pure part | `skeleton/browser/` (`app-config.ts`, `shell-text.ts`, `check-run.ts`, `cards.ts`, `view.ts`, `render.ts`, `shell.css`) | browser, and Node in tests | R1 to R8, R18 |
+| Shell, DOM binding | `skeleton/browser/dom.ts` | browser only | R2.2, R2.3, R2.8 (event half) |
+| Funeral App | `apps/funeral/` (`index.html`, `src/`, `packs/`) | browser | R1.5, R14, R19 |
+| Pay-range App | `apps/pay-range/` | browser | R1.5, R15, R16, R19 |
+| Pack_Specs | `.kiro/specs/04-funeral-pack/`, `05-pay-range-ca-pack/`, `05-pay-range-wa-pack/` | docs, checked by tests | R17 |
+| Build | `scripts/build-app.mjs`, `scripts/build-app.d.mts`, root `package.json` | Node | R20 |
+| Docs and Kiro files | `README.md`, `.kiro/steering/design-system.md`, `.kiro/steering/product.md`, `.kiro/hooks/pack-spec-check-on-save.json` | n/a | R21, R22 |
+
+Rules carried over:
+
+- `skeleton/src/` keeps no runtime dependency and no I/O. The extractor uses only language globals and `Intl.Segmenter` (through spec 02's `normalizeMapped`).
+- `skeleton/browser/` imports only from `skeleton/src/`, by relative path, as `shrink-photo.ts` already does. Only `dom.ts` touches `document`, `window` or `HTMLElement` (D14).
+- The skeleton never imports an App. Tests find Apps with `globSync("apps/*/src/config.ts")`, the same way `repo-check/registry.ts` finds `apps/*/packs/index.ts`.
+- One engine, one pack format (D1). `RulePack` in `skeleton/src/types.ts` does not change. The Extraction_Plan sits beside the pack.
+
+```
+package.json            + esbuild 0.28.2, + build scripts
+tsconfig.json           include + "apps"; exclude the two DOM files
+tsconfig.browser.json   new: lib + DOM, includes the two DOM files
+vitest.config.ts        include + "apps/*/test/**/*.test.ts"
+skeleton/
+  src/extract/   plan.ts text-index.ts states.ts period.ts rules.ts extract.ts index.ts
+  src/absence.ts         + absenceSearchFindsIn(folded, field), used by absenceSearchFinds
+  browser/       app-config.ts shell-text.ts check-run.ts cards.ts view.ts render.ts dom.ts shell.css index.ts
+  test/          arbitraries-shell.ts apps.ts setup/global-spies.ts  unit/ property/ repo/
+apps/<app>/
+  index.html     src/main.ts src/config.ts src/sample.ts
+  packs/index.ts packs/<pack-id>/index.ts packs/<pack-id>/extraction-plan.ts
+  test/          <pack-id>.test.ts
+  dist/          index.html app.js app.css        (built, ignored by Git)
+scripts/  build-app.mjs build-app.d.mts
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Page["apps/app/dist/index.html (CSP: connect-src none)"]
+    Main["src/main.ts"] --> Mount["skeleton/browser/dom.ts mountShell"]
+    Mount --> Load["check-run.ts loadShell"]
+    Load --> Validate["spec 01 validatePack (local date)"]
+    Mount --> Render["render.ts renderPage / renderResults"]
+    Render --> View["view.ts ViewNode"]
+    View --> ToDom["dom.ts toDom"]
+    Mount --> Run["check-run.ts runCheckRun"]
+    Run --> Index["extract/text-index.ts indexText"]
+    Run --> Extract["extract/extract.ts extractFields"]
+    Extract --> Rules["rules.ts: statement, label_line, pay_range, search_only"]
+    Rules --> Quote["spec 02 findQuotePlaces, passageNumbers, fitsShape"]
+    Run --> Engine["spec 01 runPack (mode person)"]
+    Run --> Cards["cards.ts buildResultsScreen"]
+  end
+  Config["apps/app/src/config.ts App_Config"] --> Main
+  Packs["apps/app/packs/index.ts packs, shipped"] --> Config
+  Registry["skeleton/repo-check/registry.ts (tests only)"] -.-> Packs
+```
+
+Only `dom.ts` is browser-only. Everything else in the page runs in Node in tests: the test suite calls `loadShell`, `runCheckRun`, `renderPage`, `renderResults` and `toHtml` and inspects the `ViewNode` tree.
+
+## Data flow from paste to cards
+
+```
+mountShell(config, root)                                   dom.ts
+  state = loadShell(config, localIsoDate(new Date()))      validatePack per pack (R3.1)
+    any failure --> { kind: "load_failed" }: show LOAD_FAILED, Check_Button disabled (R3.2)
+  root <-- toDom(renderPage(config, state))                title, sentence, Paste_Box, buttons,
+                                                           live region, #results, Scope_Section (R2.1, R2.4)
+Check_Button pressed
+  live region <-- "Checking"                               (R2.8)
+  next task (setTimeout 0), so the first text is announced:
+  outcome = runCheckRun(state, textarea.value)             check-run.ts, pure
+    /\S/u finds nothing        --> message EMPTY_PASTE (R3.4, D10)
+    length > MAX_DOCUMENT_CHARS --> message intakeError("document_too_long").message (R3.5)
+    doc   = { origin: "pasted_text", text }                no trim, no normalize, line ends kept (R3.3)
+    index = indexText(text)                                Lines, normalizeMapped, folded text, built once
+    for each shipped pack, in App_Config order:
+      extraction = extractFields(doc, pack, plan, index)   (R9 to R13)
+      r = runPack(pack, doc, extraction, { mode: "person" })   no Answers, no logger (R3.6)
+        r.ok false --> section with PACK_INPUT_ERROR, no cards (R3.7)
+    screen = buildResultsScreen(sections, text)            cards in D5 order (R4, R5, R6, R7)
+  #results <-- toDom(renderResults(outcome))
+  live region <-- "Results are ready" (results) or the message text (message)
+Paste_Box "input" event, or Sample_Button --> clear #results (R2.3)
+Sample_Button --> textarea.value = config.sampleDocument; focus Check_Button (R2.2)
+```
+
+Nothing in this flow reads or writes storage, cookies, the address bar or the network, and nothing logs (R8.1, R8.4, R8.5). The Pasted_Text lives in the textarea and in local variables of one Check_Run.
+
+## Components and Interfaces
+
+### Engine integration
+
+The Shell uses spec 01 and spec 02 code unchanged, except for one helper split out of `absence.ts`:
+
+| Call | From | Used for |
+|---|---|---|
+| `validatePack(pack, today)` | `skeleton/src/validator.ts` | R3.1. `today` is `localIsoDate(new Date())`. A Retrieval_Date of 2026-11-15 after a wrong clock date gives `future_retrieval_date`, hence the R3.2 wording. |
+| `runPack(pack, doc, extraction, { mode: "person" })` | `skeleton/src/engine.ts` | R3.6. The default `inlineRunner` uses `performance.now`, which browsers have. |
+| `findQuotePlaces(doc, quote, map)` | `skeleton/src/intake/quote.ts` | Statement_Rule (R10.2) |
+| `normalizeMapped(text)` | `skeleton/src/normalize-map.ts` | the shared map for quotes and labels |
+| `passageNumbers(text, span)` | `skeleton/src/intake/passage-number.ts` | R9.5, R11.3 |
+| `fitsShape(type, value)` | `skeleton/src/intake/value-shapes.ts` | R9.4 |
+| `absenceSearchFindsIn(folded, field)` | `skeleton/src/absence.ts` (new export) | R9.6. `absenceSearchFinds(doc, field)` becomes `absenceSearchFindsIn(foldForSearch(doc.text), field)`, so the extractor and the engine's `checkAbsence` give the same answer while the extractor folds the text once per Check_Run. No behaviour change. |
+| `whiteSpaceTrim(s)` | `skeleton/src/intake/address-policy.ts` | location text (R11.3) |
+| `intakeError("document_too_long")` | `skeleton/src/intake/intake-errors.ts` | R3.5 |
+| `CHECK_ERROR_TEXT` | `skeleton/src/reasons.ts` | R6.3 |
+| `containsForbiddenWord` | `skeleton/src/words.ts` | P7 tests |
+
+**Registry.** `repo-check/registry.ts` already loads `packs` from every `apps/*/packs/index.ts`, and `loadPacksForTests` adds the test-only pack. Each App's `packs/index.ts` exports `packs: RulePack[]` for the registry and `shipped: ShippedPack[]` for its App_Config (R17.5). So spec 01's shared properties, its Repository_Check and its 200 ms budget test (`skeleton/test/repo/check-budget.test.ts`) run on the Shipped_Packs with no change. `npm run check:repo` and `npm run check:pack-spec` cover them too.
+
+### Extraction plan (`skeleton/src/extract/plan.ts`)
+
+```ts
+import type { FieldType, RulePack } from "../types.ts";
+
+export type ExtractionRule =
+  | { readonly kind: "statement"; readonly quoteForms: readonly [string, ...string[]] }        // R10
+  | { readonly kind: "label_line"; readonly labels: readonly [string, ...string[]];
+      readonly needsAmount: boolean }                                                         // R11
+  | { readonly kind: "pay_range" }                                                            // R12
+  | { readonly kind: "search_only" };                                                         // R13
+
+export interface ExtractionPlan {
+  readonly packId: string;                                  // equals RulePack.id
+  readonly rules: Readonly<Record<string, ExtractionRule>>; // keyed by FieldId
+}
+
+/** R9.2, R10.1, R11.1, R12.1, R13.1. */
+export const RULE_TYPES: Readonly<Record<ExtractionRule["kind"], readonly FieldType[] | "any">> = {
+  statement: ["text"],
+  label_line: ["text", "number", "location"],
+  pay_range: ["money_range"],
+  search_only: "any",
+};
+
+export type PlanProblemCode =
+  | "plan_pack_mismatch" | "rule_missing" | "rule_extra" | "rule_type_unsupported"
+  | "empty_quote_form" | "empty_label" | "quote_form_not_searched" | "unrelated_character";
+export interface PlanProblem { readonly code: PlanProblemCode; readonly field?: string }
+
+/** Pure. An empty list means the plan fits its pack. Used by tests (R9.2, R10.5, P3). */
+export function checkExtractionPlan(pack: RulePack, plan: ExtractionPlan): readonly PlanProblem[];
+```
+
+`checkExtractionPlan` rules:
+
+- `plan_pack_mismatch`: `plan.packId` differs from `pack.id`.
+- `rule_missing`, `rule_extra`: the keys of `plan.rules` are not exactly the declared Field IDs (R9.2).
+- `rule_type_unsupported`: the Field's type is not in `RULE_TYPES[rule.kind]` (R9.2).
+- `empty_quote_form`, `empty_label`: a Quote_Form or Label is empty after White_Space_Trim (R10.1, R11.1).
+- `quote_form_not_searched` (R10.5): for a Quote_Form `q`, no term `t` of the Field's Absence_Search_Terms has 3 or more words in `foldForSearch(t).split(" ")` and satisfies `(" " + foldForSearch(q) + " ").includes(" " + foldForSearch(t) + " ")`.
+- `unrelated_character` (P3): a Quote_Form, Label or Absence_Search_Term holds `#`, `*`, `~`, `^`, `|`, `=` or `_`. The Period_Phrase table is checked by the same test.
+
+### Text index (`skeleton/src/extract/text-index.ts`)
+
+```ts
+export interface TextIndex {
+  readonly text: string;
+  readonly map: NormalizedMap | null;   // normalizeMapped(text); null in the rare case spec 02 describes
+  readonly folded: string;              // foldForSearch(text)
+  readonly lines: readonly Span[];      // the Line_Span of every Line that holds a character outside White_Space
+}
+export const LINE_BREAK = /\r\n|[\n\r\u0085\u2028\u2029]/g;
+export function indexText(text: string): TextIndex;
+```
+
+`lines` splits the text at `LINE_BREAK` (U+000D U+000A counts as one break), then trims each Line with `/^\p{White_Space}+|\p{White_Space}+$/gu` to its Line_Span, keeping offsets into the original text. The Shell builds one index per Check_Run and passes it to every pack, so the 200,000 character text is mapped and folded once.
+
+### Deterministic_Extractor (`skeleton/src/extract/extract.ts`, `rules.ts`)
+
+```ts
+export function extractFields(doc: Document, pack: RulePack, plan: ExtractionPlan,
+                              index: TextIndex = indexText(doc.text)): ExtractionResult;
+```
+
+For each Field F of `pack.fields`, in pack order, the result holds exactly one key F (R9.1). No other key is written. If `plan.rules[F]` is missing, F is `unsure` (the plan test fails in that case anyway). The function is pure: no clock, no randomness, no global state, no I/O (R9.8, R9.9).
+
+Shared steps:
+
+- **Absence decision** (R9.6, R13.2). `absenceOrUnsure(F) = absenceSearchFindsIn(index.folded, F) ? { status: "unsure" } : { status: "absent" }`. This is the same test the engine's `checkAbsence` runs, so every `absent` from the extractor is an accepted absence unless the Document is OCR (it never is here).
+- **Finish a found value** (R9.3 to R9.5). Given a candidate `(value, span)` with `span.text === doc.text.slice(span.start, span.end)` and `span.start < span.end`:
+  1. If `fitsShape(F.type, value)` is false, F is `unsure`.
+  2. If F's type is `money`, `money_range` or `number`, let `ns = passageNumbers(doc.text, span)`. If any number of the value (`amount`, or `min.amount` and `max.amount`, or the number itself) is not in `ns`, F is `unsure`.
+  3. Otherwise F is `{ status: "found", value, passage: span }`.
+
+**Statement_Rule** (R10).
+
+1. If `index.map` is null, F is `unsure`.
+2. For each Quote_Form `q` at position `i`: `r = findQuotePlaces(doc, q, index.map)`. If `r.ok` is false (cause `split_expansion`, or `empty_quote`, which the plan test rules out), F is `unsure` (R10.4).
+3. Collect every `(span, i)`. If there is none, F is `absenceOrUnsure(F)`.
+4. Otherwise pick the pair with the smallest `span.start`, and on a tie the smallest `i` (R10.3). The candidate is `(span.text, span)`; finish it.
+
+**Label_Line_Rule** (R11).
+
+1. A Line_Span `L` matches Label `b` when, with `n = normalize(L.text)` and `nb = normalize(b).trim()`: `n.startsWith(nb)`; the character `n[nb.length]`, if any, does not match `/[\p{L}\p{N}]/u`; and, when `needsAmount` is set, `L.text` matches `/\$[0-9]/`. A Line matches the rule if it matches any Label. When it matches several, the longest `nb` is used for step 3.
+2. No matching Line: F is `absenceOrUnsure(F)`. Two or more: F is `unsure` (R11.4).
+3. One Line `L` with Label `nb`. Let `m = normalizeMapped(L.text)`; if null, F is `unsure`. The part after the Label starts at `a = L.start + m.to[nb.length - 1]` and ends at `L.end`.
+   - `text`: candidate `(L.text, L)`.
+   - `number`: `ns = passageNumbers(doc.text, { start: a, end: L.end, text: doc.text.slice(a, L.end) })`. If `ns.length` is not 1, F is `unsure` (R11.4). If the part after the Label holds a Qualifier (below), F is `unsure` (R9.7). Otherwise candidate `(ns[0], L)`.
+   - `location`: `t = whiteSpaceTrim(rest)` where `rest` is the part after the Label; if `t` starts with ":", drop that one character and trim again. Candidate `({ text: t }, L)`, plus `state: s` when `stateOf(t)` gives `s` (R11.5).
+   - Finish the candidate. An empty `t` fails `fitsShape` and gives `unsure`.
+
+**Qualifiers** (R9.7). A count with a comparison word cannot be read as one value: "fewer than 15" is not 15, and "over 10" is not 10. The part after a `number` Label is unsure when `foldForSearch` of it holds, as a whole word, one of "fewer", "less", "under", "below", "up to", "about", "around", "approximately", "approx", "nearly", "almost", "over", "more than", "at least", "between", or any of the characters `<`, `>`, `~`, U+2264 or U+2265. "250+" is read as 250, because "+" only says "at least" and the value is used only to compare with 15.
+
+**Pay_Range_Rule** (R12).
+
+```ts
+const RUN = String.raw`[0-9](?:[0-9.,]*[0-9])?`;   // a maximal Passage_Number run (greedy, so it runs to the last digit)
+export const RANGE_CANDIDATE = new RegExp(
+  String.raw`(?<!\p{L})\$(${RUN})\p{L}*\p{White_Space}*(?:-|\u2013|\u2014|[Tt][Oo])\p{White_Space}*\$?(${RUN})`,
+  "dgu");
+const SHAPE = /^[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?$/;   // the Passage_Number shape of spec 02
+```
+
+1. For each match of `RANGE_CANDIDATE` in `doc.text`: let `r1`, `r2` be the two runs and `e1`, `e2` their end offsets (from the `d` flag indices). A match whose `r1` or `r2` fails `SHAPE` is not a Range_Candidate.
+2. A Range_Candidate has a letter after an amount when `doc.text[e1]` or `doc.text[e2]` matches `/\p{L}/u`. If any Range_Candidate in the text has one, F is `unsure` (R12.3, D7). The `\p{L}*` in the pattern lets "$85k-$120k" form a candidate so that this step sees it.
+3. Period: at `e2`, try each Period_Phrase in table order with the sticky regex `\p{White_Space}*<phrase>(?![\p{L}\p{N}])`, flags `iuy`, where each space in a phrase is `\p{White_Space}+`. The first that matches gives `period` and moves the Span end to the end of the phrase. Otherwise the Span ends at `e2`.
+4. Value: `{ min: { amount: Number(r1 without ","), currency: "USD" }, max: { amount: Number(r2 without ","), currency: "USD" } }`, plus `period` when step 3 found one.
+5. No Range_Candidate: F is `absenceOrUnsure(F)` (R12.6). With "$" in the Absence_Search_Terms, "$25 per hour" or "$85k" alone gives `unsure`.
+6. Two Range_Candidates whose values differ in `min.amount`, `max.amount` or `period` (a missing period differs from any period): F is `unsure` (R12.5).
+7. Otherwise the candidate is the first Range_Candidate's value and Span (from its "$" to the end of step 3); finish it (R12.4). `fitsShape` refuses `min.amount > max.amount`.
+
+**Search_Only_Rule** (R13). F is `absenceOrUnsure(F)`. It never gives `found`.
+
+### Period_Phrase table (`skeleton/src/extract/period.ts`)
+
+Matched in any letter case, directly after the second amount or after White_Space, and not followed by a letter or digit. A space in a phrase matches one or more White_Space characters. No phrase maps to `once`.
+
+| Period_Phrase | `period` |
+|---|---|
+| per hour, an hour, per hr, /hour, /hr, hourly | hour |
+| per day, a day, /day, daily | day |
+| per week, a week, /week, /wk, weekly | week |
+| per month, a month, /month, /mo, monthly | month |
+| per year, a year, per annum, /year, /yr, annually, yearly, annual | year |
+
+The boundary rule stops "/mo" from matching inside "/month", so table order only matters for equal text.
+
+### State names (`skeleton/src/extract/states.ts`, R11.5, D6)
+
+```ts
+export const US_STATES: readonly (readonly [name: string, code: string])[];  // the 50 states, e.g. ["West Virginia", "WV"]
+export function stateOf(locationText: string): string | undefined;
+```
+
+1. `f = foldForSearch(locationText)`. Folding makes the match case-insensitive and turns every White_Space run into one space, so "West  Virginia" across a line break still matches.
+2. If `f` holds `dc`, `d.c.`, `d.c` or `district of columbia` as a whole word, return `undefined`. A whole word here means: at the start of `f` or after a character that is not `\p{L}` or `\p{N}`, and at the end of `f` or before such a character. "D.C" without its last full stop is included so that "Washington, D.C" gives no state (see Open questions).
+3. Find every whole-word occurrence of every state name, folded the same way. Each is an interval `[start, end)` in `f` with its code.
+4. Drop an occurrence that lies inside an occurrence of a different, longer state name. Among the 50 names, the only whole-word case is "Virginia" inside "West Virginia". So "West Virginia" names one state, WV, and "Virginia and West Virginia" names two.
+5. If the remaining occurrences name exactly one code, return it. Otherwise return `undefined`.
+
+A two-letter code alone never sets a state (D6): "CA" and "WA" are not names. "Seattle, Washington" gives WA. "Washington, DC" gives none. "Kansas City, Missouri" names Kansas and Missouri, so none.
+
+### App_Config (`skeleton/browser/app-config.ts`)
+
+```ts
+export interface ShippedPack { readonly pack: RulePack; readonly plan: ExtractionPlan }
+export interface AppConfig {
+  readonly packs: readonly [ShippedPack, ...ShippedPack[]];  // display order (R1.1)
+  readonly title: string;
+  readonly forWhom: string;                                  // one sentence on who the App is for
+  readonly accentColour: string;                             // "#" and 6 hex digits
+  readonly sampleDocument: string;
+  readonly notChecked: readonly [string, ...string[]];       // Not_Checked_Lines (D11)
+}
+export const ACCENT_RE = /^#[0-9A-Fa-f]{6}$/;
+/** WCAG 2.2 contrast ratio: (L1 + 0.05) / (L2 + 0.05), L from sRGB with the 0.04045 threshold. */
+export function contrastRatio(hexA: string, hexB: string): number;
+export type ConfigProblemCode = "no_packs" | "blank_title" | "blank_for_whom" | "blank_sample"
+  | "no_not_checked_lines" | "blank_not_checked_line" | "bad_accent" | "low_accent_contrast";
+/** Pure. An empty list means the config is usable. Tests fail on any problem (R1.2, R1.3). */
+export function checkAppConfig(config: AppConfig): readonly { code: ConfigProblemCode; index?: number }[];
+```
+
+"Blank" means empty after White_Space_Trim. `low_accent_contrast` is `contrastRatio(accent, "#FFFFFF") < 4.5`.
+
+### Fixed Shell text (`skeleton/browser/shell-text.ts`)
+
+Every string a person reads that is not from a pack, an App_Config or the Pasted_Text lives here, so one test can check them all (P7).
+
+```ts
+export const PASTE_LABEL = "Paste the text of the document";
+export const CHECK_BUTTON = "Check";
+export const SAMPLE_BUTTON = "Use the sample";
+export const RESULTS_HEADING = "Results";
+export const SCOPE_HEADING = "What this checks and what it does not";
+export const SCOPE_SENTENCES = [
+  "It reads only the text you paste. It does not read web pages, PDFs or photos in this version.",
+  "Your text stays in this page. It is not sent anywhere and not saved.",
+  "It does not contact the business or any agency.",
+] as const;
+export const DISCLAIMER = "This is information, not legal advice.";
+export const STATUS_CHECKING = "Checking";
+export const STATUS_READY = "Results are ready";
+export const LOAD_FAILED = "This app could not load its rules. Check that your computer's date is right, then reload the page.";
+export const EMPTY_PASTE = "Paste the text of a document first.";
+export const PACK_INPUT_ERROR = "We could not check this text with these rules. Try pasting it again.";
+export const FROM_DOCUMENT = "From the document";
+export const NOT_FOUND = "Not found in the document:";
+export const GUIDANCE_LABEL = "Agency guidance, not law";
+export const RETRIEVED_PREFIX = "Text retrieved ";
+export const SOURCE_PREFIX = "Source file: ";
+export type CardReading = "Found" | "Missing" | "Cannot tell" | "Does not apply" | "See the clause";
+export const REASON_LINES: Readonly<Record<ReviewCode, string>> = {
+  unsure_field: "The text does not show this item clearly enough to decide: <description>",
+  scope_not_confirmed: "The text does not show whether this rule applies here: <description>",
+  absence_contradicted: "The text has words that may be this item, so a person needs to look: <description>",
+  missing_or_invalid_evidence: "There are no exact words in the text that settle this item.",
+  model_judgment_only: "This result would rest on judgment alone, with no exact words from the text.",
+  low_ocr_confidence: "Some words in the scan are hard to read.",
+  guidance_only: "Only agency guidance supports this result, and guidance is not law.",
+  check_error: CHECK_ERROR_TEXT,   // R6.3: imported from skeleton/src/reasons.ts
+};
+```
+
+The `check_error` entry is the imported constant, and the R6.3 test also compares it with the table in `requirements.md`.
+
+### Check run (`skeleton/browser/check-run.ts`)
+
+```ts
+export interface LoadedPack { readonly pack: ValidatedPack; readonly plan: ExtractionPlan }
+export type ShellState =
+  | { readonly kind: "ready"; readonly packs: readonly LoadedPack[] }
+  | { readonly kind: "load_failed" };
+/** The browser's local calendar date, from getFullYear, getMonth and getDate (R3.1). */
+export function localIsoDate(now: Date): IsoDate;
+/** R3.1, R3.2: validatePack for every pack; any failure gives load_failed. */
+export function loadShell(config: AppConfig, today: IsoDate): ShellState;
+export type CheckOutcome =
+  | { readonly kind: "message"; readonly text: string }
+  | { readonly kind: "results"; readonly screen: ResultsScreen };
+/** One Check_Run. Pure and deterministic (R3.3 to R3.8). */
+export function runCheckRun(state: ShellState, pastedText: string): CheckOutcome;
+```
+
+`runCheckRun` on `load_failed` returns the `LOAD_FAILED` message. The empty test uses `/\S/u`, which is "whitespace" as spec 02 defines it, so U+FEFF alone is empty and U+0085 alone is not (R3.4).
+
+### Cards (`skeleton/browser/cards.ts`)
+
+```ts
+export interface ClauseView { readonly quotedText: string; readonly citation: string;
+                              readonly retrieved: string; readonly source: string }   // "Text retrieved 2026-11-15", "Source file: docs/..."
+export type EvidenceView =
+  | { readonly kind: "passage"; readonly text: string }          // pastedText.slice(start, end) (R4.4)
+  | { readonly kind: "absent"; readonly description: string };   // Field description (R4.5)
+export interface VerdictCardView {
+  readonly checkId: string; readonly verdict: Verdict;
+  readonly reading: CardReading; readonly verdictLabel: string;  // verdictLine, unchanged (R4.9)
+  readonly reason: string; readonly evidence: readonly EvidenceView[];
+  readonly reviewLines: readonly string[];                       // R4.6, Report order
+  readonly clauses: readonly ClauseView[];                       // law (R4.3)
+  readonly guidance: readonly ClauseView[];                      // R4.7, review results only
+  readonly collapsed: boolean;                                   // not_applicable (R4.8)
+}
+export interface PackSection { readonly packId: string; readonly heading: string;   // "<name> (<jurisdiction>)"
+                               readonly error: string | null; readonly cards: readonly VerdictCardView[] }
+export interface ResultsScreen { readonly disclaimer: string; readonly sections: readonly PackSection[] }
+
+export function cardReading(r: CheckResult): CardReading;                           // D2
+export function reasonLine(reason: ReviewReason, pack: RulePack): string;           // R6.1, R6.2
+export function buildCard(r: CheckResult, pack: RulePack, pastedText: string): VerdictCardView;
+export const VERDICT_RANK: Readonly<Record<Verdict, number>>;   // possible_violation 0, needs_human_review 1, pass 2, not_applicable 3
+export function buildResultsScreen(sections: readonly { pack: RulePack; run: RunResult }[], pastedText: string): ResultsScreen;
+```
+
+- `cardReading` (D2): `pass` with an accepted passage gives "Found"; `possible_violation` with an accepted absence gives "Missing"; `needs_human_review` gives "Cannot tell"; `not_applicable` gives "Does not apply"; any other `pass` or `possible_violation` gives "See the clause".
+- `reasonLine`: takes `REASON_LINES[code]`. If the line holds `<description>`, the reason's `field` is looked up in `pack.fields`. With a description, `<description>` is replaced by it. With no `field`, or a `field` the pack does not declare, the part from ": " onward is replaced by "." (R6.2).
+- `buildCard`: evidence in Report order, then review lines, then `r.clauses` mapped to `ClauseView`, then `r.guidance`.
+- `buildResultsScreen`: one section per pack in order (R7.2). Cards are sorted by `VERDICT_RANK`, and within one rank by Report order, which is the pack's Check order (D5, R4.1).
+
+### View and rendering (`skeleton/browser/view.ts`, `render.ts`)
+
+```ts
+export type ViewTag = "header" | "main" | "section" | "article" | "div" | "h1" | "h2" | "h3" | "h4" | "p"
+  | "ul" | "li" | "blockquote" | "details" | "summary" | "label" | "textarea" | "button" | "span";
+export interface ViewNode { readonly tag: ViewTag; readonly attrs: Readonly<Record<string, string>>;
+                            readonly children: readonly ViewChild[] }
+export type ViewChild = ViewNode | string;          // a string is a text node
+export function el(tag: ViewTag, attrs: Record<string, string>, ...children: ViewChild[]): ViewNode;
+/** Escapes & < > " ' in text and attribute values. Used by tests and by nothing in the page. */
+export function toHtml(node: ViewChild): string;
+
+export function renderPage(config: AppConfig, state: ShellState): ViewNode;
+export function renderResults(outcome: CheckOutcome): ViewNode;   // the content of #results
+```
+
+`renderPage` gives, in order (R2.1, R2.6):
+
+```
+header.title-bar > h1 {title}
+main
+  p {forWhom}
+  label[for=paste] {PASTE_LABEL}
+  textarea#paste[rows=14][spellcheck=false][autocomplete=off]
+  button#check[type=button] {CHECK_BUTTON}         disabled when state is load_failed (R3.2)
+  button#sample[type=button] {SAMPLE_BUTTON}
+  p#status[role=status][aria-live=polite]          live region (R2.8); holds LOAD_FAILED on load failure
+  section#results                                   filled by renderResults
+  section.scope > h2 {SCOPE_HEADING}
+    ul > li {pack.name} > ul > li {citation}        per pack, law Clauses only (R2.4)
+    ul > li {Not_Checked_Line} ...
+    ul > li {SCOPE_SENTENCES[0..2]}
+```
+
+`renderResults` for a message gives `p.message {text}`. For a screen it gives:
+
+```
+h2 {RESULTS_HEADING}
+p.disclaimer {DISCLAIMER}                            once, before the first section (R7.1)
+section.pack > h3 {heading}                          per pack (R7.2)
+  p.message {PACK_INPUT_ERROR}                       when error is set, and no cards (R3.7)
+  article.card[data-verdict=<verdict>]               open cards
+    h4 {reading}
+    p.verdict {verdictLabel}
+    p {reason}
+    p.label {FROM_DOCUMENT} + blockquote[data-quote=document] {passage}    per passage (R4.4)
+    p {NOT_FOUND} {description}                                            per absence (R4.5)
+    ul.reasons > li {reviewLine}                                           (R4.6)
+    blockquote[data-quote=law] {quotedText} + p {citation} + p {retrieved} + p {source}   (R4.3)
+    p.label {GUIDANCE_LABEL} + blockquote[data-quote=guidance] ... same lines             (R4.7)
+  details.card[data-verdict=not_applicable]          collapsed by default (R4.8)
+    summary > span {reading} + span {verdictLabel}
+    the same body as an open card, without h4 and p.verdict
+```
+
+The heading order is h1, h2, h3, h4 with no level skipped (R2.6). Passages and clause texts are text nodes, so no Pasted_Text is ever parsed as HTML.
+
+### DOM binding (`skeleton/browser/dom.ts`)
+
+```ts
+export function mountShell(config: AppConfig, root: HTMLElement): void;
+export function toDom(node: ViewChild, doc: globalThis.Document): globalThis.Node;  // createElement, setAttribute, createTextNode only
+```
+
+`mountShell` does only this: `loadShell`; `root.replaceChildren(toDom(renderPage(...)))`; `document.documentElement.style.setProperty("--accent", config.accentColour)` (a CSSOM call, which `style-src 'self'` allows); and three listeners: `input` on the textarea clears `#results` and `#status`; `click` on Sample sets the value, clears, and calls `check.focus()`; `click` on Check sets `#status` to `STATUS_CHECKING`, then in `setTimeout(..., 0)` runs `runCheckRun`, replaces `#results` and sets `#status`. It never uses `innerHTML`, storage, cookies, `location`, `history`, `console` or any network API (R8.1, R8.4, R8.5).
+
+### Styles (`skeleton/browser/shell.css`)
+
+One file, copied to each App's `dist/app.css`. System font stack; `body { font-size: 1rem; line-height: 1.5 }`; reading column `max-width: 70ch`; no `font-size` below `1rem` and no `line-height` below 1.5 (R2.7). No `transition`, `animation` or `@keyframes` at all, so reduced motion needs nothing more (R2.10). Background is white `#FFFFFF` everywhere except the title bar and the Check_Button, which use `var(--accent)` with white text (R1.4).
+
+| Use | Colour | Contrast with #FFFFFF |
+|---|---|---|
+| body text | #1F1F1F | 16.48 to 1 |
+| possible violation label and border (amber) | #8A5300 | 6.33 to 1 |
+| needs human review label and border (blue-gray) | #44546A | 7.71 to 1 |
+| pass label and border (green) | #2E6B30 | 6.44 to 1 |
+| not applicable label and border (gray) | #595959 | 7.00 to 1 |
+| focus outline (`:focus-visible`, 3px, offset 2px) | #005FCC | 5.98 to 1 |
+
+The verdict name is always shown as text (R2.9). The test reads every `#rrggbb` in a `color` declaration and requires 4.5 to 1 against white, and every one in a `border` or `outline` declaration requires 3 to 1.
+
+## Data Models
+
+The types above are the data models. In summary:
+
+- **App_Config**: `AppConfig` and `ShippedPack` in `app-config.ts`.
+- **Extraction_Plan**: `ExtractionPlan`, with one `ExtractionRule` per Field: `statement { quoteForms }`, `label_line { labels, needsAmount }`, `pay_range {}`, `search_only {}`.
+- **Card view model**: `ResultsScreen`, `PackSection`, `VerdictCardView`, `EvidenceView`, `ClauseView` in `cards.ts`, rendered to `ViewNode`.
+- **Document and results**: spec 01's `Document` with `origin: "pasted_text"`, `ExtractionResult`, `Report` and `CheckResult`, unchanged.
+
+## The three packs
+
+Common to all three: `version: "1.0.0"`, `ocrThreshold: 90` (unused, the text is never OCR), every Retrieval_Date `2026-11-15`, no Field with `confirm` (D4), and no field `type` other than those in the plans below. In each decision table, "found", "absent" and "unsure" are the Field statuses the Check reads. Spec 01 then adds review reasons on top: any read Field that is unsure adds `unsure_field` (spec 01 R8.1), a Scope_Field that is not found adds `scope_not_confirmed` (spec 01 R8.4) unless the proposal is `not_applicable` with an accepted passage, and any reason makes the verdict Needs_Human_Review. Each table row lists the proposal; rows are tried top to bottom.
+
+### Funeral pack: `ftc-funeral-rule` (`apps/funeral/packs/ftc-funeral-rule/`)
+
+`name: "FTC Funeral Rule: general price list"`, `jurisdiction: "United States, federal"`, `specPath: ".kiro/specs/04-funeral-pack"`. Source for every Clause: `docs/sources/16-cfr-453_2026-11-15.txt`, `sourceUrl: "https://www.ecfr.gov/api/versioner/v1/full/2026-11-12/title-16.xml?part=453"`. Each Quoted_Text below was checked with `containsVerbatim` against that file on Dec 1, 2026; it is the whole of the source line named, except the caption, which is the source line without its last "; and".
+
+**Clause `16-cfr-453.2-b-4-i-c-2`**, law, "16 CFR 453.2(b)(4)(i)(C)(2)", from source line 87:
+
+```
+(2) A caption describing the list as a “general price list”
+```
+
+**Clause `16-cfr-453.4-b-2-i-a`**, law, "16 CFR 453.4(b)(2)(i)(A)", source line 233:
+
+```
+(A) Place the following disclosure in the general price list, immediately above the prices required by § 453.2(b)(4) (ii) and (iii): “The goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected.” Provided, however, that if the charge for “services of funeral director and staff” cannot be declined by the purchaser, the statement shall include the sentence: “However, any funeral arrangements you select will include a charge for our basic services” between the second and third sentences of the statement specified above herein. The statement may include the phrase “and overhead” after the word “services” if the fee includes a charge for the recovery of unallocated funeral provider overhead;
+```
+
+**Clause `16-cfr-453.3-a-2-ii`**, law, "16 CFR 453.3(a)(2)(ii)", source line 183:
+
+```
+(ii) Place the following disclosure on the general price list, required by § 453.2(b)(4), in immediate conjunction with the price shown for embalming: “Except in certain special cases, embalming is not required by law. Embalming may be necessary, however, if you select certain funeral arrangements, such as a funeral with viewing. If you do not want embalming, you usually have the right to choose an arrangement that does not require you to pay for it, such as direct cremation or immediate burial.” The phrase “except in certain special cases” need not be included in this disclosure if state or local law in the area(s) where the provider does business does not require embalming under any circumstances.
+```
+
+**Clause `16-cfr-453.3-b-2`**, law, "16 CFR 453.3(b)(2)", source line 191:
+
+```
+(2) Preventive requirements. To prevent these deceptive acts or practices, as well as the unfair or deceptive acts or practices defined in § 453.4(a)(1), funeral providers must place the following disclosure in immediate conjunction with the price range shown for direct cremations: “If you want to arrange a direct cremation, you can use an alternative container. Alternative containers encase the body and can be made of materials like fiberboard or composition materials (with or without an outside covering). The containers we provide are (specify containers).” This disclosure only has to be placed on the general price list if the funeral provider arranges direct cremations.
+```
+
+**Fields and Extraction_Plan** (R14.8, R14.9). Quote_Forms come from the quoted statements above, and the pack module builds them from the same string constants as the Clause text, so neither is retyped. Every Quote_Form and Label is listed here in full.
+
+| Field ID | Type | Description | Rule | Absence_Search_Terms |
+|---|---|---|---|---|
+| `caption` | text | A caption that calls the list a "general price list" | statement: "General Price List", "GENERAL PRICE LIST", "General price list", "general price list" | "general price list", "price list" |
+| `choose_only_statement` | text | The statement that you may choose only the items you desire | statement: CO1, CO2, CO3 below | "you may choose only", "choose only the items", "goods and services shown below" |
+| `embalming_statement` | text | The statement that embalming is not required by law except in certain special cases | statement: EM1, EM2 below | "embalming is not required", "not required by law", "embalming may be necessary" |
+| `alternative_container_statement` | text | The statement that you can use an alternative container for a direct cremation | statement: AC1 below | "you can use an alternative container", "alternative containers encase", "the containers we provide" |
+| `embalming_price_line` | text | A line that gives the price of embalming | label_line, needsAmount: "Embalming", "EMBALMING" | "embalming $", "embalming: $", "embalming fee", "embalming charge", "price of embalming", "cost of embalming" |
+| `direct_cremation_price_line` | text | A line that gives the price of a direct cremation | label_line, needsAmount: "Direct cremation", "Direct Cremation", "DIRECT CREMATION" | "direct cremation $", "direct cremation: $", "direct cremation fee", "direct cremation charge", "price of direct cremation", "cost of direct cremation" |
+
+- CO1, the statement as quoted: "The goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected."
+- CO2, with the sentence the Clause adds between the second and third sentences, ended with a full stop: "The goods and services shown below are those we can provide to our customers. You may choose only the items you desire. However, any funeral arrangements you select will include a charge for our basic services. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected."
+- CO3, CO2 with "and overhead" after "basic services": "... will include a charge for our basic services and overhead. If legal ..." (the rest as CO2).
+- EM1, as quoted: "Except in certain special cases, embalming is not required by law. Embalming may be necessary, however, if you select certain funeral arrangements, such as a funeral with viewing. If you do not want embalming, you usually have the right to choose an arrangement that does not require you to pay for it, such as direct cremation or immediate burial."
+- EM2, with "except in certain special cases" left out and the first word capitalised: "Embalming is not required by law. Embalming may be necessary, however, ..." (the rest as EM1).
+- AC1, ending before "(specify containers)": "If you want to arrange a direct cremation, you can use an alternative container. Alternative containers encase the body and can be made of materials like fiberboard or composition materials (with or without an outside covering). The containers we provide are"
+
+The price-line terms are chosen so that none appears in any Quote_Form. Otherwise a found statement with no price line would make the price-line Field unsure, and spec 01 R8.1 would turn every Pass into Needs_Human_Review. A test checks this for every pair.
+
+**Checks.** All four have `cites: []`. Checks 2 to 4 have `scopeFields: ["caption"]` (R14.3).
+
+Check 1 `gpl-caption`: implements `16-cfr-453.2-b-4-i-c-2`; reads `caption`; canPropose pass, needs_human_review (D8).
+
+| caption | Proposal | Evidence | Reason |
+|---|---|---|---|
+| found | pass | passage: caption | The text shows the caption "general price list". |
+| absent or unsure | needs_human_review | none | The text does not show that it is a general price list. |
+
+Check 2 `choose-only-statement`: implements `16-cfr-453.4-b-2-i-a`; reads `caption`, `choose_only_statement`; canPropose pass, possible_violation, needs_human_review.
+
+| caption | statement | Proposal | Evidence | Reason |
+|---|---|---|---|---|
+| not found | any | needs_human_review | none | The text does not show that it is a general price list, so this rule may not apply. |
+| found | found | pass | passage: statement | The price list shows this statement. |
+| found | absent | possible_violation | absence: `choose_only_statement` | This statement was not found in the price list. |
+| found | unsure | needs_human_review | none | Some words in the text are close to this statement but do not match it exactly. |
+
+Check 3 `embalming-statement`: implements `16-cfr-453.3-a-2-ii`; reads `caption`, `embalming_statement`, `embalming_price_line`.
+
+| caption | statement | price line | Proposal | Evidence | Reason |
+|---|---|---|---|---|---|
+| not found | any | any | needs_human_review | none | The text does not show that it is a general price list, so this rule may not apply. |
+| found | found | any | pass | passage: statement | The price list shows this statement. |
+| found | unsure | any | needs_human_review | none | Some words in the text are close to this statement but do not match it exactly. |
+| found | absent | found | possible_violation | absence: `embalming_statement`; passage: price line | The price list shows a price for embalming, and this statement was not found. |
+| found | absent | absent or unsure | needs_human_review | none | The price list does not show a price for embalming. |
+
+Check 4 `alternative-container-statement`: implements `16-cfr-453.3-b-2`; reads `caption`, `alternative_container_statement`, `direct_cremation_price_line`. The same table as Check 3, with "direct cremation" for "embalming" in the last two reasons: "The price list shows a price for direct cremation, and this statement was not found." and "The price list does not show a price for direct cremation."
+
+**Remedy** (R14.10): `request-to-funeral-home`, kind `request_to_business`, recipient "The funeral home", reliesOn all 4 Clauses, prefills `pack_name`, `citations` and `evidence` from the Report. Deeds are deferred, so no screen shows it yet.
+
+### California pack: `ca-lab-432-3` (`apps/pay-range/packs/ca-lab-432-3/`)
+
+`name: "California pay scale in job postings"`, `jurisdiction: "California"`, `specPath: ".kiro/specs/05-pay-range-ca-pack"`. The 4 Clauses are copies of the test pack's (R15.2), with the same IDs, Citations, Quoted_Text, paths and `sourceUrl`s. The test-only pack in `skeleton/test/fixtures/packs/ca-432-3-test/` stays as it is and unregistered (R15.12).
+
+| Clause ID | Kind | Citation | Source and line | Quoted_Text |
+|---|---|---|---|---|
+| `ca-lab-432.3-c3` | law | Cal. Lab. Code 432.3(c)(3) | `docs/sources/ca-lab-432.3_2026-11-15.txt`, line 10 | (3) An employer with 15 or more employees shall include the pay scale for a position in any job posting. |
+| `ca-lab-432.3-m1` | law | Cal. Lab. Code 432.3(m)(1) | same file, line 10 | “Pay scale” means a good faith estimate of the salary or hourly wage range that the employer reasonably expects to pay for the position upon hire. |
+| `ca-dlse-faq-remote` | guidance | California Labor Commissioner's Office, Pay Transparency FAQ (Aug 24, 2026) | `docs/sources/guidance-ca-dlse-equal-pay-and-pay-transparency-faq_2026-11-15.txt`, line 109 | The Labor Commissioner’s Office interprets this to mean that the pay scale must be included in the job posting if the position may ever be filled in California, either in-person or remotely. |
+| `ca-dlse-faq-link` | guidance | same | same file, line 119 | No, the pay scale for a position must be included in a job posting itself. |
+
+| Field ID | Type | Description | Rule | Absence_Search_Terms |
+|---|---|---|---|---|
+| `pay_scale` | money_range | The salary or hourly wage range the text states for the job | pay_range | "pay scale", "pay range", "salary", "hourly", "per hour", "per year", "$" |
+| `employer_size` | number | How many employees the employer has | label_line: "Company size", "Company Size", "Employer size", "Number of employees", "Number of Employees", "Employees", "Headcount" | "employees", "headcount", "company size", "employer size", "staff of" |
+| `work_location` | location | Where the job is done | label_line: "Location", "Work location", "Work Location", "Job location", "Job Location", "Office location", "Office Location" | "location", "located", "remote", "on-site", "onsite", "hybrid" |
+
+Check `pay-scale-in-posting`: implements `ca-lab-432.3-c3`, `ca-lab-432.3-m1`; cites both FAQ Clauses; reads `pay_scale`, `employer_size`, `work_location`; scopeFields `employer_size`, `work_location`; canPropose all 4.
+
+| Row | Condition | Proposal | clauseIds | Evidence | Reason |
+|---|---|---|---|---|---|
+| 1 | size found, value < 15 | not_applicable | c3 | passage: size line | The text says the employer has fewer than 15 employees. |
+| 2 | location found, `state` set and not "CA" | not_applicable | c3 | passage: location line | The text places the job outside California. |
+| 3 | location found, no `state`, text holds "remote" as a whole word in any case | needs_human_review | c3, faq-remote | none | The Labor Commissioner's FAQ reads the law to cover remote jobs that may be filled in California. That is guidance, not law, so a person needs to look at this job. |
+| 4 | location found, no `state` | needs_human_review | c3 | none | The text does not show whether the job is in California. |
+| 5 | size not found, or location not found | needs_human_review | c3 | none | The text does not show the employer's size and where the job is, so a person needs to check whether this rule applies. |
+| 6 | pay unsure | needs_human_review | c3, m1, faq-remote, faq-link | none | The pay in the text could not be read as one range. A person needs to check it. |
+| 7 | pay found (size >= 15, state "CA") | pass | c3, m1 | passage: pay range | The text states a pay scale. |
+| 8 | pay absent | possible_violation | c3, m1 | absence: `pay_scale` | No pay scale was found in the text. |
+
+Rows 1 to 8 cover R15.4 to R15.10. Spec 01 puts the FAQ Clauses on the card only for review results, under "Agency guidance, not law".
+
+Remedy `complaint-labor-commissioner`: `complaint_to_agency`, recipient "California Labor Commissioner's Office", reliesOn `ca-lab-432.3-c3`, prefills `evidence` and the `pay_scale` Field.
+
+### Washington pack: `wa-rcw-49-58-110` (`apps/pay-range/packs/wa-rcw-49-58-110/`)
+
+`name: "Washington wage or salary range in job postings"`, `jurisdiction: "Washington"`, `specPath: ".kiro/specs/05-pay-range-wa-pack"`. Source `docs/sources/wa-rcw-49.58.110_2026-11-15.txt`, `sourceUrl: "https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110"`. No guidance Clause (R16.2).
+
+| Clause ID | Citation | Line | Quoted_Text |
+|---|---|---|---|
+| `wa-rcw-49.58.110-1-a-i` | RCW 49.58.110(1)(a)(i) | 13 | The employer must disclose in each posting for each job opening: (i) The wage scale or salary range, except where the employer is offering only a fixed wage amount for the opening, the employer must disclose the fixed wage amount rather than a scale or range |
+| `wa-rcw-49.58.110-1-a-ii` | RCW 49.58.110(1)(a)(ii) | 13 | (ii) a general description of all of the benefits and other compensation to be offered to the hired applicant. |
+| `wa-rcw-49.58.110-3` | RCW 49.58.110(3) | 23 | This section only applies to employers with 15 or more employees. |
+
+| Field ID | Type | Description | Rule | Absence_Search_Terms |
+|---|---|---|---|---|
+| `pay_range` | money_range | The wage scale or salary range the text states for the job | pay_range | "wage", "salary", "pay range", "pay scale", "hourly", "per hour", "per year", "$" |
+| `benefits` | text | A general description of the benefits and other compensation for the job | search_only | "benefit", "insurance", "401(k)", "401k", "retirement", "pension", "paid time off", "vacation", "sick leave", "parental leave", "holiday", "bonus", "commission", "equity", "stock option", "health", "dental", "tuition", "stipend", "perks", "compensation" |
+| `employer_size` | number | How many employees the employer has | label_line, as in the California pack | as in the California pack |
+| `work_location` | location | Where the job is done | label_line, as in the California pack | as in the California pack |
+
+Both Checks read `employer_size` and `work_location` as Scope_Fields and share rows 1 to 4:
+
+| Row | Condition | Proposal | Evidence | Reason |
+|---|---|---|---|---|
+| 1 | size found, value < 15 | not_applicable | passage: size line | The text says the employer has fewer than 15 employees. |
+| 2 | location found, `state` set and not "WA" | not_applicable | passage: location line | The text places the job outside Washington. |
+| 3 | location found, no `state` | needs_human_review | none | The text does not show whether the job is in Washington. |
+| 4 | size not found, or location not found | needs_human_review | none | The text does not show the employer's size and where the job is, so a person needs to check whether this rule applies. |
+
+Check `wa-pay-range`: implements `1-a-i` and `3`; reads `pay_range`, `employer_size`, `work_location`; canPropose all 4. After rows 1 to 4: pay found gives pass with the range as passage, "The text states a pay range."; pay absent gives possible_violation with an absence for `pay_range`, "No pay range was found in the text."; pay unsure gives needs_human_review, "The pay may be a single amount, a shorthand amount such as \"$85k\", or more than one range. A person needs to check it." (R16.6, R16.7). The Clause's own text, quoted on the card, says a fixed wage amount is allowed, which is why a single amount goes to a person.
+
+Check `wa-benefits`: implements `1-a-ii` and `3`; reads `benefits`, `employer_size`, `work_location`; canPropose possible_violation, needs_human_review, not_applicable. After rows 1 to 4: benefits absent gives possible_violation with an absence for `benefits`, "No description of benefits or other compensation was found in the text."; benefits unsure gives needs_human_review, "The text mentions benefits or other pay. A person needs to check that it describes all of the benefits and other compensation." (R16.8, D9).
+
+Remedy `complaint-lni`: `complaint_to_agency`, recipient "Washington State Department of Labor & Industries", reliesOn all 3 Clauses, prefills `evidence`.
+
+### Pack_Specs (R17)
+
+Each Pack_Spec `requirements.md` starts with its title, then the line "Approved Dec 1, 2026 by the user." (R17.3). It has one requirement per law Clause, with a User Story and EARS criteria that each cite a Clause_Id as `[clause:<id>]`, and it quotes every Clause's Quoted_Text in a block quote (R17.1, R17.2). The decision tables above become its criteria, one criterion per row. Guidance Clause IDs are cited in the California spec, because spec 01's `checkPackSpecs` reports any declared Clause the spec does not cite. A spec cites no ID its pack does not declare.
+
+## Sample documents (R19)
+
+Constructed for this spec. Each is exported as a string from `apps/<app>/src/sample.ts`, with lines joined by U+000A.
+
+Funeral, `apps/funeral/src/sample.ts`:
+
+```
+Sample document, not a real business
+[Business name]
+[Street address]
+[Telephone number]
+
+GENERAL PRICE LIST
+These prices are effective as of [Date].
+
+The goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected.
+
+Basic services of funeral director and staff: $2,195
+Transfer of remains to funeral home: $395
+Embalming: $795
+Other preparation of the body: $250
+Use of facilities and staff for viewing: $450
+Direct cremation with alternative container: $1,495
+If you want to arrange a direct cremation, you can use an alternative container. Alternative containers encase the body and can be made of materials like fiberboard or composition materials (with or without an outside covering). The containers we provide are [list of containers].
+Immediate burial with container provided by the purchaser: $1,695
+```
+
+Expected cards: caption Pass ("Found"), choose-only statement Pass ("Found"), alternative container statement Pass ("Found"), embalming statement Possible violation ("Missing", with the "Embalming: $795" line as a passage).
+
+Pay-range, `apps/pay-range/src/sample.ts`:
+
+```
+Sample document, not a real business
+[Business name] is hiring a Data Analyst.
+
+Location: Seattle, Washington
+Company size: 250 employees
+Schedule: Full time, Monday to Friday
+
+Pay range: $78,000 - $96,000 per year
+
+About the role
+You will build reports, clean data and answer questions from other teams.
+
+What you need
+Two years of work with spreadsheets and SQL.
+Clear writing.
+
+How to apply
+Send your application through [Application link].
+```
+
+Expected cards: Washington pay range Pass ("Found", value 78,000 to 96,000 USD per year), Washington benefits Possible violation ("Missing"), California Not applicable ("Does not apply", the location line names Washington).
+
+Neither sample holds a name of a real business or person, a street address, a telephone number, an email or web address, or a date in digits, so the 7-digit test of R19.4 cannot trip on a date with its hyphens removed.
+
+## App configurations (R1.5)
+
+| Member | `apps/funeral/src/config.ts` | `apps/pay-range/src/config.ts` |
+|---|---|---|
+| packs | `[ftc-funeral-rule]` | `[ca-lab-432-3, wa-rcw-49-58-110]` |
+| title | Check a funeral home's price list | Check a job posting for pay information |
+| forWhom | For anyone who was given a general price list by a funeral home and wants to see which statements the FTC Funeral Rule asks for. | For job seekers who want to see whether a posting for a job in California or Washington states its pay. |
+| accentColour | #3B5B7A (7.09 to 1 with white) | #2F5D50 (7.49 to 1 with white) |
+| sampleDocument | the funeral sample | the pay-range sample |
+| notChecked | It does not check whether prices are fair or correct. / It does not check the casket price list, the outer burial container price list or the statement of goods and services selected. / It does not check the other items a general price list must show, such as each itemized price. / It does not check state funeral law. | It does not check New York State, New York City or Colorado law. / It does not check whether the pay range is a good faith estimate. / It does not check whether a single fixed pay amount meets the Washington rule. A person needs to look at that. |
+
+`apps/<app>/src/main.ts` is two lines: import the config and `mountShell`, then call `mountShell(config, document.getElementById("shell"))` when the element exists.
+
+## Static build (R20)
+
+Root `package.json` changes:
+
+```json
+"scripts": {
+  "build:funeral": "node scripts/build-app.mjs funeral",
+  "build:pay-range": "node scripts/build-app.mjs pay-range",
+  "build": "npm run build:funeral && npm run build:pay-range",
+  "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.browser.json"
+},
+"devDependencies": { "esbuild": "0.28.2" }
+```
+
+esbuild 0.28.2 was the current version on npm on Dec 1, 2026 (`npm view esbuild version`). It is pinned with no range operator (R20.1), it is MIT licensed, and it is the only new dependency.
+
+`scripts/build-app.mjs` exports `buildApp(app, { outdir } = {})` for tests and runs it when called from the command line. `app` must be `funeral` or `pay-range`. It:
+
+1. Removes `outdir` (default `apps/<app>/dist`) and creates it.
+2. Calls `esbuild.build({ absWorkingDir: <repo root>, entryPoints: ["apps/<app>/src/main.ts"], bundle: true, format: "iife", platform: "browser", target: "es2022", outfile: <outdir>/app.js, metafile: true, charset: "ascii", legalComments: "none", sourcemap: false, minify: false, logLevel: "warning" })`. `charset: "ascii"` writes every non-ASCII character as an escape, so the bundle holds no literal dash characters.
+3. Checks `metafile.inputs`: every key must start with `skeleton/src/`, `skeleton/browser/` or `apps/<app>/`. A key under `node_modules/`, `server/`, `skeleton/html/`, `skeleton/repo-check/`, or any `node:` import fails the build with the key named (R20.4). esbuild resolves the `@shall/skeleton` workspace link to its real path, so imports through it appear as `skeleton/...`.
+4. Copies `skeleton/browser/shell.css` to `<outdir>/app.css` and `apps/<app>/index.html` to `<outdir>/index.html`.
+5. Returns `{ files: ["index.html", "app.js", "app.css"], inputs }`.
+
+`dist` layout: `index.html`, `app.js`, `app.css`, nothing else. `.gitignore` already holds `dist/`, which covers `apps/*/dist/` (R20.7).
+
+`apps/<app>/index.html`:
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{the App_Config title}</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="shell"></div>
+<noscript>This page needs JavaScript to check your text. Nothing you paste is sent anywhere.</noscript>
+</body>
+</html>
+```
+
+- The script is a classic `defer` script in IIFE format, not `type="module"`. Browsers refuse module scripts from `file://` pages because a `file://` page has an opaque origin and module scripts are fetched in CORS mode. A classic script from the same folder loads (R20.6).
+- `script-src 'self'` and `style-src 'self'` allow only the two files next to `index.html` (R8.2). No inline script, inline style or style attribute is used. The accent colour is set through the CSSOM (`style.setProperty`), which CSP does not block.
+- On `file://`, how `'self'` matches a sibling file is browser-specific, because a `file://` origin is opaque. The task list includes opening both built Apps from disk in current Chrome, Edge, Firefox and Safari. If a browser refuses `app.js` under `'self'`, see Open questions Q6 for the fallback.
+
+## README outline (R21)
+
+1. What Shall is: two sentences from `product.md`.
+2. What the skeleton does: one paragraph naming the deterministic extractor, the check engine, the four verdicts and the evidence rules.
+3. The two Apps: funeral (FTC Funeral Rule, 16 CFR 453.2(b)(4)(i)(C)(2), 453.4(b)(2)(i)(A), 453.3(a)(2)(ii), 453.3(b)(2)) and pay-range (Cal. Lab. Code 432.3(c)(3) and 432.3(m)(1); RCW 49.58.110(1)(a)(i), (1)(a)(ii) and (3)).
+4. Run it: `npm install`, `npx vitest --run`, `npm run build:funeral`, `npm run build:pay-range`, `npm run build`, then open `apps/funeral/dist/index.html` or `apps/pay-range/dist/index.html` in a browser.
+5. How to add a law: one Pack_Spec, one pack module, one Extraction_Plan, one line in `packs/index.ts`.
+6. Privacy: the text stays in the page.
+7. Deferred: spec 02 tasks 14 to 38, Next.js, AWS Amplify, Amazon Textract, Amazon Bedrock, the server, deeds, scope questions, and the New York State pack (R21.3).
+8. "This is information, not legal advice." and the Apache-2.0 licence.
+
+## Steering and hooks (R22)
+
+- `.kiro/steering/design-system.md` front matter becomes `fileMatchPattern: ["apps/**", "skeleton/browser/**", "**/*.tsx", "**/*.jsx", "**/*.css", "**/*.html", "**/tailwind.config.*", "**/postcss.config.*"]` (R22.1). `apps/**` already covers every App source and HTML file.
+- `.kiro/hooks/pack-spec-check-on-save.json` matcher becomes, as a JSON string:
+
+  ```
+  "(^|[\\\\/])(apps[\\\\/][^\\\\/]+[\\\\/]packs[\\\\/].+\\.ts|skeleton[\\\\/]test[\\\\/]fixtures[\\\\/]packs[\\\\/].+(\\.ts|[\\\\/]requirements\\.md)|\\.kiro[\\\\/]specs[\\\\/][^\\\\/]+[\\\\/]requirements\\.md)$"
+  ```
+
+  This matches each pack module and Extraction_Plan, each `packs/index.ts`, each Pack_Spec `requirements.md`, and the test-only pack's `index.ts` and `spec/requirements.md`, with either separator (R22.2). The description names the new paths.
+- `.kiro/steering/product.md` gets, directly after its front matter, a block headed "## Shipped for Dec 4" (R22.4) that says: both Apps check pasted text in the browser with the deterministic extractor; the funeral App runs the 16 CFR 453 pack and the pay-range App runs the California and Washington packs; spec 03 is now 03-checks-on-pasted-text and deeds move to a later spec; Next.js, AWS Amplify, Amazon Textract, Amazon Bedrock and the server come later.
+
+## Error Handling
+
+| Situation | What happens | Where |
+|---|---|---|
+| A Shipped_Pack fails `validatePack` (often a wrong computer date) | `load_failed`: `LOAD_FAILED` in the status line, Check_Button disabled | `loadShell` (R3.2) |
+| Paste_Box has no non-whitespace character | `EMPTY_PASTE`, no Check runs | `runCheckRun` (R3.4) |
+| Pasted_Text over `MAX_DOCUMENT_CHARS` | spec 02's `document_too_long` message with the limit, no Check runs | `runCheckRun` (R3.5) |
+| `runPack` returns input errors for one pack | `PACK_INPUT_ERROR` in that Pack_Section, no cards; other packs still show | `buildResultsScreen` (R3.7) |
+| A Check throws or proposes badly | spec 01 gives `check_error`, the card says "Cannot tell" with `CHECK_ERROR_TEXT` | engine, `reasonLine` |
+| `normalizeMapped` returns null | Statement and label Fields are unsure, so their Checks give "Cannot tell" | extractor |
+| A review reason names no Field or an unknown Field | the Reason_Line ends at the colon with a full stop | `reasonLine` (R6.2) |
+| `#shell` missing in the page | `main.ts` does nothing | `main.ts` |
+
+No message holds Pasted_Text, a Field value or a passage. Nothing is logged (R8.5).
+
+## Correctness Properties
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system: a formal statement about what the system should do. Properties are the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+Generators live in `skeleton/test/arbitraries-shell.ts`, re-exported from `skeleton/test/arbitraries.ts` (testing.md: one shared module). Apps and their packs come from `loadApps(root)` in `skeleton/test/apps.ts`, which imports every `apps/*/src/config.ts`. The main generators:
+
+- `arbPackText(shipped)`: a Pasted_Text of 0 to 40 Lines drawn from the pack's own vocabulary: whole Quote_Forms, Quote_Forms with one word changed, case changed or split across a line break; Label lines with numbers, Qualifiers and location texts from `arbLocationText`; Range_Candidates from `arbRangeCandidate`; single amounts and shorthand amounts; Absence_Search_Terms; filler words from `arbWord`; Lines separated by any of the line breaks, with White_Space runs from spec 02's `arbWhiteSpaceRun`.
+- `arbAppText(app)`: `arbPackText` over all the App's packs, mixed with `arbSampleVariant(app)` (the Sample_Document with Lines removed, repeated or swapped) and spec 02's `arbPastedText`.
+- `arbRangeCandidate`: "$" runs with commas and decimals, each joiner (U+002D, `\u2013`, `\u2014`, "to" in any case), an optional second "$", an optional letter suffix, and an optional Period_Phrase in any case.
+- `arbLocationText`: state names in any case, "West Virginia", "Virginia", "DC", "D.C.", "District of Columbia", "Washington, DC", "Remote", two-letter codes and city words.
+- `arbUnrelatedText`: strings over the Unrelated_Alphabet.
+- `installGlobalSpies()` in `skeleton/test/setup/global-spies.ts`: replaces `globalThis.fetch`, `XMLHttpRequest` (a class whose constructor, `open` and `send` record), `navigator.sendBeacon`, `WebSocket`, `localStorage`, `sessionStorage` and `indexedDB` (each a `Proxy` that records any property read, write or call) with `Object.defineProperty`, and returns the record and a restore function. It runs in Node and restores the network guard's `fetch` afterwards.
+
+Generated texts are at most 20,000 characters, so 100 runs stay fast. The 200,000 character limit is covered by the R9.10 budget test and by one example per App at exactly `MAX_DOCUMENT_CHARS`.
+
+### Property 1: Nothing leaves the page
+
+For any App and any Pasted_Text from `arbAppText`, a Check_Run from `runCheckRun(loadShell(config, today), text)` through `toHtml(renderResults(outcome))` makes no Network_Or_Storage_Call: every spy installed by `installGlobalSpies` records nothing.
+
+**Validates: Requirements 8.1, 8.4, 9.8**
+
+### Property 2: Clause text equals the source
+
+For any App and any Pasted_Text from `arbAppText`, every `ClauseView` on every Verdict_Card has `quotedText` identical, code unit for code unit, to the Quoted_Text of the pack Clause with that Citation; that Quoted_Text appears Verbatim in the file at its `sourcePath`; and the date in `retrieved` equals the date on the file's "Retrieved:" line and the date in its file name.
+
+**Validates: Requirements 4.3, 4.7, 14.2, 15.2, 16.2**
+
+### Property 3: Unrelated text changes no verdict
+
+For any App, any Pasted_Text D from `arbAppText` with a non-whitespace character, and any U and V from `arbUnrelatedText` with `U + "\n" + D + "\n" + V` at most `MAX_DOCUMENT_CHARS` long, the Check_Run on the Padded_Text gives the same Verdicts and Card_Readings, card for card, as the Check_Run on D. The same test fails if `checkExtractionPlan` reports `unrelated_character` for any Shipped_Pack, or any Period_Phrase holds an Unrelated_Alphabet character other than U+0020.
+
+**Validates: Requirements 3.8, 9.6, 10.3, 11.3, 12.4**
+
+### Property 4: Found words sit at their offsets
+
+For any App and any Pasted_Text from `arbAppText`, every `passage` EvidenceView equals the Pasted_Text sliced at its Evidence_Passage's offsets, and for every Shipped_Pack every found Field from `extractFields` has `passage.text === text.slice(passage.start, passage.end)`.
+
+**Validates: Requirements 4.4, 9.3**
+
+### Property 5: Every Shipped_Pack is valid
+
+For every Shipped_Pack of every App, `validatePack(pack, localIsoDate(new Date()))` succeeds and `checkRepository(nodeRepoReader(root), packs)` reports nothing, including the match between module and Pack_Spec. The packs come from the registry, so this is a property over every registered pack.
+
+**Validates: Requirements 17.4**
+
+### Property 6: Card wording follows the mapping
+
+For any App and any Pasted_Text from `arbAppText`, every card's `reading` equals the D2 reading for its Check result's Verdict and accepted evidence, and its `verdictLabel` equals the result's `verdictLine`. Every "Missing" card is a Possible_Violation, and every Possible_Violation card shows at least one law Clause's Quoted_Text, its Citation and at least one evidence item.
+
+**Validates: Requirements 4.9, 5.1, 5.2, 5.3, 5.4, 5.5**
+
+### Property 7: No accusing words in Shell copy
+
+For any App and any Pasted_Text from `arbAppText`, the text nodes of `renderPage` and `renderResults` that are not inside a `blockquote[data-quote]`, together with every string in `shell-text.ts` and every App_Config string, hold no Forbidden_Word, no "violation" other than directly after "possible" and one space (case-insensitive), no emoji (`\p{Extended_Pictographic}`), no U+2014, U+2013 or U+2212, and no exclamation mark.
+
+**Validates: Requirements 5.6, 5.7, 18.1, 18.2**
+
+### Property 8: The extractor fills only what the text proves
+
+For any Shipped_Pack and any Text_Document from `arbPackText`, `extractFields` gives each found Field a value with `fitsShape` true, a passage that `checkPassage` accepts, and, for `money`, `money_range` and `number`, a Passage_Number in the passage equal to each number in the value; every absent Field has an Absence_Search that finds no term; no `search_only` Field is found; and `runPack` on the result returns `ok: true`.
+
+**Validates: Requirements 9.1, 9.3, 9.4, 9.5, 9.6, 13.3**
+
+### Property 9: A Quote_Form makes its statement found
+
+For any Statement_Rule of a Shipped_Pack and any Text_Document from `arbPackText` whose text holds no character that NFKC expands (so no `split_expansion` can occur), inserting one of its Quote_Forms as a new Line makes its Field found, with a passage Verbatim equal to one of its Quote_Forms. For any filler text from `arbWord` Lines in which no Quote_Form and no Absence_Search_Term of the Field appears, the Field is absent.
+
+**Validates: Requirements 10.3, 9.6**
+
+### Property 10: Unsure means Cannot tell
+
+For any Shipped_Pack, any Text_Document from `arbPackText`, and any Check of the pack that reads a Field which `extractFields` gives `unsure`, the card shows "Cannot tell" and "Needs human review", and one of its review lines is the `unsure_field` Reason_Line with that Field's description.
+
+**Validates: Requirements 9.7, 5.3, 6.1**
+
+### Property 11: One disclaimer per results screen
+
+For any App and any accepted Pasted_Text from `arbAppText`, `toHtml(renderResults(outcome))` contains the Disclaimer_Line exactly once, and it comes before the first Pack_Section heading.
+
+**Validates: Requirements 7.1**
+
+### Property 12: Same text, same screen
+
+For any App and any Pasted_Text from `arbAppText`, two Check_Runs give deeply equal `CheckOutcome`s and equal `toHtml` output, and two calls of `extractFields` per pack give deeply equal Extraction_Results.
+
+**Validates: Requirements 3.8, 9.9**
+
+## Testing Strategy
+
+Vitest and fast-check, run with `npx vitest --run`. No test calls Bedrock, Textract or any network service, and no test needs a browser (D14). `vitest.config.ts` adds `apps/*/test/**/*.test.ts` to `include`. Property tests use the default 100 runs. When a property fails, its shrunk counterexample becomes an example test in the same file.
+
+### Property tests (`skeleton/test/property/`)
+
+| File | Titles |
+|---|---|
+| `shell-no-network.property.test.ts` | "P1: a Check_Run makes no network or storage call" |
+| `shell-clause-text.property.test.ts` | "P2: every quoted clause on a card equals the pack text and its saved source" |
+| `shell-unrelated-text.property.test.ts` | "P3: unrelated text around the paste changes no verdict or reading"; "P3: no Quote_Form, Label, Period_Phrase or Absence_Search_Term holds an unrelated character" |
+| `shell-offsets.property.test.ts` | "P4: found words on cards and in Fields sit at their offsets" |
+| `shell-card-wording.property.test.ts` | "P6: every Card_Reading and Verdict_Label follows D2" |
+| `shell-copy.property.test.ts` | "P7: no accusing word, dash, emoji or exclamation mark in Shell copy" |
+| `extract-proves.property.test.ts` | "P8: the extractor fills only what the text proves" |
+| `extract-statement.property.test.ts` | "P9: a Quote_Form makes its statement found, and its absence makes it absent" |
+| `shell-unsure.property.test.ts` | "P10: an unsure Field gives Cannot tell with its reason line" |
+| `shell-disclaimer.property.test.ts` | "P11: the results screen holds the disclaimer once, before the first pack" |
+| `shell-deterministic.property.test.ts` | "P12: the same text gives the same screen and the same Fields" |
+
+P5 is in `skeleton/test/repo/apps-packs.test.ts`: "P5: every Shipped_Pack passes validatePack and the Repository_Check".
+
+### Example tests
+
+| File | Titles |
+|---|---|
+| `skeleton/test/unit/shell-config.test.ts` | "R1.1: an App_Config has packs, title, sentence, accent, sample and Not_Checked_Lines"; "R1.2: a blank title, sentence, sample or Not_Checked_Line is refused"; "R1.3: a malformed accent or one below 4.5 to 1 with white is refused"; "R1.5: the funeral App lists the funeral pack, the pay-range App lists California then Washington" |
+| `skeleton/test/unit/shell-source-words.test.ts` | "R1.6: no file under skeleton/browser holds an app word"; "R8.4: no Shell or App source touches storage, cookies, location or history"; "R8.5: no Shell or App source calls console" |
+| `skeleton/test/unit/shell-page.test.ts` | "R1.4: the accent is used only by the title bar and the Check_Button"; "R2.1: the page shows its parts in order"; "R2.2: the sample button fills the box and moves focus to Check" (with a fake element pair passed to the binding's handler functions); "R2.3: editing the box after a run clears the results"; "R2.4: the scope section lists packs, citations, Not_Checked_Lines and the 3 sentences"; "R2.5: buttons and collapsed cards are native keyboard controls with a focus style"; "R2.6: buttons, label, headings in order, block quotes and lists"; "R2.8: the live region says Checking, then Results are ready" |
+| `skeleton/test/unit/shell-css.test.ts` | "R2.7: body text is 16px or more with line height 1.5 or more"; "R2.9: every text colour meets 4.5 to 1 and every border colour 3 to 1"; "R2.10: the styles hold no animation or transition" |
+| `skeleton/test/unit/shell-run.test.ts` | "R3.1: packs are validated with the local calendar date"; "R3.2: a failed validation shows the load message and disables Check"; "R3.3: the Text_Document is the paste unchanged, with CRLF, NBSP and BOM kept"; "R3.4: a paste of only whitespace shows the empty message and runs no Check"; "R3.5: a paste over the limit shows the document_too_long message"; "R3.6: each pack runs once in person mode with no answers"; "R3.7: a pack with input errors shows the pack message and no cards"; "R3.8: the same paste gives the same screen" |
+| `skeleton/test/unit/shell-cards.test.ts` | "R4.1: one card per Check result, ordered by D5"; "R4.2: a card shows its parts in order"; "R4.3: each law clause shows text, citation, retrieval date and source file"; "R4.4: a passage shows the paste between its offsets"; "R4.5: an absence shows Not found in the document and the Field description"; "R4.6: a review card shows one reason line per reason"; "R4.7: guidance is labelled Agency guidance, not law"; "R4.8: a Not applicable card is collapsed and shows its reading and label"; "R4.9: the Verdict_Label is the verdictLine"; "R5.1: Found", "R5.2: Missing", "R5.3: Cannot tell", "R5.4: Does not apply", "R5.5: See the clause" (each with a constructed CheckResult); "R5.6: violation appears only after possible"; "R5.7: no Forbidden_Word outside quotes"; "R7.2: one section per pack, in order, headed by name and jurisdiction"; "R7.3: no Shell text speaks of what a court or agency may decide"; "R18.3: verdicts are named only by their 4 names and the 5 readings" |
+| `skeleton/test/unit/shell-reasons.test.ts` | "R6.1: each review code has its Reason_Line, compared with the table in requirements.md"; "R6.2: a reason with no Field ends at the colon with a full stop"; "R6.3: the check_error line equals CHECK_ERROR_TEXT" |
+| `skeleton/test/unit/extract-plan.test.ts` | "R9.2: a plan missing a rule, with an extra rule or with an unsupported type is refused"; "R10.1: a statement rule applies only to text and needs a Quote_Form"; "R10.5: every Quote_Form has a searched run of 3 words"; "R11.1: a label rule applies to text, number and location only"; "R12.1: a pay range rule applies to money_range only"; "R13.1: a search only rule applies to any type"; "R9.2: every Shipped_Pack's plan passes" |
+| `skeleton/test/unit/extract-rules.test.ts` | "R9.1: one status per declared Field and no other key"; "R9.4: a value that does not fit its shape is unsure"; "R9.5: a number not in the passage is unsure"; "R9.6: no place and a found term is unsure, no term is absent"; "R9.7: two labelled lines, two ranges or a qualified count are unsure"; "R10.2: statements are found with findQuotePlaces"; "R10.3: the first place wins, and the first form on a tie"; "R10.4: a split expansion is unsure"; "R11.2: a label matches at line start after White_Space, not before a letter, with an amount when asked"; "R11.3: text, number and location values"; "R11.4: two matching lines or not one number is unsure"; "R12.2: each joiner, optional second $, optional period"; "R12.3: $85k-$120k is unsure"; "R12.4: one range gives min, max, USD and period"; "R12.5: two different ranges are unsure"; "R12.6: $25 per hour alone is unsure"; "R13.2: search only gives absent or unsure"; "R9.8: the extractor runs with every network and storage global replaced by a throwing stub" |
+| `skeleton/test/unit/states.test.ts` | "R11.5: a full state name sets the state in any case"; "R11.5: West Virginia names one state, WV"; "R11.5: Virginia and West Virginia name two states and set none"; "R11.5: Washington, DC and D.C. set no state"; "R11.5: CA and WA alone set no state"; "R11.5: the 50 names map to the 50 state codes of spec 02" (read with `readStateCodes`) |
+| `skeleton/test/unit/period-phrase.test.ts` | "R12.2: each Period_Phrase maps to its period in any case and not inside a longer word" |
+| `skeleton/test/repo/extract-budget.test.ts` | "R9.10: extraction takes under 500 ms for every Shipped_Pack on a 200,000 character text" |
+| `skeleton/test/repo/apps-packs.test.ts` | "P5: ..." (above); "R17.1: each Pack_Spec has one requirement per law clause with cited criteria"; "R17.2: each Quoted_Text appears Verbatim in its Pack_Spec"; "R17.3: each Pack_Spec starts with the approval line"; "R17.4: every Shipped_Pack passes validatePack and the Repository_Check"; "R17.5: each App registers its packs in packs/index.ts"; "R17.6: pack text shown on cards follows Requirement 18"; "R15.12: the test pack is unchanged and no App imports it" (hash of its files recorded in the test) |
+| `skeleton/test/repo/sample-documents.test.ts` | "R19.1: each sample starts with the Sample_Label"; "R19.2: each sample gives a Found and a Missing card"; "R19.3: samples use placeholders for names, addresses and contacts"; "R19.4: no 7-digit run, @, http or www in a sample"; "R18.1: samples, App_Configs, reason lines, check reasons and Field descriptions hold no emoji, dash or exclamation mark" |
+| `skeleton/test/repo/app-build.test.ts` | "R20.1: esbuild is the only new dev dependency, pinned exactly"; "R20.2: build:funeral, build:pay-range and build exist"; "R20.3: a build writes index.html, app.js and app.css" (to a temp folder); "R20.4: the bundle reads only skeleton/src, skeleton/browser and its App"; "R20.5: no UI framework, runtime dependency or server"; "R20.6: index.html loads a classic same-folder script"; "R20.7: apps/*/dist is ignored by Git"; "R8.2: index.html carries the CSP"; "R8.3: the built files load nothing from outside dist" |
+| `skeleton/test/repo/readme.test.ts` | "R21.1: the README names Shall, the skeleton, both Apps, their packs and citations"; "R21.2: the README gives install, test, build and open commands"; "R21.3: the README lists every deferred item"; "R21.4: the README holds the disclaimer and follows the copy rules" |
+| `skeleton/test/repo/steering-hooks.test.ts` | "R22.1: design-system.md matches every Shell and App source file"; "R22.2: the pack-spec hook matches every pack, plan, registry and spec file"; "R22.3: the hook matcher accepts / and \\ for every registered pack"; "R22.4: product.md starts with the Shipped for Dec 4 block" |
+| `apps/funeral/test/ftc-funeral-rule.test.ts` | "R14.1: the pack, plan and spec are where D13 says"; "R14.2: 4 law clauses with citations and source text"; "R14.3: one Check per clause, Checks 2 to 4 scoped on the caption"; "R14.4: caption found gives Pass, absent gives Needs human review"; "R14.5: choose-only statement Pass and Possible violation"; "R14.6: embalming Pass, Possible violation with the price line, and Needs human review with no price"; "R14.7: alternative container Pass, Possible violation with the price line, and Needs human review with no price"; "R14.8: the plan uses statement and label rules"; "R14.9: Quote_Forms are the quoted statements and their allowed variants"; "R14.10: a remedy relies only on law clauses"; "R14.2: price-line terms appear in no Quote_Form" |
+| `apps/pay-range/test/ca-lab-432-3.test.ts` | "R15.1" to "R15.11", one title per criterion, each with a document that gives that row's verdict |
+| `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | "R16.1" to "R16.9", one title per criterion, each with a document that gives that row's verdict |
+
+Pack example tests build their documents from the pack's own Quote_Forms, Labels and the Sample_Document, and read Clause text from `docs/sources/`, so no law text is retyped. Each pack test file has a document that passes and one for each non-pass verdict its Checks can return (testing.md). The tasks keep a table that maps every R and P ID to its test, as testing.md asks.
+
+### Checks in tasks (manual)
+
+1. Open each built `index.html` from disk in current Chrome, Edge, Firefox and Safari, press "Use the sample" and "Check", and confirm the cards and that the browser's network panel shows no request after load.
+2. Use the page with a keyboard only and with a screen reader (NVDA or VoiceOver), and confirm both live region texts are announced.
+3. Turn on reduced motion and confirm nothing moves.
+
+## Open questions
+
+All Clauses this design needs are in the saved sources, and every Quoted_Text above was checked against its file. These points need a decision from you. Each has a default, which this design uses until you decide.
+
+- **Q1. Two direct cremation price lines.** Many real price lists show 2 direct cremation lines (container provided by the purchaser, and alternative container). R11.4 makes that Field unsure, so the alternative container card says "Cannot tell" even when the statement is there. Default: keep R11.4 for this version, and note it in the Pack_Spec.
+- **Q2. Choose-only variants.** CO2 and CO3 end the added sentence with a full stop, which the Clause does not show, and CO3 places "and overhead" after "basic services". The Clause says only "after the word \"services\"", which could also mean another "services" in the statement. Default: CO1 to CO3 as written.
+- **Q3. Embalming variant.** EM2 starts with "Embalming" capitalised, because the sentence starts there once the phrase is left out. Matching is case-sensitive. Default: EM2 as written.
+- **Q4. Qualified counts.** The Qualifier list (R9.7) makes "fewer than 15", "over 10" and similar counts unsure. Default: as listed.
+- **Q5. Places that are not states.** "D.C" without its last full stop is read as the District of Columbia, so it sets no state. A street or town named after a state, such as "Washington Ave", still reads as that state when no other state is named. Default: both as described.
+- **Q6. Opening from disk.** If a current browser refuses the same-folder `app.js` under `script-src 'self'` on a `file://` page, the fallback is to inline the script and style in `index.html` and allow them by SHA-256 hash in the CSP, computed at build time. That still allows only the App's own build output (R8.2), but it differs from R20.3, which names separate script and style files. Default: separate files, with the browser check in tasks deciding.
+- **Q7. Caption anywhere in the text.** The Statement_Rule finds "general price list" anywhere, so a casket price list that says "see our General Price List" counts as showing the caption, and Checks 2 to 4 would then run on it. R14.8 asks for the Statement_Rule. Default: keep it, and say on the funeral page that the App checks a general price list.
