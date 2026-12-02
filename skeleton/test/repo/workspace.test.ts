@@ -405,3 +405,31 @@ describe("R14.1: the server package", () => {
     expect(Object.keys(mod)).toEqual([]);
   });
 });
+
+// Spec 03, task 1: the configuration for the Apps and the browser-only files.
+import { describe as describe03, expect as expect03, it as it03 } from "vitest";
+import { existsSync as existsSync03, readFileSync as readFileSync03 } from "node:fs";
+import { fileURLToPath as fileURLToPath03 } from "node:url";
+const ROOT03 = fileURLToPath03(new URL("../../../", import.meta.url));
+const read03 = (rel: string) => readFileSync03(ROOT03 + rel, "utf8");
+describe03("Workspace: spec 03 configuration", () => {
+  it03("Workspace: vitest.config.ts includes apps/*/test/**/*.test.ts", () => {
+    expect03(read03("vitest.config.ts")).toContain('"apps/*/test/**/*.test.ts"');
+  });
+  it03("Workspace: tsconfig.json includes apps and excludes the 2 DOM paths", () => {
+    const t = JSON.parse(read03("tsconfig.json")) as { include: string[]; exclude?: string[] };
+    expect03(t.include).toContain("apps");
+    expect03(t.exclude ?? []).toEqual(expect03.arrayContaining(["skeleton/browser/dom.ts", "apps/*/src/main.ts"]));
+  });
+  it03("Workspace: tsconfig.browser.json extends the base, adds DOM and includes the 2 DOM paths", () => {
+    expect03(existsSync03(ROOT03 + "tsconfig.browser.json")).toBe(true);
+    const t = JSON.parse(read03("tsconfig.browser.json")) as { extends: string; compilerOptions: { lib: string[] }; include: string[] };
+    expect03(t.extends).toBe("./tsconfig.base.json");
+    expect03(t.compilerOptions.lib).toContain("DOM");
+    expect03([...t.include].sort()).toEqual(["apps/*/src/main.ts", "skeleton/browser/dom.ts"]);
+  });
+  it03("Workspace: the typecheck script checks both configurations", () => {
+    const pkg = JSON.parse(read03("package.json")) as { scripts: Record<string, string> };
+    expect03(pkg.scripts.typecheck).toBe("tsc -p tsconfig.json && tsc -p tsconfig.browser.json");
+  });
+});

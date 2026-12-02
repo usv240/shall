@@ -21,11 +21,13 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
 ## Tasks
 
 - [ ] 1. esbuild, configuration and the folded absence search
-  - [ ] 1.1 Write the failing tests:
+  - [x] 1.1 Write the failing tests:
     - `skeleton/test/repo/app-build.test.ts`: "R20.1: esbuild is the only new dev dependency, pinned exactly". The test holds its own list of the root `devDependencies` before spec 03 (`@types/node`, `fast-check`, `typescript`, `vitest`) and of the `dependencies` and `devDependencies` of `skeleton/package.json` and `server/package.json`, and checks that the only addition anywhere is `esbuild` at "0.28.2" in the root `devDependencies`, with no `^`, `~` or other range operator;
     - `skeleton/test/repo/workspace.test.ts` gains "Workspace: ..." cases: `vitest.config.ts` includes `apps/*/test/**/*.test.ts`; `tsconfig.json` includes `apps` and excludes `skeleton/browser/dom.ts` and `apps/*/src/main.ts`; `tsconfig.browser.json` exists, extends `tsconfig.base.json`, adds `DOM` to `lib` and includes exactly those 2 paths; the root `typecheck` script is `tsc -p tsconfig.json && tsc -p tsconfig.browser.json`;
     - `skeleton/test/unit/absence-folded.test.ts`: "R9.6: absenceSearchFindsIn on the folded text gives the same answer as absenceSearchFinds", a fast-check test over spec 01's Document and Field generators in `skeleton/test/arbitraries.ts`, so the split cannot change behaviour.
     - Run `npx vitest --run skeleton/test/repo/app-build.test.ts skeleton/test/repo/workspace.test.ts skeleton/test/unit/absence-folded.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
+    - Failing run: Dec 1, 2026, 6 failing tests in 3 files (`skeleton/test/repo/app-build.test.ts`, 1 test: no esbuild in the root devDependencies; `skeleton/test/repo/workspace.test.ts`, 4 tests: no apps test glob, no apps include or DOM excludes, no `tsconfig.browser.json`, the old typecheck script; `skeleton/test/unit/absence-folded.test.ts`, 1 test: `absenceSearchFindsIn` does not exist), 24 tests passing. `npm run typecheck`: 1 error (TS2724, the missing export). One run.
+    - Task runner: the runner would not start this subtask (it answered that the child is not ready), so it was ticked by hand and committed with a message naming the task.
   - [ ] 1.2 Make the changes until the tests pass:
     - run `npm install --save-dev --save-exact esbuild@0.28.2` at the root;
     - add `apps` to `include` in `tsconfig.json` and exclude the 2 DOM paths; write `tsconfig.browser.json` as "Overview" in the design says; change the `typecheck` script; add `apps/*/test/**/*.test.ts` to `include` in `vitest.config.ts` and change nothing else there;
