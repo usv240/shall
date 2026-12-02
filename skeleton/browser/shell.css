@@ -1,0 +1,134 @@
+/* The Shell styles (spec 03 design, "Styles"). No animation or transition anywhere. */
+body {
+  margin: 0;
+  background: #FFFFFF;
+  color: #1F1F1F;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.title-bar {
+  background: var(--accent);
+  color: #FFFFFF;
+  padding: 1rem 1.5rem;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.5;
+}
+h2 {
+  font-size: 1.375rem;
+  line-height: 1.5;
+}
+h3 {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+h4 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+main {
+  max-width: 70ch;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-top: 1rem;
+}
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #1F1F1F;
+  border: 1px solid #595959;
+  padding: 0.5rem;
+}
+.buttons {
+  display: flex;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+button {
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid #44546A;
+  background: #FFFFFF;
+  color: #1F1F1F;
+  cursor: pointer;
+}
+#check {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+button[disabled] {
+  cursor: not-allowed;
+  color: #595959;
+  border-color: #595959;
+}
+:focus-visible {
+  outline: 3px solid #005FCC;
+  outline-offset: 2px;
+}
+blockquote {
+  margin: 0.5rem 0;
+  padding-left: 1rem;
+  border-left: 4px solid #595959;
+}
+.card {
+  border: 2px solid #595959;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.card[data-verdict="possible_violation"] {
+  border-color: #8A5300;
+}
+.card[data-verdict="possible_violation"] .verdict {
+  color: #8A5300;
+}
+.card[data-verdict="needs_human_review"] {
+  border-color: #44546A;
+}
+.card[data-verdict="needs_human_review"] .verdict {
+  color: #44546A;
+}
+.card[data-verdict="pass"] {
+  border-color: #2E6B30;
+}
+.card[data-verdict="pass"] .verdict {
+  color: #2E6B30;
+}
+.card[data-verdict="not_applicable"] .verdict {
+  color: #595959;
+}
+.verdict {
+  font-weight: 600;
+  margin: 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.label {
+  font-weight: 600;
+  margin-bottom: 0;
+}
+.meta {
+  margin: 0;
+  color: #595959;
+}
+.citation {
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+}
+.disclaimer {
+  font-weight: 600;
+}

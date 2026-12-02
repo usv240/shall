@@ -126,7 +126,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Result: Dec 1, 2026, the 7 task files pass (38 tests), `npm run typecheck` passes, and the full run passes (81 files, 1048 tests). P3, P4 (card part) and P10 passed on their first run. A passage EvidenceView also carries its start and end offsets, so P4 can check them. Ticked by hand: the task runner would not start the subtask.
   - _Requirements: R1.1 to R1.3, R3.1 to R3.8, R4.1 to R4.9, R5.1 to R5.7, R6.1 to R6.3, R7.2, R7.3, R18.3. Properties: P3, P4 (card part), P10._
 
-- [ ] 7. View, render, styles and the page properties
+- [x] 7. View, render, styles and the page properties
   - [x] 7.1 Write the failing tests:
     - `skeleton/test/unit/shell-page.test.ts`, on `renderPage` and `renderResults` and the `ViewNode` tree: "R1.4: the accent is used only by the title bar and the Check_Button"; "R2.1: the page shows its parts in order"; "R2.4: the scope section lists packs, citations, Not_Checked_Lines and the 3 sentences"; "R2.5: buttons and collapsed cards are native keyboard controls with a focus style"; "R2.6: buttons, label, headings in order, block quotes and lists"; "R2.8: the page has a polite status live region" (the render half; task 10 tests the events); "R3.2: on load_failed the Check_Button is disabled and the status line holds the load message"; `toHtml` escapes `&`, `<`, `>`, `"` and `'` in text and attribute values, so a pasted "<script>" stays text;
     - `skeleton/test/unit/shell-css.test.ts`: "R2.7: body text is 16px or more with line height 1.5 or more"; "R2.9: every text colour meets 4.5 to 1 and every border colour 3 to 1"; "R2.10: the styles hold no animation or transition";
@@ -138,12 +138,13 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - `skeleton/test/property/shell-deterministic.property.test.ts` gains "P12 (screen part): two Check_Runs give deeply equal outcomes and equal toHtml output".
     - Run `npx vitest --run skeleton/test/unit/shell-page.test.ts skeleton/test/unit/shell-css.test.ts skeleton/test/unit/shell-source-words.test.ts skeleton/test/property/shell-no-network.property.test.ts skeleton/test/property/shell-card-wording.property.test.ts skeleton/test/property/shell-copy.property.test.ts skeleton/test/property/shell-disclaimer.property.test.ts skeleton/test/property/shell-deterministic.property.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
     - Failing run: Dec 1, 2026, 6 failing files and no failing test. `shell-page.test.ts` (8 tests), `shell-no-network.property.test.ts` (1), `shell-copy.property.test.ts` (1), `shell-disclaimer.property.test.ts` (1) and `shell-deterministic.property.test.ts` (2, including the task 4 part) fail to load because `skeleton/browser/render.ts` does not exist; `shell-css.test.ts` (3) fails to load because `skeleton/browser/shell.css` does not exist. Vitest collects none of those 16 tests. `shell-source-words.test.ts` (3 tests) and `shell-card-wording.property.test.ts` (P6, 1 test) already pass, because they check code from task 6 and source files that already follow the rules. `npm run typecheck`: 15 errors, all from the missing modules. A test helper, `skeleton/test/unit/view-helpers.ts`, reads ViewNode trees. One run. Ticked by hand: the task runner would not start the subtask.
-  - [ ] 7.2 Implement until the tests pass:
+  - [x] 7.2 Implement until the tests pass:
     - `skeleton/browser/view.ts` (`ViewTag`, `ViewNode`, `el`, `toHtml`) and `skeleton/browser/render.ts` (`renderPage`, `renderResults`), as "View and rendering" in the design says;
     - `skeleton/browser/shell.css`, as "Styles" in the design says, with the colours of its table, no `transition`, `animation` or `@keyframes`, and `var(--accent)` only on the title bar and the Check_Button;
     - export `view.ts` and `render.ts` from `skeleton/browser/index.ts`;
     - run the 8 test files of 7.1 with `--maxWorkers=1` and `npm run typecheck` until both pass.
   - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - Result: Dec 1, 2026, the 8 task files pass (20 tests), `npm run typecheck` passes, and the full run passes (88 files, 1067 tests). P1, P7, P11 and P12 (screen part) passed on their first run. Ticked by hand: the task runner would not start the subtask.
   - _Requirements: R1.4, R1.6, R2.1, R2.4 to R2.7, R2.8 (render half), R2.9, R2.10, R3.2 (render half), R4.9, R5.1 to R5.7, R7.1, R8.1, R8.4, R8.5, R9.8, R18.1, R18.2, R3.8, R9.9. Properties: P1, P6, P7, P11, P12 (screen part)._
 
 - [ ] 8. Funeral pack, its plan, Pack_Spec, sample and App_Config

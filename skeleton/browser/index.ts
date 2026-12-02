@@ -3,4 +3,5 @@
 export * from "./app-config.ts";
 export * from "./shell-text.ts";
 export * from "./cards.ts";
-export * from "./check-run.ts";
+export * from "./check-run.ts";export * from "./view.ts";
+export * from "./render.ts";
