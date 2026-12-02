@@ -54,3 +54,16 @@ describe("App_Config of the pay-range App", () => {
     expect(checkAppConfig(payRange!)).toEqual([]);
   });
 });
+describe("App_Config links, revision 2", () => {
+  it("R29.2: an App_Config link needs text and a relative address", () => {
+    expect(checkAppConfig({ ...base, links: [{ text: " ", href: "../" }] })).toContainEqual({ code: "blank_link_text", index: 0 });
+    for (const href of ["https://example.test/", "//example.test/", "javascript:x", ""]) expect(checkAppConfig({ ...base, links: [{ text: "Other", href }] }), href).toContainEqual({ code: "bad_link_href", index: 0 });
+    expect(checkAppConfig({ ...base, links: [{ text: "Other", href: "../pay-range/" }] })).toEqual([]);
+  });
+  it("R29.2: each App links to the other App and to the root page", async () => {
+    const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
+    const hrefs = (id: string) => apps.find((a) => a.packs[0].pack.id === id)!.links.map((l) => l.href);
+    expect(hrefs("ftc-funeral-rule")).toEqual(["../pay-range/", "../"]);
+    expect(hrefs("ca-lab-432-3")).toEqual(["../funeral/", "../"]);
+  });
+});

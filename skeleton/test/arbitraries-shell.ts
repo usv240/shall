@@ -240,3 +240,19 @@ export async function arbAppOrLoaded(): Promise<fc.Arbitrary<AppConfig>> {
   const apps = await loadApps(ROOT);
   return apps.length === 0 ? arbAppConfig : fc.oneof(arbAppConfig, fc.constantFrom(...apps));
 }
+// ---------- Revision 2: mixed text for the mapped normalization fast path (R32) ----------
+
+/** Pieces of R32.2. Every character outside ASCII is built with an escape. */
+export const MIXED_PIECES = {
+  ascii: ["a", "Z", "q", "7", " ", ".", "-", "$", "'", "\t"],
+  letters: ["\u00E9", "\u00DF", "\u03A9", "\u4E2D", "\uFB01"],
+  combining: ["\u0301", "\u0308"],
+  emoji: ["\u{1F44D}", "\u{1F44D}\u{1F3FD}", "\u{1F468}\u200D\u{1F469}", "\u{1F1FA}\u{1F1F8}"],
+  prepend: ["\u0600"],
+  breaks: ["\r", "\n", "\r\n"],
+  hyphens: ["\u00AD", "a-\nb"],
+} as const;
+
+export const arbMixedText: fc.Arbitrary<string> = fc
+  .array(fc.oneof(...Object.values(MIXED_PIECES).map((ps) => fc.constantFrom(...ps))), { maxLength: 60 })
+  .map((ps) => ps.join(""));

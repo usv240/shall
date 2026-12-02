@@ -38,7 +38,7 @@ describe("Verdict_Cards", () => {
   });
   it("R4.2: a card shows its parts in order", () => {
     const c = buildCard(PV, pack, PASTE);
-    expect(Object.keys(c)).toEqual(["checkId", "verdict", "reading", "verdictLabel", "reason", "evidence", "reviewLines", "clauses", "guidance", "collapsed"]);
+    expect(Object.keys(c)).toEqual(["checkId", "verdict", "reading", "verdictLabel", "required", "reason", "evidence", "reviewLines", "clauses", "guidance", "collapsed"]);
     expect(c.evidence.map((e) => e.kind)).toEqual(["absent", "passage"]);
   });
   it("R4.3: each law clause shows text, citation, retrieval date and source file", () => {
@@ -102,5 +102,35 @@ describe("Verdict_Cards", () => {
     const readings = [PASS, PV, NHR, NA, result("pass")].map(cardReading);
     expect(new Set(readings)).toEqual(new Set(["Found", "Missing", "Cannot tell", "Does not apply", "See the clause"]));
     for (const s of allShellText()) expect(/\b(fail(ed|s)?|violat(es|ed|ing)|compliant|illegal|unlawful)\b/i.test(s), s).toBe(false);
+  });
+});
+// Revision 2.
+import { requiredItem } from "../../browser/cards.ts";
+import type { CheckDecl } from "../../src/types.ts";
+
+const check = (id: string, reads: string[], scope: string[]) => ({ id, reads, scopeFields: scope }) as unknown as CheckDecl;
+const pack2 = {
+  ...pack,
+  fields: [
+    { id: "scope" as FieldId, type: "text", description: "Where the job is", absenceSearchTerms: ["x"] },
+    { id: "f" as FieldId, type: "text", description: "The statement", absenceSearchTerms: ["x"] },
+  ],
+  checks: [check("c-pass", ["scope", "f"], ["scope"]), check("c-scope-only", ["scope"], ["scope"])],
+} as unknown as RulePack;
+
+describe("Verdict_Cards, revision 2", () => {
+  it("R26.1: a card leads with what the law asks for", () => {
+    expect(buildCard(PASS, pack2, PASTE).required).toBe("The statement");
+  });
+  it("R26.2: the Required_Item is the first read Field that is not a Scope_Field, or the first read Field", () => {
+    expect(requiredItem(pack2.checks[0]!, pack2)).toBe("The statement");
+    expect(requiredItem(pack2.checks[1]!, pack2)).toBe("Where the job is");
+    expect(buildCard({ ...PASS, checkId: "missing-check" as CheckId }, pack2, PASTE).required).toBe("");
+  });
+  it("R24.1: the Summary_Line counts verdicts in the order of D5", () => {
+    const s = buildResultsScreen([{ pack, run: run(PASS, NA, PV, NHR, { ...PASS, checkId: "x" as CheckId }) }], PASTE);
+    expect(s.summary).toBe("1 possible violation, 1 needs human review, 2 pass, 1 not applicable");
+    expect(buildResultsScreen([{ pack, run: run(PASS) }], PASTE).summary).toBe("1 pass");
+    expect(buildResultsScreen([{ pack, run: { ok: false, errors: [{ code: "field_status_missing", message: "x" }] } }], PASTE).summary).toBe("No check could run.");
   });
 });

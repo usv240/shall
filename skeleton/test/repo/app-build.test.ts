@@ -24,10 +24,13 @@ describe("R20: static build", () => {
       const deps = Object.keys(pkg.dependencies ?? {}).sort();
       const dev = Object.keys(pkg.devDependencies ?? {}).sort();
       expect(deps, `${file} dependencies`).toEqual([...before.dependencies].sort());
-      const expectedDev = file === "package.json" ? [...before.devDependencies, "esbuild"].sort() : [...before.devDependencies].sort();
+      const added = ["esbuild", "@playwright/test", "@axe-core/playwright"];
+      const expectedDev = file === "package.json" ? [...before.devDependencies, ...added].sort() : [...before.devDependencies].sort();
       expect(dev, `${file} devDependencies`).toEqual(expectedDev);
     }
     expect(json("package.json").devDependencies?.esbuild).toBe("0.28.2");
+    // Revision 2 adds the browser checks (R31.1), each pinned exactly.
+    for (const p of ["@playwright/test", "@axe-core/playwright"]) expect(json("package.json").devDependencies?.[p], p).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });
 // Task 10: the builds.
@@ -58,7 +61,8 @@ describe("R20: the builds", () => {
     const s = (json("package.json") as unknown as { scripts: Record<string, string> }).scripts;
     expect(s["build:funeral"]).toBe("node scripts/build-app.mjs funeral");
     expect(s["build:pay-range"]).toBe("node scripts/build-app.mjs pay-range");
-    expect(s.build).toBe("npm run build:funeral && npm run build:pay-range");
+    expect(s.build).toBe("npm run build:funeral && npm run build:pay-range && npm run build:site");
+    expect(s["build:site"]).toBe("node scripts/build-site.mjs");
   });
   it("R20.3: a build writes index.html, app.js and app.css", () => {
     for (const app of APPS) expect(readdirSync(out[app]!.dir).sort(), app).toEqual(["app.css", "app.js", "index.html"]);

@@ -1371,3 +1371,39 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - file: skeleton/test/property/shell-clause-text.property.test.ts
 - seed: -1611653928
 - prev: c237a97f8a915502267bced3a109244780942aa2589f362a8ae1d002bd5145c7
+
+## 2026-12-02T16:08:59.247Z property_failure
+
+- head: 8f001ff
+- via: reporter
+- test: P13: every text under From the document is in the paste, and every text under The law says is in its source file
+- file: skeleton/test/property/shell-evidence-law.property.test.ts
+- seed: -132954124
+- prev: e2eb2cf8cbe8978b3f303d8aa5170eb7f468938031f5bae666905948332d039a
+
+## 2026-12-02T16:09:03.009Z property_failure
+
+- head: 8f001ff
+- via: reporter
+- test: P14: the Summary_Line counts each verdict's cards, in the order of D5
+- file: skeleton/test/property/shell-summary.property.test.ts
+- seed: -556121470
+- prev: b67c99fd9102f960ff5e34bf56f350e158b59896e674bd2d2ece1c965cb4a32a
+
+## 2026-12-02T16:09:04.822Z property_failure
+
+- head: 8f001ff
+- via: reporter
+- test: P15: normalizeMapped and normalizeMappedFull give the same text and the same offsets
+- file: skeleton/test/property/normalize-fast-path.property.test.ts
+- seed: 601243498
+- prev: f646b25dd556a2eabbf4a9a5794607a7a8b0ad673e69d2151d99d22a3b245255
+
+## 2026-12-02T16:09:35.101Z task_completed
+
+- head: 8f001ff
+- via: hook
+- task: 14.1
+- title: Write the failing tests:
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: e9d8aa0daac7e46605ca8c7ec1412a6e2bd41fcbc821c3dd9b0c5bf2e21c4d18

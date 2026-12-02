@@ -1,0 +1,24 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "14.1 Write the failing tests:": [
+      {
+        "executionId": "916f945d-c6b9-4463-8cbc-ca0b38319ba1",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1796225886840
+      },
+      {
+        "executionId": "916f945d-c6b9-4463-8cbc-ca0b38319ba1",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1796227774482
+      }
+    ],
+    "14.2 Implement until the tests pass, as \"Revision 2: design review fixes\" in the design says: `normalizeMappedFull`; the card, summary, page, footer, link and colour set changes in `skeleton/browser/`; `skeleton/browser/root-page.ts`, `scripts/build-site.mjs`, `scripts/serve.mjs`, `playwright.config.ts`, `.github/workflows/pages.yml`; the App_Config links; the README. Run the touched files, `npm run typecheck`, `npm run build` and `npm run test:browser` until all pass, and record the browser results here.": [
+      {
+        "executionId": "916f945d-c6b9-4463-8cbc-ca0b38319ba1",
+        "chatSessionId": "sess_343c6549-866e-48c3-811c-8990e2012835",
+        "timestamp": 1796227784884
+      }
+    ]
+  }
+}

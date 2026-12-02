@@ -12,6 +12,8 @@ next-env.d.ts
 
 # Test output
 coverage/
+test-results/
+playwright-report/
 
 # Amplify local state
 amplify_outputs.json

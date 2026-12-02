@@ -30,12 +30,16 @@ describe("The page", () => {
     walk(page, (n) => {
       if (n.tag === "h1") order.push("title");
       if (n.tag === "p" && textOf(n) === config.forWhom) order.push("sentence");
+      if (n.attrs.class === "sample-prompt") order.push("prompt");
+      if (n.attrs.id === "sample") order.push("sample");
       if (n.tag === "textarea") order.push("paste");
       if (n.attrs.id === "check") order.push("check");
-      if (n.attrs.id === "sample") order.push("sample");
+      if (n.attrs.id === "status") order.push("status");
+      if (n.attrs.id === "results") order.push("results");
       if (n.attrs.class === "scope") order.push("scope");
+      if (n.tag === "footer") order.push("footer");
     });
-    expect(order).toEqual(["title", "sentence", "paste", "check", "sample", "scope"]);
+    expect(order).toEqual(["title", "sentence", "prompt", "sample", "paste", "check", "status", "results", "scope", "footer"]);
     expect(byTag(page, "h1").map(textOf)).toEqual([config.title]);
     expect(textOf(byTag(page, "label")[0]!)).toBe("Paste the text of the document");
   });
@@ -52,11 +56,11 @@ describe("The page", () => {
   });
   it("R2.5: buttons and collapsed cards are native keyboard controls with a focus style", () => {
     for (const b of byTag(page, "button")) expect(b.attrs.type).toBe("button");
-    expect(CSS).toMatch(/:focus-visible\s*\{[^}]*outline:\s*3px solid #005FCC/);
+    expect(CSS).toMatch(/:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--focus\)/);
     for (const d of byTag(results, "details")) expect(d.children[0]).toMatchObject({ tag: "summary" });
   });
   it("R2.6: buttons, label, headings in order, block quotes and lists", () => {
-    expect(byTag(page, "button").map((b) => b.attrs.id)).toEqual(["check", "sample"]);
+    expect(byTag(page, "button").map((b) => b.attrs.id)).toEqual(["sample", "check"]);
     expect(byTag(page, "label")[0]!.attrs.for).toBe("paste");
     expect(byTag(page, "textarea")[0]!.attrs.id).toBe("paste");
     const levels: number[] = [];
@@ -89,5 +93,67 @@ describe("The page", () => {
     );
     const out = runCheckRun(state, "<script>x</script>\n" + config.sampleDocument);
     expect(toHtml(renderResults(out))).not.toContain("<script>");
+  });
+});
+// Revision 2.
+import type { ViewNode } from "../../browser/view.ts";
+const funeralLike = renderResults(runCheckRun(state, config.sampleDocument));
+const insideClass = (root: ViewNode, cls: string, pred: (n: ViewNode) => boolean) => {
+  const out: { n: ViewNode; ok: boolean }[] = [];
+  walk(root, (n, up) => {
+    if (pred(n)) out.push({ n, ok: up.some((a) => a.attrs.class === cls) });
+  });
+  return out;
+};
+
+describe("The page, revision 2", () => {
+  it("R23.1: words from the document sit only in a From the document block", () => {
+    const qs = insideClass(funeralLike, "from-document", (n) => n.tag === "blockquote" && n.attrs["data-quote"] === "document");
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs) expect(q.ok).toBe(true);
+    for (const b of all(funeralLike, (n) => n.attrs.class === "from-document")) {
+      expect(textOf(b.children[0]!)).toBe("From the document");
+      expect(b.children.slice(1).every((c) => typeof c !== "string" && c.tag === "blockquote")).toBe(true);
+    }
+  });
+  it("R23.2: law text sits only in a The law says block", () => {
+    const qs = insideClass(funeralLike, "law-says", (n) => n.tag === "blockquote" && n.attrs["data-quote"] === "law");
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs) expect(q.ok).toBe(true);
+    for (const b of all(funeralLike, (n) => n.attrs.class === "law-says")) expect(textOf(b.children[0]!)).toBe("The law says");
+    for (const q of insideClass(funeralLike, "guidance", (n) => n.tag === "blockquote" && n.attrs["data-quote"] === "guidance")) expect(q.ok).toBe(true);
+  });
+  it("R23.3: an absence statement sits outside both blocks", () => {
+    const absent = insideClass(funeralLike, "from-document", (n) => n.attrs.class === "absent");
+    for (const a of absent) expect(a.ok).toBe(false);
+    for (const a of insideClass(funeralLike, "law-says", (n) => n.attrs.class === "absent")) expect(a.ok).toBe(false);
+  });
+  it("R26.3: the clause sits in a collapsed Show the full clause disclosure", () => {
+    const ds = all(funeralLike, (n) => n.attrs.class === "full-clause");
+    expect(ds.length).toBeGreaterThan(0);
+    for (const d of ds) {
+      expect(d.tag).toBe("details");
+      expect(d.attrs.open).toBeUndefined();
+      expect(textOf(d.children[0]!)).toBe("Show the full clause");
+    }
+    for (const q of insideClass(funeralLike, "full-clause", (n) => n.attrs.class === "law-says")) expect(q.ok).toBe(true);
+    for (const c of all(funeralLike, (n) => n.attrs.class === "required")) expect(textOf(c)).toMatch(/^What the law asks for: \S/);
+  });
+  it("R27.1: the sample prompt sits above the paste box", () => {
+    const prompt = all(page, (n) => n.attrs.class === "sample-prompt")[0]!;
+    expect(textOf(prompt).startsWith("No document at hand?")).toBe(true);
+    expect(byTag(prompt, "button").map((b) => [b.attrs.id, textOf(b)])).toEqual([["sample", "Use the sample"]]);
+  });
+  it("R27.2: the sample button is a button", () => {
+    expect(byId(page, "sample")!.attrs.type).toBe("button");
+  });
+  it("R29.2: the footer names the skeleton and links to the App_Config links", () => {
+    const f = byTag(page, "footer")[0]!;
+    expect(textOf(f)).toContain("Shall skeleton");
+    expect(byTag(f, "a").map((a) => [textOf(a), a.attrs.href])).toEqual(config.links.map((l) => [l.text, l.href]));
+  });
+  it("R24.1: the results start with the Summary_Line, which can take focus", () => {
+    const first = funeralLike.children[0]!;
+    expect(typeof first !== "string" && first.attrs).toMatchObject({ id: "summary", tabindex: "-1" });
   });
 });

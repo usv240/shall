@@ -110,3 +110,14 @@ describe("Generators: spec 03 shell", () => {
     for (const a of apps) expect(a.packs.length).toBeGreaterThan(0);
   });
 });
+// Revision 2: the mixed text generator.
+import { arbMixedText, MIXED_PIECES } from "../arbitraries-shell.ts";
+
+describe("Generators: revision 2", () => {
+  it("Generators: arbMixedText reaches ASCII, letters outside ASCII, combining marks, emoji, a Prepend character, CR, LF and CRLF", () => {
+    const xs = sample(arbMixedText, 400).join("\u0000");
+    for (const [kind, pieces] of Object.entries(MIXED_PIECES)) for (const p of pieces) expect(xs.includes(p), `${kind} ${JSON.stringify(p)}`).toBe(true);
+    const src = readFileSync(fileURLToPath(new URL("../arbitraries-shell.ts", import.meta.url)), "utf8");
+    expect(/\p{Extended_Pictographic}/u.test(src)).toBe(false);
+  });
+});

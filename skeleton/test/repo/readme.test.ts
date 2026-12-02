@@ -16,7 +16,8 @@ describe("The root README", () => {
     }
   });
   it("R21.2: the README gives install, test, build and open commands", () => {
-    for (const s of ["npm install", "npx vitest --run", "npm run build:funeral", "npm run build:pay-range", "npm run build", "apps/funeral/dist/index.html", "apps/pay-range/dist/index.html"]) expect(README, s).toContain(s);
+    for (const s of ["npm install", "npx vitest --run", "npm run test:browser", "npm run build:funeral", "npm run build:pay-range", "npm run build:site", "npm run build", "npm run serve", "http://127.0.0.1:4173/"]) expect(README, s).toContain(s);
+    expect(README).toContain("not from disk");
   });
   it("R21.3: the README lists every deferred item", () => {
     const deferred = README.slice(README.indexOf("## Deferred"));
@@ -29,5 +30,8 @@ describe("The root README", () => {
     const outsideQuotes = README.replace(/"[^"\n]*"/g, "").replace(/`[^`\n]*`/g, "");
     expect(containsForbiddenWord(outsideQuotes)).toBe(false);
     expect(README).toContain("Apache-2.0");
+  });
+  it("R30.3: the README gives the GitHub Pages address as a placeholder", () => {
+    expect(README).toContain("[GitHub Pages address]");
   });
 });

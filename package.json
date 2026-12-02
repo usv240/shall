@@ -21,6 +21,8 @@
     "evidence": "node scripts/evidence.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "^24.19.2",
     "esbuild": "0.28.2",
     "fast-check": "^4.10.2",

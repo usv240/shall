@@ -1,18 +1,52 @@
-// Spec 03, the styles (R2.7, R2.9, R2.10).
+// Spec 03, the styles (R2.7, R2.9, R2.10; revision 2: R25.1, R25.2, R28.1 to R28.3).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "../../browser/app-config.ts";
 
 const CSS = readFileSync(new URL("../../browser/shell.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const rules = [...CSS.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1]!.trim(), decls: m[2]!.split(";").map((d) => d.trim()).filter(Boolean) }));
-const expand = (hex: string) => (hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex);
+
+interface Rule { readonly media: string | null; readonly sel: string; readonly decls: readonly string[] }
+/** Rules at the top level and one level inside @media blocks. */
+function parse(css: string): Rule[] {
+  const out: Rule[] = [];
+  let i = 0;
+  const block = (media: string | null, end: number) => {
+    while (i < end) {
+      const open = css.indexOf("{", i);
+      if (open < 0 || open >= end) break;
+      const head = css.slice(i, open).trim();
+      if (head.startsWith("@media")) {
+        let depth = 1;
+        let j = open + 1;
+        while (depth > 0) {
+          if (css[j] === "{") depth++;
+          if (css[j] === "}") depth--;
+          j++;
+        }
+        i = open + 1;
+        block(head, j - 1);
+        i = j;
+        continue;
+      }
+      const close = css.indexOf("}", open);
+      out.push({ media, sel: head, decls: css.slice(open + 1, close).split(";").map((d) => d.trim()).filter(Boolean) });
+      i = close + 1;
+    }
+  };
+  block(null, css.length);
+  return out;
+}
+const RULES = parse(CSS);
+const DARK = "@media (prefers-color-scheme: dark)";
+const vars = (media: string | null) =>
+  Object.fromEntries(RULES.filter((r) => r.media === media && r.sel === ":root").flatMap((r) => r.decls).filter((d) => d.startsWith("--")).map((d) => d.split(/:\s*/) as [string, string]));
 
 describe("Styles", () => {
   it("R2.7: body text is 16px or more with line height 1.5 or more", () => {
-    const body = rules.find((r) => r.sel === "body")!;
+    const body = RULES.find((r) => r.sel === "body" && r.media === null)!;
     expect(body.decls).toContain("font-size: 1rem");
     expect(body.decls).toContain("line-height: 1.5");
-    for (const r of rules) {
+    for (const r of RULES) {
       for (const d of r.decls) {
         const fs = /^font-size:\s*([0-9.]+)(rem|em|px)$/.exec(d);
         if (fs) expect(fs[2] === "px" ? Number(fs[1]) >= 16 : Number(fs[1]) >= 1, `${r.sel} ${d}`).toBe(true);
@@ -23,29 +57,42 @@ describe("Styles", () => {
       }
     }
   });
-  it("R2.9: every text colour meets 4.5 to 1 and every border colour 3 to 1", () => {
-    let checked = 0;
-    for (const r of rules) {
-      const onAccent = r.decls.some((d) => /^background(-color)?:\s*var\(--accent\)/.test(d));
-      for (const d of r.decls) {
-        for (const hex of d.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) ?? []) {
-          const h = expand(hex);
-          if (/^color:/.test(d)) {
-            checked++;
-            if (onAccent) expect(h.toUpperCase(), r.sel).toBe("#FFFFFF");
-            else expect(contrastRatio(h, "#FFFFFF"), `${r.sel} ${d}`).toBeGreaterThanOrEqual(4.5);
-          } else if (/^(border|outline)/.test(d)) {
-            checked++;
-            expect(contrastRatio(h, "#FFFFFF"), `${r.sel} ${d}`).toBeGreaterThanOrEqual(3);
-          } else if (/^background/.test(d)) {
-            expect(h.toUpperCase(), `${r.sel} ${d}`).toBe("#FFFFFF");
-          }
-        }
-      }
-    }
-    expect(checked).toBeGreaterThan(5);
+  it("R2.9: every colour of the light set meets 4.5 to 1 with its background", () => {
+    const light = vars(null);
+    expect(light["--bg"]).toBe("#FFFFFF");
+    for (const [k, v] of Object.entries(light)) if (k !== "--bg" && k !== "--accent") expect(contrastRatio(v, light["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
   });
   it("R2.10: the styles hold no animation or transition", () => {
     expect(CSS).not.toMatch(/transition|animation|@keyframes/i);
+  });
+  it("R25.1: at 1024 px and wider the layout has 2 columns", () => {
+    const wide = RULES.filter((r) => r.media !== null && /min-width:\s*1024px/.test(r.media));
+    const layout = wide.find((r) => r.sel === ".layout")!;
+    expect(layout.decls).toContain("display: grid");
+    expect(layout.decls).toContain("grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)");
+    expect(wide.find((r) => r.sel === ".scope")!.decls).toContain("grid-column: 1 / -1");
+  });
+  it("R25.2: below 1024 px the layout has 1 column", () => {
+    const narrow = RULES.filter((r) => r.media === null && r.sel === ".layout").flatMap((r) => r.decls);
+    expect(narrow.some((d) => d.startsWith("grid-template-columns"))).toBe(false);
+    expect(RULES.filter((r) => r.media !== null && r.media !== DARK).every((r) => /min-width:\s*1024px/.test(r.media!))).toBe(true);
+  });
+  it("R28.1: the dark set sets every colour of the light set", () => {
+    const light = Object.keys(vars(null)).filter((k) => k !== "--accent").sort();
+    expect(Object.keys(vars(DARK)).sort()).toEqual(light);
+    expect(RULES.find((r) => r.sel === ":root" && r.media === null)!.decls).toContain("color-scheme: light dark");
+  });
+  it("R28.2: every colour of the dark set meets 4.5 to 1 with its background", () => {
+    const dark = vars(DARK);
+    expect(contrastRatio(dark["--bg"]!, "#000000")).toBeLessThan(2);
+    for (const [k, v] of Object.entries(dark)) if (k !== "--bg") expect(contrastRatio(v, dark["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
+  });
+  it("R28.3: no colour is written outside the 2 colour sets, except white text on the accent", () => {
+    for (const r of RULES) {
+      if (r.sel === ":root") continue;
+      const onAccent = r.decls.includes("background: var(--accent)");
+      for (const d of r.decls) for (const hex of d.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []) expect(onAccent && d === "color: #FFFFFF", `${r.sel} ${d}`).toBe(true);
+      for (const d of r.decls) expect(/\b(rgb|hsl)a?\(|\b(white|black|red|gray|grey)\b/.test(d), `${r.sel} ${d}`).toBe(false);
+    }
   });
 });

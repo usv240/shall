@@ -19,9 +19,11 @@ const fakeDoc: DomLike = {
   },
   createTextNode: (text: string) => ({ text, attrs: {}, children: [] }) as never,
 };
-function elements(): ShellElements & { focused: number; shown: FakeNode[][] } {
+function elements(): ShellElements & { focused: number; shown: FakeNode[][]; revealed: number } {
   const e = {
     focused: 0,
+    revealed: 0,
+    showResults: () => void e.revealed++,
     shown: [] as FakeNode[][],
     paste: { value: "" },
     check: { focus: () => void e.focused++ },
@@ -71,5 +73,21 @@ describe("The DOM binding", () => {
   it("R2.6: toDom builds elements and text nodes, never HTML", () => {
     const n = toDom({ tag: "p", attrs: { class: "x" }, children: ["<b>not html</b>"] }, fakeDoc) as unknown as FakeNode;
     expect(n).toMatchObject({ tag: "p", attrs: { class: "x" }, children: [{ text: "<b>not html</b>" }] });
+  });
+});
+describe("The DOM binding, revision 2", () => {
+  afterEach(() => vi.useRealTimers());
+  it("R24.2: after Check the page scrolls to the Summary_Line and moves focus to it", () => {
+    vi.useFakeTimers();
+    const e = elements();
+    e.paste.value = config.sampleDocument;
+    onCheck(e, state, fakeDoc);
+    expect(e.revealed).toBe(0);
+    vi.runAllTimers();
+    expect(e.revealed).toBe(1);
+    const empty = elements();
+    onCheck(empty, state, fakeDoc);
+    vi.runAllTimers();
+    expect(empty.revealed).toBe(0);
   });
 });
