@@ -31,7 +31,8 @@ describe("The root README", () => {
     expect(containsForbiddenWord(outsideQuotes)).toBe(false);
     expect(README).toContain("Apache-2.0");
   });
-  it("R30.3: the README gives the GitHub Pages address as a placeholder", () => {
-    expect(README).toContain("[GitHub Pages address]");
+  it("R30.3: the README gives the GitHub Pages address, each App address and the repository address", () => {
+    for (const s of ["https://usv240.github.io/shall/", "https://usv240.github.io/shall/funeral/", "https://usv240.github.io/shall/pay-range/", "https://github.com/usv240/shall"]) expect(README, s).toContain(s);
+    expect(README).not.toContain("[GitHub Pages address]");
   });
 });

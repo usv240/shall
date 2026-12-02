@@ -505,7 +505,7 @@ Approved Dec 2, 2026 by the user.
 
 1. THE repository SHALL hold `.github/workflows/pages.yml`, which on a push to `main` and on demand installs the dependencies, runs the type check and the tests, runs the Site_Build, and publishes `dist/` with the GitHub Pages actions.
 2. THE workflow SHALL use no secret, and SHALL ask only for the permissions `contents: read`, `pages: write` and `id-token: write`.
-3. THE root `README.md` SHALL give the GitHub Pages address as the placeholder "[GitHub Pages address]" until the user gives the address.
+3. THE root `README.md` SHALL give the GitHub Pages address, https://usv240.github.io/shall/, the address of each App under it, and the repository address, https://github.com/usv240/shall. (Changed Dec 2, 2026: the user gave the addresses, so the placeholder is gone.)
 
 ### Requirement 31: Browser checks
 

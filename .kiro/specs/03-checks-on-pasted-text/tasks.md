@@ -455,7 +455,7 @@ Every criterion R1.1 to R22.4 (139) and every property P1 to P12 maps to at leas
 | R29.4 | `skeleton/test/repo/site-build.test.ts` | R29.4: each App is written to dist/<app> with its three files |
 | R30.1 | `skeleton/test/repo/pages-workflow.test.ts` | R30.1: the workflow tests, builds the site and publishes dist on a push to main and on demand |
 | R30.2 | `skeleton/test/repo/pages-workflow.test.ts` | R30.2: the workflow uses no secret and asks only for the 3 permissions |
-| R30.3 | `skeleton/test/repo/readme.test.ts` | R30.3: the README gives the GitHub Pages address as a placeholder |
+| R30.3 | `skeleton/test/repo/readme.test.ts` | R30.3: the README gives the GitHub Pages address, each App address and the repository address |
 | R31.1 | `skeleton/test/repo/browser-checks.test.ts` | R31.1: the browser checks run from e2e with Playwright, apart from Vitest, on a local server |
 | R31.2 | `e2e/pages.spec.ts` | R31.2: <app> works by keyboard alone, with visible focus |
 | R31.3 | `e2e/pages.spec.ts` | R31.3: <page> has no serious or critical axe finding in the <theme> theme |

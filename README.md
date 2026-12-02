@@ -34,7 +34,9 @@ Clause text comes only from the saved sources in `docs/sources/`, listed with th
 
 ## Try it
 
-Live site: [GitHub Pages address]. The root page links to both apps.
+Live site: https://usv240.github.io/shall/. The root page links to both apps: https://usv240.github.io/shall/funeral/ and https://usv240.github.io/shall/pay-range/.
+
+Source: https://github.com/usv240/shall
 
 ## Run, test and build
 
