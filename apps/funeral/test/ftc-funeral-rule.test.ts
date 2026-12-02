@@ -13,7 +13,12 @@ import { sampleDocument } from "../src/sample.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const SOURCE = readFileSync(ROOT + "docs/sources/16-cfr-453_2026-11-15.txt", "utf8").split(/\r?\n/);
-const line = (start: string) => SOURCE.find((l) => l.startsWith(start))!;
+/** The one source line that starts with `start` and holds `inside`. */
+const line = (start: string, inside = "") => {
+  const hits = SOURCE.filter((l) => l.startsWith(start) && l.includes(inside));
+  if (hits.length !== 1) throw new Error(`expected 1 source line for ${start}, found ${hits.length}`);
+  return hits[0]!;
+};
 const between = (s: string, from: string, to: string) => {
   const i = s.indexOf(from);
   return s.slice(i + 1, s.indexOf(to, i + 1));
@@ -21,7 +26,7 @@ const between = (s: string, from: string, to: string) => {
 const L_CAPTION = line("(2) A caption describing the list as a ");
 const L_CHOOSE = line("(A) Place the following disclosure in the general price list");
 const L_EMBALM = line("(ii) Place the following disclosure on the general price list");
-const L_CONTAINER = line("(2) Preventive requirements.");
+const L_CONTAINER = line("(2) Preventive requirements.", "price range shown for direct cremations: \u201CIf you want");
 const CO1 = between(L_CHOOSE, "\u201CThe goods", "\u201D");
 const HOWEVER = between(L_CHOOSE, "\u201CHowever", "\u201D");
 const EM1 = between(L_EMBALM, "\u201CExcept", "\u201D");

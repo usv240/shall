@@ -1,0 +1,21 @@
+// A constructed sample, not a real business (spec 03 R19). Names, addresses and contacts are placeholders.
+export const sampleDocument = [
+  "Sample document, not a real business",
+  "[Business name]",
+  "[Street address]",
+  "[Telephone number]",
+  "",
+  "GENERAL PRICE LIST",
+  "These prices are effective as of [Date].",
+  "",
+  "The goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected.",
+  "",
+  "Basic services of funeral director and staff: $2,195",
+  "Transfer of remains to funeral home: $395",
+  "Embalming: $795",
+  "Other preparation of the body: $250",
+  "Use of facilities and staff for viewing: $450",
+  "Direct cremation with alternative container: $1,495",
+  "If you want to arrange a direct cremation, you can use an alternative container. Alternative containers encase the body and can be made of materials like fiberboard or composition materials (with or without an outside covering). The containers we provide are [List of containers].",
+  "Immediate burial with container provided by the purchaser: $1,695",
+].join("\n");

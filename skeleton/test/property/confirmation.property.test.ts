@@ -97,7 +97,12 @@ describe("P15: a confirmation removes only reasons that name its Field", () => {
   });
 
   it("P15: the same holds for the frozen proposals of the real Checks of every registered pack", () => {
-    for (const pack of realPacks) {
+    // A pack with no Confirmable_Scope_Field has no Askable_Field, so no confirmation case exists for it
+    // and P15 holds with nothing to check. The filter below would then never find a case and fast-check
+    // would loop, so such packs are left out here. At least one registered pack has one.
+    const withConfirm = realPacks.filter((p) => p.fields.some((f) => f.confirm !== undefined));
+    expect(withConfirm.length).toBeGreaterThan(0);
+    for (const pack of withConfirm) {
       const arb = arbRealCase(pack)
         .map(({ doc, extraction }) => frozenRealCase(pack, doc, extraction))
         .chain(arbConfirmationFor)
