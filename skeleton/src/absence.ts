@@ -32,7 +32,10 @@ export function isNearMiss(word: string, termWord: string): boolean {
 
 /** R7.6: any of the Field's terms appears in the Document, ignoring case, after normalization. */
 export function absenceSearchFinds(doc: Document, field: FieldDecl): boolean {
-  const hay = foldForSearch(doc.text);
+  return absenceSearchFindsIn(foldForSearch(doc.text), field);
+}
+/** The same search on a text already folded with foldForSearch (spec 03 R9.6). */
+export function absenceSearchFindsIn(hay: string, field: FieldDecl): boolean {
   return field.absenceSearchTerms.some((t) => {
     const needle = foldForSearch(t);
     return needle !== "" && hay.includes(needle);

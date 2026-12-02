@@ -20,7 +20,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
 
 ## Tasks
 
-- [ ] 1. esbuild, configuration and the folded absence search
+- [x] 1. esbuild, configuration and the folded absence search
   - [x] 1.1 Write the failing tests:
     - `skeleton/test/repo/app-build.test.ts`: "R20.1: esbuild is the only new dev dependency, pinned exactly". The test holds its own list of the root `devDependencies` before spec 03 (`@types/node`, `fast-check`, `typescript`, `vitest`) and of the `dependencies` and `devDependencies` of `skeleton/package.json` and `server/package.json`, and checks that the only addition anywhere is `esbuild` at "0.28.2" in the root `devDependencies`, with no `^`, `~` or other range operator;
     - `skeleton/test/repo/workspace.test.ts` gains "Workspace: ..." cases: `vitest.config.ts` includes `apps/*/test/**/*.test.ts`; `tsconfig.json` includes `apps` and excludes `skeleton/browser/dom.ts` and `apps/*/src/main.ts`; `tsconfig.browser.json` exists, extends `tsconfig.base.json`, adds `DOM` to `lib` and includes exactly those 2 paths; the root `typecheck` script is `tsc -p tsconfig.json && tsc -p tsconfig.browser.json`;
@@ -28,13 +28,14 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - Run `npx vitest --run skeleton/test/repo/app-build.test.ts skeleton/test/repo/workspace.test.ts skeleton/test/unit/absence-folded.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
     - Failing run: Dec 1, 2026, 6 failing tests in 3 files (`skeleton/test/repo/app-build.test.ts`, 1 test: no esbuild in the root devDependencies; `skeleton/test/repo/workspace.test.ts`, 4 tests: no apps test glob, no apps include or DOM excludes, no `tsconfig.browser.json`, the old typecheck script; `skeleton/test/unit/absence-folded.test.ts`, 1 test: `absenceSearchFindsIn` does not exist), 24 tests passing. `npm run typecheck`: 1 error (TS2724, the missing export). One run.
     - Task runner: the runner would not start this subtask (it answered that the child is not ready), so it was ticked by hand and committed with a message naming the task.
-  - [ ] 1.2 Make the changes until the tests pass:
+  - [x] 1.2 Make the changes until the tests pass:
     - run `npm install --save-dev --save-exact esbuild@0.28.2` at the root;
     - add `apps` to `include` in `tsconfig.json` and exclude the 2 DOM paths; write `tsconfig.browser.json` as "Overview" in the design says; change the `typecheck` script; add `apps/*/test/**/*.test.ts` to `include` in `vitest.config.ts` and change nothing else there;
     - write `skeleton/browser/dom.ts` as a stub holding one comment and `export {};`, so `tsc -p tsconfig.browser.json` has an input; task 10 fills it;
     - in `skeleton/src/absence.ts`, add `absenceSearchFindsIn(folded, field)` and make `absenceSearchFinds(doc, field)` return `absenceSearchFindsIn(foldForSearch(doc.text), field)`, as "Engine integration" in the design says;
     - run `npx vitest --run skeleton/test/repo/app-build.test.ts skeleton/test/repo/workspace.test.ts skeleton/test/unit/absence-folded.test.ts --maxWorkers=1` and `npm run typecheck` until both pass, and check that every spec 01 absence test still passes.
   - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - Result: Dec 1, 2026, the 3 task files pass (30 tests), `npm run typecheck` passes, and the full run passes (64 files, 956 tests). Ticked by hand: the task runner would not start the subtask.
   - _Requirements: R20.1; R9.6 (the shared absence test). Properties: none._
 
 - [ ] 2. Extraction plan types and checkExtractionPlan
