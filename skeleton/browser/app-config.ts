@@ -7,6 +7,12 @@ export interface ShippedPack {
   readonly plan: ExtractionPlan;
 }
 
+/** A footer link to another page of the site (R29.2). `href` is a relative path. */
+export interface AppLink {
+  readonly text: string;
+  readonly href: string;
+}
+
 export interface AppConfig {
   /** Display order (R1.1). */
   readonly packs: readonly [ShippedPack, ...ShippedPack[]];
@@ -18,6 +24,8 @@ export interface AppConfig {
   readonly sampleDocument: string;
   /** Not_Checked_Lines (D11). */
   readonly notChecked: readonly [string, ...string[]];
+  /** Footer links: the other App and the Root_Page (R29.2). */
+  readonly links: readonly AppLink[];
 }
 export const ACCENT_RE = /^#[0-9A-Fa-f]{6}$/;
 
@@ -41,7 +49,9 @@ export type ConfigProblemCode =
   | "no_not_checked_lines"
   | "blank_not_checked_line"
   | "bad_accent"
-  | "low_accent_contrast";
+  | "low_accent_contrast"
+  | "blank_link_text"
+  | "bad_link_href";
 
 export interface ConfigProblem {
   readonly code: ConfigProblemCode;
@@ -60,6 +70,10 @@ export function checkAppConfig(config: AppConfig): readonly ConfigProblem[] {
   if (config.notChecked.length === 0) out.push({ code: "no_not_checked_lines" });
   config.notChecked.forEach((l, index) => {
     if (blank(l)) out.push({ code: "blank_not_checked_line", index });
+  });
+  config.links.forEach((l, index) => {
+    if (blank(l.text)) out.push({ code: "blank_link_text", index });
+    if (l.href === "" || l.href.includes(":") || l.href.startsWith("//") || /\s/.test(l.href)) out.push({ code: "bad_link_href", index });
   });
   if (!ACCENT_RE.test(config.accentColour)) out.push({ code: "bad_accent" });
   else if (contrastRatio(config.accentColour, "#FFFFFF") < 4.5) out.push({ code: "low_accent_contrast" });

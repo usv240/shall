@@ -22,7 +22,15 @@ export const PACK_INPUT_ERROR = "We could not check this text with these rules. 
 export const FROM_DOCUMENT = "From the document";
 export const NOT_FOUND = "Not found in the document:";
 export const GUIDANCE_LABEL = "Agency guidance, not law";
-export const LAW_LABEL = "What the law says";
+export const LAW_LABEL = "The law says";
+export const SAMPLE_PROMPT = "No document at hand?";
+export const REQUIRED_PREFIX = "What the law asks for: ";
+export const SHOW_FULL_CLAUSE = "Show the full clause";
+export const NO_CHECK_RAN = "No check could run.";
+export const FOOTER_TEXT = "Built on the Shall skeleton. Both apps share it.";
+export const ROOT_TITLE = "One skeleton, two apps";
+export const ROOT_SENTENCE = "One shared engine reads the text you paste, runs each clause of a law as a check, and quotes the words each result rests on, and each app adds only its rule packs and its page settings.";
+export const ROOT_LINK_TEXT = "Open this app";
 export const RETRIEVED_PREFIX = "Text retrieved ";
 export const SOURCE_PREFIX = "Source file: ";
 

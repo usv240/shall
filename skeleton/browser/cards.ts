@@ -1,7 +1,8 @@
 // The card view model (spec 03 design, "Cards"). Pure: it reads a Report and the Pasted_Text only.
 import type { RunResult } from "../src/engine.ts";
-import type { CheckResult, Clause, ReviewReason, RulePack, Verdict } from "../src/types.ts";
-import { DISCLAIMER, PACK_INPUT_ERROR, REASON_LINES, RETRIEVED_PREFIX, SOURCE_PREFIX, type CardReading } from "./shell-text.ts";
+import { VERDICT_LINE } from "../src/reasons.ts";
+import type { CheckDecl, CheckResult, Clause, ReviewReason, RulePack, Verdict } from "../src/types.ts";
+import { DISCLAIMER, NO_CHECK_RAN, PACK_INPUT_ERROR, REASON_LINES, RETRIEVED_PREFIX, SOURCE_PREFIX, type CardReading } from "./shell-text.ts";
 
 export interface ClauseView {
   readonly quotedText: string;
@@ -19,6 +20,8 @@ export interface VerdictCardView {
   readonly verdict: Verdict;
   readonly reading: CardReading;
   readonly verdictLabel: string;
+  /** The Required_Item (R26.1). */
+  readonly required: string;
   readonly reason: string;
   readonly evidence: readonly EvidenceView[];
   readonly reviewLines: readonly string[];
@@ -35,6 +38,8 @@ export interface PackSection {
 }
 
 export interface ResultsScreen {
+  /** The Summary_Line (R24.1). */
+  readonly summary: string;
   readonly disclaimer: string;
   readonly sections: readonly PackSection[];
 }
@@ -64,12 +69,20 @@ const clauseView = (c: Clause): ClauseView => ({
   source: `${SOURCE_PREFIX}${c.sourcePath}`,
 });
 
+/** R26.2: the first Field the Check reads that is not a Scope_Field, or else the first Field it reads. */
+export function requiredItem(check: Pick<CheckDecl, "reads" | "scopeFields">, pack: Pick<RulePack, "fields">): string {
+  const id = check.reads.find((f) => !check.scopeFields.includes(f)) ?? check.reads[0];
+  return pack.fields.find((f) => f.id === id)?.description ?? "";
+}
+
 export function buildCard(r: CheckResult, pack: RulePack, pastedText: string): VerdictCardView {
+  const check = (pack.checks ?? []).find((c) => c.id === r.checkId);
   return {
     checkId: r.checkId,
     verdict: r.verdict,
     reading: cardReading(r),
     verdictLabel: r.verdictLine,
+    required: check === undefined ? "" : requiredItem(check, pack),
     reason: r.reason,
     evidence: r.evidence.map((e): EvidenceView => {
       if (e.type === "absence") return { kind: "absent", description: e.fieldDescription };
@@ -86,10 +99,20 @@ export function buildCard(r: CheckResult, pack: RulePack, pastedText: string): V
 /** D5. */
 export const VERDICT_RANK: Readonly<Record<Verdict, number>> = { possible_violation: 0, needs_human_review: 1, pass: 2, not_applicable: 3 };
 
+/** R24.1, D18. */
+export function summaryLine(cards: readonly { readonly verdict: Verdict }[]): string {
+  const order = (Object.keys(VERDICT_RANK) as Verdict[]).sort((a, b) => VERDICT_RANK[a] - VERDICT_RANK[b]);
+  const parts = order.map((v) => [cards.filter((c) => c.verdict === v).length, v] as const).filter(([n]) => n > 0).map(([n, v]) => `${n} ${VERDICT_LINE[v].toLowerCase()}`);
+  return parts.length === 0 ? NO_CHECK_RAN : parts.join(", ");
+}
+
 export function buildResultsScreen(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string): ResultsScreen {
-  return {
-    disclaimer: DISCLAIMER,
-    sections: sections.map(({ pack, run }) => {
+  const built = buildSections(sections, pastedText);
+  return { summary: summaryLine(built.flatMap((s) => s.cards)), disclaimer: DISCLAIMER, sections: built };
+}
+
+function buildSections(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string): PackSection[] {
+  return sections.map(({ pack, run }) => {
       const heading = `${pack.name} (${pack.jurisdiction})`;
       if (!run.ok) return { packId: pack.id, heading, error: PACK_INPUT_ERROR, cards: [] };
       const cards = run.report.results
@@ -97,6 +120,5 @@ export function buildResultsScreen(sections: readonly { readonly pack: RulePack;
         .sort((a, b) => VERDICT_RANK[a.card.verdict] - VERDICT_RANK[b.card.verdict] || a.i - b.i)
         .map((x) => x.card);
       return { packId: pack.id, heading, error: null, cards };
-    }),
-  };
+  });
 }

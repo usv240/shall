@@ -38,7 +38,9 @@ Order results: possible violation, needs human review, pass, not applicable.
 ## Typography and layout
 
 - System font stack. Body text at least 16px, line height 1.5.
-- One column, max width about 70 characters for reading text.
+- One column below 1024 px. At 1024 px and wider, the paste box on the left and the results on the right (spec 03 revision 2). Reading text stays near 70 characters wide in each column.
+- A light and a dark colour set, chosen by `prefers-color-scheme`, each with every text, border and focus colour at least 4.5 to 1 against its background.
+- Each card leads with its verdict and what the law asks for. The full clause sits under "Show the full clause".
 - Plain headings that say what the section is.
 
 ## Accessibility

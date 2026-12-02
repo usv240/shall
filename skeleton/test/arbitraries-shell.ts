@@ -213,6 +213,7 @@ export const arbAppConfig: fc.Arbitrary<AppConfig> = fc
       accentColour: r.accentColour,
       sampleDocument: [SAMPLE_LABEL, ...filler, ...lines].join("\n"),
       notChecked: r.notChecked as unknown as AppConfig["notChecked"],
+      links: [{ text: "The other app", href: "../other/" }, { text: "All apps", href: "../" }],
     }));
   });
 

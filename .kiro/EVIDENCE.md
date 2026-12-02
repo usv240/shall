@@ -1407,3 +1407,21 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Write the failing tests:
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: e9d8aa0daac7e46605ca8c7ec1412a6e2bd41fcbc821c3dd9b0c5bf2e21c4d18
+
+## 2026-12-02T16:22:49.103Z task_completed
+
+- head: 243a309
+- via: hook
+- task: 14
+- title: Design review fixes
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 78defbcddde79ae469be96822297297b688f9e158a1ec61170e369b59bd3ce51
+
+## 2026-12-02T16:22:49.110Z task_completed
+
+- head: 243a309
+- via: hook
+- task: 14.2
+- title: Implement until the tests pass, as "Revision 2: design review fixes" in the design says: `normalizeMappedFull`; the card, summary, page, footer, link and colour set changes in `skeleton/browser/`; `skeleton/browser/root-page.ts`, `scripts/build-site.mjs`, `scripts/serve.mjs`, `playwright.config.ts`,
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 3cd72a50e0c985b4426fe23e480fedf672081455fcc1ecbec9fb5060d88ed7bf

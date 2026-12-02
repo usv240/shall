@@ -18,6 +18,8 @@ export interface ShellElements {
   readonly check: { focus(): void };
   readonly status: { textContent: string | null };
   readonly results: { replaceChildren(...nodes: never[]): void };
+  /** Scrolls the Summary_Line into view and moves focus to it (R24.2). */
+  readonly showResults: () => void;
 }
 
 export function toDom(node: ViewChild, doc: DomLike): unknown {
@@ -52,6 +54,7 @@ export function onCheck(els: ShellElements, state: ShellState, doc: DomLike, sch
     const outcome = runCheckRun(state, els.paste.value);
     els.results.replaceChildren(toDom(renderResults(outcome), doc) as never);
     els.status.textContent = outcome.kind === "results" ? STATUS_READY : outcome.text;
+    if (outcome.kind === "results") els.showResults();
   }, 0);
 }
 
@@ -65,6 +68,12 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
     check: get<HTMLButtonElement>("check"),
     status: get("status"),
     results: get("results") as unknown as ShellElements["results"],
+    showResults: () => {
+      const summary = root.querySelector<HTMLElement>("#summary");
+      if (summary === null) return;
+      summary.scrollIntoView({ block: "start" });
+      summary.focus();
+    },
   };
   get("paste").addEventListener("input", () => onInput(els));
   get("sample").addEventListener("click", () => onSample(els, config));

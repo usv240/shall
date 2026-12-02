@@ -231,7 +231,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Ask the user to review.
   - Done Dec 2, 2026: see "Build record", "Final checks" and "Traceability" below. Ticked by hand: the task runner would not start the task.
 
-- [ ] 14. Design review fixes
+- [x] 14. Design review fixes
   - Approved Dec 2, 2026 by the user. Builds revision 2: Requirements 23 to 32, the changed R2.1, R4.2, R20.6 and R21.2, and properties P13 to P15 (design, "Revision 2: design review fixes").
   - [x] 14.1 Write the failing tests:
     - `skeleton/test/property/normalize-fast-path.property.test.ts`: "P15: ..." over `arbMixedText`, and "Generators: arbMixedText ..." in `skeleton/test/unit/arbitraries-shell.test.ts`, which reaches each kind of piece;
@@ -242,8 +242,12 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - Run the touched Vitest files with `--maxWorkers=1`, `npm run typecheck` and `npx playwright test`, and record the failing run.
     - Failing run: Dec 2, 2026, 15 Vitest files run: 29 failing tests in 11 files, and 2 files that fail to load (`site-build.test.ts`, no `scripts/build-site.mjs`; `browser-checks.test.ts`, no `scripts/serve.mjs`). Failing tests: `shell-page.test.ts` 9, `shell-css.test.ts` 5, `shell-cards.test.ts` 4, `pages-workflow.test.ts` 2, `readme.test.ts` 2, `shell-config.test.ts` 2, `app-build.test.ts` 1 (R20.2, no `build:site`), `shell-dom.test.ts` 1, and P13, P14 and P15, 1 each. 88 tests pass, among them the new "Generators: arbMixedText ..." test and the changed workspace test, because the generator and the browser tsconfig entries are test setup written in this subtask. `npm run typecheck`: 18 errors. `npx playwright test`: no test ran, because the web server `scripts/serve.mjs` does not exist. `@playwright/test` 1.65.2 and `@axe-core/playwright` 4.14.1 were installed pinned exactly, with Chromium. One run.
     - Task runner: 14.1 was set in progress and completed through the task runner. The work was done directly, not by a sub-agent, because the limits say no sub-agent runs tests.
-  - [-] 14.2 Implement until the tests pass, as "Revision 2: design review fixes" in the design says: `normalizeMappedFull`; the card, summary, page, footer, link and colour set changes in `skeleton/browser/`; `skeleton/browser/root-page.ts`, `scripts/build-site.mjs`, `scripts/serve.mjs`, `playwright.config.ts`, `.github/workflows/pages.yml`; the App_Config links; the README. Run the touched files, `npm run typecheck`, `npm run build` and `npm run test:browser` until all pass, and record the browser results here.
-  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - [x] 14.2 Implement until the tests pass, as "Revision 2: design review fixes" in the design says: `normalizeMappedFull`; the card, summary, page, footer, link and colour set changes in `skeleton/browser/`; `skeleton/browser/root-page.ts`, `scripts/build-site.mjs`, `scripts/serve.mjs`, `playwright.config.ts`, `.github/workflows/pages.yml`; the App_Config links; the README. Run the touched files, `npm run typecheck`, `npm run build` and `npm run test:browser` until all pass, and record the browser results here.
+    - Result: Dec 2, 2026, the 15 touched Vitest files pass (122 tests) on the first run, P13, P14 and P15 included. `npm run typecheck` passes, now also over `e2e/` and `playwright.config.ts`. `npm run build` builds both Apps and the site.
+    - Browser checks (`npm run test:browser`, Chromium from `@playwright/test` 1.65.2, `@axe-core/playwright` 4.14.1), Dec 2, 2026: 18 of 18 pass. Keyboard alone (R31.2): on each App, Tab reaches "Use the sample", the paste box and "Check" in that order; Enter on the sample button fills the box and moves focus to Check; Enter on Check shows the results and moves focus to the summary line; Tab then reaches every disclosure summary, each opened with Enter, and every footer link; every focused element shows an outline of at least 2 px. The root page reaches both app links. axe (R31.3): no serious or critical finding on the root page and on each App before and after checking the sample, with every disclosure open, in the light and the dark theme. Reduced motion (R31.4): 0 animations and 0 transitions. Requests (R31.5): each page asked only for its own files. Width (R31.6): at 1440 px the results sit right of the paste box, at 390 px below it, with no sideways scroll at either width, the summary line in view and focused, and the sample button as tall as Check with a visible border.
+    - Test fix (Dec 2, 2026, during 14.2): the keyboard check labelled a focused element by its tag and text, so the 4 "Show the full clause" summaries of the funeral App shared one label and the walk stopped at the second. Labels now carry the element's position. A second run found that the pay-range App's collapsed "Does not apply" card hides the summary inside it until it is opened; the walk now opens each closed disclosure with Enter, as a keyboard user would, and checks that it opened. No check was weakened.
+    - Code change (Dec 2, 2026, during 14.2): a comment in `skeleton/browser/root-page.ts` named an App folder, which "R1.6: ..." refuses; it now says "<app>/".
+  - Result: Dec 2, 2026, the full run gave 1188 of 1189 passing; the one failure was the comment above. After the fix, a second full run passed: 104 files, 1189 tests. `npm run check:repo` passes (3 tests), and `node scripts/evidence.mjs verify` reports 158 entries. A scan of the 43 files added or changed since task 13 found no U+2013, U+2014 or U+2212; the only exclamation marks in their Markdown are the code already noted under "Final checks". 14.1 and 14.2 were set in progress and completed through the task runner, and built directly, with no sub-agent, because the limits say no sub-agent runs tests.
   - _Requirements: R2.1, R4.2, R20.6, R21.2, R23.1 to R32.2. Properties: P13, P14, P15._
 
 ## Build record
@@ -421,6 +425,52 @@ Every criterion R1.1 to R22.4 (139) and every property P1 to P12 maps to at leas
 | P10 | `skeleton/test/property/shell-unsure.property.test.ts`: P10: an unsure Field gives Cannot tell with its reason line |
 | P11 | `skeleton/test/property/shell-disclaimer.property.test.ts`: P11: the results screen holds the disclaimer once, before the first pack |
 | P12 | `skeleton/test/property/shell-deterministic.property.test.ts`: P12 (extractor part): two calls of extractFields give deeply equal Extraction_Results<br>`skeleton/test/property/shell-deterministic.property.test.ts`: P12 (screen part): two Check_Runs give deeply equal outcomes and equal toHtml output |
+### Traceability, revision 2
+
+| Criterion | Test file | Test title |
+|---|---|---|
+| R2.1 (changed) | `skeleton/test/unit/shell-page.test.ts` | R2.1: the page shows its parts in order |
+| R4.2 (changed) | `skeleton/test/unit/shell-cards.test.ts` | R4.2: a card shows its parts in order |
+| R20.6 (changed) | `e2e/pages.spec.ts` | R31.6 and R31.2 tests, served by `scripts/serve.mjs` |
+| R21.2 (changed) | `skeleton/test/repo/readme.test.ts` | R21.2: the README gives install, test, build and open commands |
+| R23.1 | `skeleton/test/unit/shell-page.test.ts` | R23.1: words from the document sit only in a From the document block |
+| R23.2 | `skeleton/test/unit/shell-page.test.ts` | R23.2: law text sits only in a The law says block |
+| R23.3 | `skeleton/test/unit/shell-page.test.ts` | R23.3: an absence statement sits outside both blocks |
+| R24.1 | `skeleton/test/unit/shell-cards.test.ts` | R24.1: the Summary_Line counts verdicts in the order of D5 |
+| R24.2 | `skeleton/test/unit/shell-dom.test.ts` | R24.2: after Check the page scrolls to the Summary_Line and moves focus to it |
+| R25.1 | `skeleton/test/unit/shell-css.test.ts` | R25.1: at 1024 px and wider the layout has 2 columns |
+| R25.2 | `skeleton/test/unit/shell-css.test.ts` | R25.2: below 1024 px the layout has 1 column |
+| R25.3 | `e2e/pages.spec.ts` | R31.6: <app> at 1440 px and at 390 px |
+| R26.1 | `skeleton/test/unit/shell-cards.test.ts` | R26.1: a card leads with what the law asks for |
+| R26.2 | `skeleton/test/unit/shell-cards.test.ts` | R26.2: the Required_Item is the first read Field that is not a Scope_Field, or the first read Field |
+| R26.3 | `skeleton/test/unit/shell-page.test.ts` | R26.3: the clause sits in a collapsed Show the full clause disclosure |
+| R27.1 | `skeleton/test/unit/shell-page.test.ts` | R27.1: the sample prompt sits above the paste box |
+| R27.2 | `skeleton/test/unit/shell-page.test.ts` | R27.2: the sample button is a button (size and border in R31.6) |
+| R28.1 | `skeleton/test/unit/shell-css.test.ts` | R28.1: the dark set sets every colour of the light set |
+| R28.2 | `skeleton/test/unit/shell-css.test.ts` | R28.2: every colour of the dark set meets 4.5 to 1 with its background |
+| R28.3 | `skeleton/test/unit/shell-css.test.ts` | R28.3: no colour is written outside the 2 colour sets, except white text on the accent |
+| R29.1 | `skeleton/test/repo/site-build.test.ts` | R29.1: the root page shows one skeleton, two apps, with a card and a link per App |
+| R29.2 | `skeleton/test/unit/shell-page.test.ts` | R29.2: the footer names the skeleton and links to the App_Config links |
+| R29.3 | `skeleton/test/repo/site-build.test.ts` | R29.3: the root page carries the CSP, loads no script and loads only files in dist |
+| R29.4 | `skeleton/test/repo/site-build.test.ts` | R29.4: each App is written to dist/<app> with its three files |
+| R30.1 | `skeleton/test/repo/pages-workflow.test.ts` | R30.1: the workflow tests, builds the site and publishes dist on a push to main and on demand |
+| R30.2 | `skeleton/test/repo/pages-workflow.test.ts` | R30.2: the workflow uses no secret and asks only for the 3 permissions |
+| R30.3 | `skeleton/test/repo/readme.test.ts` | R30.3: the README gives the GitHub Pages address as a placeholder |
+| R31.1 | `skeleton/test/repo/browser-checks.test.ts` | R31.1: the browser checks run from e2e with Playwright, apart from Vitest, on a local server |
+| R31.2 | `e2e/pages.spec.ts` | R31.2: <app> works by keyboard alone, with visible focus |
+| R31.3 | `e2e/pages.spec.ts` | R31.3: <page> has no serious or critical axe finding in the <theme> theme |
+| R31.4 | `e2e/pages.spec.ts` | R31.4: <app> has no animation or transition with reduced motion |
+| R31.5 | `e2e/pages.spec.ts` | R31.5: <page> requests only its own files |
+| R31.6 | `e2e/pages.spec.ts` | R31.6: <app> at <width> px: columns, no sideways scroll, focus on the summary |
+| R32.1 | `skeleton/test/property/normalize-fast-path.property.test.ts` | P15 (imports both functions) |
+| R32.2 | `skeleton/test/property/normalize-fast-path.property.test.ts` | P15: normalizeMapped and normalizeMappedFull give the same text and the same offsets |
+
+| Property | Test |
+|---|---|
+| P13 | `skeleton/test/property/shell-evidence-law.property.test.ts`: P13: every text under From the document is in the paste, and every text under The law says is in its source file |
+| P14 | `skeleton/test/property/shell-summary.property.test.ts`: P14: the Summary_Line counts each verdict's cards, in the order of D5 |
+| P15 | `skeleton/test/property/normalize-fast-path.property.test.ts`: P15: normalizeMapped and normalizeMappedFull give the same text and the same offsets |
+
 ## Coverage plan
 
 Every criterion R1.1 to R22.4 (139 criteria: R1 has 6, R2 10, R3 8, R4 9, R5 7, R6 3, R7 3, R8 5, R9 10, R10 5, R11 5, R12 6, R13 3, R14 10, R15 12, R16 9, R17 6, R18 3, R19 4, R20 7, R21 4, R22 4) and every property P1 to P12 is named by at least one task. Task 13 replaces this plan with the test-level traceability table.
@@ -503,9 +553,9 @@ These are the "Checks in tasks (manual)" of the design. They need a person and a
 
 | Check | Requirement | Date | Browsers | Result | Checked by |
 |---|---|---|---|---|---|
-| Open each built `index.html` from disk, press "Use the sample" and "Check", see the cards, and see no request after load in the network panel | R20.6, R8.1, R8.2 | not yet checked | Chrome, Edge, Firefox, Safari | not yet checked | |
-| Use the page with a keyboard only and with NVDA or VoiceOver, and hear both live region texts | R2.5, R2.8 | not yet checked | | not yet checked | |
-| Turn on reduced motion and see that nothing moves | R2.10 | not yet checked | | not yet checked | |
+| Open each App from a local server (revision 2: not from disk), press "Use the sample" and "Check", see the cards, and see no request but the page's own files | R20.6, R8.1, R8.2 | Dec 2, 2026 | Chromium (Playwright) | pass, by R31.5 and R31.6; Edge, Firefox and Safari not yet checked | Playwright |
+| Use the page with a keyboard only and with NVDA or VoiceOver, and hear both live region texts | R2.5, R2.8 | Dec 2, 2026 | Chromium (Playwright) | keyboard pass, by R31.2; a screen reader not yet checked | Playwright |
+| Turn on reduced motion and see that nothing moves | R2.10 | Dec 2, 2026 | Chromium (Playwright) | pass, by R31.4 | Playwright |
 
 ## Notes
 

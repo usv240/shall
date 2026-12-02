@@ -32,6 +32,10 @@ Each app is one configuration, its rule packs and one constructed sample documen
 
 Clause text comes only from the saved sources in `docs/sources/`, listed with their SHA-256 in `docs/sources.md`.
 
+## Try it
+
+Live site: [GitHub Pages address]. The root page links to both apps.
+
 ## Run, test and build
 
 You need Node.js 24 or later.
@@ -42,11 +46,17 @@ npx vitest --run
 npm run typecheck
 npm run build:funeral
 npm run build:pay-range
+npm run build:site
 npm run build
+npm run serve
+npm run test:browser
 ```
 
-`npm run build` builds both apps. Then open `apps/funeral/dist/index.html` or `apps/pay-range/dist/index.html` in a browser. Press "Use the sample", then "Check". You can also serve either `dist` folder from any static host.
+`npm run build:funeral` and `npm run build:pay-range` build one app into `apps/<app>/dist`. `npm run build:site` builds the root page and both apps into `dist/`, which the GitHub Pages workflow publishes. `npm run build` runs all three.
 
+Open the apps from the GitHub Pages address or from a local server, not from disk. `npm run serve` serves `dist/` at http://127.0.0.1:4173/ on your own computer only. Open that address, choose an app, press "Use the sample", then "Check".
+
+`npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and dark themes, reduced motion, page width, and that no page asks for any file but its own. The first time, run `npx playwright install chromium`.
 ## Add a law
 
 Write one Pack_Spec under `.kiro/specs/` with one EARS requirement per clause, write one pack module and one extraction plan under `apps/<app>/packs/<pack>/`, and add one line to `apps/<app>/packs/index.ts`. The test suite then runs every shared property on the new pack.

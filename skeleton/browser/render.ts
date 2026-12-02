@@ -1,10 +1,10 @@
-// The page and the Results_Screen as ViewNodes (spec 03 design, "View and rendering").
+// The page and the Results_Screen as ViewNodes (spec 03 design, "View and rendering", and revision 2).
 import type { AppConfig } from "./app-config.ts";
 import type { ClauseView, EvidenceView, VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  CHECK_BUTTON, FROM_DOCUMENT, GUIDANCE_LABEL, LOAD_FAILED, NOT_FOUND, PASTE_LABEL, RESULTS_HEADING,
-  SAMPLE_BUTTON, SCOPE_HEADING, SCOPE_SENTENCES,
+  CHECK_BUTTON, FOOTER_TEXT, FROM_DOCUMENT, GUIDANCE_LABEL, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PASTE_LABEL, REQUIRED_PREFIX,
+  RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_PROMPT, SCOPE_HEADING, SCOPE_SENTENCES, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
 import { el, type ViewChild, type ViewNode } from "./view.ts";
 
@@ -19,18 +19,18 @@ export function renderPage(config: AppConfig, state: ShellState): ViewNode {
     el("header", { class: "title-bar" }, el("h1", {}, config.title)),
     el(
       "main",
-      {},
-      el("p", { class: "for-whom" }, config.forWhom),
-      el("label", { for: "paste" }, PASTE_LABEL),
-      el("textarea", { id: "paste", rows: "14", spellcheck: "false", autocomplete: "off" }),
+      { class: "layout" },
       el(
         "div",
-        { class: "buttons" },
-        el("button", failed ? { id: "check", type: "button", disabled: "" } : { id: "check", type: "button" }, CHECK_BUTTON),
-        el("button", { id: "sample", type: "button" }, SAMPLE_BUTTON),
+        { class: "input-column" },
+        el("p", { class: "for-whom" }, config.forWhom),
+        el("p", { class: "sample-prompt" }, `${SAMPLE_PROMPT} `, el("button", { id: "sample", type: "button" }, SAMPLE_BUTTON)),
+        el("label", { for: "paste" }, PASTE_LABEL),
+        el("textarea", { id: "paste", rows: "14", spellcheck: "false", autocomplete: "off" }),
+        el("div", { class: "buttons" }, el("button", failed ? { id: "check", type: "button", disabled: "" } : { id: "check", type: "button" }, CHECK_BUTTON)),
+        el("p", { id: "status", role: "status", "aria-live": "polite" }, ...(failed ? [LOAD_FAILED] : [])),
       ),
-      el("p", { id: "status", role: "status", "aria-live": "polite" }, ...(failed ? [LOAD_FAILED] : [])),
-      el("section", { id: "results" }),
+      el("section", { id: "results", class: "results-column" }),
       el(
         "section",
         { class: "scope" },
@@ -40,6 +40,7 @@ export function renderPage(config: AppConfig, state: ShellState): ViewNode {
         el("ul", {}, ...SCOPE_SENTENCES.map((l) => el("li", {}, l))),
       ),
     ),
+    el("footer", { class: "site-footer" }, el("p", {}, FOOTER_TEXT), el("ul", {}, ...config.links.map((l) => el("li", {}, el("a", { href: l.href }, l.text))))),
   );
 }
 
@@ -54,18 +55,22 @@ function clauseBlock(c: ClauseView, kind: "law" | "guidance"): ViewNode {
   );
 }
 
-function evidenceBlock(e: EvidenceView): ViewChild[] {
-  if (e.kind === "absent") return [el("p", { class: "absent" }, `${NOT_FOUND} ${e.description}`)];
-  return [el("p", { class: "label" }, FROM_DOCUMENT), el("blockquote", { "data-quote": "document" }, e.text)];
-}
-
 function cardBody(c: VerdictCardView): ViewChild[] {
+  const passages = c.evidence.filter((e): e is Extract<EvidenceView, { kind: "passage" }> => e.kind === "passage");
+  const absences = c.evidence.filter((e): e is Extract<EvidenceView, { kind: "absent" }> => e.kind === "absent");
   return [
+    el("p", { class: "required" }, `${REQUIRED_PREFIX}${c.required}`),
     el("p", { class: "reason" }, c.reason),
-    ...c.evidence.flatMap(evidenceBlock),
+    ...absences.map((e) => el("p", { class: "absent" }, `${NOT_FOUND} ${e.description}`)),
+    ...(passages.length > 0 ? [el("div", { class: "from-document" }, el("p", { class: "label" }, FROM_DOCUMENT), ...passages.map((e) => el("blockquote", { "data-quote": "document" }, e.text)))] : []),
     ...(c.reviewLines.length > 0 ? [el("ul", { class: "reasons" }, ...c.reviewLines.map((l) => el("li", {}, l)))] : []),
-    ...c.clauses.map((x) => clauseBlock(x, "law")),
-    ...(c.guidance.length > 0 ? [el("p", { class: "label" }, GUIDANCE_LABEL), ...c.guidance.map((x) => clauseBlock(x, "guidance"))] : []),
+    el(
+      "details",
+      { class: "full-clause" },
+      el("summary", {}, SHOW_FULL_CLAUSE),
+      el("div", { class: "law-says" }, el("p", { class: "label" }, LAW_LABEL), ...c.clauses.map((x) => clauseBlock(x, "law"))),
+      ...(c.guidance.length > 0 ? [el("div", { class: "guidance" }, el("p", { class: "label" }, GUIDANCE_LABEL), ...c.guidance.map((x) => clauseBlock(x, "guidance")))] : []),
+    ),
   ];
 }
 
@@ -88,6 +93,7 @@ export function renderResults(outcome: CheckOutcome): ViewNode {
   return el(
     "div",
     {},
+    el("p", { id: "summary", class: "summary", tabindex: "-1" }, s.summary),
     el("h2", {}, RESULTS_HEADING),
     el("p", { class: "disclaimer" }, s.disclaimer),
     ...s.sections.map((p) =>

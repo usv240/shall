@@ -14,4 +14,8 @@ export const config: AppConfig = {
     "It does not check whether the pay range is a good faith estimate.",
     "It does not check whether a single fixed pay amount meets the Washington rule. A person needs to look at that.",
   ],
+  links: [
+    { text: "Check a funeral home's price list", href: "../funeral/" },
+    { text: "Shall: one skeleton, two apps", href: "../" },
+  ],
 };

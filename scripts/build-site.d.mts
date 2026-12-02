@@ -1,0 +1,1 @@
+export function buildSite(options?: { readonly outdir?: string }): Promise<{ readonly outdir: string }>;

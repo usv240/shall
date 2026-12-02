@@ -1,0 +1,1 @@
+export function resolveRequest(root: string, urlPath: string): string | null;

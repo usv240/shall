@@ -15,4 +15,8 @@ export const config: AppConfig = {
     "It does not check the other items a general price list must show, such as each itemized price.",
     "It does not check state funeral law.",
   ],
+  links: [
+    { text: "Check a job posting for pay information", href: "../pay-range/" },
+    { text: "Shall: one skeleton, two apps", href: "../" },
+  ],
 };

@@ -14,6 +14,15 @@ const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 /** The same six steps as normalize(), with, for each UTF-16 unit of the output, the original range that produced it. */
 export function normalizeMapped(s: string): NormalizedMap | null {
+  return mapped(s, true);
+}
+
+/** normalizeMapped without the ASCII fast path: every cluster goes through Intl.Segmenter (spec 03 R32). */
+export function normalizeMappedFull(s: string): NormalizedMap | null {
+  return mapped(s, false);
+}
+
+function mapped(s: string, fastPath: boolean): NormalizedMap | null {
   // Steps 1 and 2 as deletions on the original.
   const deleted = new Uint8Array(s.length);
   for (const m of s.matchAll(LINE_END_HYPHEN)) {
@@ -58,6 +67,7 @@ export function normalizeMapped(s: string): NormalizedMap | null {
   // Only the runs between such units go through Intl.Segmenter. Each run starts and ends at a cluster
   // break, so segmenting it alone gives the same clusters.
   const isFast = (k: number): boolean => {
+    if (!fastPath) return false;
     const c = kept.charCodeAt(k);
     if (c >= 0x80) return false;
     const prev = k === 0 ? -1 : kept.charCodeAt(k - 1);

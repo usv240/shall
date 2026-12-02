@@ -31,13 +31,26 @@ async function tabThrough(page: Page): Promise<string[]> {
       const el = document.activeElement as HTMLElement | null;
       if (el === null || el === document.body) return null;
       const s = getComputedStyle(el);
-      const label = el.id !== "" ? `#${el.id}` : el.tagName === "A" ? `a:${el.getAttribute("href")}` : `${el.tagName.toLowerCase()}:${(el.textContent ?? "").trim().slice(0, 40)}`;
+      // Several elements can share a tag and a text (each card has its own "Show the full clause"),
+      // so a label without an id carries the element's position among elements with its tag.
+      const tag = el.tagName.toLowerCase();
+      const index = [...document.querySelectorAll(tag)].indexOf(el);
+      const label = el.id !== "" ? `#${el.id}` : tag === "a" ? `a:${el.getAttribute("href")}` : `${tag}:${index}:${(el.textContent ?? "").trim().slice(0, 40)}`;
       return { label, visible: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2 };
     });
     if (info === null) break;
     expect(info.visible, `no visible focus on ${info.label}`).toBe(true);
     if (seen.includes(info.label)) break;
     seen.push(info.label);
+    // A closed disclosure hides the controls inside it, so the walk opens each one with Enter,
+    // as a keyboard user would, and checks that it opened.
+    if (info.label.startsWith("summary:")) {
+      const wasOpen = await page.evaluate(() => (document.activeElement?.parentElement as HTMLDetailsElement | null)?.open ?? false);
+      if (!wasOpen) {
+        await page.keyboard.press("Enter");
+        expect(await page.evaluate(() => (document.activeElement?.parentElement as HTMLDetailsElement | null)?.open ?? false), info.label).toBe(true);
+      }
+    }
   }
   return seen;
 }
