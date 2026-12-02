@@ -19,6 +19,7 @@
     "build": "npm run build:funeral && npm run build:pay-range && npm run build:site",
     "serve": "node scripts/serve.mjs dist 4173",
     "test:browser": "npm run build:site && playwright test",
+    "test:live": "playwright test -c playwright.live.config.ts",
     "check:repo": "vitest --run skeleton/test/repo/repository.test.ts",
     "check:pack-spec": "vitest --run skeleton/test/repo/repository.test.ts -t \"pack spec\"",
     "evidence": "node scripts/evidence.mjs"
