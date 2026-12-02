@@ -207,7 +207,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
   - Result: Dec 2, 2026, the 3 task files pass (42 tests) and `npm run typecheck` passes. `npm run build` writes exactly `index.html`, `app.js` and `app.css` to each `apps/<app>/dist/`, and each bundle loads in a sandbox with ASCII text only. The full run gave 1149 of 1150 passing: ""R8.4: ..."" in `shell-source-words.test.ts` matched the word ""innerHTML"" in a comment of `dom.ts` that said the file never uses it. The comment was reworded, the test is unchanged, and that file passes (3 tests); task 13 runs the full suite again. Ticked by hand: the task runner would not start the subtask.  - _Requirements: R2.2, R2.3, R2.8 (event half), R8.2, R8.3, R20.2 to R20.7. Properties: none directly (P1 covers the pure part of the Check_Run that `dom.ts` calls)._
 
-- [ ] 11. Root README
+- [x] 11. Root README
   - [x] 11.1 Write the failing tests in `skeleton/test/repo/readme.test.ts`: "R21.1: the README names Shall, the skeleton, both Apps, their packs and citations" (the citations read from the registered packs); "R21.2: the README gives install, test, build and open commands"; "R21.3: the README lists every deferred item"; "R21.4: the README holds the disclaimer and follows the copy rules" (no emoji, no U+2013, U+2014 or U+2212, no exclamation mark, no Forbidden_Word outside quotation marks, and "This is information, not legal advice." exactly once). Run `npx vitest --run skeleton/test/repo/readme.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
     - Failing run: Dec 2, 2026, 4 failing tests in `skeleton/test/repo/readme.test.ts` (R21.1 to R21.4): there is no root `README.md`. `npm run typecheck`: 0 errors. One run. Ticked by hand: the task runner would not start the subtask.
   - [x] 11.2 Write the root `README.md` from "README outline" in the design, including the Apache-2.0 licence line. Run `npx vitest --run skeleton/test/repo/readme.test.ts --maxWorkers=1` and `npm run typecheck` until both pass.
@@ -215,7 +215,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Result: Dec 2, 2026, `readme.test.ts` passes (4 tests) and `npm run typecheck` passes. The 2 one-line app READMEs were also updated: the pay-range one named New York State, which this version does not check. Tasks 11, 12 and 13 share one full run, recorded under task 13. Ticked by hand: the task runner would not start the subtask.
   - _Requirements: R21.1 to R21.4. Properties: none._
 
-- [ ] 12. Steering and hooks
+- [x] 12. Steering and hooks
   - [x] 12.1 Write the failing tests in `skeleton/test/repo/steering-hooks.test.ts`: "R22.1: design-system.md matches every Shell and App source file" (every file under `skeleton/browser/` and every source and HTML file under `apps/funeral/` and `apps/pay-range/`, matched with the front matter globs); "R22.2: the pack-spec hook matches every pack, plan, registry and spec file" (each module and `extraction-plan.ts` of every Shipped_Pack, each `apps/<app>/packs/index.ts`, each Pack_Spec `requirements.md`, and the test-only pack's module and `spec/requirements.md`); "R22.3: the hook matcher accepts / and \\ for every registered pack"; "R22.4: product.md starts with the Shipped for Dec 4 block" (directly after the front matter, naming 03-checks-on-pasted-text, deeds in a later spec, and Next.js, AWS Amplify, Amazon Textract, Amazon Bedrock and the server as later). Run `npx vitest --run skeleton/test/repo/steering-hooks.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
     - Failing run: Dec 2, 2026, 4 failing tests in `skeleton/test/repo/steering-hooks.test.ts`: R22.1 (`design-system.md` does not match `skeleton/browser/app-config.ts`), R22.2 and R22.3 (the hook matcher does not match the test-only pack's `index.ts`), and R22.4 (`product.md` has no "Shipped for Dec 4" block). A first run also failed R22.1 because the test called `path.matchesGlob` on a string; it now uses `matchesGlob` from `node:path`. `npm run typecheck`: 0 errors. Ticked by hand: the task runner would not start the subtask.
   - [x] 12.2 Make the changes of "Steering and hooks" in the design: the `fileMatchPattern` of `.kiro/steering/design-system.md`; the matcher and description of `.kiro/hooks/pack-spec-check-on-save.json`; the "## Shipped for Dec 4" block at the top of `.kiro/steering/product.md`, directly after its front matter, with the rest of the file unchanged. Run `npx vitest --run skeleton/test/repo/steering-hooks.test.ts --maxWorkers=1` and `npm run typecheck` until both pass.
@@ -223,13 +223,189 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Result: Dec 2, 2026, `steering-hooks.test.ts` passes (4 tests), `scripts/test/hooks.test.ts` still passes (4 tests), and `npm run typecheck` passes. Full run under task 13. Ticked by hand.
   - _Requirements: R22.1 to R22.4. Properties: none._
 
-- [ ] 13. Final checkpoint and traceability
+- [x] 13. Final checkpoint and traceability
   - Run `npx vitest --run --maxWorkers=1`, `npm run typecheck`, `npm run check:repo` and `node scripts/evidence.mjs verify`. All must pass.
   - Run `npm run build:funeral` and `npm run build:pay-range`. Add a "Build record" section to this file with the date, the esbuild version, and the size in bytes of `index.html`, `app.js` and `app.css` in each `apps/<app>/dist/`.
   - Search this file, `requirements.md`, `design.md`, the 3 Pack_Spec `requirements.md` files, `README.md`, `.kiro/steering/product.md`, `.kiro/steering/design-system.md`, `.kiro/hooks/pack-spec-check-on-save.json`, and every new or changed source and test file for the literal characters U+2013, U+2014 and U+2212. Search the Markdown files and the hook description for the exclamation mark (U+0021). Record in this file that none is found, with the date and the list of files searched. Shell and App copy is also covered by P7, R18.1 and R21.4.
   - Add a "Traceability" section to this file: one table mapping every acceptance criterion R1.1 to R22.4 (all 139) to its passing test (file and title), and one mapping every property P1 to P12 to its passing fast-check property (file and title). P4 and P12 each list both of their parts.
   - Ask the user to review.
+  - Done Dec 2, 2026: see "Build record", "Final checks" and "Traceability" below. Ticked by hand: the task runner would not start the task.
 
+## Build record
+
+Dec 2, 2026, esbuild 0.28.2, `npm run build:funeral` and `npm run build:pay-range`. Sizes in bytes:
+
+| App | index.html | app.js | app.css | Total |
+|---|---|---|---|---|
+| funeral | 678 | 75,569 | 2,265 | 78,512 |
+| pay-range | 684 | 75,707 | 2,265 | 78,656 |
+
+## Final checks
+
+Dec 2, 2026. `npx vitest --run --maxWorkers=1`: 98 files, 1158 tests, all passing. This run also covers tasks 11 and 12. `npm run typecheck` passes (both configurations). `npm run check:repo` passes (3 tests). `node scripts/evidence.mjs verify`: ""evidence log ok: 154 entries"".
+
+Character scan, Dec 2, 2026, over the 100 files added or changed since the spec 03 documents were first committed (`git diff --name-only 9270127~1 HEAD`, without `package-lock.json` and the evidence log): this file, `requirements.md`, `design.md`, the 3 Pack_Spec `requirements.md` files, `README.md`, the 2 app READMEs, `.kiro/steering/product.md`, `.kiro/steering/design-system.md`, `.kiro/hooks/pack-spec-check-on-save.json`, and every new or changed source and test file. No literal U+2013, U+2014 or U+2212 was found. In the 11 Markdown files, 3 exclamation marks were found, all in code in `design.md`: 2 regex lookaheads `(?!` at lines 223 and 230, and `<!doctype html>` at line 726. None is in prose. The hook description holds none.
+
+## Traceability
+
+Every criterion R1.1 to R22.4 (139) and every property P1 to P12 maps to at least one passing test of the final run. Where a criterion has several tests, the table names the first; the coverage plan above lists the tasks. R7.1, R8.1, R9.3, R13.3 and R18.2 are covered by the properties named in their rows.
+
+| Criterion | Test file | Test title |
+|---|---|---|
+| R1.1 | `skeleton/test/unit/shell-config.test.ts` | R1.1: an App_Config has packs, title, sentence, accent, sample and Not_Checked_Lines |
+| R1.2 | `skeleton/test/unit/shell-config.test.ts` | R1.2: a blank title, sentence, sample or Not_Checked_Line is refused |
+| R1.3 | `skeleton/test/unit/shell-config.test.ts` | R1.3: a malformed accent or one below 4.5 to 1 with white is refused |
+| R1.4 | `skeleton/test/unit/shell-page.test.ts` | R1.4: the accent is used only by the title bar and the Check_Button |
+| R1.5 | `skeleton/test/unit/shell-config.test.ts` | R1.5: the funeral App lists exactly the funeral pack |
+| R1.6 | `skeleton/test/unit/shell-source-words.test.ts` | R1.6: no file under skeleton/browser holds an app word |
+| R2.1 | `skeleton/test/unit/shell-page.test.ts` | R2.1: the page shows its parts in order |
+| R2.2 | `skeleton/test/unit/shell-dom.test.ts` | R2.2: the sample button fills the box and moves focus to Check |
+| R2.3 | `skeleton/test/unit/shell-dom.test.ts` | R2.3: editing the box after a run clears the results |
+| R2.4 | `skeleton/test/unit/shell-page.test.ts` | R2.4: the scope section lists packs, citations, Not_Checked_Lines and the 3 sentences |
+| R2.5 | `skeleton/test/unit/shell-page.test.ts` | R2.5: buttons and collapsed cards are native keyboard controls with a focus style |
+| R2.6 | `skeleton/test/unit/shell-dom.test.ts` | R2.6: toDom builds elements and text nodes, never HTML |
+| R2.7 | `skeleton/test/unit/shell-css.test.ts` | R2.7: body text is 16px or more with line height 1.5 or more |
+| R2.8 | `skeleton/test/unit/shell-dom.test.ts` | R2.8: the live region says Checking, then Results are ready |
+| R2.9 | `skeleton/test/unit/shell-css.test.ts` | R2.9: every text colour meets 4.5 to 1 and every border colour 3 to 1 |
+| R2.10 | `skeleton/test/unit/shell-css.test.ts` | R2.10: the styles hold no animation or transition |
+| R3.1 | `skeleton/test/unit/shell-run.test.ts` | R3.1: packs are validated with the local calendar date |
+| R3.2 | `skeleton/test/unit/shell-page.test.ts` | R3.2: on load_failed the Check_Button is disabled and the status line holds the load message |
+| R3.3 | `skeleton/test/unit/shell-run.test.ts` | R3.3: the Text_Document is the paste unchanged, with CRLF, NBSP and BOM kept |
+| R3.4 | `skeleton/test/unit/shell-run.test.ts` | R3.4: a paste of only whitespace shows the empty message and runs no Check |
+| R3.5 | `skeleton/test/unit/shell-run.test.ts` | R3.5: a paste over the limit shows the document_too_long message |
+| R3.6 | `skeleton/test/unit/shell-run.test.ts` | R3.6: each pack runs once in person mode with no answers |
+| R3.7 | `skeleton/test/unit/shell-run.test.ts` | R3.7: a pack with input errors shows the pack message and no cards |
+| R3.8 | `skeleton/test/unit/shell-run.test.ts` | R3.8: the same paste gives the same screen |
+| R4.1 | `skeleton/test/unit/shell-cards.test.ts` | R4.1: one card per Check result, ordered by D5 |
+| R4.2 | `skeleton/test/unit/shell-cards.test.ts` | R4.2: a card shows its parts in order |
+| R4.3 | `skeleton/test/unit/shell-cards.test.ts` | R4.3: each law clause shows text, citation, retrieval date and source file |
+| R4.4 | `skeleton/test/unit/shell-cards.test.ts` | R4.4: a passage shows the paste between its offsets |
+| R4.5 | `skeleton/test/unit/shell-cards.test.ts` | R4.5: an absence shows Not found in the document and the Field description |
+| R4.6 | `skeleton/test/unit/shell-cards.test.ts` | R4.6: a review card shows one reason line per reason |
+| R4.7 | `skeleton/test/unit/shell-cards.test.ts` | R4.7: guidance is labelled Agency guidance, not law |
+| R4.8 | `skeleton/test/unit/shell-cards.test.ts` | R4.8: a Not applicable card is collapsed and shows its reading and label |
+| R4.9 | `skeleton/test/unit/shell-cards.test.ts` | R4.9: the Verdict_Label is the verdictLine |
+| R5.1 | `skeleton/test/unit/shell-cards.test.ts` | R5.1: Found |
+| R5.2 | `skeleton/test/unit/shell-cards.test.ts` | R5.2: Missing |
+| R5.3 | `skeleton/test/unit/shell-cards.test.ts` | R5.3: Cannot tell |
+| R5.4 | `skeleton/test/unit/shell-cards.test.ts` | R5.4: Does not apply |
+| R5.5 | `skeleton/test/unit/shell-cards.test.ts` | R5.5: See the clause |
+| R5.6 | `skeleton/test/unit/shell-cards.test.ts` | R5.6: violation appears only after possible |
+| R5.7 | `skeleton/test/unit/shell-cards.test.ts` | R5.7: no Forbidden_Word outside quotes |
+| R6.1 | `skeleton/test/unit/shell-reasons.test.ts` | R6.1: each review code has its Reason_Line, compared with the table in requirements.md |
+| R6.2 | `skeleton/test/unit/shell-reasons.test.ts` | R6.2: a reason with no Field ends at the colon with a full stop |
+| R6.3 | `skeleton/test/unit/shell-reasons.test.ts` | R6.3: the check_error line equals CHECK_ERROR_TEXT |
+| R7.1 | `skeleton/test/property/shell-disclaimer.property.test.ts` | P11: the results screen holds the disclaimer once, before the first pack |
+| R7.2 | `skeleton/test/unit/shell-cards.test.ts` | R7.2: one section per pack, in order, headed by name and jurisdiction |
+| R7.3 | `skeleton/test/unit/shell-cards.test.ts` | R7.3: no Shell text speaks of what a court or agency may decide |
+| R8.1 | `skeleton/test/property/shell-no-network.property.test.ts` | P1: a Check_Run makes no network or storage call |
+| R8.2 | `skeleton/test/repo/app-build.test.ts` | R8.2: index.html carries the CSP |
+| R8.3 | `skeleton/test/repo/app-build.test.ts` | R8.3: the built files load nothing from outside dist |
+| R8.4 | `skeleton/test/unit/shell-source-words.test.ts` | R8.4: no Shell or App source touches storage, cookies, location or history |
+| R8.5 | `skeleton/test/unit/shell-source-words.test.ts` | R8.5: no Shell or App source calls console |
+| R9.1 | `skeleton/test/unit/extract-rules.test.ts` | R9.1: one status per declared Field and no other key |
+| R9.2 | `skeleton/test/unit/extract-plan.test.ts` | R9.2: a plan missing a rule, with an extra rule or with an unsupported type is refused |
+| R9.3 | `skeleton/test/property/shell-offsets.property.test.ts` | P4 (Field part): every found Field's passage text equals the text sliced at its offsets |
+| R9.4 | `skeleton/test/unit/extract-rules.test.ts` | R9.4: a value that does not fit its shape is unsure |
+| R9.5 | `skeleton/test/unit/extract-rules.test.ts` | R9.5: a number not in the passage is unsure |
+| R9.6 | `skeleton/test/unit/absence-folded.test.ts` | R9.6: absenceSearchFindsIn on the folded text gives the same answer as absenceSearchFinds |
+| R9.7 | `skeleton/test/unit/extract-rules.test.ts` | R9.7: two labelled lines, two ranges or a qualified count are unsure |
+| R9.8 | `skeleton/test/unit/extract-rules.test.ts` | R9.8: the extractor runs with every network and storage global replaced by a throwing stub |
+| R9.9 | `skeleton/test/unit/text-index.test.ts` | R9.9: indexText gives deeply equal indexes for equal texts |
+| R9.10 | `skeleton/test/repo/extract-budget.test.ts` | R9.10: extraction takes under 500 ms for every Shipped_Pack on a 200,000 character text |
+| R10.1 | `skeleton/test/unit/extract-plan.test.ts` | R10.1: a statement rule applies only to text and needs a Quote_Form |
+| R10.2 | `skeleton/test/unit/extract-rules.test.ts` | R10.2: statements are found with findQuotePlaces |
+| R10.3 | `skeleton/test/unit/extract-rules.test.ts` | R10.3: the first place wins, and the first form on a tie |
+| R10.4 | `skeleton/test/unit/extract-rules.test.ts` | R10.4: a split expansion is unsure |
+| R10.5 | `skeleton/test/unit/extract-plan.test.ts` | R10.5: every Quote_Form has a searched run of 3 words |
+| R11.1 | `skeleton/test/unit/extract-plan.test.ts` | R11.1: a label rule applies to text, number and location only |
+| R11.2 | `skeleton/test/unit/extract-rules.test.ts` | R11.2: a label matches at line start after White_Space, not before a letter, with an amount when asked |
+| R11.3 | `skeleton/test/unit/extract-rules.test.ts` | R11.3: text, number and location values |
+| R11.4 | `skeleton/test/unit/extract-rules.test.ts` | R11.4: two matching lines or not one number is unsure |
+| R11.5 | `skeleton/test/unit/states.test.ts` | R11.5: a full state name sets the state in any case |
+| R12.1 | `skeleton/test/unit/extract-plan.test.ts` | R12.1: a pay range rule applies to money_range only |
+| R12.2 | `skeleton/test/unit/extract-rules.test.ts` | R12.2: each joiner, optional second $, optional period |
+| R12.3 | `skeleton/test/unit/extract-rules.test.ts` | R12.3: $85k-$120k is unsure |
+| R12.4 | `skeleton/test/unit/extract-rules.test.ts` | R12.4: one range gives min, max, USD and period |
+| R12.5 | `skeleton/test/unit/extract-rules.test.ts` | R12.5: two different ranges are unsure |
+| R12.6 | `skeleton/test/unit/extract-rules.test.ts` | R12.6: $25 per hour alone is unsure |
+| R13.1 | `skeleton/test/unit/extract-plan.test.ts` | R13.1: a search only rule applies to any type |
+| R13.2 | `skeleton/test/unit/extract-rules.test.ts` | R13.2: search only gives absent or unsure |
+| R13.3 | `skeleton/test/property/extract-proves.property.test.ts` | P8: the extractor fills only what the text proves |
+| R14.1 | `skeleton/test/repo/workspace.test.ts` | R14.1: skeleton/src imports no package, Node builtins included |
+| R14.2 | `apps/funeral/test/ftc-funeral-rule.test.ts` | R14.2: 4 law clauses with citations and source text |
+| R14.3 | `apps/funeral/test/ftc-funeral-rule.test.ts` | R14.3: one Check per clause, Checks 2 to 4 scoped on the caption |
+| R14.4 | `apps/funeral/test/ftc-funeral-rule.test.ts` | R14.4: caption found gives Pass, absent gives Needs human review |
+| R14.5 | `apps/funeral/test/ftc-funeral-rule.test.ts` | R14.5: choose-only statement Pass and Possible violation |
+| R14.6 | `apps/funeral/test/ftc-funeral-rule.test.ts` | R14.6: embalming Pass, Possible violation with the price line, and Needs human review with no price |
+| R14.7 | `apps/funeral/test/ftc-funeral-rule.test.ts` | R14.7: alternative container Pass, Possible violation with the price line, and Needs human review with no price |
+| R14.8 | `apps/funeral/test/ftc-funeral-rule.test.ts` | R14.8: the plan uses statement and label rules |
+| R14.9 | `apps/funeral/test/ftc-funeral-rule.test.ts` | R14.9: Quote_Forms are the quoted statements and their allowed variants |
+| R14.10 | `apps/funeral/test/ftc-funeral-rule.test.ts` | R14.10: a remedy relies only on law clauses |
+| R15.1 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.1: the pack, plan and spec are where D13 says |
+| R15.2 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.2: 2 law and 2 guidance clauses, equal to the test pack's and quoted from the sources |
+| R15.3 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.3: one Check on both law clauses, scoped on size and location, with no scope question |
+| R15.4 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.4: fewer than 15 employees gives Not applicable with the size line |
+| R15.5 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.5: a state other than California gives Not applicable with the location line |
+| R15.6 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.6: a remote job with no state gives Needs human review and quotes the FAQ as guidance |
+| R15.7 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.7: a location with no state and no remote gives Needs human review |
+| R15.8 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.8: a stated pay scale in California gives Pass with the range |
+| R15.9 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.9: no pay scale in California gives Possible violation with an absence |
+| R15.10 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.10: a pay that cannot be read as one range gives Needs human review with both FAQ clauses |
+| R15.11 | `apps/pay-range/test/ca-lab-432-3.test.ts` | R15.11: the plan uses the pay range rule and label rules |
+| R15.12 | `skeleton/test/repo/apps-packs.test.ts` | R15.12: the test pack is unchanged and no App imports it |
+| R16.1 | `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | R16.1: the pack, plan and spec are where D13 says |
+| R16.2 | `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | R16.2: 3 law clauses quoted from the source and no guidance |
+| R16.3 | `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | R16.3: a pay Check and a benefits Check, each scoped on size and location |
+| R16.4 | `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | R16.4: fewer than 15 employees, or another state, gives Not applicable with that line |
+| R16.5 | `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | R16.5: a location with no state gives Needs human review |
+| R16.6 | `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | R16.6: a stated range gives Pass, and no pay gives Possible violation |
+| R16.7 | `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | R16.7: a single, shorthand or second amount gives Needs human review |
+| R16.8 | `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | R16.8: no benefit words gives Possible violation, and any benefit word gives Needs human review |
+| R16.9 | `apps/pay-range/test/wa-rcw-49-58-110.test.ts` | R16.9: the plan uses the pay range, search only and label rules |
+| R17.1 | `skeleton/test/repo/apps-packs.test.ts` | R17.1: each Pack_Spec has one requirement per law clause with cited criteria |
+| R17.2 | `skeleton/test/repo/apps-packs.test.ts` | R17.2: each Quoted_Text appears Verbatim in its Pack_Spec |
+| R17.3 | `skeleton/test/repo/apps-packs.test.ts` | R17.3: each Pack_Spec starts with the approval line |
+| R17.4 | `skeleton/test/repo/apps-packs.test.ts` | R17.4: every Shipped_Pack passes validatePack and the Repository_Check |
+| R17.5 | `skeleton/test/repo/apps-packs.test.ts` | R17.5: each App registers its packs in packs/index.ts |
+| R17.6 | `skeleton/test/repo/apps-packs.test.ts` | R17.6: pack text shown on cards follows Requirement 18 |
+| R18.1 | `skeleton/test/repo/sample-documents.test.ts` | R18.1: samples, App_Configs, reason lines, check reasons and Field descriptions hold no emoji, dash or exclamation mark |
+| R18.2 | `skeleton/test/property/shell-copy.property.test.ts` | P7: no accusing word, dash, emoji or exclamation mark in Shell copy |
+| R18.3 | `skeleton/test/unit/shell-cards.test.ts` | R18.3: verdicts are named only by their 4 names and the 5 readings |
+| R19.1 | `skeleton/test/repo/sample-documents.test.ts` | R19.1: each sample starts with the Sample_Label |
+| R19.2 | `skeleton/test/repo/sample-documents.test.ts` | R19.2: each sample gives a Found and a Missing card |
+| R19.3 | `skeleton/test/repo/sample-documents.test.ts` | R19.3: samples use placeholders for names, addresses and contacts |
+| R19.4 | `skeleton/test/repo/sample-documents.test.ts` | R19.4: no 7-digit run, @, http or www in a sample |
+| R20.1 | `skeleton/test/repo/app-build.test.ts` | R20.1: esbuild is the only new dev dependency, pinned exactly |
+| R20.2 | `skeleton/test/repo/app-build.test.ts` | R20.2: build:funeral, build:pay-range and build exist |
+| R20.3 | `skeleton/test/repo/app-build.test.ts` | R20.3: a build writes index.html, app.js and app.css |
+| R20.4 | `skeleton/test/repo/app-build.test.ts` | R20.4: the bundle reads only skeleton/src, skeleton/browser and its App |
+| R20.5 | `skeleton/test/repo/app-build.test.ts` | R20.5: no UI framework, runtime dependency or server |
+| R20.6 | `skeleton/test/repo/app-build.test.ts` | R20.6: index.html loads a classic same-folder script |
+| R20.7 | `skeleton/test/repo/app-build.test.ts` | R20.7: apps/*/dist is ignored by Git |
+| R21.1 | `skeleton/test/repo/readme.test.ts` | R21.1: the README names Shall, the skeleton, both Apps, their packs and citations |
+| R21.2 | `skeleton/test/repo/readme.test.ts` | R21.2: the README gives install, test, build and open commands |
+| R21.3 | `skeleton/test/repo/readme.test.ts` | R21.3: the README lists every deferred item |
+| R21.4 | `skeleton/test/repo/readme.test.ts` | R21.4: the README holds the disclaimer and follows the copy rules |
+| R22.1 | `skeleton/test/repo/steering-hooks.test.ts` | R22.1: design-system.md matches every Shell and App source file |
+| R22.2 | `skeleton/test/repo/steering-hooks.test.ts` | R22.2: the pack-spec hook matches every pack, plan, registry and spec file |
+| R22.3 | `skeleton/test/repo/steering-hooks.test.ts` | R22.3: the hook matcher accepts / and \\ for every registered pack |
+| R22.4 | `skeleton/test/repo/steering-hooks.test.ts` | R22.4: product.md starts with the Shipped for Dec 4 block |
+
+| Property | Test |
+|---|---|
+| P1 | `skeleton/test/property/shell-no-network.property.test.ts`: P1: a Check_Run makes no network or storage call |
+| P2 | `skeleton/test/property/shell-clause-text.property.test.ts`: P2: every quoted clause on a card equals the pack text and its saved source<br>`skeleton/test/property/shell-clause-text.property.test.ts`: P2: kept counterexample (seed -1611653928), two guidance clauses with one Citation each show their own text |
+| P3 | `skeleton/test/property/shell-unrelated-text.property.test.ts`: P3: unrelated text around the paste changes no verdict or reading<br>`skeleton/test/property/shell-unrelated-text.property.test.ts`: P3: no Quote_Form, Label, Period_Phrase or Absence_Search_Term holds an unrelated character |
+| P4 | `skeleton/test/property/shell-offsets.property.test.ts`: P4 (Field part): every found Field's passage text equals the text sliced at its offsets<br>`skeleton/test/property/shell-offsets.property.test.ts`: P4 (card part): every passage on a card equals the paste sliced at its offsets |
+| P5 | `skeleton/test/repo/apps-packs.test.ts`: P5: every Shipped_Pack passes validatePack and the Repository_Check<br>`skeleton/test/property/confirmation.property.test.ts`: P5 (confirmation part): with Answers, every Not_Applicable on generated packs carries an accepted passage or a no for a Confirmable_Scope_Field of its Check<br>`skeleton/test/property/confirmation.property.test.ts`: P5 (confirmation part): the same holds for the real Checks of every registered pack, with Answers |
+| P6 | `skeleton/test/property/shell-card-wording.property.test.ts`: P6: every Card_Reading and Verdict_Label follows D2 |
+| P7 | `skeleton/test/property/shell-copy.property.test.ts`: P7: no accusing word, dash, emoji or exclamation mark in Shell copy |
+| P8 | `skeleton/test/property/extract-proves.property.test.ts`: P8: the extractor fills only what the text proves |
+| P9 | `skeleton/test/property/extract-statement.property.test.ts`: P9: a Quote_Form makes its statement found, and its absence makes it absent |
+| P10 | `skeleton/test/property/shell-unsure.property.test.ts`: P10: an unsure Field gives Cannot tell with its reason line |
+| P11 | `skeleton/test/property/shell-disclaimer.property.test.ts`: P11: the results screen holds the disclaimer once, before the first pack |
+| P12 | `skeleton/test/property/shell-deterministic.property.test.ts`: P12 (extractor part): two calls of extractFields give deeply equal Extraction_Results<br>`skeleton/test/property/shell-deterministic.property.test.ts`: P12 (screen part): two Check_Runs give deeply equal outcomes and equal toHtml output |
 ## Coverage plan
 
 Every criterion R1.1 to R22.4 (139 criteria: R1 has 6, R2 10, R3 8, R4 9, R5 7, R6 3, R7 3, R8 5, R9 10, R10 5, R11 5, R12 6, R13 3, R14 10, R15 12, R16 9, R17 6, R18 3, R19 4, R20 7, R21 4, R22 4) and every property P1 to P12 is named by at least one task. Task 13 replaces this plan with the test-level traceability table.
