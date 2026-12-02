@@ -231,6 +231,19 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Ask the user to review.
   - Done Dec 2, 2026: see "Build record", "Final checks" and "Traceability" below. Ticked by hand: the task runner would not start the task.
 
+- [ ] 14. Design review fixes
+  - Approved Dec 2, 2026 by the user. Builds revision 2: Requirements 23 to 32, the changed R2.1, R4.2, R20.6 and R21.2, and properties P13 to P15 (design, "Revision 2: design review fixes").
+  - [ ] 14.1 Write the failing tests:
+    - `skeleton/test/property/normalize-fast-path.property.test.ts`: "P15: ..." over `arbMixedText`, and "Generators: arbMixedText ..." in `skeleton/test/unit/arbitraries-shell.test.ts`, which reaches each kind of piece;
+    - `skeleton/test/property/shell-evidence-law.property.test.ts` ("P13: ...") and `skeleton/test/property/shell-summary.property.test.ts` ("P14: ...");
+    - `skeleton/test/unit/shell-cards.test.ts` gains "R26.1: ...", "R26.2: ...", "R23.3: ..." and "R24.1: ..."; `skeleton/test/unit/shell-page.test.ts` gains "R23.1: ...", "R23.2: ...", "R26.3: ...", "R27.1: ...", "R27.2: ...", "R29.2: ..." and the changed "R2.1: ..."; `skeleton/test/unit/shell-dom.test.ts` gains "R24.2: ..."; `skeleton/test/unit/shell-css.test.ts` gains "R25.1: ...", "R25.2: ...", "R28.1: ...", "R28.2: ..." and "R28.3: ..."; `skeleton/test/unit/shell-config.test.ts` gains the link checks;
+    - `skeleton/test/repo/site-build.test.ts`: "R29.1: ...", "R29.3: ...", "R29.4: ..."; `skeleton/test/repo/pages-workflow.test.ts`: "R30.1: ...", "R30.2: ..."; `skeleton/test/repo/readme.test.ts` gains "R30.3: ..." and the changed "R21.2: ..."; `skeleton/test/repo/app-build.test.ts`: "R20.1: ..." allows `@playwright/test` and `@axe-core/playwright`, pinned exactly, and "R20.2: ..." expects `build:site` in `build`; "R31.1: ..." checks the browser check setup;
+    - `e2e/pages.spec.ts`: "R31.2: ...", "R31.3: ...", "R31.4: ...", "R31.5: ..." and "R31.6: ..." (with R25.1 to R25.3 and R24.2), after installing `@playwright/test` and `@axe-core/playwright` and the Chromium browser.
+    - Run the touched Vitest files with `--maxWorkers=1`, `npm run typecheck` and `npx playwright test`, and record the failing run.
+  - [ ] 14.2 Implement until the tests pass, as "Revision 2: design review fixes" in the design says: `normalizeMappedFull`; the card, summary, page, footer, link and colour set changes in `skeleton/browser/`; `skeleton/browser/root-page.ts`, `scripts/build-site.mjs`, `scripts/serve.mjs`, `playwright.config.ts`, `.github/workflows/pages.yml`; the App_Config links; the README. Run the touched files, `npm run typecheck`, `npm run build` and `npm run test:browser` until all pass, and record the browser results here.
+  - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - _Requirements: R2.1, R4.2, R20.6, R21.2, R23.1 to R32.2. Properties: P13, P14, P15._
+
 ## Build record
 
 Dec 2, 2026, esbuild 0.28.2, `npm run build:funeral` and `npm run build:pay-range`. Sizes in bytes:
@@ -531,7 +544,9 @@ These are the "Checks in tasks (manual)" of the design. They need a person and a
     { "id": 16, "tasks": ["10.1"] },
     { "id": 17, "tasks": ["10.2"] },
     { "id": 18, "tasks": ["11.1", "12.1"] },
-    { "id": 19, "tasks": ["11.2", "12.2"] }
+    { "id": 19, "tasks": ["11.2", "12.2"] },
+    { "id": 20, "tasks": ["14.1"] },
+    { "id": 21, "tasks": ["14.2"] }
   ]
 }
 ```

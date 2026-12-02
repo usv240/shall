@@ -2,6 +2,8 @@
 
 Approved Dec 1, 2026 by the user.
 
+Revision 2: Approved Dec 2, 2026 by the user. See "Revision 2: design review fixes" at the end of this file. Where that section differs from an earlier one, it wins.
+
 Requirement, decision and property IDs (R<n>.<m>, D1 to D14, P1 to P12) refer to `requirements.md` in this folder. "Spec 01 R<n>.<m>" and "spec 02 R<n>.<m>" refer to those specs.
 
 This file holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2212 MINUS SIGN character and no exclamation mark. Prose writes each dash by name in brackets, such as "[EN DASH]". Code builds them with escapes, such as `\u2013` in a regex. A "-" in this file is always U+002D HYPHEN-MINUS.
@@ -936,3 +938,99 @@ All Clauses this design needs are in the saved sources, and every Quoted_Text ab
 - **Q5. Places that are not states.** "D.C" without its last full stop is read as the District of Columbia, so it sets no state. A street or town named after a state, such as "Washington Ave", still reads as that state when no other state is named. Default: both as described.
 - **Q6. Opening from disk.** If a current browser refuses the same-folder `app.js` under `script-src 'self'` on a `file://` page, the fallback is to inline the script and style in `index.html` and allow them by SHA-256 hash in the CSP, computed at build time. That still allows only the App's own build output (R8.2), but it differs from R20.3, which names separate script and style files. Default: separate files, with the browser check in tasks deciding.
 - **Q7. Caption anywhere in the text.** The Statement_Rule finds "general price list" anywhere, so a casket price list that says "see our General Price List" counts as showing the caption, and Checks 2 to 4 would then run on it. R14.8 asks for the Statement_Rule. Default: keep it, and say on the funeral page that the App checks a general price list.
+
+## Revision 2: design review fixes
+
+Approved Dec 2, 2026 by the user. This section records the user's design review of Dec 2, 2026 and the decisions on the open questions (D15 to D20, Requirements 23 to 32).
+
+### Decisions on the open questions
+
+Q1 to Q5 and Q7 keep their defaults. Q6: `app.js` and `app.css` stay separate files. The Apps are opened from the GitHub Pages address or from a local server (`npm run serve`), never from disk, so the `file://` question does not arise. R20.6 changes to match.
+
+### Card layout (R23, R26, D16, D17)
+
+`VerdictCardView` gains `required: string`, the Required_Item. `requiredItem(check, pack)` in `cards.ts` returns the description of the first Field in `check.reads` that is not in `check.scopeFields`, or of the first read Field. `buildCard` takes the Check from the pack by `checkId`.
+
+```
+article.card[data-verdict]
+  h4 {reading}
+  p.verdict {verdictLabel}
+  p.required "What the law asks for: " {required}
+  p.reason {reason}
+  p.absent "Not found in the document: " {description}        per absence, outside both blocks (R23.3)
+  div.from-document > p.label "From the document" + blockquote[data-quote=document]...   only with passages (R23.1)
+  ul.reasons > li ...
+  details.full-clause > summary "Show the full clause"
+    div.law-says > p.label "The law says" + clause blocks (blockquote[data-quote=law] ...)   (R23.2)
+    div.guidance > p.label "Agency guidance, not law" + clause blocks                      review results only
+```
+
+A Not_Applicable card keeps its outer `details`, with the same body inside.
+
+### Summary line (R24, D18)
+
+`buildResultsScreen` adds `summary: string`: for each Verdict in `VERDICT_RANK` order with `n > 0` cards over all sections, `${n} ${VERDICT_LINE[v].toLowerCase()}`, joined by ", "; or "No check could run." when there is no card. `renderResults` puts `p#summary[tabindex=-1].summary` first, before the heading "Results" and the Disclaimer_Line. `ShellElements` gains `showResults(): void`; `onCheck` calls it after replacing the results, and `mountShell` implements it with `summary.scrollIntoView({ block: "start" })` and `summary.focus()`. Scrolling is instant, so reduced motion needs nothing more.
+
+### Page order and layout (R2.1, R25, R27)
+
+`renderPage` builds:
+
+```
+header.title-bar > h1
+main.layout
+  div.input-column
+    p.for-whom
+    p.sample-prompt "No document at hand?" + button#sample "Use the sample"
+    label[for=paste] + textarea#paste
+    div.buttons > button#check
+    p#status[role=status][aria-live=polite]
+  section#results.results-column
+  section.scope
+footer.site-footer
+  p "Built on the Shall skeleton. Both apps share it."
+  ul > li > a[href] {text}       one per App_Config link (R29.2)
+```
+
+`.layout` is one column. At `min-width: 1024px` it becomes a grid of 2 columns of `minmax(0, 1fr)`, with `.input-column` and `.results-column` side by side and `.scope` across both, inside a 1400 px wide frame. Long words in passages and clauses wrap with `overflow-wrap: anywhere`, so nothing pushes the page wider (R25.3).
+
+`AppConfig` gains `links: readonly [AppLink, ...AppLink[]]`, with `AppLink = { text: string; href: string }`. `checkAppConfig` refuses a blank link text and an `href` that is not a relative path (no ":" and not starting with "//"). The funeral App links to `../pay-range/` and `../`, and the pay-range App to `../funeral/` and `../`. `ViewTag` gains `a` and `footer`.
+
+### Colour sets (R28, D19)
+
+`shell.css` holds every colour as a custom property in 2 sets: `:root` (light) and `@media (prefers-color-scheme: dark) { :root { ... } }`. Every rule uses `var(--...)`. The only literal colour outside the sets is `#FFFFFF` text on `var(--accent)`. `:root` also sets `color-scheme: light dark` and a default `--accent` for the Root_Page.
+
+| Property | Light | Dark |
+|---|---|---|
+| --bg | #FFFFFF | #121212 |
+| --fg | #1F1F1F | #E6E6E6 |
+| --muted | #595959 | #B3B3B3 |
+| --border | #595959 | #9E9E9E |
+| --pv | #8A5300 | #F2B35B |
+| --nhr | #44546A | #A9B8CC |
+| --pass | #2E6B30 | #8FD19E |
+| --na | #595959 | #B3B3B3 |
+| --focus | #005FCC | #8AB4F8 |
+
+The test computes each ratio against its set's `--bg` and requires 4.5 to 1 for every property (R28.2). The default `--accent` is `#3B4A5C`.
+
+### Root page and site build (R29, D20)
+
+`scripts/build-site.mjs` exports `buildSite({ outdir })` and runs from `npm run build:site`. It builds each App with `buildApp(app, { outdir: <outdir>/<app> })`, copies `shell.css` to `<outdir>/app.css`, and writes `<outdir>/index.html` from `renderRootPage(apps)` in `skeleton/browser/root-page.ts`, which returns a ViewNode tree that `toHtml` turns into the body. The root page reads each App's title and sentence from its App_Config, imported by the build script, so no text is typed twice. Its CSP is the App CSP, and it has no script. `npm run build` runs `build:funeral`, `build:pay-range` and `build:site`.
+
+### GitHub Pages (R30)
+
+`.github/workflows/pages.yml`: on `push` to `main` and `workflow_dispatch`; permissions `contents: read`, `pages: write`, `id-token: write`; one `build` job (`actions/checkout@v4`, `actions/setup-node@v4` with Node 24, `npm ci`, `npm run typecheck`, `npx vitest --run`, `npm run build:site`, `actions/upload-pages-artifact@v3` with `path: dist`) and one `deploy` job (`actions/deploy-pages@v4`, environment `github-pages`). No secret.
+
+### Browser checks (R31)
+
+Dev dependencies `@playwright/test` and `@axe-core/playwright`, pinned exactly. `playwright.config.ts` runs `e2e/*.spec.ts` in Chromium with one worker, and starts `node scripts/serve.mjs dist 4173` as its web server. `scripts/serve.mjs` serves files from one folder on `127.0.0.1` only, with no directory listing, and refuses paths outside the folder. `npm run test:browser` runs `npm run build:site` and then `playwright test`. `e2e/` is outside the Vitest `include`.
+
+### Mapped normalization (R32)
+
+`normalize-map.ts` keeps one implementation with a flag: `normalizeMapped(s)` uses the ASCII fast path, `normalizeMappedFull(s)` segments every cluster. P15 compares them on `arbMixedText`, which draws from ASCII letters and spaces, letters outside ASCII (`\u00E9`, `\u00DF`, `\u03A9`, `\u4E2D`), combining marks (`\u0301`, `\u0308`), emoji built with escapes (`\u{1F44D}`, a skin tone modifier, a ZWJ sequence, a flag pair), a Prepend character (`\u0600`), the soft hyphen, a hyphen at a line end, U+000D, U+000A and U+000D U+000A.
+
+### Properties added
+
+- **P13** (`shell-evidence-law.property.test.ts`): R23.1, R23.2, on `arbAppOrLoaded` and `arbAppText`, reading the ViewNode tree.
+- **P14** (`shell-summary.property.test.ts`): R24.1.
+- **P15** (`normalize-fast-path.property.test.ts`): R32.2.

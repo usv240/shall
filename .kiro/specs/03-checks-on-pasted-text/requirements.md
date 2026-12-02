@@ -4,6 +4,8 @@ Spec: 03-checks-on-pasted-text
 
 Approved Dec 1, 2026 by the user.
 
+Revision 2: Approved Dec 2, 2026 by the user, after the user's design review. It adds Requirements 23 to 31 and properties P13 to P15, and changes R2.1, R4.2, R20.6 and R21.2 as noted under each. D15 to D20 record the review decisions.
+
 ## Introduction
 
 This spec ships the first working version of both apps for Dec 4, 2026. A person pastes the text of a document into a page in their browser. The page runs spec 01's Check_Engine on that text with the app's Rule_Packs and shows one card per Check: what the text shows, what the law says, and the exact words that support the result. Nothing leaves the page and nothing is stored.
@@ -61,6 +63,10 @@ The rules in `.kiro/steering/legal.md`, `copy.md`, `testing.md`, `product.md` an
 - **Unrelated_Alphabet**: the characters U+0020 and `#`, `*`, `~`, `^`, `|`, `=` and `_`.
 - **Unrelated_Text**: a string, which may be empty, of characters from the Unrelated_Alphabet only.
 - **Padded_Text**: for a Pasted_Text D and Unrelated_Texts U and V, the string U + U+000A + D + U+000A + V.
+- **Required_Item**: the description of the first Field a Check reads that is not one of its Scope_Fields, or of the first Field it reads when every Field it reads is a Scope_Field.
+- **Summary_Line**: the line at the top of a Results_Screen that gives the verdict counts.
+- **Root_Page**: the page at `dist/index.html` that links to both Apps.
+- **Site_Build**: the npm script `build:site`, which writes the Root_Page and both Apps into `dist/`.
 - **Build_Script**: an npm script that bundles one App with esbuild into `apps/<app>/dist/`.
 
 ## Decisions
@@ -92,6 +98,13 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 - **D13. Pack spec locations.** Pack_Specs live under `.kiro/specs/`, as spec 01's glossary says: `04-funeral-pack`, `05-pay-range-ca-pack` and `05-pay-range-wa-pack`. Pack modules live in `apps/<app>/packs/<pack>/`.
 - **D14. Tests without a browser.** No DOM library is added. The Shell's results are built by functions that the test suite runs in Node, and only a thin binding touches the browser DOM.
 
+- **D15. Review decisions on the open questions (Dec 2, 2026).** Q1 to Q5 and Q7 of the design keep their defaults. Q6: the App files stay separate. The Apps are opened from the GitHub Pages address or a local server, not from disk.
+- **D16. Evidence and law apart.** A card shows words from the document only under "From the document" and Clause text only under "The law says". The design review found the law's text shown below "From the document" with no label of its own.
+- **D17. Card lead.** A card leads with its Card_Reading, its Verdict_Label and the Required_Item. The Clause text sits in a disclosure labelled "Show the full clause", collapsed by default.
+- **D18. Summary line.** The Summary_Line names each verdict by its exact name, in lower case and with no plural form, so it reads "1 possible violation, 3 pass".
+- **D19. Two themes.** The Shell has a light and a dark colour set, chosen by `prefers-color-scheme`.
+- **D20. One site.** A root page and both Apps build into one `dist/` folder that GitHub Pages publishes: the root page at `dist/index.html` and each App at `dist/<app>/`.
+
 ## Requirements
 
 ### Requirement 1: App configuration
@@ -113,7 +126,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 
 #### Acceptance Criteria
 
-1. THE Shell SHALL show, in this order: the App_Config title as the page's only level 1 heading, the App_Config sentence, the Paste_Box with the visible label "Paste the text of the document", the Check_Button, the Sample_Button, and the Scope_Section.
+1. THE Shell SHALL show, in this order: the App_Config title as the page's only level 1 heading, the App_Config sentence, the line "No document at hand?" with the Sample_Button, the Paste_Box with the visible label "Paste the text of the document", the Check_Button, the live region, the Results_Screen area, the Scope_Section, and the footer of R29.2. (Changed in revision 2: the Sample_Button moved above the Paste_Box, R27.)
 2. WHEN the person presses the Sample_Button, THE Shell SHALL replace the Paste_Box content with the App's Sample_Document and SHALL move focus to the Check_Button.
 3. WHEN the Paste_Box content changes after a Check_Run, THE Shell SHALL remove the Results_Screen of that Check_Run.
 4. THE Scope_Section SHALL list, for each Shipped_Pack in App_Config order, the pack's name and the Citation of each of its law Clauses, then each Not_Checked_Line, then these 3 fixed sentences: "It reads only the text you paste. It does not read web pages, PDFs or photos in this version.", "Your text stays in this page. It is not sent anywhere and not saved." and "It does not contact the business or any agency."
@@ -146,7 +159,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 #### Acceptance Criteria
 
 1. THE Pack_Section SHALL show exactly one Verdict_Card for each Check result in the Report, ordered as D5 states.
-2. THE Verdict_Card SHALL show, in this order: the Card_Reading, the Verdict_Label, the Check's reason as the Report gives it, the evidence of criteria 4 to 6, and then each law Clause the Check implements.
+2. THE Verdict_Card SHALL show, in this order: the Card_Reading, the Verdict_Label, the Required_Item, the Check's reason as the Report gives it, the evidence of criteria 4 to 6, and then, inside the disclosure of R26.3, each law Clause the Check implements. (Changed in revision 2, D17.)
 3. THE Verdict_Card SHALL show for each law Clause its Quoted_Text in a block quote, exactly as the Rule_Pack declares it, then its Citation, then "Text retrieved " followed by its Retrieval_Date, then "Source file: " followed by its source file path.
 4. WHEN a Check result holds an accepted Evidence_Passage, THE Verdict_Card SHALL show, under the label "From the document", the Pasted_Text between that passage's start and end offsets, in a block quote.
 5. WHEN a Check result holds an accepted Absence_Statement, THE Verdict_Card SHALL show "Not found in the document:" followed by the description of the absent Field, with no block quote.
@@ -374,7 +387,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 3. WHEN a Build_Script runs, THE Build_Script SHALL write `apps/<app>/dist/index.html` and the bundled script and style files it loads, from plain TypeScript and HTML.
 4. THE bundle of each App SHALL include code only from `skeleton/src/`, `skeleton/browser/` and its own App folder, and SHALL include nothing from `skeleton/html/`, `skeleton/repo-check/`, `server/`, any `node:` module, or any package under `node_modules`.
 5. THE Apps SHALL use no UI framework, no runtime dependency and no server.
-6. WHEN a person opens `apps/<app>/dist/index.html` from the file system in a current browser, THE App SHALL work with no server.
+6. WHEN the Site_Build output is served from GitHub Pages or a local static server, THE Apps SHALL work with no other server. (Changed in revision 2, D15: the Apps are not opened from disk.)
 7. THE repository SHALL keep `apps/*/dist/` out of Git.
 
 ### Requirement 21: Root README
@@ -384,7 +397,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 #### Acceptance Criteria
 
 1. THE root `README.md` SHALL say what Shall is, what the skeleton does, and what each App checks, naming its Shipped_Packs and their Citations.
-2. THE root `README.md` SHALL give the commands to install, to run the tests with `npx vitest --run`, to build each App and both Apps, and to open each built App.
+2. THE root `README.md` SHALL give the commands to install, to run the tests with `npx vitest --run`, to run the browser checks, to build each App, both Apps and the site, and to serve the site locally, and SHALL say to open the Apps from the GitHub Pages address or a local server, not from disk. (Changed in revision 2.)
 3. THE root `README.md` SHALL list as deferred: spec 02 tasks 14 to 38, Next.js, AWS Amplify, Amazon Textract, Amazon Bedrock, the server, deeds, scope questions, and the New York State pack.
 4. THE root `README.md` SHALL contain the Disclaimer_Line and SHALL follow Requirement 18.
 
@@ -398,6 +411,127 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 2. THE matcher of `.kiro/hooks/pack-spec-check-on-save.json` SHALL match the module file and the Extraction_Plan file of every Shipped_Pack, each `apps/<app>/packs/index.ts`, the `requirements.md` of every Shipped_Pack's Pack_Spec, and the module and `spec/requirements.md` of the test-only pack.
 3. THE test suite SHALL fail if the matcher of criterion 2 does not match each of those paths for every registered pack, written with either "/" or "\" as the separator.
 4. THE `.kiro/steering/product.md` file SHALL hold, directly after its front matter, a block headed "Shipped for Dec 4" that lists what this spec ships, says that spec 03 is now 03-checks-on-pasted-text and deeds move to a later spec, and marks Next.js, AWS Amplify, Amazon Textract, Amazon Bedrock and the server as later.
+
+### Requirement 23: Evidence and law apart
+
+**User Story:** As a person checking a document, I want to tell at a glance which words came from my document and which came from the law, so that I trust what the card says.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. THE Verdict_Card SHALL show text taken from the Pasted_Text only in a block labelled "From the document", and SHALL show that block only when the result holds an accepted Evidence_Passage.
+2. THE Verdict_Card SHALL show law Clause text only in a block labelled "The law says", and guidance Clause text only in a block labelled "Agency guidance, not law".
+3. THE Verdict_Card SHALL show an Absence_Statement outside both blocks.
+
+### Requirement 24: Results summary
+
+**User Story:** As a person checking a document, I want the page to take me to the results and tell me the counts first, so that I know at once what to read.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. WHEN the Shell shows a Results_Screen, THE Results_Screen SHALL start with a Summary_Line that lists, in the order of D5, each Verdict with at least one card as its count, one space and its exact name in lower case, joined by a comma and a space; WHEN no card is shown, THE Summary_Line SHALL be "No check could run."
+2. WHEN the Shell shows a Results_Screen after the Check_Button is pressed, THE Shell SHALL scroll the Summary_Line into view and move keyboard focus to it.
+
+### Requirement 25: Layout
+
+**User Story:** As a person on a wide screen, I want my text and the results side by side, so that I can compare them.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. WHERE the viewport is 1024 CSS pixels wide or wider, THE Shell SHALL show the Paste_Box column on the left and the Results_Screen on the right.
+2. WHERE the viewport is narrower than 1024 CSS pixels, THE Shell SHALL show one column.
+3. WHEN the sample has been checked, THE page SHALL not scroll sideways at 1440 and at 390 CSS pixels wide.
+
+### Requirement 26: Card lead
+
+**User Story:** As a person checking a document, I want each card to say first what it found and what the law asks for, so that I can read the long clause only when I need it.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. THE Verdict_Card SHALL show the line "What the law asks for: " followed by its Check's Required_Item, after the Verdict_Label.
+2. THE Shell SHALL take the Required_Item from the pack's Field declarations only, so that an App adds no text for it.
+3. THE Verdict_Card SHALL put its "The law says" and "Agency guidance, not law" blocks inside a disclosure whose summary is "Show the full clause", collapsed by default.
+
+### Requirement 27: Sample prompt
+
+**User Story:** As a judge or a first-time visitor, I want the sample offered before the paste box, so that I can try the app with no document of my own.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. THE Shell SHALL show, above the Paste_Box, the text "No document at hand?" followed by the Sample_Button "Use the sample".
+2. THE Sample_Button SHALL be an HTML button with a visible border and the same size as the Check_Button.
+
+### Requirement 28: Dark theme
+
+**User Story:** As a person reading at night or with a dark system setting, I want a dark page, so that it is easy on my eyes.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. WHERE the person's system asks for a dark colour scheme, THE Shell and the Root_Page SHALL use the dark colour set.
+2. THE test suite SHALL fail if any text, border or focus colour of either colour set has a contrast ratio below 4.5 to 1 with that set's background.
+3. THE test suite SHALL fail if any colour of the styles is written outside the 2 colour sets, except white text on the Accent_Colour.
+
+### Requirement 29: Root page and footer
+
+**User Story:** As a judge, I want one page that shows the two apps on one skeleton, so that I see the Skeleton Crew idea first.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. THE Site_Build SHALL write a Root_Page with the level 1 heading "One skeleton, two apps", one sentence on the skeleton, and one card per App with the App's title, its one sentence on who it is for, and a link to the App.
+2. THE Shell SHALL end each App page with a footer that names the Shall skeleton and links to the other App and to the Root_Page, using links the App_Config lists.
+3. THE Root_Page SHALL carry the Content-Security-Policy of R8.2, SHALL load no script, and SHALL load only files inside `dist/`.
+4. THE Site_Build SHALL write each App to `dist/<app>/` with the same three files as its Build_Script.
+
+### Requirement 30: GitHub Pages
+
+**User Story:** As the entrant, I want a workflow that publishes the site, so that judges have a live address.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. THE repository SHALL hold `.github/workflows/pages.yml`, which on a push to `main` and on demand installs the dependencies, runs the type check and the tests, runs the Site_Build, and publishes `dist/` with the GitHub Pages actions.
+2. THE workflow SHALL use no secret, and SHALL ask only for the permissions `contents: read`, `pages: write` and `id-token: write`.
+3. THE root `README.md` SHALL give the GitHub Pages address as the placeholder "[GitHub Pages address]" until the user gives the address.
+
+### Requirement 31: Browser checks
+
+**User Story:** As a person who uses a keyboard or a screen reader, I want the pages checked in a real browser, so that they work for me.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. THE repository SHALL run browser checks with Playwright from `e2e/` through the script `test:browser`, served by a local static server on `127.0.0.1`, apart from the Vitest suite.
+2. THE browser checks SHALL reach, with the Tab key alone, the Sample_Button, the Paste_Box, the Check_Button, every disclosure summary and every link of each App, and every link of the Root_Page, each with a visible focus outline.
+3. THE browser checks SHALL find no axe finding of impact serious or critical on each App before and after checking the sample, and on the Root_Page, in the light and the dark colour sets.
+4. WHERE reduced motion is asked for, THE browser checks SHALL find no running animation and no transition on each App after checking the sample.
+5. THE browser checks SHALL record every request a page makes and SHALL fail on any request for a file other than the page's own files.
+6. THE browser checks SHALL test R25.1 to R25.3 at 1440 and 390 CSS pixels wide.
+
+### Requirement 32: Mapped normalization fast path
+
+**User Story:** As a maintainer, I want proof that the fast path of the mapped normalization changes nothing, so that every passage still points at the right words.
+
+Approved Dec 2, 2026 by the user.
+
+#### Acceptance Criteria
+
+1. THE skeleton SHALL export `normalizeMappedFull`, which runs every grapheme cluster through `Intl.Segmenter`, beside `normalizeMapped`, which uses the ASCII fast path.
+2. THE test suite SHALL fail if, for any generated text that mixes ASCII, letters outside ASCII, combining marks, emoji, U+000D, U+000A and U+000D U+000A, `normalizeMapped` and `normalizeMappedFull` differ in their text or in any start or end offset, or one returns null and the other does not.
 
 ## Correctness Properties
 
@@ -415,5 +549,9 @@ Each property holds for every App, every Shipped_Pack and every Pasted_Text the 
 - **P10. Unsure means Cannot tell.** For every Check of a Shipped_Pack that reads a Field the Deterministic_Extractor gives the status unsure, the Verdict_Card shows "Cannot tell" and the Verdict_Label "Needs human review", with the Reason_Line for `unsure_field` naming that Field. (R9.7, R5.3, R6.1)
 - **P11. One disclaimer per results screen.** For every App and accepted Pasted_Text, the Results_Screen contains the Disclaimer_Line exactly once. (R7.1)
 - **P12. Same text, same screen.** For every App and Pasted_Text, two Check_Runs give equal Results_Screens, and the Deterministic_Extractor gives deeply equal Extraction_Results. (R3.8, R9.9)
+
+- **P13. Evidence and law apart.** For every App and Pasted_Text, every text under "From the document" occurs in the Pasted_Text at its offsets, and every text under "The law says" or "Agency guidance, not law" appears Verbatim in its Clause's source file. (R23.1, R23.2) Revision 2.
+- **P14. Summary counts.** For every App and accepted Pasted_Text, the Summary_Line gives for each Verdict exactly the number of cards with that Verdict, in the order of D5, and names no Verdict with no card. (R24.1) Revision 2.
+- **P15. Fast path changes nothing.** For every generated text of R32.2, `normalizeMapped` and `normalizeMappedFull` give deeply equal results. (R32.2) Revision 2.
 
 Requirements without a property are covered by example tests: R1.1 to R1.6, R2.1 to R2.10, R3.1 to R3.7, R4.1, R4.2, R4.5 to R4.8, R6.2, R6.3, R7.2, R7.3, R8.2, R8.3, R8.5, R9.2, R9.10, R10.1, R10.2, R10.4, R10.5, R11.1 to R11.5, R12.1 to R12.6, R13.1, R13.2, R14.1 to R14.10, R15.1 to R15.12, R16.1 to R16.9, R17.1 to R17.3, R17.5, R17.6, R18.3, R19.1 to R19.4, R20.1 to R20.7, R21.1 to R21.4, R22.1 to R22.4. Each pack's example tests use a document that gives each Verdict its Checks can return, as `testing.md` requires.
