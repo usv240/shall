@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2024", "DOM"] },
-  "include": ["skeleton/browser/dom.ts", "apps/*/src/main.ts"]
+  "include": ["skeleton/browser/dom.ts", "apps/*/src/main.ts", "skeleton/test/unit/shell-dom.test.ts"]
 }
