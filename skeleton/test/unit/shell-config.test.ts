@@ -1,0 +1,34 @@
+// Spec 03, the App_Config checks (design.md, "App_Config"). R1.1 to R1.3; task 8 and 9 add R1.5.
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { checkAppConfig, contrastRatio, type AppConfig } from "../../browser/app-config.ts";
+import { arbAppConfig } from "../arbitraries-shell.ts";
+
+const base = fc.sample(arbAppConfig, { numRuns: 1, seed: 7 })[0]!;
+const codes = (c: AppConfig) => checkAppConfig(c).map((p) => p.code);
+const BLANKS = ["", " ", "\t", "\u00A0", "\u3000", " \n "];
+
+describe("App_Config", () => {
+  it("R1.1: an App_Config has packs, title, sentence, accent, sample and Not_Checked_Lines", () => {
+    for (const c of fc.sample(arbAppConfig, { numRuns: 50, seed: 1 })) expect(checkAppConfig(c)).toEqual([]);
+    expect(codes({ ...base, packs: [] as unknown as AppConfig["packs"] })).toContain("no_packs");
+    expect(codes({ ...base, notChecked: [] as unknown as AppConfig["notChecked"] })).toContain("no_not_checked_lines");
+  });
+  it("R1.2: a blank title, sentence, sample or Not_Checked_Line is refused", () => {
+    for (const b of BLANKS) {
+      expect(codes({ ...base, title: b })).toContain("blank_title");
+      expect(codes({ ...base, forWhom: b })).toContain("blank_for_whom");
+      expect(codes({ ...base, sampleDocument: b })).toContain("blank_sample");
+      expect(checkAppConfig({ ...base, notChecked: ["One line.", b] })).toContainEqual({ code: "blank_not_checked_line", index: 1 });
+    }
+  });
+  it("R1.3: a malformed accent or one below 4.5 to 1 with white is refused", () => {
+    for (const bad of ["3B5B7A", "#3B5B7", "#3B5B7AA", "#GGGGGG", "red", "#3b5b7a "]) expect(codes({ ...base, accentColour: bad }), bad).toContain("bad_accent");
+    expect(codes({ ...base, accentColour: "#3b5b7a" })).toEqual([]);
+    expect(codes({ ...base, accentColour: "#777777" })).toContain("low_accent_contrast");
+    expect(contrastRatio("#FFFFFF", "#000000")).toBeCloseTo(21, 2);
+    expect(contrastRatio("#000000", "#FFFFFF")).toBeCloseTo(21, 2);
+    const listed: [string, number][] = [["#1F1F1F", 16.48], ["#8A5300", 6.33], ["#44546A", 7.71], ["#2E6B30", 6.44], ["#595959", 7.0], ["#005FCC", 5.98], ["#3B5B7A", 7.09], ["#2F5D50", 7.49]];
+    for (const [hex, ratio] of listed) expect(Math.round(contrastRatio(hex, "#FFFFFF") * 100) / 100, hex).toBeCloseTo(ratio, 1);
+  });
+});

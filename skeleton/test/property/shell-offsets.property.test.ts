@@ -19,3 +19,19 @@ describe("P4", () => {
     );
   });
 });
+// Task 6: the card part.
+import { loadShell, runCheckRun } from "../../browser/check-run.ts";
+import { arbAppOrLoaded, arbAppText } from "../arbitraries-shell.ts";
+
+describe("P4, cards", () => {
+  it("P4 (card part): every passage on a card equals the paste sliced at its offsets", async () => {
+    const arb = await arbAppOrLoaded();
+    fc.assert(
+      fc.property(arb.chain((c) => arbAppText(c).map((text) => ({ c, text }))), ({ c, text }) => {
+        const out = runCheckRun(loadShell(c, "2026-12-01" as import("../../src/types.ts").IsoDate), text);
+        if (out.kind !== "results") return;
+        for (const s of out.screen.sections) for (const card of s.cards) for (const e of card.evidence) if (e.kind === "passage") expect(e.text).toBe(text.slice(e.start, e.end));
+      }),
+    );
+  });
+});
