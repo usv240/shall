@@ -76,8 +76,7 @@ export function hasQualifier(s: string): boolean {
 function matchingLabel(line: Span, labels: readonly string[], needsAmount: boolean): string | null {
   const n = normalize(line.text);
   let best: string | null = null;
-  for (const b of labels) {
-    const nb = normalize(b).trim();
+  for (const nb of labels) {
     if (nb === "" || !n.startsWith(nb)) continue;
     if (WORD_CHAR.test(n[nb.length] ?? "")) continue;
     if (needsAmount && !/\$[0-9]/.test(line.text)) continue;
@@ -89,8 +88,9 @@ function matchingLabel(line: Span, labels: readonly string[], needsAmount: boole
 /** R11. */
 function labelLineRule(field: FieldDecl, rule: Extract<ExtractionRule, { kind: "label_line" }>, doc: Document, index: TextIndex): FieldStatus {
   if (index.map === null) return UNSURE;
+  const labels = rule.labels.map((b) => normalize(b).trim());
   const hits = index.lines.flatMap((line) => {
-    const label = matchingLabel(line, rule.labels, rule.needsAmount);
+    const label = matchingLabel(line, labels, rule.needsAmount);
     return label === null ? [] : [{ line, label }];
   });
   if (hits.length === 0) return absenceOrUnsure(field, index);

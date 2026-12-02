@@ -1,0 +1,21 @@
+// A constructed sample, not a real business (spec 03 R19). Names and contacts are placeholders.
+export const sampleDocument = [
+  "Sample document, not a real business",
+  "[Business name] is hiring a Data Analyst.",
+  "",
+  "Location: Seattle, Washington",
+  "Company size: 250 employees",
+  "Schedule: Full time, Monday to Friday",
+  "",
+  "Pay range: $78,000 - $96,000 per year",
+  "",
+  "About the role",
+  "You will build reports, clean data and answer questions from other teams.",
+  "",
+  "What you need",
+  "Two years of work with spreadsheets and SQL.",
+  "Clear writing.",
+  "",
+  "How to apply",
+  "Send your application through [Application link].",
+].join("\n");

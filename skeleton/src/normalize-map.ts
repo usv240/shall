@@ -39,12 +39,10 @@ export function normalizeMapped(s: string): NormalizedMap | null {
   const units: string[] = [];
   const unitFrom: number[] = [];
   const unitTo: number[] = [];
-  for (const seg of GRAPHEMES.segment(kept)) {
-    const first = seg.index;
-    const last = seg.index + seg.segment.length - 1;
+  const piece = (segment: string, first: number) => {
     const from = keptAt[first]!;
-    const to = keptAt[last]! + 1;
-    const text = seg.segment
+    const to = keptAt[first + segment.length - 1]! + 1;
+    const text = segment
       .normalize("NFKC")
       .replace(SINGLE_QUOTES, "'")
       .replace(DOUBLE_QUOTES, '"')
@@ -54,6 +52,32 @@ export function normalizeMapped(s: string): NormalizedMap | null {
       unitFrom.push(from);
       unitTo.push(to);
     }
+  };
+  // Fast path (spec 03 R9.10): an ASCII unit with an ASCII neighbour on each side that is not part of
+  // CR LF is a grapheme cluster on its own (UAX 29), and NFKC and steps 4 and 5 leave it unchanged.
+  // Only the runs between such units go through Intl.Segmenter. Each run starts and ends at a cluster
+  // break, so segmenting it alone gives the same clusters.
+  const isFast = (k: number): boolean => {
+    const c = kept.charCodeAt(k);
+    if (c >= 0x80) return false;
+    const prev = k === 0 ? -1 : kept.charCodeAt(k - 1);
+    const next = k + 1 === kept.length ? -1 : kept.charCodeAt(k + 1);
+    if (prev >= 0x80 || next >= 0x80) return false;
+    return prev !== 0x0d && !(c === 0x0d && next === 0x0a);
+  };
+  let k = 0;
+  while (k < kept.length) {
+    if (isFast(k)) {
+      units.push(kept[k]!);
+      unitFrom.push(keptAt[k]!);
+      unitTo.push(keptAt[k]! + 1);
+      k++;
+      continue;
+    }
+    let end = k + 1;
+    while (end < kept.length && !isFast(end)) end++;
+    for (const seg of GRAPHEMES.segment(kept.slice(k, end))) piece(seg.segment, k + seg.index);
+    k = end;
   }
 
   // Step 6: each run of White_Space units becomes one space whose range covers the whole run.

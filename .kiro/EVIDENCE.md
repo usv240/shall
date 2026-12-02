@@ -1362,3 +1362,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - test: P2: every quoted clause on a card equals the pack text and its saved source
 - file: skeleton/test/property/shell-clause-text.property.test.ts
 - prev: c56779bf699609907a40e2d7b803b2fa786c505931ac05cdeafd82e643d6e84d
+
+## 2026-12-02T07:46:41.877Z property_failure
+
+- head: 68c32bb
+- via: reporter
+- test: P2: every quoted clause on a card equals the pack text and its saved source
+- file: skeleton/test/property/shell-clause-text.property.test.ts
+- seed: -1611653928
+- prev: c237a97f8a915502267bced3a109244780942aa2589f362a8ae1d002bd5145c7
