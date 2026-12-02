@@ -17,3 +17,23 @@ describe("P12", () => {
     );
   });
 });
+// Task 7: the screen part.
+import { loadShell, runCheckRun } from "../../browser/check-run.ts";
+import { renderResults } from "../../browser/render.ts";
+import { toHtml } from "../../browser/view.ts";
+import { arbAppOrLoaded, arbAppText } from "../arbitraries-shell.ts";
+
+describe("P12, screen", () => {
+  it("P12 (screen part): two Check_Runs give deeply equal outcomes and equal toHtml output", async () => {
+    const arb = await arbAppOrLoaded();
+    fc.assert(
+      fc.property(arb.chain((c) => arbAppText(c).map((text) => ({ c, text }))), ({ c, text }) => {
+        const state = loadShell(c, "2026-12-01" as import("../../src/types.ts").IsoDate);
+        const a = runCheckRun(state, text);
+        const b = runCheckRun(state, String(text));
+        expect(a).toEqual(b);
+        expect(toHtml(renderResults(a))).toBe(toHtml(renderResults(b)));
+      }),
+    );
+  });
+});
