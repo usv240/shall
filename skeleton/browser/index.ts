@@ -1,3 +1,6 @@
-// The app-side helpers subpath, @shall/skeleton/browser (spec 02 design, "App-side helpers").
-// A stub for now. It will import only from skeleton/src.
-export {};
+// The Shell (spec 03). Imports only from skeleton/src and skeleton/browser. dom.ts is not exported
+// here, because it needs the DOM types; each App's main.ts imports it directly.
+export * from "./app-config.ts";
+export * from "./shell-text.ts";
+export * from "./cards.ts";
+export * from "./check-run.ts";

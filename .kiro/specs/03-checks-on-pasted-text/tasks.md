@@ -104,7 +104,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Result: Dec 1, 2026, the 3 task files pass (31 tests), `npm run typecheck` passes, and the full run passes (75 files, 1011 tests). Each spy records its name and then throws, so a call is both seen and stopped. The generator module also exports `arbAppOrLoaded` (generated App_Configs mixed with every App). Ticked by hand: the task runner would not start the subtask.
   - _Requirements: R9.8; supports R1.1, R8.1 and every Shell property. Properties: generators and spies for P1 to P12._
 
-- [ ] 6. App_Config, Shell text, cards and the Check_Run
+- [x] 6. App_Config, Shell text, cards and the Check_Run
   - [x] 6.1 Write the failing tests:
     - `skeleton/test/unit/shell-config.test.ts`: "R1.1: an App_Config has packs, title, sentence, accent, sample and Not_Checked_Lines"; "R1.2: a blank title, sentence, sample or Not_Checked_Line is refused" (each blank by White_Space only, such as U+00A0 and U+3000, built with escapes); "R1.3: a malformed accent or one below 4.5 to 1 with white is refused" (also `contrastRatio` examples: #FFFFFF with #000000 gives 21, and the colours of "Styles" give their listed ratios to 2 decimal places);
     - `skeleton/test/unit/shell-reasons.test.ts`: "R6.1: each review code has its Reason_Line, compared with the table in requirements.md" (read from the file, not retyped); "R6.2: a reason with no Field ends at the colon with a full stop" (also a Field the pack does not declare); "R6.3: the check_error line equals CHECK_ERROR_TEXT";
@@ -115,7 +115,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - `skeleton/test/property/shell-unsure.property.test.ts`: "P10: an unsure Field gives Cannot tell with its reason line".
     - Run `npx vitest --run skeleton/test/unit/shell-config.test.ts skeleton/test/unit/shell-reasons.test.ts skeleton/test/unit/shell-cards.test.ts skeleton/test/unit/shell-run.test.ts skeleton/test/property/shell-unrelated-text.property.test.ts skeleton/test/property/shell-offsets.property.test.ts skeleton/test/property/shell-unsure.property.test.ts --maxWorkers=1` and `npm run typecheck`, and record the failing run.
     - Failing run: Dec 1, 2026, 3 failing tests and 7 failing files. `shell-config.test.ts` loads and its 3 tests fail, because `checkAppConfig` and `contrastRatio` do not exist yet. The other 6 files fail to load because `skeleton/browser/cards.ts` or `check-run.ts` does not exist, so Vitest collects none of their 35 tests (`shell-reasons.test.ts` 3, `shell-cards.test.ts` 19, `shell-run.test.ts` 8, `shell-unrelated-text.property.test.ts` 2, `shell-offsets.property.test.ts` 2 including the task 4 part, `shell-unsure.property.test.ts` 1). `npm run typecheck`: 22 errors, all from the missing modules and names. `runCheckRun` takes an optional `{ runPack }` so R3.3, R3.6 and R3.7 can watch and replace the engine call; R3.7 uses that to return input errors, because the extractor always gives every declared Field a status. One run. Ticked by hand: the task runner would not start the subtask.
-  - [ ] 6.2 Implement until the tests pass:
+  - [x] 6.2 Implement until the tests pass:
     - `skeleton/browser/app-config.ts`: `ACCENT_RE`, `contrastRatio`, `checkAppConfig`, as "App_Config" in the design says;
     - `skeleton/browser/shell-text.ts`: every fixed string of "Fixed Shell text", `REASON_LINES` with `check_error` imported from `skeleton/src/reasons.ts`;
     - `skeleton/browser/cards.ts`: `cardReading`, `reasonLine`, `buildCard`, `VERDICT_RANK`, `buildResultsScreen`, as "Cards" in the design says;
@@ -123,6 +123,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - export them from `skeleton/browser/index.ts`, importing from `skeleton/src/` by relative path only;
     - run the 7 test files of 6.1 with `--maxWorkers=1` and `npm run typecheck` until both pass.
   - Run `npx vitest --run --maxWorkers=1` once. Every test passes.
+  - Result: Dec 1, 2026, the 7 task files pass (38 tests), `npm run typecheck` passes, and the full run passes (81 files, 1048 tests). P3, P4 (card part) and P10 passed on their first run. A passage EvidenceView also carries its start and end offsets, so P4 can check them. Ticked by hand: the task runner would not start the subtask.
   - _Requirements: R1.1 to R1.3, R3.1 to R3.8, R4.1 to R4.9, R5.1 to R5.7, R6.1 to R6.3, R7.2, R7.3, R18.3. Properties: P3, P4 (card part), P10._
 
 - [ ] 7. View, render, styles and the page properties
