@@ -1346,3 +1346,19 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement `skeleton/src/intake/value-shapes.ts` (`fitsShape`) until the tests pass.
 - spec: .kiro/specs/02-intake-and-extraction/tasks.md
 - prev: 1d9daaec528f86856da8d5f034da6995c50c732969cad6ee5b08c24dd1c4f942
+
+## 2026-12-02T04:32:16.642Z property_failure
+
+- head: cd9da75
+- via: reporter
+- test: P5: every Shipped_Pack passes validatePack and the Repository_Check
+- file: skeleton/test/repo/apps-packs.test.ts
+- prev: 79e9e3dc6fc6df03a920585dee7f9a1704e66f03ecd6af473e9771b68251bde6
+
+## 2026-12-02T04:32:19.010Z property_failure
+
+- head: cd9da75
+- via: reporter
+- test: P2: every quoted clause on a card equals the pack text and its saved source
+- file: skeleton/test/property/shell-clause-text.property.test.ts
+- prev: c56779bf699609907a40e2d7b803b2fa786c505931ac05cdeafd82e643d6e84d
