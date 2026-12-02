@@ -73,3 +73,22 @@ describe("Shipped_Packs", () => {
     }
   });
 });
+// Task 9: the test-only pack stays as it was.
+import { createHash } from "node:crypto";
+import { globSync } from "node:fs";
+
+/** SHA-256 of each file of the test-only pack, recorded on Dec 2, 2026 before task 9.2. */
+const TEST_PACK_HASHES: [string, string][] = [
+    ["skeleton/test/fixtures/packs/ca-432-3-test/index.ts", "132ca666b7fc3feb55fff8b77ea6877b0c7e07c7baf592d2eca17a0b59339e79"],
+    ["skeleton/test/fixtures/packs/ca-432-3-test/spec/requirements.md", "a3f516cb0138a26d14df269fc32aa3b82cdf0e76df78e99bd343fbdadec5983d"],
+];
+
+describe("The test-only pack", () => {
+  it("R15.12: the test pack is unchanged and no App imports it", () => {
+    const files = globSync("skeleton/test/fixtures/packs/ca-432-3-test/**/*", { cwd: ROOT, withFileTypes: false }).map((p) => String(p).replaceAll("\\", "/")).filter((p) => /\.\w+$/.test(p)).sort();
+    expect(files).toEqual(TEST_PACK_HASHES.map(([p]) => p));
+    for (const [p, h] of TEST_PACK_HASHES) expect(createHash("sha256").update(readFileSync(ROOT + p)).digest("hex"), p).toBe(h);
+    for (const f of globSync("apps/*/{src,packs}/**/*.ts", { cwd: ROOT })) expect(readFileSync(ROOT + f, "utf8"), f).not.toMatch(/fixtures[\\/]packs|ca-432-3-test/);
+    expect(shipped.map((s) => s.pack.id)).not.toContain("test-ca-432-3");
+  });
+});

@@ -45,3 +45,12 @@ describe("App_Config of the Apps", () => {
     expect(checkAppConfig(funeral!)).toEqual([]);
   });
 });
+describe("App_Config of the pay-range App", () => {
+  it("R1.5: the pay-range App lists the California pack, then the Washington pack", async () => {
+    const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
+    const payRange = apps.find((a) => a.packs.some((s) => s.pack.id === "ca-lab-432-3"));
+    expect(payRange).toBeDefined();
+    expect(payRange!.packs.map((s) => s.pack.id)).toEqual(["ca-lab-432-3", "wa-rcw-49-58-110"]);
+    expect(checkAppConfig(payRange!)).toEqual([]);
+  });
+});

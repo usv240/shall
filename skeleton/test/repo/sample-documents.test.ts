@@ -51,3 +51,13 @@ describe("Sample_Documents", () => {
     for (const s of strings) expect(copyProblem(s), s).toBeNull();
   });
 });
+describe("The pay-range sample", () => {
+  it("R19.2: the pay-range sample gives the expected cards", () => {
+    const a = appBy("ca-lab-432-3");
+    expect(a).toBeDefined();
+    const cards = cardsFor(a!, a!.sampleDocument);
+    expect(Object.fromEntries(cards.map((c) => [c.checkId, c.reading]))).toEqual({ "pay-scale-in-posting": "Does not apply", "wa-pay-range": "Found", "wa-benefits": "Missing" });
+    const pay = cards.find((c) => c.checkId === "wa-pay-range")!;
+    expect(pay.evidence).toEqual([{ kind: "passage", text: "$78,000 - $96,000 per year", start: expect.any(Number), end: expect.any(Number) }]);
+  });
+});
