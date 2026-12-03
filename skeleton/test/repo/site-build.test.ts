@@ -18,10 +18,12 @@ const read = (rel: string) => raw(rel).replace(INFO_HTML, "");
 describe("R29: the site", () => {
   let metas: Record<string, { inputs: string[] }> = {};
   let help: { inputs: string[] } = { inputs: [] };
+  let theme: { inputs: string[] } = { inputs: [] };
   beforeAll(async () => {
     const built = await buildSite({ outdir: out });
     metas = built.apps;
     help = built.help;
+    theme = built.theme;
   }, 180_000);
   afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
@@ -46,8 +48,12 @@ describe("R29: the site", () => {
     const html = read("index.html");
     expect(html).toContain(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`);
     // Changed in revision 4 (D28): one script, the Help_Script, from dist/, built from skeleton/browser/ only.
-    expect([...html.matchAll(/<script[^>]*>/g)].map((m) => m[0])).toEqual(['<script src="help.js">']);
-    expect(html.replace('<script src="help.js"></script>', "")).not.toMatch(/<script|\sstyle=|https?:|\/\//);
+    // Changed in revision 5 (R47.3): the Theme_Script comes first.
+    expect([...html.matchAll(/<script[^>]*>/g)].map((m) => m[0])).toEqual(['<script src="theme.js">', '<script src="help.js">']);
+    expect(html.replace('<script src="theme.js"></script>', "").replace('<script src="help.js"></script>', "")).not.toMatch(/<script|\sstyle=|https?:|\/\//);
+    expect(existsSync(join(out, "theme.js"))).toBe(true);
+    for (const f of theme.inputs) expect(f.startsWith("skeleton/browser/"), f).toBe(true);
+    expect(read("theme.js")).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|indexedDB|\.cookie\b/);
     expect(existsSync(join(out, "help.js"))).toBe(true);
     expect(help.inputs.length).toBeGreaterThan(0);
     for (const f of help.inputs) expect(f.startsWith("skeleton/browser/"), f).toBe(true);
@@ -125,7 +131,20 @@ describe("R29: the site", () => {
   });
   it("R29.4: each App is written to dist/<app> with its three files", () => {
     // Changed in revision 4 (D28): the Help_Script sits beside the Root_Page.
-    expect(readdirSync(out).sort()).toEqual(["app.css", "funeral", "help.js", "index.html", "pay-range"]);
-    for (const app of ["funeral", "pay-range"]) expect(readdirSync(join(out, app)).sort()).toEqual(["app.css", "app.js", "index.html"]);
+    // Changed in revision 5 (R47.3): the Theme_Script sits beside the Root_Page and in each App folder.
+    expect(readdirSync(out).sort()).toEqual(["app.css", "funeral", "help.js", "index.html", "pay-range", "theme.js"]);
+    for (const app of ["funeral", "pay-range"]) expect(readdirSync(join(out, app)).sort()).toEqual(["app.css", "app.js", "index.html", "theme.js"]);
+  });
+  it("R47.2: the root page header holds the Night reading toggle and loads the Theme_Script first", () => {
+    const html = raw("index.html");
+    const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+    expect(header).toContain('<button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Night reading</button>');
+    expect(html.split('id="theme-toggle"').length - 1).toBe(1);
+    const head = html.slice(0, html.indexOf("</head>"));
+    expect(head.indexOf('<script src="theme.js"></script>')).toBeGreaterThan(-1);
+    expect(head.indexOf('<script src="theme.js"></script>')).toBeLessThan(head.indexOf('<script src="help.js"></script>'));
+    expect(head).not.toMatch(/theme\.js"[^>]*defer/);
+    // The Theme_Script holds only the boot code and the flag reader.
+    expect(theme.inputs.sort()).toEqual(["skeleton/browser/prefs.ts", "skeleton/browser/theme-boot.ts"]);
   });
 });

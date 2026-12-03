@@ -6,7 +6,7 @@ import {
   CARD_LABEL, CARD_MORE, CHECK_BUTTON, FOOTER_TEXT, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PASTE_LABEL, REQUIRED_PREFIX,
   REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_PROMPT, SCOPE_CHECKS, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
-import { renderGuide } from "./guide.ts";
+import { renderGuide, themeToggle } from "./guide.ts";
 import { infoFor, readingInfo, verdictInfo, withTerms } from "./info.ts";
 import { el, type ViewChild, type ViewNode } from "./view.ts";
 
@@ -20,7 +20,7 @@ export function renderPage(config: AppConfig, state: ShellState, options: { read
   return el(
     "div",
     { class: "shell" },
-    el("header", { class: "title-bar" }, el("div", { class: "frame" }, el("h1", {}, config.title))),
+    el("header", { class: "title-bar" }, el("div", { class: "frame" }, el("div", { class: "band-top" }, themeToggle()), el("h1", {}, config.title))),
     el(
       "main",
       { class: "layout" },

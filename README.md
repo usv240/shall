@@ -16,7 +16,7 @@ There is no login and nothing to install.
 
 On either app, press "Use the sample", then press "Check". The sample is a made-up document, not a real business. You can also paste your own text.
 
-New to the page? A short "New here?" guide above the main button gives 3 steps, and you can close it. Every term, label, verdict, figure and heading has a small "i" button next to it. Hover over it, tab to it or tap it for a plain explanation of one or two sentences. Escape or a tap elsewhere closes it.
+New to the page? A short "New here?" guide above the main button gives 3 steps, and you can close it. Every term, label, verdict, figure and heading has a small "i" button next to it. Hover over it, tab to it or tap it for a plain explanation of one or two sentences. Escape or a tap elsewhere closes it. Every page opens in light colours. "Night reading" in the header switches to darker colours for the rest of the tab.
 
 Each card gives one of 4 verdicts:
 
@@ -27,7 +27,7 @@ Each card gives one of 4 verdicts:
 
 After "Check", your text appears read-only beside the cards. Each quoted passage is marked with its card's number. "Edit the text" brings the box back.
 
-Nothing you paste leaves the page. The pages make no network request, store nothing you type and use no cookies. The only thing kept is a flag in the tab's session storage that says you closed the "New here?" guide; it holds no text and is gone when you close the tab. A Content-Security-Policy in each page blocks any connection.
+Nothing you paste leaves the page. The pages make no network request, store nothing you type and use no cookies. The only things kept are 2 flags in the tab's session storage: one says you closed the "New here?" guide, and one says you turned on "Night reading". They hold no text and are gone when you close the tab. A Content-Security-Policy in each page blocks any connection.
 
 ## The skeleton
 
@@ -81,7 +81,7 @@ npm run test:browser
 
 Open the apps from the GitHub Pages address or from a local server, not from disk. `npm run serve` serves `dist/` at http://127.0.0.1:4173/ on your own computer only. Open that address, choose an app, press "Use the sample", then "Check".
 
-`npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and dark themes, reduced motion, page widths of 320, 390, 768 and 1440 pixels, and that no page asks for any file but its own. They also check every "i" button (hover, focus, Enter, tap, Escape and a tap outside), the "New here?" guide, targets of at least 24 by 24 pixels, that a focused element is never hidden, and one primary action per screen. `.kiro/specs/03-checks-on-pasted-text/design.md` has a table of each usability and accessibility principle applied and the test that checks it. The first time, run `npx playwright install chromium`.
+`npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and night colour sets, reduced motion, page widths of 320, 390, 768 and 1440 pixels, and that no page asks for any file but its own. They also check every "i" button (hover, focus, Enter, tap, Escape and a tap outside), the "New here?" guide, targets of at least 24 by 24 pixels, that a focused element is never hidden, and one primary action per screen. `.kiro/specs/03-checks-on-pasted-text/design.md` has a table of each usability and accessibility principle applied and the test that checks it. The first time, run `npx playwright install chromium`.
 
 `npm run test:live` is opt-in. It loads the published site at https://usv240.github.io/shall/ in Chromium, checks the sample on both apps and fails on any console error or any request to another origin. It sends nothing.
 

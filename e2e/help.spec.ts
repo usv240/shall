@@ -116,10 +116,11 @@ test.describe("R44: Info_Buttons in the browser", () => {
     }
   }
 
-  for (const scheme of ["light", "dark"] as const) {
+  for (const scheme of ["light", "night"] as const) {
     for (const path of PAGES) {
       test(`R44.4: ${path} has no axe finding with an Info_Tip open in the ${scheme} theme`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme: scheme });
+        // Revision 5 (R47): the night set is chosen by the Theme_Flag, not by the system setting.
+        if (scheme === "night") await page.addInitScript(() => sessionStorage.setItem("shall.theme", "night"));
         await open(page, path, "after");
         await page.locator(".info-button:visible").nth(1).click();
         expect(await openText(page)).not.toBeNull();

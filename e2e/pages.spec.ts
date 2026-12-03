@@ -5,10 +5,10 @@ import { expect, test, type Page } from "@playwright/test";
 const APPS = ["/funeral/", "/pay-range/"] as const;
 const PAGES = ["/", ...APPS] as const;
 const OWN: Record<string, string[]> = {
-  // Revision 4 (R31.5, D28): the Root_Page also loads the Help_Script.
-  "/": ["/", "/app.css", "/help.js"],
-  "/funeral/": ["/funeral/", "/funeral/app.js", "/funeral/app.css"],
-  "/pay-range/": ["/pay-range/", "/pay-range/app.js", "/pay-range/app.css"],
+  // Revision 4 (R31.5, D28): the Root_Page also loads the Help_Script. Revision 5 (R47.3): every page loads its Theme_Script.
+  "/": ["/", "/app.css", "/theme.js", "/help.js"],
+  "/funeral/": ["/funeral/", "/funeral/theme.js", "/funeral/app.js", "/funeral/app.css"],
+  "/pay-range/": ["/pay-range/", "/pay-range/theme.js", "/pay-range/app.js", "/pay-range/app.css"],
 };
 
 /** Keyboard only: Tab to the sample button, press Enter, then Enter on Check (focus is moved there). */
@@ -81,10 +81,11 @@ test.describe("R31: browser checks", () => {
     expect(seen).toEqual(expect.arrayContaining(["a:funeral/", "a:pay-range/"]));
   });
 
-  for (const scheme of ["light", "dark"] as const) {
+  for (const scheme of ["light", "night"] as const) {
     for (const path of PAGES) {
       test(`R31.3: ${path} has no axe finding in the ${scheme} theme, also with the Document_View shown`, async ({ page }) => {
-        await page.emulateMedia({ colorScheme: scheme });
+        // Revision 5 (R47): the night set is chosen by the Theme_Flag, not by the system setting.
+        if (scheme === "night") await page.addInitScript(() => sessionStorage.setItem("shall.theme", "night"));
         await page.goto(path);
         const runs = [await new AxeBuilder({ page }).analyze()];
         if (path !== "/") {

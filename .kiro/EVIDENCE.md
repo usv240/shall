@@ -1608,3 +1608,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: First-time visitors and judges (revision 4)
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: fd49d3ace3b24f96b5ae252bd94c33b7c2669a6ca1645d5bd70c9a66d358f6ab
+
+## 2026-12-03T07:40:58.173Z task_completed
+
+- head: 228769a
+- via: hook
+- task: 18.1
+- title: Light first and Night reading (R47). Tests: `shell-css.test.ts` (the Night_Set under `[data-theme="night"]`, no `prefers-color-scheme` query, the `color-scheme` values, the new contrast pairs), `shell-source-words.test.ts` (storage only in `prefs.ts`, only the 2 keys), `shell-page.test.ts` (the togg
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 3dd46d04f5d13f20782913120bb01bda9006b9c1701ba4c71bbb30af65c54904

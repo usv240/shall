@@ -5,7 +5,7 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 const PAGES = ["/", "/funeral/", "/pay-range/"] as const;
 // Revision 4 (R39.3, R43.4): also 320 px, the WCAG 2.2 reflow width.
 const WIDTHS = [320, 390, 768, 1440] as const;
-const SCHEMES = ["light", "dark"] as const;
+const SCHEMES = ["light", "night"] as const;
 
 /** Left and right edges of an element's content box. */
 async function edges(page: Page, selector: string): Promise<[number, number]> {
@@ -37,7 +37,8 @@ test.describe("R39: visual checks", () => {
   for (const path of PAGES) {
     for (const scheme of SCHEMES) {
       test(`R39.1 and R39.3: ${path} in the ${scheme} theme at 320, 390, 768 and 1440 px, before and after checking the sample`, async ({ page }, info) => {
-        await page.emulateMedia({ colorScheme: scheme });
+        // Revision 5 (R47): the night set is chosen by the Theme_Flag, not by the system setting.
+        if (scheme === "night") await page.addInitScript(() => sessionStorage.setItem("shall.theme", "night"));
         for (const width of WIDTHS) {
           await page.setViewportSize({ width, height: 900 });
           await page.goto(path);

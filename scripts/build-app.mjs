@@ -18,27 +18,42 @@ export async function buildApp(app, options = {}) {
   const outdir = options.outdir ?? join(ROOT, "apps", app, "dist");
   rmSync(outdir, { recursive: true, force: true });
   mkdirSync(outdir, { recursive: true });
-  const result = await build({
+  const result = await build(browserBuild(options.entry ?? `apps/${app}/src/main.ts`, join(outdir, "app.js")));
+  const inputs = Object.keys(result.metafile.inputs).map((k) => k.replaceAll("\\", "/"));
+  const bad = inputs.filter((k) => !allowed(app, k));
+  if (bad.length > 0) throw new Error(`the ${app} bundle reads files outside its allowed folders: ${bad.join(", ")}`);
+  await buildTheme(join(outdir, "theme.js"));
+  copyFileSync(join(ROOT, "skeleton/browser/shell.css"), join(outdir, "app.css"));
+  copyFileSync(join(ROOT, "apps", app, "index.html"), join(outdir, "index.html"));
+  return { files: ["index.html", "app.js", "app.css", "theme.js"], inputs };
+}
+
+/** The esbuild options every browser bundle of the site uses. */
+export function browserBuild(entry, outfile) {
+  return {
     absWorkingDir: ROOT,
-    entryPoints: [options.entry ?? `apps/${app}/src/main.ts`],
+    entryPoints: [entry],
     bundle: true,
     format: "iife",
     platform: "browser",
     target: "es2022",
-    outfile: join(outdir, "app.js"),
+    outfile,
     metafile: true,
     charset: "ascii",
     legalComments: "none",
     sourcemap: false,
     minify: false,
     logLevel: "silent",
-  });
+  };
+}
+
+/** Spec 03 revision 5 (R47.3): the Theme_Script, bundled from skeleton/browser/ only. Returns its inputs. */
+export async function buildTheme(outfile) {
+  const result = await build(browserBuild("skeleton/browser/theme-boot.ts", outfile));
   const inputs = Object.keys(result.metafile.inputs).map((k) => k.replaceAll("\\", "/"));
-  const bad = inputs.filter((k) => !allowed(app, k));
-  if (bad.length > 0) throw new Error(`the ${app} bundle reads files outside its allowed folders: ${bad.join(", ")}`);
-  copyFileSync(join(ROOT, "skeleton/browser/shell.css"), join(outdir, "app.css"));
-  copyFileSync(join(ROOT, "apps", app, "index.html"), join(outdir, "index.html"));
-  return { files: ["index.html", "app.js", "app.css"], inputs };
+  const outside = inputs.filter((k) => !k.startsWith("skeleton/browser/"));
+  if (outside.length > 0) throw new Error(`the Theme_Script reads files outside skeleton/browser/: ${outside.join(", ")}`);
+  return inputs;
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {

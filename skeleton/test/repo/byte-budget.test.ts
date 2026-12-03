@@ -12,6 +12,8 @@ const BUDGET = {
   css: 14_000,
   rootHtml: 20_000,
   helpJs: 8_000,
+  /** Revision 5 (R46.1): each Theme_Script. */
+  themeJs: 1_000,
   total: 260_000,
 } as const;
 
@@ -33,10 +35,12 @@ describe("R46: byte budgets", () => {
       expect(size(`${app}/index.html`), `${app}/index.html`).toBeLessThanOrEqual(BUDGET.appHtml);
       expect(size(`${app}/app.js`), `${app}/app.js`).toBeLessThanOrEqual(BUDGET.appJs);
       expect(size(`${app}/app.css`), `${app}/app.css`).toBeLessThanOrEqual(BUDGET.css);
+      expect(size(`${app}/theme.js`), `${app}/theme.js`).toBeLessThanOrEqual(BUDGET.themeJs);
     }
     expect(size("app.css")).toBeLessThanOrEqual(BUDGET.css);
     expect(size("index.html")).toBeLessThanOrEqual(BUDGET.rootHtml);
     expect(size("help.js")).toBeLessThanOrEqual(BUDGET.helpJs);
+    expect(size("theme.js")).toBeLessThanOrEqual(BUDGET.themeJs);
     const all = files(out);
     const total = all.reduce((s, f) => s + statSync(f).size, 0);
     expect(total, all.map((f) => relative(out, f)).join(", ")).toBeLessThanOrEqual(BUDGET.total);

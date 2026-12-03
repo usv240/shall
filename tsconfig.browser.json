@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2024", "DOM"] },
-  "include": ["skeleton/browser/dom.ts", "skeleton/browser/help-dom.ts", "skeleton/browser/root-main.ts", "apps/*/src/main.ts", "skeleton/test/unit/shell-dom.test.ts", "e2e", "playwright.config.ts", "e2e-live", "playwright.live.config.ts"]
+  "include": ["skeleton/browser/dom.ts", "skeleton/browser/help-dom.ts", "skeleton/browser/root-main.ts", "skeleton/browser/prefs.ts", "skeleton/browser/theme-boot.ts", "apps/*/src/main.ts", "skeleton/test/unit/shell-dom.test.ts", "e2e", "playwright.config.ts", "e2e-live", "playwright.live.config.ts"]
 }

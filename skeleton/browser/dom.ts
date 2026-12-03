@@ -1,9 +1,10 @@
 // The DOM binding of the Shell (spec 03 design, "DOM binding"; D14). The only Shell file that touches
-// the browser DOM. It never parses HTML and never touches storage, cookies, the address bar, the console or the network.
+// the browser DOM. It never parses HTML and never touches storage (help-dom.ts keeps the 2 flags through prefs.ts), cookies,
+// the address bar, the console or the network.
 import type { AppConfig } from "./app-config.ts";
 import { loadShell, localIsoDate, runCheckRun, type ShellState } from "./check-run.ts";
 import { renderDocument } from "./document-view.ts";
-import { bindGuide, bindInfo, guideClosed } from "./help-dom.ts";
+import { bindGuide, bindInfo, bindTheme, guideClosed } from "./help-dom.ts";
 import { renderPage, renderResults } from "./render.ts";
 import { STATUS_CHECKING, STATUS_READY } from "./shell-text.ts";
 import type { ViewChild } from "./view.ts";
@@ -96,6 +97,8 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
   // R41.3, R41.4: the Info_Buttons of the page, the results and the Document_View.
   bindInfo(document);
   bindGuide(document);
+  // R47.2: the Theme_Toggle in the header.
+  bindTheme(document);
   const get = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const els: ShellElements = {
     paste: get<HTMLTextAreaElement>("paste"),

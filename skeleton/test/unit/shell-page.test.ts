@@ -67,7 +67,8 @@ describe("The page", () => {
   });
   it("R2.6: buttons, label, headings in order, block quotes and lists", () => {
     // Changed in revision 4: every Info_Button is a button too; the action buttons are the ones without the info-button class.
-    expect(byTag(page, "button").filter((b) => b.attrs.class !== "info-button").map((b) => b.attrs.id)).toEqual(["guide-close", "sample", "check"]);
+    // Revision 5 (R47.2): the Theme_Toggle in the header comes first.
+    expect(byTag(page, "button").filter((b) => b.attrs.class !== "info-button").map((b) => b.attrs.id)).toEqual(["theme-toggle", "guide-close", "sample", "check"]);
     expect(byTag(page, "button").filter((b) => b.attrs.class === "info-button").length).toBeGreaterThan(0);
     expect(byTag(page, "label")[0]!.attrs.for).toBe("paste");
     expect(byTag(page, "textarea")[0]!.attrs.id).toBe("paste");
@@ -235,5 +236,16 @@ describe("The page, revision 3: frame", () => {
     const rule = [...CSS.matchAll(/([^{}]+)\{([^}]*)\}/g)].find((m) => m[1]!.split(",").map((s) => s.trim()).includes(".frame") && m[1]!.includes(".layout"));
     expect(rule, "one width rule for .layout, .root and .frame").toBeDefined();
     expect(rule![1]).toContain(".root");
+  });
+});
+// Revision 5.
+describe("The page, revision 5: Night reading", () => {
+  it("R47.2: the page header holds the Night reading toggle", () => {
+    const header = byTag(page, "header")[0]!;
+    const toggles = all(page, (n) => n.attrs.id === "theme-toggle");
+    expect(toggles).toHaveLength(1);
+    expect(all(header, (n) => n.attrs.id === "theme-toggle")).toHaveLength(1);
+    expect(toggles[0]).toEqual(el("button", { id: "theme-toggle", class: "theme-toggle", type: "button", "aria-pressed": "false" }, "Night reading"));
+    expect(TEXT.THEME_TOGGLE).toBe("Night reading");
   });
 });

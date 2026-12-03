@@ -6,7 +6,7 @@ import {
   PART_ENGINE, PART_EXTRACTOR, ROOT_GUIDE_STEPS, PART_PACKS, PART_SETTINGS, PART_SHELL, RETRIEVED_PREFIX, ROOT_APPS_HEADING, ROOT_TITLE,
   SCOPE_HEADING, SCOPE_SENTENCES, SHARED_LABEL,
 } from "./shell-text.ts";
-import { renderGuide } from "./guide.ts";
+import { renderGuide, themeToggle } from "./guide.ts";
 import { infoFor, rootInfoFor } from "./info.ts";
 import { el, toHtml, type ViewChild, type ViewNode } from "./view.ts";
 
@@ -81,7 +81,7 @@ export function renderRootPage(data: RootPageData): ViewNode {
   return el(
     "div",
     { class: "shell" },
-    el("header", { class: "title-bar" }, el("div", { class: "frame" }, el("h1", {}, ROOT_TITLE))),
+    el("header", { class: "title-bar" }, el("div", { class: "frame" }, el("div", { class: "band-top" }, themeToggle()), el("h1", {}, ROOT_TITLE))),
     el(
       "main",
       { class: "root" },
@@ -172,6 +172,8 @@ export function rootPageHtml(data: RootPageData): string {
     '<meta name="referrer" content="no-referrer">',
     `<title>${toHtml(ROOT_TITLE)}</title>`,
     '<link rel="stylesheet" href="app.css">',
+    // R47.3: the Theme_Script first, so the Night_Set is in place before the first paint.
+    '<script src="theme.js"></script>',
     // D28: the Help_Script, without defer, so a closed Guide is hidden before the first paint.
     '<script src="help.js"></script>',
     "</head>",

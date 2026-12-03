@@ -65,7 +65,8 @@ describe("R20: the builds", () => {
     expect(s["build:site"]).toBe("node scripts/build-site.mjs");
   });
   it("R20.3: a build writes index.html, app.js and app.css", () => {
-    for (const app of APPS) expect(readdirSync(out[app]!.dir).sort(), app).toEqual(["app.css", "app.js", "index.html"]);
+    // Changed in revision 5 (R47.3): and the Theme_Script.
+    for (const app of APPS) expect(readdirSync(out[app]!.dir).sort(), app).toEqual(["app.css", "app.js", "index.html", "theme.js"]);
   });
   it("R20.4: the bundle reads only skeleton/src, skeleton/browser and its App", async () => {
     for (const app of APPS) {
@@ -93,11 +94,13 @@ describe("R20: the builds", () => {
     for (const app of APPS) {
       const html = file(app, "index.html");
       const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
-      expect(scripts).toHaveLength(1);
-      expect(scripts[0]![1]).toMatch(/\bsrc="app\.js"/);
-      expect(scripts[0]![1]).toMatch(/\bdefer\b/);
-      expect(scripts[0]![1]).not.toMatch(/type=/);
-      expect(scripts[0]![2]).toBe("");
+      // Changed in revision 5 (R47.3): the Theme_Script runs first, without defer, so the night set is there before the first paint.
+      expect(scripts).toHaveLength(2);
+      expect(scripts[0]![1]).toBe(' src="theme.js"');
+      expect(scripts[1]![1]).toMatch(/\bsrc="app\.js"/);
+      expect(scripts[1]![1]).toMatch(/\bdefer\b/);
+      for (const s of scripts) expect(s[1]).not.toMatch(/type=/);
+      for (const s of scripts) expect(s[2]).toBe("");
       expect(html).not.toMatch(/<style\b|\sstyle=|\son[a-z]+=/i);
       expect(html).toMatch(/<link rel="stylesheet" href="app\.css">/);
       expect(file(app, "app.js")).not.toMatch(/^\s*(import|export)\s/m);

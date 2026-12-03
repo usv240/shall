@@ -37,11 +37,15 @@ function parse(css: string): Rule[] {
   return out;
 }
 const RULES = parse(CSS);
-const DARK = "@media (prefers-color-scheme: dark)";
+/** Changed in revision 5 (R47.5): the night set is the rule html[data-theme="night"], not a media query. */
+const NIGHT = 'html[data-theme="night"]';
 /** Revision 3: the type scale and font stacks are custom properties too; colour tests read only the colours. */
-const colours = (media: string | null) => Object.fromEntries(Object.entries(vars(media)).filter(([, v]) => /^#[0-9A-Fa-f]{6}$/.test(v)));
-const vars = (media: string | null) =>
-  Object.fromEntries(RULES.filter((r) => r.media === media && r.sel === ":root").flatMap((r) => r.decls).filter((d) => d.startsWith("--")).map((d) => d.split(/:\s*/) as [string, string]));
+const colours = (set: string | null) => Object.fromEntries(Object.entries(vars(set)).filter(([, v]) => /^#[0-9A-Fa-f]{6}$/.test(v)));
+/** The custom properties of :root (null) or of the rule with the given selector, at the top level. */
+const vars = (set: string | null) =>
+  Object.fromEntries(RULES.filter((r) => r.media === null && r.sel === (set ?? ":root")).flatMap((r) => r.decls).filter((d) => d.startsWith("--")).map((d) => d.split(/:\s*/) as [string, string]));
+/** Revision 5: backgrounds and the band colours, which are checked as pairs instead of against --bg. */
+const NOT_TEXT = new Set(["--bg", "--accent", "--mark-bg", "--surface", "--pv-tint", "--band-fg", "--band-focus"]);
 
 describe("Styles", () => {
   it("R2.7: body text is 16px or more with line height 1.5 or more", () => {
@@ -62,7 +66,7 @@ describe("Styles", () => {
   it("R2.9: every colour of the light set meets 4.5 to 1 with its background", () => {
     const light = colours(null);
     expect(light["--bg"]).toBe("#FFFFFF");
-    for (const [k, v] of Object.entries(light)) if (k !== "--bg" && k !== "--accent" && k !== "--mark-bg") expect(contrastRatio(v, light["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
+    for (const [k, v] of Object.entries(light)) if (!NOT_TEXT.has(k)) expect(contrastRatio(v, light["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
     // Revision 3: --mark-bg is a background; the text on it must reach 4.5 to 1.
     expect(contrastRatio(light["--fg"]!, light["--mark-bg"]!)).toBeGreaterThanOrEqual(4.5);
   });
@@ -81,22 +85,23 @@ describe("Styles", () => {
     expect(narrow.some((d) => d.startsWith("grid-template-columns"))).toBe(false);
     // Revision 3: the Root_Page has its own 768 px query; no query but 1024 px may touch the App layout.
     const LAYOUT = /(^|,\s*)\.(layout|input-column|results-column|document-column|scope)\s*(,|$)/;
-    expect(RULES.filter((r) => r.media !== null && r.media !== DARK && !/min-width:\s*1024px/.test(r.media)).every((r) => !LAYOUT.test(r.sel))).toBe(true);
+    expect(RULES.filter((r) => r.media !== null && !/^@media print/.test(r.media) && !/min-width:\s*1024px/.test(r.media)).every((r) => !LAYOUT.test(r.sel))).toBe(true);
   });
   it("R28.1: the dark set sets every colour of the light set", () => {
-    const light = Object.keys(colours(null)).filter((k) => k !== "--accent").sort();
-    expect(Object.keys(colours(DARK)).sort()).toEqual(light);
-    expect(RULES.find((r) => r.sel === ":root" && r.media === null)!.decls).toContain("color-scheme: light dark");
+    // Changed in revision 5: the band colours sit on the accent, which is the same in both sets.
+    const light = Object.keys(colours(null)).filter((k) => !["--accent", "--band-fg", "--band-focus"].includes(k)).sort();
+    expect(Object.keys(colours(NIGHT)).sort()).toEqual(light);
   });
   it("R28.2: every colour of the dark set meets 4.5 to 1 with its background", () => {
-    const dark = colours(DARK);
+    const dark = colours(NIGHT);
     expect(contrastRatio(dark["--bg"]!, "#000000")).toBeLessThan(2);
-    for (const [k, v] of Object.entries(dark)) if (k !== "--bg" && k !== "--mark-bg") expect(contrastRatio(v, dark["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
+    for (const [k, v] of Object.entries(dark)) if (!NOT_TEXT.has(k)) expect(contrastRatio(v, dark["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(dark["--fg"]!, dark["--mark-bg"]!)).toBeGreaterThanOrEqual(4.5);
   });
   it("R28.3: no colour is written outside the 2 colour sets, except white text on the accent", () => {
     for (const r of RULES) {
-      if (r.sel === ":root") continue;
+      // Changed in revision 5: the night set is a colour set too.
+      if (r.sel === ":root" || r.sel === NIGHT) continue;
       const onAccent = r.decls.includes("background: var(--accent)");
       for (const d of r.decls) for (const hex of d.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []) expect(onAccent && d === "color: #FFFFFF", `${r.sel} ${d}`).toBe(true);
       // Revision 3: only the value is read, so a property name such as white-space is not taken for a colour.
@@ -161,5 +166,42 @@ describe("Styles, revision 4", () => {
     expect(decl(".info-tip[data-open]", "position")).toBe("absolute");
     expect(decl(".info-tip[data-open]", "top")).toMatch(/^calc\(100% \+ /);
     expect(decl(".info", "position")).toBe("relative");
+  });
+});describe("Styles, revision 5: Night reading", () => {
+  const decls = (sel: string) => RULES.filter((r) => r.media === null && r.sel === sel).flatMap((r) => r.decls);
+  it('R47.5: the night set sits under [data-theme="night"], with no prefers-color-scheme query', () => {
+    expect(CSS).not.toMatch(/prefers-color-scheme/);
+    expect(decls(":root")).toContain("color-scheme: light");
+    expect(decls(NIGHT)).toContain("color-scheme: dark");
+    // The revision 2 dark values, unchanged.
+    expect(colours(NIGHT)).toMatchObject({
+      "--bg": "#121212", "--fg": "#E6E6E6", "--muted": "#B3B3B3", "--border": "#9E9E9E", "--pv": "#F2B35B",
+      "--nhr": "#A9B8CC", "--pass": "#8FD19E", "--na": "#B3B3B3", "--focus": "#8AB4F8", "--mark-bg": "#4D3B00",
+      "--surface": "#1C1F23", "--pv-tint": "#2A2112",
+    });
+    expect(colours(null)).toMatchObject({ "--surface": "#F3F4F6", "--pv-tint": "#FDF3E1", "--band-fg": "#FFFFFF", "--band-focus": "#FFFFFF" });
+    expect(vars(null)["--ease-out"]).toBe("cubic-bezier(0.23, 1, 0.32, 1)");
+  });
+  it("R47.5: the surface, tint and band pairs keep their measured contrast", () => {
+    const l = colours(null);
+    const n = colours(NIGHT);
+    const r = (a: string, b: string) => Math.round(contrastRatio(a, b) * 100) / 100;
+    expect(r(l["--pv"]!, l["--pv-tint"]!)).toBeCloseTo(5.75, 1);
+    expect(r(n["--pv"]!, n["--pv-tint"]!)).toBeCloseTo(8.59, 1);
+    expect(r(l["--muted"]!, l["--surface"]!)).toBeCloseTo(6.36, 1);
+    expect(r(l["--focus"]!, l["--surface"]!)).toBeCloseTo(5.44, 1);
+    expect(r(n["--muted"]!, n["--surface"]!)).toBeCloseTo(7.89, 1);
+    expect(r(n["--focus"]!, n["--surface"]!)).toBeCloseTo(7.85, 1);
+    expect(r(l["--band-fg"]!, "#3B5B7A")).toBeCloseTo(7.09, 1);
+    expect(r(l["--band-fg"]!, "#2F5D50")).toBeCloseTo(7.49, 1);
+    for (const set of [l, n]) {
+      for (const k of ["--fg", "--muted", "--focus", "--pv", "--nhr", "--pass", "--na"]) {
+        expect(contrastRatio(set[k]!, set["--surface"]!), `${k} on --surface`).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(set[k]!, set["--pv-tint"]!), `${k} on --pv-tint`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+  it("R47.2: no colour has a transition, so the set switches at once", () => {
+    for (const r of RULES) for (const d of r.decls) if (/^transition(-property)?:/.test(d)) expect(d, r.sel).not.toMatch(/color|background|border|all/);
   });
 });

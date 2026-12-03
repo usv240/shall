@@ -1,6 +1,7 @@
 // The DOM binding of the Info_Buttons (spec 03 revision 4, R41.3 to R41.5, design "Info_Button"). Browser only.
 // One set of listeners on the document drives the pure state of toggletip.ts. It never parses HTML and never
-// touches the network, the console, cookies or the address bar. Its one use of browser storage is the Guide flag.
+// touches the network, the console, cookies or the address bar. Its flags go through prefs.ts (D35).
+import { readGuideClosed, readTheme, writeGuideClosed, writeTheme } from "./prefs.ts";
 import { CLOSED_TIP, nextTip, type TipEvent, type TipState } from "./toggletip.ts";
 
 /** The space an open Info_Tip keeps from each side of the viewport, in CSS pixels (R41.5). */
@@ -91,14 +92,10 @@ export function bindInfo(doc: Document): void {
 }
 
 
-// ---------- The Guide (R42, D29, D30). The only browser storage the Shell uses: one flag, no text. ----------
-const GUIDE_KEY = "shall.guide";
-const GUIDE_CLOSED = "closed";
+// ---------- The Guide (R42, D29, D30). Its flag is kept by prefs.ts. ----------
 
 /** True once the Guide was closed in this tab. False when the browser refuses the storage. */
-export function guideClosed(): boolean {
-  try { return window.sessionStorage.getItem(GUIDE_KEY) === GUIDE_CLOSED; } catch { return false; }
-}
+export const guideClosed = readGuideClosed;
 
 /** On "Close the guide": keep the flag, keep the Guide's height, show one status line and move focus to it. */
 export function bindGuide(doc: Document): void {
@@ -106,7 +103,7 @@ export function bindGuide(doc: Document): void {
     const t = e.target instanceof Element ? e.target.closest("#guide-close") : null;
     const guide = t === null ? null : doc.getElementById("guide");
     if (guide === null) return;
-    try { window.sessionStorage.setItem(GUIDE_KEY, GUIDE_CLOSED); } catch { /* R42.4: the Guide still closes on this page. */ }
+    writeGuideClosed();
     guide.style.minHeight = `${guide.getBoundingClientRect().height}px`;
     const line = doc.createElement("p");
     line.id = "guide-status";
@@ -116,5 +113,28 @@ export function bindGuide(doc: Document): void {
     guide.removeAttribute("aria-labelledby");
     guide.replaceChildren(line);
     line.focus({ preventScroll: true });
+  });
+}
+
+// ---------- Night reading (R47, D34, D35). ----------
+
+/** Sets aria-pressed of the Theme_Toggle from html[data-theme]. */
+function syncTheme(doc: Document): void {
+  const night = doc.documentElement.dataset.theme === "night";
+  doc.getElementById("theme-toggle")?.setAttribute("aria-pressed", String(night));
+}
+
+/** Binds the Theme_Toggle. A press switches the set at once and keeps the choice for the tab. */
+export function bindTheme(doc: Document): void {
+  if (readTheme()) doc.documentElement.dataset.theme = "night";
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", () => syncTheme(doc));
+  else syncTheme(doc);
+  doc.addEventListener("click", (e) => {
+    if (!(e.target instanceof Element) || e.target.closest("#theme-toggle") === null) return;
+    const night = doc.documentElement.dataset.theme !== "night";
+    if (night) doc.documentElement.dataset.theme = "night";
+    else delete doc.documentElement.dataset.theme;
+    writeTheme(night);
+    syncTheme(doc);
   });
 }

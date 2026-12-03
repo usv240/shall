@@ -1,7 +1,7 @@
-/* The Shell styles (spec 03 design, "Styles", and revision 2, "Colour sets"). No animation or
+/* The Shell styles (spec 03 design, "Styles", revision 2, "Colour sets", and revision 5). No animation or
    transition anywhere. Every colour is a custom property of one of the 2 colour sets below. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --accent: #3B4A5C;
   --bg: #FFFFFF;
   --fg: #1F1F1F;
@@ -13,6 +13,11 @@
   --na: #595959;
   --focus: #005FCC;
   --mark-bg: #FFF0B3;
+  --surface: #F3F4F6;
+  --pv-tint: #FDF3E1;
+  --band-fg: #FFFFFF;
+  --band-focus: #FFFFFF;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --size-body: 1rem;
   --size-h4: 1.125rem;
   --size-h3: 1.25rem;
@@ -22,19 +27,21 @@
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-law: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121212;
-    --fg: #E6E6E6;
-    --muted: #B3B3B3;
-    --border: #9E9E9E;
-    --pv: #F2B35B;
-    --nhr: #A9B8CC;
-    --pass: #8FD19E;
-    --na: #B3B3B3;
-    --focus: #8AB4F8;
-    --mark-bg: #4D3B00;
-  }
+/* Revision 5 (R47, D34): the Night_Set, chosen by the Theme_Toggle, never by the system setting. */
+html[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #121212;
+  --fg: #E6E6E6;
+  --muted: #B3B3B3;
+  --border: #9E9E9E;
+  --pv: #F2B35B;
+  --nhr: #A9B8CC;
+  --pass: #8FD19E;
+  --na: #B3B3B3;
+  --focus: #8AB4F8;
+  --mark-bg: #4D3B00;
+  --surface: #1C1F23;
+  --pv-tint: #2A2112;
 }
 body {
   margin: 0;
@@ -46,7 +53,7 @@ body {
 }
 .title-bar {
   background: var(--accent);
-  color: #FFFFFF;
+  color: var(--band-fg);
   padding: 1rem 0;
 }
 h1 {
@@ -131,7 +138,7 @@ button {
 }
 #check {
   background: var(--accent);
-  color: #FFFFFF;
+  color: var(--band-fg);
 }
 button[disabled] {
   cursor: not-allowed;
@@ -509,4 +516,26 @@ a.open {
 .not-in-doc a {
   display: inline-block;
   min-height: 24px;
+}
+/* Revision 5 (R47.2): the Theme_Toggle in the header. Inside the band, focus is white (the focus blue is too
+   close to the accent). */
+.band-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+.title-bar :focus-visible {
+  outline-color: var(--band-focus);
+}
+.theme-toggle {
+  min-height: 44px;
+  padding: 0.25rem 1rem;
+  border: 2px solid var(--band-fg);
+  background: transparent;
+  color: var(--band-fg);
+}
+.theme-toggle[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--band-fg);
 }

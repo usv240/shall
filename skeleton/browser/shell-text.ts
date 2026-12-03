@@ -174,3 +174,6 @@ export const ROOT_GUIDE_STEPS = [
   "What to press: \"Open\" on one of the 2 apps below, then \"Use the sample\" and \"Check\".",
   "How to read the result: each card gives a verdict and the reason for it. Press \"i\" next to any word to learn more.",
 ] as const;
+
+// ---------- Revision 5 (R47): Night reading. ----------
+export const THEME_TOGGLE = "Night reading";
