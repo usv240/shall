@@ -39,7 +39,7 @@ Doc pages read on Dec 3, 2026:
 - D5: The New York pack never proposes "not applicable". 194-b(1)(a) covers a job "that will physically be performed outside of New York but reports to a supervisor, office, or other work site in New York", and 194-b(6)(b)(ii) covers employment agents of any size. A posting's location line or headcount alone cannot show that neither holds, and `legal.md` allows "not applicable" only when the document shows it.
 - D6: The New York law is the third law because its source has been saved and hashed since Nov 15, 2026, it is a state statute with a clear "shall", and `product.md` already names New York State as in scope. The Power's first step therefore finds the saved file and checks its hash instead of fetching again, which is what "fetch once" means.
 - D7: The cloud session clones https://github.com/usv240/shall itself, because `--repo` needs a connected source provider.
-- D8: Hook runs are logged by a wrapper script into `docs/agent-runs/hook-runs.log`, which is committed. The evidence guard logs only when it blocks, so the log is not one line per tool call.
+- D8: Hook runs are logged by a wrapper script into `docs/agent-runs/hook-runs.tsv`, which is committed. The evidence guard logs only when it blocks, so the log is not one line per tool call.
 - D9: Agent Stop and SessionStart hooks go in the agent files. The workspace hooks in `.kiro/hooks/` keep their triggers.
 
 ## MCP_Server (R2)

@@ -6,6 +6,7 @@
 // Shell tools keep a substring check on their command. If the tool cannot be told from the payload,
 // the guard falls back to the substring check over the whole payload.
 
+import { appendFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -81,9 +82,20 @@ async function main() {
   }
   if (targetsEvidence(payload)) {
     process.stderr.write("The evidence log is append-only and written only by scripts/evidence.mjs. Do not edit it with agent tools.\n");
+    logBlock();
     return 2;
   }
   return 0;
+}
+
+// Spec 07 R7 (D8): one Hook_Log line per block, never per call. Names and an exit code only.
+function logBlock() {
+  try {
+    const path = process.env.SHALL_HOOK_LOG ?? join(ROOT, "docs", "agent-runs", "hook-runs.tsv");
+    appendFileSync(path, `${new Date().toISOString()}\tevidence-guard\tPreToolUse\texit=2\t0ms\n`);
+  } catch {
+    // The block stands even when the log cannot be written.
+  }
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

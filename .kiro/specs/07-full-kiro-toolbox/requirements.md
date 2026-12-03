@@ -18,7 +18,7 @@ The rules in `.kiro/steering/legal.md`, `copy.md`, `testing.md` and `product.md`
 - **Browser_Result**: what `runCheckRun` in `skeleton/browser/check-run.ts` returns for an App and a text. The page renders exactly this.
 - **Power**: the `add-a-law` Kiro power in `powers/add-a-law/`.
 - **Run_Record**: a file in `docs/agent-runs/` that holds a transcript, a call log or a report of one run, with its date and the command that ran it.
-- **Hook_Log**: `docs/agent-runs/hook-runs.log`, one line per hook run that the wrapper `scripts/hook-log.mjs` saw.
+- **Hook_Log**: `docs/agent-runs/hook-runs.tsv`, one line per hook run that the wrapper `scripts/hook-log.mjs` saw.
 - **Adversarial_Document**: a synthetic document written to get a wrong verdict from the checker.
 - **Scope_List**: the "It does not check" list of an App (`notChecked` in its App_Config).
 

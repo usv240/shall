@@ -8,7 +8,7 @@
       "matcher": "(^|[\\\\/])docs[\\\\/](sources[\\\\/].+|sources\\.md)$",
       "action": {
         "type": "command",
-        "command": "npm run check:repo",
+        "command": "node scripts/hook-log.mjs repo-check-on-source-save PostFileSave -- npm run check:repo",
         "timeout": 120
       }
     }

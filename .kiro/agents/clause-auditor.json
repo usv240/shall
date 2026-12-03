@@ -17,5 +17,8 @@
     "file://.kiro/steering/copy.md",
     "file://docs/sources.md"
   ],
+  "hooks": [
+    { "name": "Clause check when the audit stops", "trigger": "Stop", "action": { "type": "command", "command": "node scripts/hook-log.mjs clause-auditor Stop -- node scripts/clause-check.mjs" } }
+  ],
   "welcomeMessage": "Clause auditor: read-only. Ask for the audit report."
 }

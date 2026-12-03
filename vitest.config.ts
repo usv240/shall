@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 export default defineConfig({
@@ -12,6 +14,9 @@ export default defineConfig({
     // The network guard (spec 02, R14.2, R14.5): no test reaches the network unless it is a
     // "live:" test and SHALL_LIVE_TESTS is 1.
     setupFiles: ["./skeleton/test/setup/no-network.ts"],
+    // Spec 07: hook scripts that tests start write their Hook_Log lines to a temporary file, not to
+    // docs/agent-runs/hook-runs.tsv, so the committed log holds only real hook runs.
+    env: { SHALL_HOOK_LOG: join(tmpdir(), "shall-test-hook-runs.tsv") },
     // The evidence reporter appends failed property tests ("P<n>: ...") to .kiro/EVIDENCE.md.
     reporters: ["default", "./scripts/evidence-reporter.ts"],
     // The 5 s default fails correct properties when workers are starved of CPU.

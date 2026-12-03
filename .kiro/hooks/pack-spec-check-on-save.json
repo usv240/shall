@@ -8,7 +8,7 @@
       "matcher": "(^|[\\\\/])(apps[\\\\/][^\\\\/]+[\\\\/]packs[\\\\/].+\\.ts|skeleton[\\\\/]test[\\\\/]fixtures[\\\\/]packs[\\\\/].+(\\.ts|[\\\\/]requirements\\.md)|\\.kiro[\\\\/]specs[\\\\/][^\\\\/]+[\\\\/]requirements\\.md)$",
       "action": {
         "type": "command",
-        "command": "npm run check:pack-spec",
+        "command": "node scripts/hook-log.mjs pack-spec-check-on-save PostFileSave -- npm run check:pack-spec",
         "timeout": 120
       }
     }

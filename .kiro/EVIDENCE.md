@@ -1837,3 +1837,21 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Write `e2e/mcp-parity.spec.ts` and run it.
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: 0868240726d07f273168616b86da3a0e467ab2ed22259d17b5a877fae8d8ede6
+
+## 2026-12-03T16:39:58.221Z task_completed
+
+- head: ca545bc
+- via: hook
+- task: 3.1
+- title: Write the failing tests for `scripts/hook-log.mjs`, `scripts/clause-check.mjs` and the agent hooks.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 523c34a1ef98675fea831225ab466fa178977336cbe017811db55cb85ac28a3d
+
+## 2026-12-03T16:39:58.226Z task_completed
+
+- head: ca545bc
+- via: hook
+- task: 3.2
+- title: Write both scripts; route every workspace hook's command through the wrapper; give clause-auditor its Stop hook.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 62c0b158c59ecd3abe5e53b9ef044d59dbfddfb9774330b2b91463d113c59b8f

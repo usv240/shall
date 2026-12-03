@@ -29,9 +29,11 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - Result: Dec 3, 2026, `npx playwright test e2e/mcp-parity.spec.ts` after `npm run build:site`: 2 of 2 pass. Each test starts the MCP_Server as a child process, calls `check_document` on the text the page's "Use the sample" puts in the box, then checks the sample on the page and compares the headline, the line under it, each card's `data-verdict` and each verdict tag. Written after the server, so there was no failing run; it guards against the page and the server drifting apart.
   - _Requirements: R2.1 to R2.9. Properties: P1, P2, P3._
 
-- [ ] 3. Hook runs logged, the clause check and the clause-auditor Stop hook
-  - [ ] 3.1 Write the failing tests for `scripts/hook-log.mjs`, `scripts/clause-check.mjs` and the agent hooks.
-  - [ ] 3.2 Write both scripts; route every workspace hook's command through the wrapper; give clause-auditor its Stop hook.
+- [-] 3. Hook runs logged, the clause check and the clause-auditor Stop hook
+  - [x] 3.1 Write the failing tests for `scripts/hook-log.mjs`, `scripts/clause-check.mjs` and the agent hooks.
+    - Failing run: Dec 3, 2026, `scripts/test/hook-log.test.ts` and `scripts/test/clause-check.test.ts` fail on import with 0 collected tests (the scripts do not exist); `skeleton/test/repo/agents.test.ts` 1 failing test (no Stop hook); `scripts/test/hooks.test.ts` 4 failing tests (3 hook commands not wrapped, the guard writes no log line).
+  - [x] 3.2 Write both scripts; route every workspace hook's command through the wrapper; give clause-auditor its Stop hook.
+    - Result: Dec 3, 2026, the 4 files and the rest of `scripts/test/` pass (78 tests with `workspace.test.ts`), `npm run typecheck` passes, and `kiro-cli agent validate --path .kiro/agents/clause-auditor.json` exits 0. The Hook_Log is `docs/agent-runs/hook-runs.tsv` (tab-separated, so the name in the design changed from `.log`). A first local run of the guard tests wrote 1 line to the real log, so `vitest.config.ts` now sets `SHALL_HOOK_LOG` to a temporary file for every test; that line was deleted before the first commit of the log.
   - [ ] 3.3 Run clause-auditor with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; save its report; check the Hook_Log line.
   - _Requirements: R6, R7. Properties: P4._
 

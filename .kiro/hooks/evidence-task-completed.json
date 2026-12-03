@@ -7,7 +7,7 @@
       "description": "After a spec task is marked completed, compare every .kiro/specs/*/tasks.md with HEAD and log each task whose box changed from [ ] to [x] in the evidence log, with via: hook. Does not read the hook payload.",
       "action": {
         "type": "command",
-        "command": "node scripts/evidence.mjs tasks --via hook",
+        "command": "node scripts/hook-log.mjs evidence-task-completed PostTaskExec -- node scripts/evidence.mjs tasks --via hook",
         "timeout": 30
       }
     }
