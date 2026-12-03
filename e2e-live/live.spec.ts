@@ -22,7 +22,7 @@ for (const p of PAGES) {
     const res = await page.goto(p.path);
     expect(res?.status()).toBe(200);
     if (p.summary === null) {
-      await expect(page.locator("h1")).toHaveText("One skeleton, two apps");
+      await expect(page.locator("h1")).toHaveText("Shall");
       await expect(page.locator('a[href="funeral/"]')).toHaveCount(1);
       await expect(page.locator('a[href="pay-range/"]')).toHaveCount(1);
     } else {

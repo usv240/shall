@@ -18,4 +18,9 @@ export const config: AppConfig = {
     { text: "Check a funeral home's price list", href: "../funeral/" },
     { text: "Shall: one skeleton, two apps", href: "../" },
   ],
+  // The Root_Page sets these, word for word from each clause, with "shall" and "must" marked (R38.2).
+  featured: [
+    { clauseId: "ca-lab-432.3-c3" },
+    { clauseId: "wa-rcw-49.58.110-1-a-i", excerpt: "The employer must disclose in each posting for each job opening: (i) The wage scale or salary range" },
+  ],
 };

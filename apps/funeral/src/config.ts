@@ -19,4 +19,6 @@ export const config: AppConfig = {
     { text: "Check a job posting for pay information", href: "../pay-range/" },
     { text: "Shall: one skeleton, two apps", href: "../" },
   ],
+  // The Root_Page sets this excerpt, word for word from the clause, with "must" marked (R38.2).
+  featured: [{ clauseId: "16-cfr-453.3-b-2", excerpt: "funeral providers must place the following disclosure in immediate conjunction with the price range shown for direct cremations" }],
 };

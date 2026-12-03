@@ -79,7 +79,9 @@ describe("Styles", () => {
   it("R25.2: below 1024 px the layout has 1 column", () => {
     const narrow = RULES.filter((r) => r.media === null && r.sel === ".layout").flatMap((r) => r.decls);
     expect(narrow.some((d) => d.startsWith("grid-template-columns"))).toBe(false);
-    expect(RULES.filter((r) => r.media !== null && r.media !== DARK).every((r) => /min-width:\s*1024px/.test(r.media!))).toBe(true);
+    // Revision 3: the Root_Page has its own 768 px query; no query but 1024 px may touch the App layout.
+    const LAYOUT = /(^|,\s*)\.(layout|input-column|results-column|document-column|scope)\s*(,|$)/;
+    expect(RULES.filter((r) => r.media !== null && r.media !== DARK && !/min-width:\s*1024px/.test(r.media)).every((r) => !LAYOUT.test(r.sel))).toBe(true);
   });
   it("R28.1: the dark set sets every colour of the light set", () => {
     const light = Object.keys(colours(null)).filter((k) => k !== "--accent").sort();

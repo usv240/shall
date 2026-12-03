@@ -1,27 +1,80 @@
-// Builds the whole site into dist/ (spec 03 revision 2, R29): the Root_Page at dist/index.html and
-// each App at dist/<app>/. GitHub Pages publishes this folder. Usage: node scripts/build-site.mjs
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+// Builds the whole site into dist/ (spec 03 revision 2, R29; revision 3, R38): the Root_Page at dist/index.html
+// and each App at dist/<app>/. GitHub Pages publishes this folder. Usage: node scripts/build-site.mjs
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildApp } from "./build-app.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const APPS = ["funeral", "pay-range"];
+const SHELL_CSS = "skeleton/browser/shell.css";
+
+/** Lines of one file, with LF or CRLF, not counting a last empty line. */
+export function lineCount(rel) {
+  const text = readFileSync(join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
+  if (text === "") return 0;
+  return (text.endsWith("\n") ? text.slice(0, -1) : text).split("\n").length;
+}
+const total = (files) => files.reduce((s, f) => s + lineCount(f), 0);
+
+/** R38.3: the Skeleton_Parts, counted from the esbuild metafile inputs of each App. */
+export function skeletonParts(inputsByApp) {
+  const shared = [...new Set(Object.values(inputsByApp).flat())];
+  return {
+    shared: {
+      extractor: total(shared.filter((f) => f.startsWith("skeleton/src/extract/"))),
+      engine: total(shared.filter((f) => f.startsWith("skeleton/src/") && !f.startsWith("skeleton/src/extract/"))),
+      shell: total([...shared.filter((f) => f.startsWith("skeleton/browser/")), SHELL_CSS]),
+    },
+    apps: Object.fromEntries(
+      Object.entries(inputsByApp).map(([app, files]) => [
+        app,
+        {
+          packs: total(files.filter((f) => f.startsWith(`apps/${app}/packs/`))),
+          settings: total([...files.filter((f) => f.startsWith(`apps/${app}/src/`)), `apps/${app}/index.html`]),
+        },
+      ]),
+    ),
+  };
+}
 
 export async function buildSite(options = {}) {
   const outdir = options.outdir ?? join(ROOT, "dist");
   rmSync(outdir, { recursive: true, force: true });
   mkdirSync(outdir, { recursive: true });
-  const cards = [];
+  const built = {};
+  const configs = {};
   for (const app of APPS) {
-    await buildApp(app, { outdir: join(outdir, app) });
-    const { config } = await import(pathToFileURL(join(ROOT, "apps", app, "src", "config.ts")).href);
-    cards.push({ title: config.title, forWhom: config.forWhom, href: `${app}/` });
+    built[app] = { inputs: (await buildApp(app, { outdir: join(outdir, app) })).inputs };
+    configs[app] = (await import(pathToFileURL(join(ROOT, "apps", app, "src", "config.ts")).href)).config;
   }
+  const { checkAppConfig } = await import(pathToFileURL(join(ROOT, "skeleton", "browser", "app-config.ts")).href);
+  for (const app of APPS) {
+    const problems = checkAppConfig(configs[app]);
+    if (problems.length > 0) throw new Error(`the ${app} App_Config has problems: ${problems.map((p) => p.code).join(", ")}`);
+  }
+  const parts = skeletonParts(Object.fromEntries(APPS.map((a) => [a, built[a].inputs])));
+  const data = {
+    shared: parts.shared,
+    apps: APPS.map((app) => {
+      const c = configs[app];
+      return {
+        title: c.title,
+        forWhom: c.forWhom,
+        href: `${app}/`,
+        packs: c.packs.map(({ pack }) => ({ name: pack.name, citations: pack.clauses.filter((x) => x.kind === "law").map((x) => x.citation) })),
+        featured: c.featured.map((f, i) => {
+          const clause = c.packs[i].pack.clauses.find((x) => x.id === f.clauseId);
+          return { text: f.excerpt ?? clause.quotedText, citation: clause.citation, retrievalDate: clause.retrievalDate, excerpt: f.excerpt !== undefined };
+        }),
+        lines: parts.apps[app],
+      };
+    }),
+  };
   const { rootPageHtml } = await import(pathToFileURL(join(ROOT, "skeleton", "browser", "root-page.ts")).href);
-  copyFileSync(join(ROOT, "skeleton/browser/shell.css"), join(outdir, "app.css"));
-  writeFileSync(join(outdir, "index.html"), rootPageHtml(cards));
-  return { outdir };
+  copyFileSync(join(ROOT, SHELL_CSS), join(outdir, "app.css"));
+  writeFileSync(join(outdir, "index.html"), rootPageHtml(data));
+  return { outdir, apps: built };
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {

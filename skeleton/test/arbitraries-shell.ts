@@ -214,6 +214,7 @@ export const arbAppConfig: fc.Arbitrary<AppConfig> = fc
       sampleDocument: [SAMPLE_LABEL, ...filler, ...lines].join("\n"),
       notChecked: r.notChecked as unknown as AppConfig["notChecked"],
       links: [{ text: "The other app", href: "../other/" }, { text: "All apps", href: "../" }],
+      featured: packs.map((s) => ({ clauseId: (s.pack.clauses.find((c) => c.kind === "law") ?? s.pack.clauses[0]!).id })) as unknown as AppConfig["featured"],
     }));
   });
 

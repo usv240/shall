@@ -35,9 +35,27 @@ export const DOC_NOTE = "Read-only. Each number leads to its card.";
 export const NOT_IN_DOC = "Not in this document:";
 export const EDIT_BUTTON = "Edit the text";
 export const FOOTER_TEXT = "Built on the Shall skeleton. Both apps share it.";
-export const ROOT_TITLE = "One skeleton, two apps";
-export const ROOT_SENTENCE = "One shared engine reads the text you paste, runs each clause of a law as a check, and quotes the words each result rests on, and each app adds only its rule packs and its page settings.";
-export const ROOT_LINK_TEXT = "Open this app";
+export const ROOT_TITLE = "Shall";
+export const HERO_LINE = "Each clause says what a business shall do. Shall checks whether the document does.";
+export const EXCERPT_NOTE = "Part of the clause, word for word.";
+export const ROOT_APPS_HEADING = "One skeleton, two apps";
+export const OPEN_LINK = "Open";
+export const DIAGRAM_HEADING = "One skeleton";
+export const DIAGRAM_SENTENCE = "Both apps run on the same shared code. Each app adds only its rule packs and its page settings. The numbers are lines of code in each app's built page.";
+export const SHARED_LABEL = "Shared by both apps";
+export const PART_EXTRACTOR = "Extractor";
+export const PART_ENGINE = "Check engine";
+export const PART_SHELL = "Browser shell";
+export const PART_PACKS = "Rule packs";
+export const PART_SETTINGS = "Page settings";
+export const ADD_LAW_HEADING = "Add a law in four steps";
+/** The same steps as "Add a law" in the root README, without code marks (R38.4). */
+export const ADD_LAW_STEPS = [
+  "Save the law's text in docs/sources/ and list it with its hash in docs/sources.md.",
+  "Write one Pack_Spec under .kiro/specs/, with one EARS requirement per clause that quotes the clause word for word.",
+  "Write the pack module and its extraction plan under apps/<app>/packs/<pack>/.",
+  "Add the pack to apps/<app>/packs/index.ts. The test suite then runs every shared property on the new pack.",
+] as const;
 export const RETRIEVED_PREFIX = "Text retrieved ";
 export const SOURCE_PREFIX = "Source file: ";
 

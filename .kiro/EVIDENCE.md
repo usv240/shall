@@ -1488,3 +1488,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Type with intent. `shell-css.test.ts` gains "R37.1: ..." to "R37.4: ..." and R2.7 resolves the scale. Then the type scale and the 2 stacks in `shell.css`. Done when `shell-css.test.ts`, `npm run typecheck` and `npm run build` pass.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: e3143441b39dbe95057388413c50099828ad2d2ca0a8157f1c6658de725c2b10
+
+## 2026-12-03T04:53:39.706Z task_completed
+
+- head: 67fd13c
+- via: hook
+- task: 15.6
+- title: A root page that shows the skeleton. `site-build.test.ts` gains "R38.1: ..." to "R38.5: ..." and the changed "R29.1: ...", `shell-config.test.ts` gains "R38.2: ...". Then `featured` in `app-config.ts` and both App_Configs, `root-page.ts`, `scripts/build-site.mjs` and the styles. Done when the touche
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 34f4ce305af06788a0f35d120a71c0886ddedeb7bb88f7f5f524fc96c31e84ee

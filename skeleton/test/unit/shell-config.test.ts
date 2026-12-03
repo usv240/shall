@@ -67,3 +67,35 @@ describe("App_Config links, revision 2", () => {
     expect(hrefs("ca-lab-432-3")).toEqual(["../funeral/", "../"]);
   });
 });
+describe("Featured clauses, revision 3", () => {
+  const lawOf = (c: AppConfig) => c.packs[0].pack.clauses.find((x) => x.kind === "law")!;
+  it("R38.2: one Featured_Clause per pack, by the Clause_Id of a law Clause, with a verbatim excerpt that says shall or must", () => {
+    expect(checkAppConfig(base)).toEqual([]);
+    const law = lawOf(base);
+    const one = { ...base, packs: [base.packs[0]] as unknown as AppConfig["packs"] };
+    expect(checkAppConfig({ ...one, featured: [] as unknown as AppConfig["featured"] })).toContainEqual({ code: "featured_count" });
+    expect(checkAppConfig({ ...one, featured: [{ clauseId: "no-such-clause" }] })).toContainEqual({ code: "featured_unknown_clause", index: 0 });
+    const guidance = base.packs[0].pack.clauses.find((x) => x.kind === "guidance");
+    if (guidance !== undefined) expect(checkAppConfig({ ...one, featured: [{ clauseId: guidance.id }] })).toContainEqual({ code: "featured_not_law", index: 0 });
+    expect(checkAppConfig({ ...one, featured: [{ clauseId: law.id, excerpt: "words that are not in the clause shall" }] })).toContainEqual({ code: "featured_not_verbatim", index: 0 });
+    const plain = law.quotedText.replace(/\b(shall|must)\b/gi, "x").slice(0, 12);
+    const withoutObligation = law.quotedText.includes(plain) && !/\b(shall|must)\b/i.test(plain) && plain.trim() !== "";
+    if (withoutObligation) expect(checkAppConfig({ ...one, featured: [{ clauseId: law.id, excerpt: plain }] })).toContainEqual({ code: "featured_no_obligation", index: 0 });
+    expect(checkAppConfig({ ...one, featured: [{ clauseId: law.id, excerpt: "" }] })).toContainEqual({ code: "featured_not_verbatim", index: 0 });
+  });
+  it("R38.2: each App features one law clause per pack, and each featured text says shall or must", async () => {
+    const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
+    expect(apps).toHaveLength(2);
+    for (const a of apps) {
+      expect(checkAppConfig(a)).toEqual([]);
+      expect(a.featured).toHaveLength(a.packs.length);
+      a.featured.forEach((f, i) => {
+        const clause = a.packs[i]!.pack.clauses.find((c) => c.id === f.clauseId)!;
+        expect(clause.kind).toBe("law");
+        const shown = f.excerpt ?? clause.quotedText;
+        expect(clause.quotedText.includes(shown)).toBe(true);
+        expect(shown).toMatch(/\b(shall|must)\b/i);
+      });
+    }
+  });
+});

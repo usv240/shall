@@ -13,6 +13,12 @@ export interface AppLink {
   readonly href: string;
 }
 
+/** One law Clause per Shipped_Pack for the Root_Page, with an optional verbatim excerpt (R38.2). */
+export interface FeaturedClause {
+  readonly clauseId: string;
+  readonly excerpt?: string;
+}
+
 export interface AppConfig {
   /** Display order (R1.1). */
   readonly packs: readonly [ShippedPack, ...ShippedPack[]];
@@ -26,8 +32,12 @@ export interface AppConfig {
   readonly notChecked: readonly [string, ...string[]];
   /** Footer links: the other App and the Root_Page (R29.2). */
   readonly links: readonly AppLink[];
+  /** One Featured_Clause per pack, in pack order (R38.2). */
+  readonly featured: readonly [FeaturedClause, ...FeaturedClause[]];
 }
 export const ACCENT_RE = /^#[0-9A-Fa-f]{6}$/;
+/** The words the Root_Page marks in a Featured_Clause (D25). */
+export const OBLIGATION_RE = /\b(shall|must)\b/i;
 
 function luminance(hex: string): number {
   const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -51,7 +61,12 @@ export type ConfigProblemCode =
   | "bad_accent"
   | "low_accent_contrast"
   | "blank_link_text"
-  | "bad_link_href";
+  | "bad_link_href"
+  | "featured_count"
+  | "featured_unknown_clause"
+  | "featured_not_law"
+  | "featured_not_verbatim"
+  | "featured_no_obligation";
 
 export interface ConfigProblem {
   readonly code: ConfigProblemCode;
@@ -74,6 +89,15 @@ export function checkAppConfig(config: AppConfig): readonly ConfigProblem[] {
   config.links.forEach((l, index) => {
     if (blank(l.text)) out.push({ code: "blank_link_text", index });
     if (l.href === "" || l.href.includes(":") || l.href.startsWith("//") || /\s/.test(l.href)) out.push({ code: "bad_link_href", index });
+  });
+  if (config.featured.length !== config.packs.length) out.push({ code: "featured_count" });
+  config.featured.forEach((f, index) => {
+    const clause = config.packs[index]?.pack.clauses.find((c) => c.id === f.clauseId);
+    if (clause === undefined) return void out.push({ code: "featured_unknown_clause", index });
+    if (clause.kind !== "law") out.push({ code: "featured_not_law", index });
+    if (f.excerpt === undefined) return;
+    if (blank(f.excerpt) || !clause.quotedText.includes(f.excerpt)) out.push({ code: "featured_not_verbatim", index });
+    else if (!OBLIGATION_RE.test(f.excerpt)) out.push({ code: "featured_no_obligation", index });
   });
   if (!ACCENT_RE.test(config.accentColour)) out.push({ code: "bad_accent" });
   else if (contrastRatio(config.accentColour, "#FFFFFF") < 4.5) out.push({ code: "low_accent_contrast" });
