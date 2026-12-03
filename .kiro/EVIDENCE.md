@@ -1981,3 +1981,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: For each wrong verdict: a failing test, then a fix toward "needs human review", or a recorded limit in the Scope_List and the design's limits table.
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: 7e33fad5d2b4f604233be95930fa4e418840dad941dc38b15768b6e2fe124342
+
+## 2026-12-03T17:07:45.650Z task_completed
+
+- head: 1b0313c
+- via: hook
+- task: 1
+- title: The spec and the survey of what this Kiro supports
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 0879c2b06085130b3bed26516ca41facdaf0e6d71d51759824baccfa38cb5a0c

@@ -12,11 +12,11 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
 
 ## Tasks
 
-- [ ] 1. The spec and the survey of what this Kiro supports
+- [x] 1. The spec and the survey of what this Kiro supports
   - [x] 1.1 Read the CLI help and the Kiro docs; write requirements, design and tasks.
   - _Requirements: R1.1, R1.2._
 
-- [-] 2. The skeleton's MCP server
+- [ ] 2. The skeleton's MCP server
   - [x] 2.1 Write the failing tests: protocol, tools, parity and server files (design, "Testing").
     - Failing run: Dec 3, 2026, `npx vitest --run` on the 4 files: 4 failing files. 3 fail on import with 0 collected tests (`skeleton/mcp/protocol.ts` and `load.ts` do not exist), and `skeleton/test/repo/mcp-server.test.ts` has 3 failing tests (the server exits 1, no `skeleton/mcp/*.ts`, no `.kiro/settings/mcp.json`).
   - [x] 2.2 Write `skeleton/mcp/protocol.ts`, `tools.ts` and `server.ts` until the tests pass; add `.kiro/settings/mcp.json`.
@@ -29,7 +29,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - Result: Dec 3, 2026, `npx playwright test e2e/mcp-parity.spec.ts` after `npm run build:site`: 2 of 2 pass. Each test starts the MCP_Server as a child process, calls `check_document` on the text the page's "Use the sample" puts in the box, then checks the sample on the page and compares the headline, the line under it, each card's `data-verdict` and each verdict tag. Written after the server, so there was no failing run; it guards against the page and the server drifting apart.
   - _Requirements: R2.1 to R2.9. Properties: P1, P2, P3._
 
-- [-] 3. Hook runs logged, the clause check and the clause-auditor Stop hook
+- [ ] 3. Hook runs logged, the clause check and the clause-auditor Stop hook
   - [x] 3.1 Write the failing tests for `scripts/hook-log.mjs`, `scripts/clause-check.mjs` and the agent hooks.
     - Failing run: Dec 3, 2026, `scripts/test/hook-log.test.ts` and `scripts/test/clause-check.test.ts` fail on import with 0 collected tests (the scripts do not exist); `skeleton/test/repo/agents.test.ts` 1 failing test (no Stop hook); `scripts/test/hooks.test.ts` 4 failing tests (3 hook commands not wrapped, the guard writes no log line).
   - [x] 3.2 Write both scripts; route every workspace hook's command through the wrapper; give clause-auditor its Stop hook.
@@ -39,7 +39,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - Findings: 2. Finding 1 (the card readings "Cannot tell" and "Does not apply" beside the verdict names) is spec 03 D2, kept as before and answered the same way in `docs/agent-runs/clause-auditor-2026-12-02.md`. Finding 2 (2 New York section numbers in the README "Deferred" list with no clause) is fixed: the README now names the saved source and says they are not clauses of any pack yet.
   - _Requirements: R6, R7. Properties: P4._
 
-- [-] 4. The add-a-law power and the New York pack
+- [ ] 4. The add-a-law power and the New York pack
   - [x] 4.1 Write the failing power structure tests.
     - Not test first: the Power's files were written before `skeleton/test/repo/power.test.ts`, by mistake, so there is no failing run. The test was written next and passes (5 tests).
   - [x] 4.2 Write the Power until the tests pass.
@@ -79,7 +79,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - Result: Dec 3, 2026. The test maps each spec's properties to their files (IDs repeat across specs) and checks each design's declared IDs, a titled test and a fast-check call; a property of a deferred task must have an open box. Spec 02 has 12 properties in deferred tasks 14 to 34 (P3, P4, P7, P9, P10, P11, P13, P14, P16, P18, P19, P20), listed with their tasks.
     - Gap found: spec 03 P5 had only an example test (today's date). Its failing run: 1 failing test ("uses fast-check"). Filled with `skeleton/test/property/shipped-packs-valid.property.test.ts`, which checks every Shipped_Pack on every date from its latest retrieval date to 2036. Both files pass (9 tests).
     - The steering mode test in `skeleton/test/repo/steering-hooks.test.ts` checks each file's `inclusion:` against the design table; the file passes (5 tests).
-  - [ ] 7.2 Check every hook against the Hook_Log and the evidence log; remove or explain any hook with no run.
+  - [-] 7.2 Check every hook against the Hook_Log and the evidence log; remove or explain any hook with no run.
   - _Requirements: R7.3, R9.1, R9.2._
 
 - [ ] 8. The write-up

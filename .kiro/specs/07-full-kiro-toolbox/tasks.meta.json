@@ -1,0 +1,45 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2. The skeleton's MCP server": [
+      {
+        "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
+        "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
+        "timestamp": 1796317663469
+      }
+    ],
+    "3. Hook runs logged, the clause check and the clause-auditor Stop hook": [
+      {
+        "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
+        "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
+        "timestamp": 1796317663589
+      }
+    ],
+    "4. The add-a-law power and the New York pack": [
+      {
+        "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
+        "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
+        "timestamp": 1796317663612
+      }
+    ],
+    "7. Specs, steering and properties used in full": [
+      {
+        "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
+        "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
+        "timestamp": 1796317663638
+      }
+    ],
+    "1. The spec and the survey of what this Kiro supports": [
+      {
+        "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
+        "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
+        "timestamp": 1796317663662
+      },
+      {
+        "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
+        "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
+        "timestamp": 1796317665137
+      }
+    ]
+  }
+}

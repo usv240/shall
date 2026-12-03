@@ -15,7 +15,7 @@ All retrievals: November 15, 2026.
 |---|---|---|
 | Federal, 16 CFR Part 453 | in scope | Funeral app. |
 | California | in scope | First pay-range pack. |
-| New York State | in scope | First pay-range pack. |
+| New York State | in scope | Pay-range pack `ny-lab-194-b`, added Dec 3, 2026 in spec 07 with the `add-a-law` power. It quotes 194-b(1)(a)(i) and 194-b(6)(b)(i) from the saved file below. |
 | Washington | in scope | First pay-range pack. |
 | New York City | **out of scope for this version** | New York State's law (Labor Law 194-b) already covers postings for jobs performed in New York City. The city's consolidated code text could not be fetched. The saved file is kept. |
 | Colorado | **out of scope for this version** | Colorado's current consolidated statute text is not fetchable; only session laws are saved, and their struck-through text is lost in extraction. The saved files are kept. |
