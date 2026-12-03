@@ -44,6 +44,12 @@ export interface RootPageData {
 /** The Content-Security-Policy of R8.2, shared by the Apps and the Root_Page. */
 export const PAGE_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
 
+/**
+ * The page icon: a small ghost in the shell accent, inline as a data: address, so the browser asks for no
+ * /favicon.ico and no file outside the page. Each App's index.html has the same icon in its own accent.
+ */
+export const ROOT_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%233B4A5C' fill-rule='evenodd' d='M8 1a6 6 0 0 0-6 6v8l2-2 2 2 2-2 2 2 2-2 2 2V7a6 6 0 0 0-6-6zM5 6h2v2H5zm4 0h2v2H9z'/%3E%3C/svg%3E";
+
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 type PartKey = "part_extractor" | "part_engine" | "part_shell" | "part_packs" | "part_settings";
@@ -155,6 +161,8 @@ export function rootPageHtml(data: RootPageData): string {
     '<html lang="en">',
     "<head>",
     '<meta charset="utf-8">',
+    // The icon comes before the CSP, which allows images from 'self' only, so the data: address is not refused.
+    `<link rel="icon" href="${ROOT_ICON}">`,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<meta http-equiv="Content-Security-Policy" content="${PAGE_CSP}">`,
     '<meta name="referrer" content="no-referrer">',

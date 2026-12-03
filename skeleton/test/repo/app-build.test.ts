@@ -41,6 +41,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll } from "vitest";
 import { buildApp } from "../../../scripts/build-app.mjs";
 import { loadApps } from "../apps.ts";
+import { withoutIcon } from "./page-icon.ts";
 
 const APPS = ["funeral", "pay-range"] as const;
 const out: Record<string, { dir: string; inputs: string[] }> = {};
@@ -122,13 +123,23 @@ describe("R20: the builds", () => {
   });
   it("R8.3: the built files load nothing from outside dist", () => {
     for (const app of APPS) {
-      const html = file(app, "index.html");
+      // The page icon is inline, so it loads nothing; its SVG names only the SVG namespace.
+      const html = withoutIcon(file(app, "index.html"));
       expect(html).not.toMatch(/https?:|\/\//);
       for (const m of html.matchAll(/\s(?:src|href)="([^"]*)"/g)) expect(existsSync(join(out[app]!.dir, m[1]!)), m[1]).toBe(true);
       expect(file(app, "app.css")).not.toMatch(/url\(|@import|https?:|\/\//);
       // Clause records hold their source URL as text, which the page never loads or shows.
       // What the script must not do is load anything.
       expect(file(app, "app.js")).not.toMatch(/\bimport\(|importScripts|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|createElement\("(script|link|img|iframe)"|\.src\s*=/);
+    }
+  });
+  it("R8.3: each index.html has an inline icon before the CSP, so no /favicon.ico is asked for", () => {
+    for (const app of APPS) {
+      const html = file(app, "index.html");
+      const icons = [...html.matchAll(/<link rel="icon" href="([^"]*)">/g)];
+      expect(icons, app).toHaveLength(1);
+      expect(icons[0]![1]).toMatch(/^data:image\/svg\+xml,/);
+      expect(html.indexOf('<link rel="icon"')).toBeLessThan(html.indexOf("Content-Security-Policy"));
     }
   });
   it("R20.3: the title of each built index.html is its App_Config title", async () => {

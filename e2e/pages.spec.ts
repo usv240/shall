@@ -144,6 +144,29 @@ test.describe("R31: browser checks", () => {
     });
   }
 
+  for (const path of PAGES) {
+    test(`R31.5: ${path} logs no console error and asks for no /favicon.ico`, async ({ page }) => {
+      const errors: string[] = [];
+      const urls: string[] = [];
+      page.on("console", (m) => {
+        if (m.type() === "error") errors.push(m.text());
+      });
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("request", (r) => urls.push(r.url()));
+      await page.goto(path);
+      const icon = await page.locator('link[rel="icon"]').getAttribute("href");
+      expect(icon).toMatch(/^data:image\/svg\+xml,/);
+      if (path !== "/") {
+        await page.click("#sample");
+        await page.click("#check");
+        await page.waitForSelector("#summary");
+      }
+      await page.waitForTimeout(500);
+      expect(errors).toEqual([]);
+      for (const u of urls) expect(u).not.toMatch(/favicon\.ico/);
+    });
+  }
+
   for (const path of APPS) {
     for (const [width, height] of [[1440, 900], [390, 844]] as const) {
       test(`R31.6: ${path} at ${width} px: columns, no sideways scroll, focus on the summary`, async ({ page }) => {

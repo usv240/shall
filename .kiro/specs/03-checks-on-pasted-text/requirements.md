@@ -578,7 +578,7 @@ Approved Dec 2, 2026 by the user.
 2. THE browser checks SHALL reach, with the Tab key alone, the Sample_Button, the Paste_Box, the Check_Button, every disclosure summary and every link of each App, and every link of the Root_Page, each with a visible focus outline.
 3. THE browser checks SHALL find no axe finding of impact serious or critical on each App before and after checking the sample, and on the Root_Page, in the light and the dark colour sets.
 4. WHERE reduced motion is asked for, THE browser checks SHALL find no running animation and no transition on each App after checking the sample.
-5. THE browser checks SHALL record every request a page makes and SHALL fail on any request for a file other than the page's own files. (Changed in revision 4: the Root_Page's own files are `index.html`, `app.css` and the Help_Script.) (Changed in revision 5: each page's own files also include its `theme.js`.)
+5. THE browser checks SHALL record every request a page makes and SHALL fail on any request for a file other than the page's own files. (Changed in revision 4: the Root_Page's own files are `index.html`, `app.css` and the Help_Script.) (Changed in revision 5: each page's own files also include its `theme.js`.) (Changed Dec 4: each page also logs no console error and asks for no `/favicon.ico`, because its icon is an inline `data:` SVG placed before the Content-Security-Policy, which stays as it is.)
 6. THE browser checks SHALL test R25.1 to R25.3 at 1440 and 390 CSS pixels wide.
 
 ### Requirement 32: Mapped normalization fast path

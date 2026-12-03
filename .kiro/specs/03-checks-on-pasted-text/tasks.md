@@ -869,3 +869,4 @@ These are the "Checks in tasks (manual)" of the design. They need a person and a
   ]
 }
 ```
+| R31.5 (changed Dec 4), R8.3 | `e2e/pages.spec.ts`, `skeleton/test/repo/app-build.test.ts`, `skeleton/test/repo/site-build.test.ts` | R31.5: ${path} logs no console error and asks for no /favicon.ico; R8.3: each index.html has an inline icon before the CSP, so no /favicon.ico is asked for; R8.3: the built files load nothing from outside dist; R29.3: the root page carries the CSP, loads only the Help_Script and loads only files in dist |

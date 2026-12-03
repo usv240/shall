@@ -7,6 +7,7 @@ import { ADD_LAW_STEPS, DIAGRAM_HEADING, DISCLAIMER, HERO_LINE, KIROWEEN_LINE, R
 import { buildSite } from "../../../scripts/build-site.mjs";
 import { shellCss } from "../../../scripts/build-app.mjs";
 import { toHtml } from "../../browser/view.ts";
+import { withoutIcon } from "./page-icon.ts";
 import { apps, ROOT } from "./shipped-packs.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "shall-site-"));
@@ -46,7 +47,11 @@ describe("R29: the site", () => {
     }
   });
   it("R29.3: the root page carries the CSP, loads only the Help_Script and loads only files in dist", () => {
-    const html = read("index.html");
+    // The page icon is inline, before the CSP, so it loads nothing and the browser asks for no /favicon.ico.
+    const page = read("index.html");
+    expect(page.indexOf('<link rel="icon" href="data:image/svg+xml,')).toBeGreaterThan(-1);
+    expect(page.indexOf('<link rel="icon"')).toBeLessThan(page.indexOf("Content-Security-Policy"));
+    const html = withoutIcon(page);
     expect(html).toContain(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`);
     // Changed in revision 4 (D28): one script, the Help_Script, from dist/, built from skeleton/browser/ only.
     // Changed in revision 5 (R47.3): the Theme_Script comes first.
