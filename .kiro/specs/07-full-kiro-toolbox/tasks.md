@@ -17,10 +17,16 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - _Requirements: R1.1, R1.2._
 
 - [-] 2. The skeleton's MCP server
-  - [-] 2.1 Write the failing tests: protocol, tools, parity and server files (design, "Testing").
-  - [ ] 2.2 Write `skeleton/mcp/protocol.ts`, `tools.ts` and `server.ts` until the tests pass; add `.kiro/settings/mcp.json`.
-  - [ ] 2.3 Call each tool from a Kiro CLI run, with `check_document` on both Sample_Documents; save the call log as `docs/agent-runs/mcp-calls-2026-12-03.md`.
-  - [ ] 2.4 Write `e2e/mcp-parity.spec.ts` and run it.
+  - [x] 2.1 Write the failing tests: protocol, tools, parity and server files (design, "Testing").
+    - Failing run: Dec 3, 2026, `npx vitest --run` on the 4 files: 4 failing files. 3 fail on import with 0 collected tests (`skeleton/mcp/protocol.ts` and `load.ts` do not exist), and `skeleton/test/repo/mcp-server.test.ts` has 3 failing tests (the server exits 1, no `skeleton/mcp/*.ts`, no `.kiro/settings/mcp.json`).
+  - [x] 2.2 Write `skeleton/mcp/protocol.ts`, `tools.ts` and `server.ts` until the tests pass; add `.kiro/settings/mcp.json`.
+    - Result: Dec 3, 2026, the 4 files pass (16 tests), `skeleton/test/repo/workspace.test.ts` passes, and `npm run typecheck` passes. `skeleton/mcp/load.ts` holds the App finder and the sources reader. `tsconfig.json` includes `skeleton/mcp`. Committed in the same commit as 2.1; the boxes were ticked in the next commit.
+  - [x] 2.3 Call each tool from a Kiro CLI run, with `check_document` on both Sample_Documents; save the call log as `docs/agent-runs/mcp-calls-2026-12-03.md`.
+    - Run: Dec 3, 2026, `kiro-cli chat --v3 --no-interactive --trust-workspace --require-mcp-startup --trust-tools @shall,fs_read,read --output-format stream-json`. 13 tool calls: `list_packs`, `check_document` on both samples ("1 possible violation, 3 pass" and "1 possible violation, 1 pass, 1 not applicable", the same as `e2e-live/live.spec.ts`), and `quote_clause` on the 3 clauses the 2 possible violations rest on. `scripts/acp-log.mjs` turned the JSON Lines into the Run_Record.
+    - Finding: the agent saw only the text part of each tool result and said `quote_clause` had no field named `verbatimInSource`. Fixed test first: a new R2.4 test in `skeleton/test/unit/mcp-tools.test.ts` failed (1 failing test), then the text of `quote_clause` gained `sourceSha256:` and `verbatimInSource:`; the file passes (7 tests).
+    - A first run in the same hour also ran 1 read-only shell command although the prompt said not to; its capture went through a PowerShell pipe that changed the encoding, so it was run again and only the second run is recorded.
+  - [x] 2.4 Write `e2e/mcp-parity.spec.ts` and run it.
+    - Result: Dec 3, 2026, `npx playwright test e2e/mcp-parity.spec.ts` after `npm run build:site`: 2 of 2 pass. Each test starts the MCP_Server as a child process, calls `check_document` on the text the page's "Use the sample" puts in the box, then checks the sample on the page and compares the headline, the line under it, each card's `data-verdict` and each verdict tag. Written after the server, so there was no failing run; it guards against the page and the server drifting apart.
   - _Requirements: R2.1 to R2.9. Properties: P1, P2, P3._
 
 - [ ] 3. Hook runs logged, the clause check and the clause-auditor Stop hook

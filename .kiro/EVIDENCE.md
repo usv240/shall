@@ -1801,3 +1801,39 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Read the CLI help and the Kiro docs; write requirements, design and tasks.
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: 5baefcadf7b5cadab7e1e9fc00f1c6f943730ab277a2a0e51f5c5f4bbe4192d1
+
+## 2026-12-03T16:31:43.184Z task_completed
+
+- head: 4da6edf
+- via: hook
+- task: 2.1
+- title: Write the failing tests: protocol, tools, parity and server files (design, "Testing").
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 9d774ca3d97da46709a15283297b73aa63e2a28372ef4e924854c370425a1e9f
+
+## 2026-12-03T16:31:43.190Z task_completed
+
+- head: 4da6edf
+- via: hook
+- task: 2.2
+- title: Write `skeleton/mcp/protocol.ts`, `tools.ts` and `server.ts` until the tests pass; add `.kiro/settings/mcp.json`.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: cf34a44e25d93ed9625641a93afca18dc48e8cce071454b8a72e082964a3cb00
+
+## 2026-12-03T16:36:36.310Z task_completed
+
+- head: 4da6edf
+- via: hook
+- task: 2.3
+- title: Call each tool from a Kiro CLI run, with `check_document` on both Sample_Documents; save the call log as `docs/agent-runs/mcp-calls-2026-12-03.md`.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: f8e1ec0d44b0ec61e4275ea0548301091259b12c348f5bac49e779da7b90cad1
+
+## 2026-12-03T16:36:36.315Z task_completed
+
+- head: 4da6edf
+- via: hook
+- task: 2.4
+- title: Write `e2e/mcp-parity.spec.ts` and run it.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 0868240726d07f273168616b86da3a0e467ab2ed22259d17b5a877fae8d8ede6

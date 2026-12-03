@@ -64,6 +64,12 @@ describe("MCP tools", () => {
     expect(r.content[0]!.text).toContain(`"${String(s.quotedText)}"`);
   });
 
+  it("R2.4: the text of quote_clause names verbatimInSource and sourceSha256, because a client may show the model only the text", () => {
+    const t = call("quote_clause", { id: "wa-rcw-49.58.110-3" }).content[0]!.text;
+    expect(t).toContain("verbatimInSource: true");
+    expect(t).toMatch(/sourceSha256: [0-9a-f]{64}/);
+  });
+
   it("R2.5: bad arguments give a tool error that says what to do", () => {
     const unknownApp = call("check_document", { app: "pets", text: "x" });
     expect(unknownApp.isError).toBe(true);

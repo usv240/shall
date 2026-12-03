@@ -89,7 +89,7 @@ export function makeTools(apps: readonly McpApp[], sources: Sources, today: () =
       const sourceSha256 = sources.sha256(c.sourcePath);
       const out = { id: c.id, kind: c.kind, citation: c.citation, quotedText: c.quotedText, retrievalDate: c.retrievalDate, sourcePath: c.sourcePath, sourceUrl: c.sourceUrl, sourceSha256, verbatimInSource };
       const head = `${c.citation} (${c.kind}${c.kind === "guidance" ? ", not law" : ""}): "${c.quotedText}"`;
-      const tail = `Text retrieved ${c.retrievalDate} from ${c.sourceUrl}. Saved as ${c.sourcePath}, SHA-256 ${sourceSha256 ?? "not listed"}. ${verbatimInSource ? "Found word for word in the saved source." : "Not found word for word in the saved source."}`;
+      const tail = `Text retrieved ${c.retrievalDate} from ${c.sourceUrl}. Saved as ${c.sourcePath}. sourceSha256: ${sourceSha256 ?? "not listed in docs/sources.md"}. verbatimInSource: ${verbatimInSource} (${verbatimInSource ? "found" : "not found"} word for word in the saved source).`;
       return text(`${head}\n${tail}`, false, out);
     },
   };
