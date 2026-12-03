@@ -63,12 +63,16 @@ test.describe("R31: browser checks", () => {
       await page.goto(path);
       await checkSampleByKeyboard(page);
       const seen = await tabThrough(page);
+      // Revision 5: the Header_Band above the results holds links too, so a second walk starts at the top of the page.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.mouse.click(1, 1);
+      const fromTop = await tabThrough(page);
       const summaries = await page.locator("summary").count();
       // Revision 3: links with an id (the Document_View links) are labelled by their id.
       const links = await page.locator("a").evaluateAll((as) => as.map((a) => (a.id !== "" ? `#${a.id}` : `a:${a.getAttribute("href")}`)));
       expect(summaries).toBeGreaterThan(0);
       expect(seen.filter((s) => s.startsWith("summary:")).length).toBe(summaries);
-      for (const l of links) expect(seen, l).toContain(l);
+      for (const l of links) expect([...seen, ...fromTop], l).toContain(l);
       await page.goto(path);
       const before = await tabThrough(page);
       for (const id of ["#sample", "#paste", "#check"]) expect(before, id).toContain(id);

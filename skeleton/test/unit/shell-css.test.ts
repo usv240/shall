@@ -114,7 +114,9 @@ describe("Styles", () => {
 /** A font-size value in rem, with a custom property of :root resolved. */
 export function remOf(value: string): number {
   const v = /^var\((--[a-z0-9-]+)\)$/.exec(value.trim());
-  const raw = v ? vars(null)[v[1]!] ?? "" : value.trim();
+  const raw0 = v ? vars(null)[v[1]!] ?? "" : value.trim();
+  // Revision 5: a clamp() step is read at its smallest size.
+  const raw = /^clamp\(/.test(raw0) ? raw0.slice(6, raw0.indexOf(",")).trim() : raw0;
   const m = /^([0-9.]+)(rem|px)$/.exec(raw);
   if (!m) throw new Error(`font-size not in rem or px: ${value}`);
   return m[2] === "px" ? Number(m[1]) / 16 : Number(m[1]);
@@ -151,9 +153,10 @@ describe("Styles, revision 3: type", () => {
   it("R37.4: every font-size is one step of one type scale defined once in :root", () => {
     const root = RULES.filter((r) => r.sel === ":root");
     const scale = root.flatMap((r) => r.decls).filter((d) => d.startsWith("--size-"));
-    expect(scale.map((d) => d.split(":")[0]).sort()).toEqual(["--size-body", "--size-display", "--size-h1", "--size-h2", "--size-h3", "--size-h4"]);
+    // Changed in revision 5 (R48.1): 2 fluid steps for the Header_Band, each at least 1.25rem.
+    expect(scale.map((d) => d.split(":")[0]).sort()).toEqual(["--size-band-h1", "--size-body", "--size-display", "--size-h1", "--size-h2", "--size-h3", "--size-h4", "--size-moment"]);
     expect(root.filter((r) => r.media !== null).flatMap((r) => r.decls).some((d) => d.startsWith("--size-"))).toBe(false);
-    for (const r of RULES) for (const d of r.decls) if (d.startsWith("font-size")) expect(d, r.sel).toMatch(/^font-size: var\(--size-(body|h4|h3|h2|h1|display)\)$/);
+    for (const r of RULES) for (const d of r.decls) if (d.startsWith("font-size")) expect(d, r.sel).toMatch(/^font-size: var\(--size-(body|h4|h3|h2|h1|display|band-h1|moment)\)$/);
   });
 });
 describe("Styles, revision 4", () => {

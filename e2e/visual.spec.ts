@@ -22,7 +22,8 @@ async function checkState(page: Page, info: TestInfo, name: string): Promise<voi
   expect(scroll[0], `${name}: sideways scroll`).toBeLessThanOrEqual(scroll[1]!);
   const main = await edges(page, "main");
   const footer = await edges(page, ".site-footer .frame");
-  const header = await edges(page, ".title-bar .frame");
+  // Revision 5: the title bar is the Header_Band.
+  const header = await edges(page, ".band .frame");
   for (const [label, e] of [["footer", footer], ["title bar", header]] as const) {
     expect(Math.abs(e[0] - main[0]), `${name}: ${label} left edge`).toBeLessThanOrEqual(1);
     expect(Math.abs(e[1] - main[1]), `${name}: ${label} right edge`).toBeLessThanOrEqual(1);

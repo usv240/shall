@@ -53,6 +53,12 @@ export async function buildSite(options = {}) {
   for (const app of APPS) {
     const problems = checkAppConfig(configs[app]);
     if (problems.length > 0) throw new Error(`the ${app} App_Config has problems: ${problems.map((p) => p.code).join(", ")}`);
+    // Revision 5 (R48.4): a Fact's source address must be one that docs/brief.md or docs/sources.md records.
+    const fact = configs[app].fact;
+    if (fact !== undefined) {
+      const docs = readFileSync(join(ROOT, "docs", "brief.md"), "utf8") + readFileSync(join(ROOT, "docs", "sources.md"), "utf8");
+      if (!docs.includes(fact.sourceHref)) throw new Error(`the ${app} App_Config has a fact whose source is not in docs/brief.md or docs/sources.md`);
+    }
   }
   const parts = skeletonParts(Object.fromEntries(APPS.map((a) => [a, built[a].inputs])));
   const data = {

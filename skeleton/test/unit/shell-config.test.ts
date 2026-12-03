@@ -99,3 +99,78 @@ describe("Featured clauses, revision 3", () => {
     }
   });
 });
+// Revision 5.
+import { appWords, sentencesOf } from "../../browser/app-config.ts";
+import { readFileSync as readFileSync5 } from "node:fs";
+
+describe("App_Config, revision 5", () => {
+  const ROOT5 = fileURLToPath8(new URL("../../../", import.meta.url));
+  it("R49.1: checkAppConfig reports blank App words, a bad feature and a blank root panel", () => {
+    expect(checkAppConfig(base)).toEqual([]);
+    for (const b of BLANKS) {
+      expect(codes({ ...base, pasteLabel: b })).toContain("blank_paste_label");
+      expect(codes({ ...base, pasteHint: b })).toContain("blank_paste_hint");
+      expect(codes({ ...base, samplePrompt: b })).toContain("blank_sample_prompt");
+      expect(codes({ ...base, checkLabel: b })).toContain("blank_check_label");
+      expect(codes({ ...base, feature: { kind: "print", label: b } })).toContain("bad_feature");
+      expect(codes({ ...base, rootPanel: { ...base.rootPanel, heading: b } })).toContain("blank_root_panel");
+      expect(codes({ ...base, rootPanel: { ...base.rootPanel, moment: b } })).toContain("blank_root_panel");
+      expect(codes({ ...base, rootPanel: { ...base.rootPanel, action: b } })).toContain("blank_root_panel");
+    }
+    const check = base.packs[0].pack.checks![0]!.id;
+    expect(codes({ ...base, feature: { kind: "lead", heading: "Pay", info: "The words about pay.", checkIds: [check] } })).toEqual([]);
+    expect(codes({ ...base, feature: { kind: "lead", heading: " ", info: "The words about pay.", checkIds: [check] } })).toContain("bad_feature");
+    expect(codes({ ...base, feature: { kind: "lead", heading: "Pay", info: "This is illegal.", checkIds: [check] } })).toContain("bad_feature");
+    expect(codes({ ...base, feature: { kind: "lead", heading: "Pay", info: "The words about pay.", checkIds: ["no-such-check"] } })).toContain("bad_feature");
+    expect(codes({ ...base, feature: { kind: "lead", heading: "Pay", info: "The words about pay.", checkIds: [] as unknown as [string] } })).toContain("bad_feature");
+    expect(codes({ ...base, voice: "loud" as never })).toContain("bad_feature");
+  });
+  it("R48.4: checkAppConfig reports a blank or long moment and a bad fact", () => {
+    for (const b of BLANKS) {
+      expect(checkAppConfig({ ...base, moment: ["You are here.", b] })).toContainEqual({ code: "blank_moment", index: 1 });
+      expect(codes({ ...base, fact: { text: b, source: "A report", sourceHref: "https://example.test/" } })).toContain("bad_fact");
+      expect(codes({ ...base, fact: { text: "A figure.", source: b, sourceHref: "https://example.test/" } })).toContain("bad_fact");
+    }
+    expect(codes({ ...base, moment: [] as unknown as AppConfig["moment"] })).toContain("blank_moment");
+    expect(codes({ ...base, moment: ["One.", "Two.", "Three."] as unknown as AppConfig["moment"] })).toContain("moment_too_long");
+    const long = `You ${Array.from({ length: 29 }, () => "wait").join(" ")}.`;
+    expect(checkAppConfig({ ...base, moment: [long] })).toContainEqual({ code: "moment_too_long", index: 0 });
+    expect(codes({ ...base, moment: [`You wait. ${long}`] })).toContain("moment_too_long");
+    expect(codes({ ...base, rootPanel: { ...base.rootPanel, moment: long } })).toContain("moment_too_long");
+    expect(codes({ ...base, fact: { text: "A figure.", source: "A report", sourceHref: "http://example.test/" } })).toContain("bad_fact");
+    expect(codes({ ...base, fact: { text: "A figure.", source: "A report", sourceHref: "example.test" } })).toContain("bad_fact");
+    expect(codes({ ...base, fact: { text: long, source: "A report", sourceHref: "https://example.test/" } })).toContain("bad_fact");
+    expect(codes({ ...base, fact: { text: "A figure.", source: "A report", sourceHref: "https://example.test/" } })).toEqual([]);
+    expect(sentencesOf("One. Two? Three.")).toEqual(["One.", "Two?", "Three."]);
+  });
+  it("R48.4: each fact address appears in docs/brief.md or docs/sources.md", async () => {
+    const apps = await loadApps8(ROOT5);
+    const docs = readFileSync5(ROOT5 + "docs/brief.md", "utf8") + readFileSync5(ROOT5 + "docs/sources.md", "utf8");
+    const facts = apps.flatMap((a) => (a.fact === undefined ? [] : [a.fact]));
+    expect(facts.length).toBeGreaterThan(0);
+    for (const f of facts) {
+      expect(f.sourceHref.startsWith("https://")).toBe(true);
+      expect(docs, f.sourceHref).toContain(f.sourceHref);
+      expect(readFileSync5(ROOT5 + "docs/sources.md", "utf8"), f.sourceHref).toContain(f.sourceHref);
+    }
+    // The figures shown are the FTC's, as docs/sources.md records them (addendum of Dec 3, 2026).
+    const funeral = apps.find((a) => a.packs[0].pack.id === "ftc-funeral-rule")!;
+    expect(funeral.fact?.text).toBe("In the FTC's 2023 phone sweep of 278 funeral providers, 26% gave no price information after hours. At least 33% quoted packages without itemized prices.");
+    expect(funeral.fact?.source).toBe("FTC staff report, Nov 20, 2024");
+    expect(apps.find((a) => a.packs[0].pack.id === "ca-lab-432-3")!.fact).toBeUndefined();
+  });
+  it("R48.3: every moment, fact and panel line is plain and each sentence has fewer than 30 words", async () => {
+    const apps = await loadApps8(ROOT5);
+    for (const a of apps) {
+      expect(checkAppConfig(a)).toEqual([]);
+      const lines = [...a.moment, a.rootPanel.moment, ...(a.fact === undefined ? [] : [a.fact.text])];
+      for (const l of lines) for (const s of sentencesOf(l)) expect(s.split(/\s+/u).length, s).toBeLessThan(30);
+      // Second person, and never a testimonial: no quotation marks and no "I" or "my".
+      for (const l of [...a.moment, a.rootPanel.moment]) {
+        expect(l, l).toMatch(/\byou\b/i);
+        expect(l, l).not.toMatch(/["\u201C\u201D]|\bI\b|\bmy\b/);
+      }
+      for (const s of appWords(a)) expect(/[\u2013\u2014\u2212!]|\p{Extended_Pictographic}/u.test(s), s).toBe(false);
+    }
+  });
+});

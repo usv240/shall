@@ -114,13 +114,14 @@ export const INFO = {
   document: { term: "your document", text: "Your pasted text, unchanged. Marked words are quoted on the card with the same number." },
   not_in_doc: { term: "items not in this document", text: "Items a rule asks for that your text does not show. Each number leads to its card." },
   edit: { term: "Edit the text", text: "Brings back the box with your text in it. The results are cleared, because they would no longer match." },
+  // Revision 5: the excerpt note now sits on App pages too (R48.1).
+  excerpt: { term: "part of the clause", text: "Only part of a longer clause is shown here. Its words are exact, and the app shows the whole clause." },
 } as const satisfies Record<string, InfoEntry>;
 export type InfoKey = keyof typeof INFO;
 
 /** The Root_Page's own Info_Texts, apart so that the App bundles leave them out (R46). */
 export const ROOT_INFO = {
   obligation: { term: "the marked words", text: "The words \"shall\" and \"must\" say what a business has to do. Each check tests one such duty." },
-  excerpt: { term: "part of the clause", text: "Only part of a longer clause is shown here. Its words are exact, and the app shows the whole clause." },
   apps: { term: "one skeleton, two apps", text: "The skeleton is the shared code. Each app adds only its own rules and page settings." },
   app: { term: "this app", text: "One app built on the skeleton. It checks one kind of document against the laws listed here." },
   open: { term: "Open", text: "Opens the app in this tab. Then press \"Use the sample\" and \"Check\"." },
@@ -162,10 +163,10 @@ export const READING_INFO: Readonly<Record<CardReading, string>> = {
 export const GUIDE_HEADING = "New here?";
 export const GUIDE_CLOSE = "Close the guide";
 export const GUIDE_CLOSED = "The guide is closed. It stays closed until you close this tab.";
-/** The 3 steps of an App page: what it does, what to press, how to read the result. */
+/** The 3 steps of an App page: what it does, what to press, how to read the result. The Shell fills in <checkLabel> (R49.5). */
 export const GUIDE_STEPS = [
   "What this page does: it reads the text of a document and checks it against the exact words of a law.",
-  "What to press: \"Use the sample\", then \"Check\". You can also paste your own text first.",
+  "What to press: \"Use the sample\", then \"<checkLabel>\". You can also paste your own text first.",
   "How to read the result: each card gives a verdict and the reason for it. Press \"i\" next to any word to learn more.",
 ] as const;
 /** The 3 steps of the Root_Page. */
@@ -177,3 +178,8 @@ export const ROOT_GUIDE_STEPS = [
 
 // ---------- Revision 5 (R47): Night reading. ----------
 export const THEME_TOGGLE = "Night reading";
+
+// ---------- Revision 5 (R48): the Header_Band. ----------
+export const WORDMARK = "Shall";
+export const HOME_LABEL = "Shall: one skeleton, two apps";
+export const FACT_SOURCE = "Source:";

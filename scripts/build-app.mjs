@@ -43,6 +43,8 @@ export function browserBuild(entry, outfile) {
     legalComments: "none",
     sourcemap: false,
     minify: false,
+    // Spec 03 revision 5, decision recorded in tasks.md (task 18.2): whitespace only, so names and strings stay as written.
+    minifyWhitespace: true,
     logLevel: "silent",
   };
 }

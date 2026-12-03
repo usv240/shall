@@ -3,12 +3,44 @@ import type { AppConfig } from "./app-config.ts";
 import type { ClauseView, EvidenceView, VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  CARD_LABEL, CARD_MORE, CHECK_BUTTON, FOOTER_TEXT, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PASTE_LABEL, REQUIRED_PREFIX,
-  REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_PROMPT, SCOPE_CHECKS, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
+  CARD_LABEL, CARD_MORE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, REQUIRED_PREFIX,
+  REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SCOPE_CHECKS, WORDMARK, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
+import { featuredOf, renderFeatured } from "./featured.ts";
 import { renderGuide, themeToggle } from "./guide.ts";
-import { infoFor, readingInfo, verdictInfo, withTerms } from "./info.ts";
+import { info, infoFor, readingInfo, verdictInfo, withTerms } from "./info.ts";
 import { el, type ViewChild, type ViewNode } from "./view.ts";
+
+/** R49.5: the Guide's steps, with the Check_Button named by the App's label. */
+export function guideSteps(checkLabel: string): string[] {
+  return GUIDE_STEPS.map((s) => s.replace("<checkLabel>", checkLabel));
+}
+
+/** R48.1, R49.2: the Header_Band. The App's words come from its App_Config only. */
+function renderBand(config: AppConfig): ViewNode {
+  const fact = config.fact;
+  return el(
+    "header",
+    { class: "band", "data-voice": config.voice },
+    el(
+      "div",
+      { class: "frame" },
+      el("div", { class: "band-top" }, el("a", { class: "home", href: "../", "aria-label": HOME_LABEL }, WORDMARK), themeToggle()),
+      el(
+        "div",
+        { class: "band-body" },
+        el(
+          "div",
+          { class: "band-words" },
+          el("h1", {}, config.title),
+          el("p", { class: "moment" }, config.moment.join(" ")),
+          ...(fact === undefined ? [] : [el("p", { class: "fact" }, `${fact.text} ${FACT_SOURCE} `, el("a", { href: fact.sourceHref, rel: "noreferrer" }, fact.source))]),
+        ),
+        el("div", { class: "band-clauses" }, ...featuredOf(config).map(renderFeatured)),
+      ),
+    ),
+  );
+}
 
 /** `guide` is false once the Guide was closed in this tab (R42.3). */
 export function renderPage(config: AppConfig, state: ShellState, options: { readonly guide: boolean } = { guide: true }): ViewNode {
@@ -20,7 +52,7 @@ export function renderPage(config: AppConfig, state: ShellState, options: { read
   return el(
     "div",
     { class: "shell" },
-    el("header", { class: "title-bar" }, el("div", { class: "frame" }, el("div", { class: "band-top" }, themeToggle()), el("h1", {}, config.title))),
+    renderBand(config),
     el(
       "main",
       { class: "layout" },
@@ -30,16 +62,18 @@ export function renderPage(config: AppConfig, state: ShellState, options: { read
         // R41.7: the App's own terms carry their Info_Buttons.
         el("p", { class: "for-whom" }, ...withTerms(config.forWhom, config.infoTerms)),
         // R42.1: the Guide sits above the main action.
-        ...(options.guide ? [renderGuide(GUIDE_STEPS)] : []),
+        ...(options.guide ? [renderGuide(guideSteps(config.checkLabel))] : []),
         // R36.1: this area is hidden while the Document_View is shown.
         el(
           "div",
           { id: "paste-area" },
-          el("p", { class: "sample-prompt" }, `${SAMPLE_PROMPT} `, el("button", { id: "sample", type: "button" }, SAMPLE_BUTTON), infoFor("sample")),
+          // R49.5: the App's own words for the prompt, the label, the hint and the Check_Button.
+          el("p", { class: "sample-prompt" }, `${config.samplePrompt} `, el("button", { id: "sample", type: "button" }, SAMPLE_BUTTON), infoFor("sample")),
           // R41.7: the Info_Button sits beside the label, not in it, so the box keeps its name.
-          el("div", { class: "label-row" }, el("label", { for: "paste" }, PASTE_LABEL), infoFor("paste")),
-          el("textarea", { id: "paste", rows: "14", spellcheck: "false", autocomplete: "off" }),
-          el("div", { class: "buttons" }, el("button", failed ? { id: "check", type: "button", disabled: "" } : { id: "check", type: "button" }, CHECK_BUTTON), infoFor("check")),
+          el("div", { class: "label-row" }, el("label", { for: "paste" }, config.pasteLabel), infoFor("paste")),
+          el("p", { id: "paste-hint" }, config.pasteHint),
+          el("textarea", { id: "paste", rows: "14", spellcheck: "false", autocomplete: "off", "aria-describedby": "paste-hint" }),
+          el("div", { class: "buttons" }, el("button", failed ? { id: "check", type: "button", disabled: "" } : { id: "check", type: "button" }, config.checkLabel), info(config.checkLabel, INFO.check.text)),
         ),
         el("p", { id: "status", role: "status", "aria-live": "polite" }, ...(failed ? [LOAD_FAILED] : [])),
       ),

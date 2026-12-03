@@ -203,6 +203,11 @@ export const arbAppConfig: fc.Arbitrary<AppConfig> = fc
     accentColour: arbAccent,
     notChecked: fc.array(arbSentence, { minLength: 1, maxLength: 3 }),
   })
+  // Revision 5: the new members are derived from the drawn ones, so the seeds of the earlier tests draw the same configs.
+  .map((r) => {
+    const n = r.title.length + r.forWhom.length;
+    return { ...r, voice: (n % 2 === 0 ? "law" : "ui") as "law" | "ui", moment: r.notChecked[0]!, fact: n % 3 === 0, lead: r.title.length % 2 === 0, checkLabel: ["Check", "Check the document", "Check the text"][n % 3]! };
+  })
   .chain((r) => {
     const packs = r.packs.map((s, i) => ({ pack: { ...s.pack, id: `gen-planned-${i}` }, plan: { ...s.plan, packId: `gen-planned-${i}` } }));
     const body = arbPackText(packs[0]!).map((t) => t.replace(/\r\n|[\r\u0085\u2028]/g, "\n").split("\n").filter((l) => /\S/u.test(l)));
@@ -217,6 +222,17 @@ export const arbAppConfig: fc.Arbitrary<AppConfig> = fc
       featured: packs.map((s) => ({ clauseId: (s.pack.clauses.find((c) => c.kind === "law") ?? s.pack.clauses[0]!).id })) as unknown as AppConfig["featured"],
       // Revision 4 (R41.9): one Info_Term, the second word of the sentence.
       infoTerms: [{ term: r.forWhom.split(" ")[1]!.replace(/\.$/, ""), text: "A word used in this sentence." }],
+      // Revision 5 (R49.1): the App's own words.
+      voice: r.voice,
+      moment: [`You ${r.moment.charAt(0).toLowerCase()}${r.moment.slice(1)}`] as unknown as AppConfig["moment"],
+      ...(r.fact ? { fact: { text: r.title, source: "A report", sourceHref: "https://example.test/report" } } : {}),
+      pasteLabel: "Paste or type the document",
+      pasteHint: "Copy the words of the document.",
+      samplePrompt: "No document at hand?",
+      checkLabel: r.checkLabel,
+      nextSteps: [],
+      feature: r.lead ? { kind: "lead" as const, heading: "What it says", info: "The words the first check rests on.", checkIds: [packs[0]!.pack.checks![0]!.id] as unknown as readonly [string, ...string[]] } : { kind: "print" as const, label: "Print the results" },
+      rootPanel: { heading: r.title, moment: `You ${r.moment.charAt(0).toLowerCase()}${r.moment.slice(1)}`, action: "Check a document" },
     }));
   });
 

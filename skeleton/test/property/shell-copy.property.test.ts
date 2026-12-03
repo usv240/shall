@@ -1,7 +1,7 @@
 // Spec 03 P7: no accusing word, dash, emoji or exclamation mark in Shell copy.
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import type { AppConfig } from "../../browser/app-config.ts";
+import { appWords, type AppConfig } from "../../browser/app-config.ts";
 import { loadShell, runCheckRun } from "../../browser/check-run.ts";
 import { renderPage, renderResults } from "../../browser/render.ts";
 import * as TEXT from "../../browser/shell-text.ts";
@@ -18,7 +18,8 @@ function copyProblem(s: string): string | null {
   for (const m of s.matchAll(/violation/gi)) if (s.slice(Math.max(0, m.index - 9), m.index).toLowerCase() !== "possible ") return "violation";
   return null;
 }
-const configText = (c: AppConfig) => [c.title, c.forWhom, ...c.notChecked];
+// Revision 5: every App word of the App_Config (R48.3, R49.1).
+const configText = (c: AppConfig) => appWords(c);
 const shellText = Object.values(TEXT).flatMap((v) => (typeof v === "string" ? [v] : typeof v === "object" && v !== null ? Object.values(v).filter((x): x is string => typeof x === "string") : []));
 
 describe("P7", () => {

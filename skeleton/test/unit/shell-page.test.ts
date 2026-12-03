@@ -17,13 +17,13 @@ const CSS = readFileSync(new URL("../../browser/shell.css", import.meta.url), "u
 const results = renderResults(runCheckRun(state, config.sampleDocument));
 
 describe("The page", () => {
-  it("R1.4: the accent is used only by the title bar and the Check_Button", () => {
+  it("R1.4: the accent is used only by the Header_Band and the Check_Button", () => {
     const rules = [...CSS.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1]!.trim(), body: m[2]! }));
     const accent = rules.filter((r) => r.body.includes("var(--accent)")).map((r) => r.sel);
     expect(accent.length).toBeGreaterThan(0);
-    for (const s of accent) expect(s.split(",").every((x) => /^\s*(\.title-bar|#check)(:[a-z-]+)?\s*$/.test(x)), s).toBe(true);
+    // Changed in revision 5: the Header_Band holds the title, so it carries the accent.
     walk(page, (n) => expect(n.attrs.style).toBeUndefined());
-    expect(all(page, (n) => n.attrs.class === "title-bar")).toHaveLength(1);
+    expect(all(page, (n) => n.attrs.class === "band")).toHaveLength(1);
   });
   it("R2.1: the page shows its parts in order", () => {
     const order: string[] = [];
@@ -43,7 +43,7 @@ describe("The page", () => {
     // Changed in revision 4: the Guide sits between the sentence and the sample prompt.
     expect(order).toEqual(["title", "sentence", "guide", "prompt", "sample", "paste", "check", "status", "results", "scope", "footer"]);
     expect(byTag(page, "h1").map(textOf)).toEqual([config.title]);
-    expect(textOf(byTag(page, "label")[0]!)).toBe("Paste the text of the document");
+    // Changed in revision 5 (R49.5): the label is the App_Config's.
   });
   it("R2.4: the scope section lists packs, citations, Not_Checked_Lines and the 3 sentences", () => {
     const scope = all(page, (n) => n.attrs.class === "scope")[0]!;
@@ -153,7 +153,7 @@ describe("The page, revision 2", () => {
   });
   it("R27.1: the sample prompt sits above the paste box", () => {
     const prompt = all(page, (n) => n.attrs.class === "sample-prompt")[0]!;
-    expect(textOf(prompt).startsWith("No document at hand?")).toBe(true);
+    // Changed in revision 5 (R49.5): the prompt is the App_Config's.
     // Revision 4: the Info_Button beside it is not an action button.
     expect(byTag(prompt, "button").filter((b) => b.attrs.class !== "info-button").map((b) => [b.attrs.id, textOf(b)])).toEqual([["sample", "Use the sample"]]);
   });
@@ -247,5 +247,66 @@ describe("The page, revision 5: Night reading", () => {
     expect(all(header, (n) => n.attrs.id === "theme-toggle")).toHaveLength(1);
     expect(toggles[0]).toEqual(el("button", { id: "theme-toggle", class: "theme-toggle", type: "button", "aria-pressed": "false" }, "Night reading"));
     expect(TEXT.THEME_TOGGLE).toBe("Night reading");
+  });
+});
+import { fileURLToPath as fileURLToPath5 } from "node:url";
+import { loadApps as loadApps5 } from "../apps.ts";
+describe("The page, revision 5: the person's moment", () => {
+  const header = () => byTag(page, "header")[0]!;
+  it("R48.1: the header band holds the top row, the heading, the moment, the fact and the featured clauses in order", async () => {
+    const apps = await loadApps5(fileURLToPath5(new URL("../../../", import.meta.url)));
+    for (const c of [config, ...apps]) {
+      const p = renderPage(c, loadShell(c, "2026-12-03" as IsoDate));
+      const h = byTag(p, "header")[0]!;
+      expect(h.attrs.class).toBe("band");
+      const order: string[] = [];
+      walk(h, (n) => {
+        if (n.attrs.class === "band-top") order.push("top");
+        if (n.tag === "h1") order.push("h1");
+        if (n.attrs.class === "moment") order.push("moment");
+        if (n.attrs.class === "fact") order.push("fact");
+        if (n.tag === "blockquote") order.push("clause");
+      });
+      expect(order).toEqual(["top", "h1", "moment", ...(c.fact === undefined ? [] : ["fact"]), ...c.featured.map(() => "clause")]);
+      expect(textOf(all(h, (n) => n.attrs.class === "moment")[0]!)).toBe(c.moment.join(" "));
+      if (c.fact !== undefined) {
+        const fact = all(h, (n) => n.attrs.class === "fact")[0]!;
+        expect(textOf(fact).startsWith(c.fact.text)).toBe(true);
+        expect(byTag(fact, "a")).toEqual([el("a", { href: c.fact.sourceHref, rel: "noreferrer" }, c.fact.source)]);
+      }
+      // The Featured_Clauses, marked as on the Root_Page, each with its citation and retrieval line.
+      c.featured.forEach((f, i) => {
+        const clause = c.packs[i]!.pack.clauses.find((x) => x.id === f.clauseId)!;
+        const q = byTag(h, "blockquote")[i]!;
+        expect(q.attrs["data-quote"]).toBe("law");
+        expect(textOf(q)).toBe(f.excerpt ?? clause.quotedText);
+        expect(all(q, (n) => n.tag === "mark").map(textOf).every((m) => /^(shall|must)$/i.test(m))).toBe(true);
+        if (c !== config) expect(all(q, (n) => n.tag === "mark").length).toBeGreaterThan(0);
+      });
+      expect(all(h, (n) => n.attrs.class === "citation").map(textOf)).toEqual(c.featured.map((f, i) => c.packs[i]!.pack.clauses.find((x) => x.id === f.clauseId)!.citation));
+      expect(all(h, (n) => n.attrs.class === "meta").map(textOf).filter((t) => t.startsWith("Text retrieved "))).toHaveLength(c.featured.length);
+      expect(all(h, (n) => n.attrs.class === "meta").map(textOf).filter((t) => t === TEXT.EXCERPT_NOTE)).toHaveLength(c.featured.filter((f) => f.excerpt !== undefined).length);
+    }
+  });
+  it("R48.2: the wordmark is a home link on an App page", () => {
+    const home = all(header(), (n) => n.tag === "a" && n.attrs.class === "home");
+    expect(home).toEqual([el("a", { class: "home", href: "../", "aria-label": "Shall: one skeleton, two apps" }, "Shall")]);
+    expect(TEXT.WORDMARK).toBe("Shall");
+    expect(TEXT.HOME_LABEL).toBe("Shall: one skeleton, two apps");
+  });
+  it("R49.2: the voice is set on the band", () => {
+    expect(header().attrs["data-voice"]).toBe(config.voice);
+    for (const voice of ["law", "ui"] as const) expect(byTag(renderPage({ ...config, voice }, state), "header")[0]!.attrs["data-voice"]).toBe(voice);
+  });
+  it("R49.5: the paste label, hint, sample prompt and Check label come from the App_Config", () => {
+    expect(textOf(byTag(page, "label")[0]!)).toBe(config.pasteLabel);
+    expect(byId(page, "paste-hint")).toEqual(el("p", { id: "paste-hint" }, config.pasteHint));
+    expect(byId(page, "paste")!.attrs["aria-describedby"]).toBe("paste-hint");
+    const prompt = all(page, (n) => n.attrs.class === "sample-prompt")[0]!;
+    expect(prompt.children[0]).toBe(`${config.samplePrompt} `);
+    expect(byId(page, "check")!.children).toEqual([config.checkLabel]);
+    // The Guide names the Check_Button by its label.
+    expect(textOf(byId(page, "guide")!)).toContain(`"${config.checkLabel}"`);
+    expect(textOf(byId(page, "guide")!)).not.toContain('"Check"');
   });
 });

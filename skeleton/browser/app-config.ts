@@ -38,6 +38,43 @@ export interface AppConfig {
   readonly featured: readonly [FeaturedClause, ...FeaturedClause[]];
   /** The App's own Info_Terms, each in the App_Config sentence, in the order they appear there (R41.9). */
   readonly infoTerms: readonly InfoTerm[];
+  // ---------- Revision 5 (R49.1). Every word the Shell shows for one App comes from here. ----------
+  /** The Header_Band's heading and Moment in the law serif or the UI sans (R49.2). */
+  readonly voice: "law" | "ui";
+  /** The Moment: 1 or 2 sentences in second person (R48, D36). */
+  readonly moment: readonly [string, ...string[]];
+  /** An optional figure, with its source from docs/brief.md or docs/sources.md (R48.4). */
+  readonly fact?: Fact;
+  readonly pasteLabel: string;
+  readonly pasteHint: string;
+  readonly samplePrompt: string;
+  readonly checkLabel: string;
+  /** A step the person can take on a possible violation card, with a verbatim excerpt of the clause (R51). */
+  readonly nextSteps: readonly NextStep[];
+  /** The one App_Feature (R49.3, R49.4). */
+  readonly feature: AppFeature;
+  /** The App's Panel on the Root_Page (R54.1). */
+  readonly rootPanel: RootPanel;
+}
+
+export interface Fact {
+  readonly text: string;
+  readonly source: string;
+  /** An https:// address that docs/brief.md or docs/sources.md holds. */
+  readonly sourceHref: string;
+}
+export interface NextStep {
+  readonly checkId: string;
+  readonly text: string;
+  readonly quote: string;
+}
+export type AppFeature =
+  | { readonly kind: "print"; readonly label: string }
+  | { readonly kind: "lead"; readonly heading: string; readonly info: string; readonly checkIds: readonly [string, ...string[]] };
+export interface RootPanel {
+  readonly heading: string;
+  readonly moment: string;
+  readonly action: string;
 }
 export const ACCENT_RE = /^#[0-9A-Fa-f]{6}$/;
 /** The words the Root_Page marks in a Featured_Clause (D25). */
@@ -73,7 +110,20 @@ export type ConfigProblemCode =
   | "featured_no_obligation"
   | "info_term_blank"
   | "info_term_not_in_sentence"
-  | "info_text_rules";
+  | "info_text_rules"
+  | "blank_moment"
+  | "moment_too_long"
+  | "bad_fact"
+  | "blank_paste_label"
+  | "blank_paste_hint"
+  | "blank_sample_prompt"
+  | "blank_check_label"
+  | "next_step_unknown_check"
+  | "next_step_not_verbatim"
+  | "blank_next_step"
+  | "bad_feature"
+  | "blank_root_panel"
+  | "clause_count_mismatch";
 
 export interface ConfigProblem {
   readonly code: ConfigProblemCode;
@@ -127,5 +177,52 @@ export function checkAppConfig(config: AppConfig): readonly ConfigProblem[] {
   });
   if (!ACCENT_RE.test(config.accentColour)) out.push({ code: "bad_accent" });
   else if (contrastRatio(config.accentColour, "#FFFFFF") < 4.5) out.push({ code: "low_accent_contrast" });
+  out.push(...checkAppWords(config));
   return out;
+}
+
+/** The sentences of a line, split after "." or "?" and a space. */
+export function sentencesOf(line: string): string[] {
+  return line.trim().split(/(?<=[.?])\s+/u).filter((s) => s !== "");
+}
+const tooLong = (line: string) => sentencesOf(line).some((s) => s.split(/\s+/u).length >= 30);
+
+/** Revision 5 (R48.4, R49.1): the App's own words. */
+function checkAppWords(config: AppConfig): ConfigProblem[] {
+  const out: ConfigProblem[] = [];
+  if (config.moment.length === 0) out.push({ code: "blank_moment" });
+  config.moment.forEach((l, index) => {
+    if (blank(l)) out.push({ code: "blank_moment", index });
+    else if (tooLong(l)) out.push({ code: "moment_too_long", index });
+  });
+  if (config.moment.flatMap(sentencesOf).length > 2) out.push({ code: "moment_too_long" });
+  const f = config.fact;
+  if (f !== undefined && (blank(f.text) || blank(f.source) || !f.sourceHref.startsWith("https://") || /\s/.test(f.sourceHref) || tooLong(f.text))) out.push({ code: "bad_fact" });
+  if (blank(config.pasteLabel)) out.push({ code: "blank_paste_label" });
+  if (blank(config.pasteHint)) out.push({ code: "blank_paste_hint" });
+  if (blank(config.samplePrompt)) out.push({ code: "blank_sample_prompt" });
+  if (blank(config.checkLabel)) out.push({ code: "blank_check_label" });
+  const checks = new Set(config.packs.flatMap(({ pack }) => (pack.checks ?? []).map((c) => c.id as string)));
+  const ft = config.feature;
+  const badFeature =
+    (config.voice !== "law" && config.voice !== "ui") ||
+    (ft.kind === "print" ? blank(ft.label) : ft.kind === "lead" ? blank(ft.heading) || infoTextProblem(ft.info) !== null || ft.checkIds.length === 0 || ft.checkIds.some((id) => !checks.has(id)) : true);
+  if (badFeature) out.push({ code: "bad_feature" });
+  const p = config.rootPanel;
+  if (blank(p.heading) || blank(p.moment) || blank(p.action)) out.push({ code: "blank_root_panel" });
+  else if (tooLong(p.moment)) out.push({ code: "moment_too_long" });
+  return out;
+}
+
+/** Every App word of an App_Config, for the copy checks (P7, R48.3). */
+export function appWords(c: AppConfig): string[] {
+  const ft = c.feature;
+  return [
+    c.title, c.forWhom, ...c.notChecked, ...c.moment, c.pasteLabel, c.pasteHint, c.samplePrompt, c.checkLabel,
+    ...(c.fact === undefined ? [] : [c.fact.text, c.fact.source]),
+    ...(ft.kind === "print" ? [ft.label] : [ft.heading, ft.info]),
+    c.rootPanel.heading, c.rootPanel.moment, c.rootPanel.action,
+    ...c.nextSteps.map((s) => s.text),
+    ...c.infoTerms.map((t) => t.text),
+  ];
 }

@@ -137,7 +137,8 @@ test.describe("R44.3: the Guide in the browser", () => {
       await page.goto(path);
       await expect(page.locator("#guide")).toBeVisible();
       const main = path === "/" ? ".apps" : "#sample";
-      const where = () => page.locator(main).first().evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect);
+      // Revision 5: measured on the page, not the viewport, because the taller Header_Band can make the click scroll.
+      const where = () => page.locator(main).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top + window.scrollY, left: r.left + window.scrollX }; });
       const before = await where();
       await page.click("#guide-close");
       const after = await where();

@@ -100,6 +100,13 @@ d839f638c4969de49dbb62d129e2807a88c90c44fe515d237858bde3403e3eb5  docs/sources/w
 a97c3e27f13928690d3922132672294c3d22ac817a25e14b4d219ec090dd32c9  docs/sources/wa-wac-296-123-105_2026-11-15.txt
 ```
 
+## Facts shown on the pages
+
+Figures the pages show, with their source. They are not clauses, so no file is saved for them in `docs/sources/`, and no check rests on them.
+
+| Figure | Source | URL | Retrieved |
+|---|---|---|---|
+| FTC staff called 278 randomly selected funeral providers from February 2023 through December 2023; staff could not get price information after business hours from 73 of them (26%); at least 33% gave package pricing for at least one service without itemized price information for that service. | FTC press release on the staff report on the undercover Funeral Rule phone sweep, Nov 20, 2024 | https://www.ftc.gov/news-events/news/press-releases/2024/11/ftc-staff-issues-report-undercover-funeral-rule-phone-sweep | December 3, 2026, with the Kiro web_fetch tool. `docs/brief.md` gives the same source with "250+" providers; the press release gives 278, which the funeral App shows. |
 ## Other URLs
 
 - Apache License 2.0 text for `LICENSE`: https://www.apache.org/licenses/LICENSE-2.0.txt

@@ -17,7 +17,7 @@ import { checkAppConfig, infoTextProblem, type AppConfig } from "../../browser/a
 import { loadShell, runCheckRun } from "../../browser/check-run.ts";
 import { renderDocument } from "../../browser/document-view.ts";
 import { info } from "../../browser/info.ts";
-import { renderPage, renderResults } from "../../browser/render.ts";
+import { guideSteps, renderPage, renderResults } from "../../browser/render.ts";
 import { renderRootPage, type RootPageData } from "../../browser/root-page.ts";
 import * as TEXT from "../../browser/shell-text.ts";
 import { el, type ViewNode } from "../../browser/view.ts";
@@ -114,7 +114,7 @@ describe("Info buttons, revision 4", () => {
       expect(infoButtons(forWhom).map((b) => b.attrs["aria-label"])).toEqual(c.infoTerms.map((t) => `About ${t.term}`));
       for (const id of ["sample", "check"]) expect(hasInfoAt(page, byId(page, id)!), id).toBe(true);
       expect(hasInfoAt(page, byTag(page, "label")[0]!)).toBe(true);
-      expect(textOf(byTag(page, "label")[0]!)).toBe(TEXT.PASTE_LABEL);
+      expect(textOf(byTag(page, "label")[0]!)).toBe(c.pasteLabel);
       // Results.
       const cls = (k: string) => all(results, (n) => (n.attrs.class ?? "").split(" ").includes(k));
       const places = [...cls("headline"), ...cls("summary-rest"), ...byTag(results, "h2"), ...byTag(results, "h3"), ...byTag(results, "h4"), ...cls("disclaimer"), ...cls("card-number"), ...cls("verdict"), ...cls("reading"), ...cls("required"), ...cls("absent"), ...cls("label"), ...cls("citation"), ...cls("meta")];
@@ -177,10 +177,10 @@ describe("The Guide, revision 4", () => {
     };
     expect(TEXT.GUIDE_STEPS).toHaveLength(3);
     expect(TEXT.ROOT_GUIDE_STEPS).toHaveLength(3);
-    for (const s of [...TEXT.GUIDE_STEPS, ...TEXT.ROOT_GUIDE_STEPS]) expect(infoTextProblem(s), s).toBeNull();
+    for (const s of [...TEXT.GUIDE_STEPS, ...TEXT.ROOT_GUIDE_STEPS, ...apps.flatMap((a) => guideSteps(a.checkLabel))]) expect(infoTextProblem(s), s).toBeNull();
     for (const c of [...apps, generated]) {
       const page = renderPage(c, loadShell(c, "2026-12-03" as IsoDate));
-      check(page, TEXT.GUIDE_STEPS);
+      // Changed in revision 5 (R49.5): the steps name the Check_Button by its label.
       // Between the App_Config sentence and the sample prompt, inside the input column.
       const col = all(page, (n) => n.attrs.class === "input-column")[0]!;
       const kids = col.children.filter((x): x is ViewNode => typeof x !== "string");

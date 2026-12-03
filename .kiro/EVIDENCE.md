@@ -1617,3 +1617,21 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Light first and Night reading (R47). Tests: `shell-css.test.ts` (the Night_Set under `[data-theme="night"]`, no `prefers-color-scheme` query, the `color-scheme` values, the new contrast pairs), `shell-source-words.test.ts` (storage only in `prefs.ts`, only the 2 keys), `shell-page.test.ts` (the togg
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 3dd46d04f5d13f20782913120bb01bda9006b9c1701ba4c71bbb30af65c54904
+
+## 2026-12-03T07:43:19.983Z property_failure
+
+- head: 0a5337a
+- via: reporter
+- test: P7: no accusing word, dash, emoji or exclamation mark in Shell copy
+- file: skeleton/test/property/shell-copy.property.test.ts
+- seed: -1232918102
+- prev: f5bfb0c4e8edbd826e284bb289a7a33158ad42f88df01dbff43c9f9f932910d0
+
+## 2026-12-03T07:53:09.781Z task_completed
+
+- head: 0a5337a
+- via: hook
+- task: 18.2
+- title: The person's moment (R48, R49.1, R49.2, R49.5). Tests: `shell-config.test.ts` (every new `checkAppConfig` code, both configs clean, the Fact address in `docs/brief.md` and `docs/sources.md`), `shell-page.test.ts` (the band order, `a.home`, the Moment, the Fact link with `rel="noreferrer"`, the marke
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: f973358dddd17a6d87c512784015db352f8aea9d0ed38548fc49fde313c995d4

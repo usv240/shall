@@ -1,22 +1,17 @@
 // The Root_Page (spec 03 revision 2, R29; revision 3, R38). A plain page with no script. Every word on it
 // comes from this file's data or from shell-text.ts, so it holds no word about any one App.
-import { OBLIGATION_RE } from "./app-config.ts";
+import { markObligations, renderFeatured, type FeaturedView } from "./featured.ts";
 import {
-  ADD_LAW_HEADING, ADD_LAW_STEPS, DIAGRAM_HEADING, DIAGRAM_SENTENCE, DISCLAIMER, EXCERPT_NOTE, FOOTER_TEXT, HERO_LINE, OPEN_LINK,
-  PART_ENGINE, PART_EXTRACTOR, ROOT_GUIDE_STEPS, PART_PACKS, PART_SETTINGS, PART_SHELL, RETRIEVED_PREFIX, ROOT_APPS_HEADING, ROOT_TITLE,
+  ADD_LAW_HEADING, ADD_LAW_STEPS, DIAGRAM_HEADING, DIAGRAM_SENTENCE, DISCLAIMER, FOOTER_TEXT, HERO_LINE, OPEN_LINK,
+  PART_ENGINE, PART_EXTRACTOR, ROOT_GUIDE_STEPS, PART_PACKS, PART_SETTINGS, PART_SHELL, ROOT_APPS_HEADING, ROOT_TITLE,
   SCOPE_HEADING, SCOPE_SENTENCES, SHARED_LABEL,
 } from "./shell-text.ts";
 import { renderGuide, themeToggle } from "./guide.ts";
 import { infoFor, rootInfoFor } from "./info.ts";
 import { el, toHtml, type ViewChild, type ViewNode } from "./view.ts";
 
-export interface RootFeatured {
-  /** The clause text shown: the whole Quoted_Text or a verbatim excerpt of it. */
-  readonly text: string;
-  readonly citation: string;
-  readonly retrievalDate: string;
-  readonly excerpt: boolean;
-}
+/** The clause shown on the Root_Page (revision 3). */
+export type RootFeatured = FeaturedView;
 
 export interface RootPageApp {
   readonly title: string;
@@ -24,7 +19,7 @@ export interface RootPageApp {
   /** Relative to the Root_Page, such as "<app>/". */
   readonly href: string;
   readonly packs: readonly { readonly name: string; readonly citations: readonly string[] }[];
-  readonly featured: readonly RootFeatured[];
+  readonly featured: readonly FeaturedView[];
   /** Lines of the App's own bundled files (R38.3). */
   readonly lines: { readonly packs: number; readonly settings: number };
 }
@@ -40,19 +35,8 @@ export const PAGE_CSP = "default-src 'none'; script-src 'self'; style-src 'self'
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** The clause text with each "shall" and "must" in a mark (D25). */
-export function markObligations(text: string): ViewChild[] {
-  const re = new RegExp(OBLIGATION_RE.source, "gi");
-  const out: ViewChild[] = [];
-  let at = 0;
-  for (const m of text.matchAll(re)) {
-    if (m.index > at) out.push(text.slice(at, m.index));
-    out.push(el("mark", { class: "obligation" }, m[0]));
-    at = m.index + m[0].length;
-  }
-  if (at < text.length) out.push(text.slice(at));
-  return out;
-}
+/** Revision 5: the marked Featured_Clauses live in featured.ts, which the App pages use too. */
+export { markObligations };
 
 type PartKey = "part_extractor" | "part_engine" | "part_shell" | "part_packs" | "part_settings";
 const part = (name: string, key: PartKey, lines: number) =>
@@ -81,7 +65,7 @@ export function renderRootPage(data: RootPageData): ViewNode {
   return el(
     "div",
     { class: "shell" },
-    el("header", { class: "title-bar" }, el("div", { class: "frame" }, el("div", { class: "band-top" }, themeToggle()), el("h1", {}, ROOT_TITLE))),
+    el("header", { class: "band" }, el("div", { class: "frame" }, el("div", { class: "band-top" }, themeToggle()), el("h1", {}, ROOT_TITLE))),
     el(
       "main",
       { class: "root" },
@@ -94,16 +78,8 @@ export function renderRootPage(data: RootPageData): ViewNode {
           "div",
           { class: "hero-clauses" },
           ...data.apps.flatMap((a) =>
-            a.featured.map((f) =>
-              el(
-                "div",
-                { class: "hero-item" },
-                el("blockquote", { class: "hero-clause", "data-quote": "law" }, ...markObligations(f.text)),
-                el("p", { class: "citation" }, f.citation, infoFor("citation")),
-                el("p", { class: "meta" }, `${RETRIEVED_PREFIX}${f.retrievalDate}`, infoFor("retrieved")),
-                ...(f.excerpt ? [el("p", { class: "meta" }, EXCERPT_NOTE, rootInfoFor("excerpt"))] : []),
-              ),
-            ),
+            a.featured.map(renderFeatured),
+
           ),
         ),
         el("p", { class: "hero-line" }, HERO_LINE, rootInfoFor("obligation")),
