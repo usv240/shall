@@ -14,6 +14,8 @@ async function open(page: Page, path: string, state: State): Promise<void> {
     await page.click("#sample");
     await page.click("#check");
     await page.waitForSelector("#summary");
+    // Revision 5 (R56.4): the checks measure positions and colours once the 200ms entry of the results has ended.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
   }
 }
 const openTips = (page: Page) => page.locator(".info-tip[data-open]");

@@ -100,6 +100,8 @@ test.describe("R31: browser checks", () => {
           await page.click("#check");
           await page.waitForSelector("#summary");
           await page.locator("details").evaluateAll((ds) => ds.forEach((d) => d.setAttribute("open", "")));
+          // Revision 5 (R56.4): axe reads colours, so it runs once the 200ms entry of the results has ended.
+          await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
           runs.push(await new AxeBuilder({ page }).analyze());
         }
         for (const r of runs) {

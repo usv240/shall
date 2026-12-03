@@ -1752,3 +1752,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Root_Page and Skeleton_Plate (R54, R55). Tests: `site-build.test.ts`, `shell-info.test.ts` (the changed R41.8), `shell-css.test.ts` (no 1 px border outside the 2 places, the plate tokens) and `visual.spec.ts`; the opt-in live check names the new heading and buttons. Then `root-page.ts`, `build-site.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: da2349c32cd65fd1ebccd5cc8bcffda4ad1e5ec2025b802974a73500cbd33ea1
+
+## 2026-12-03T08:31:19.994Z task_completed
+
+- head: 9590d88
+- via: hook
+- task: 18.9
+- title: Motion (R56, the changed R2.10). Tests: `shell-css.test.ts`, `shell-dom.test.ts` (`data-landed`), and `pages.spec.ts` with reduced motion. Then the motion styles, `data-instant` and `data-landed`.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: f0dad9dcc6becac0a1bd7476b736124d0733578dda1ed4d22db34a6ae6825db9

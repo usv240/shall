@@ -30,3 +30,8 @@ export function nextTip(s: TipState, e: TipEvent): TipState {
       return CLOSED_TIP;
   }
 }
+
+/** R56.3: a tip that opens within 300ms of another closing opens at once, with no growth. */
+export function instantOpen(lastClose: number | null, now: number): boolean {
+  return lastClose !== null && now - lastClose < 300;
+}

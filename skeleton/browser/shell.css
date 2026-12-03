@@ -1,5 +1,5 @@
-/* The Shell styles (spec 03 design, "Styles", revision 2, "Colour sets", and revision 5). No animation or
-   transition anywhere. Every colour is a custom property of one of the 2 colour sets below. */
+/* The Shell styles (spec 03 design, "Styles", revision 2, "Colour sets", and revision 5). Motion only in the
+   no-preference query at the end (R56). Every colour is a custom property of one of the 2 colour sets below. */
 :root {
   color-scheme: light;
   --accent: #3B4A5C;
@@ -760,4 +760,84 @@ button.secondary {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+/* Revision 5 (R56.5): a jump target lands with a mark layer behind its text. Under reduced motion it simply
+   shows for the 900ms that data-landed is set. */
+[data-landed] {
+  position: relative;
+  z-index: 0;
+}
+[data-landed]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mark-bg);
+  opacity: 1;
+  pointer-events: none;
+}
+/* Revision 5 (R56): motion that serves. Transform and opacity only, 200ms or less, 900ms for the landing. */
+@keyframes shall-tip {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes shall-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes shall-land {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  a.action {
+    transition: transform 120ms var(--ease-out);
+  }
+  button:active,
+  a.action:active {
+    transform: scale(0.97);
+  }
+  .info-tip[data-open] {
+    transform-origin: top left;
+    animation: shall-tip 125ms var(--ease-out);
+  }
+  .info-tip[data-open][data-instant] {
+    animation: none;
+  }
+  .results-column .summary,
+  .results-column .pack {
+    animation: shall-enter 200ms var(--ease-out) backwards;
+  }
+  .results-column .pack:nth-of-type(1) {
+    animation-delay: 60ms;
+  }
+  .results-column .pack:nth-of-type(2) {
+    animation-delay: 120ms;
+  }
+  .results-column .pack:nth-of-type(n + 3) {
+    animation-delay: 180ms;
+  }
+  [data-landed]::after {
+    animation: shall-land 900ms var(--ease-out) forwards;
+  }
+}
+/* R56.6: hover styles only where a fine pointer can hover. */
+@media (hover: hover) and (pointer: fine) {
+  #sample:hover,
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
 }

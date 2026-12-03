@@ -2,7 +2,7 @@
 import fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadShell } from "../../browser/check-run.ts";
-import { onCheck, onEdit, onInput, onPrint, onSample, revealSummary, toDom, type DomLike, type ShellElements } from "../../browser/dom.ts";
+import { markLanded, onCheck, onEdit, onInput, onPrint, onSample, revealSummary, toDom, type DomLike, type ShellElements } from "../../browser/dom.ts";
 import { STATUS_CHECKING, STATUS_READY } from "../../browser/shell-text.ts";
 import type { IsoDate } from "../../src/types.ts";
 import { arbAppConfig } from "../arbitraries-shell.ts";
@@ -199,5 +199,26 @@ describe("The DOM binding, revision 5: quiet status", () => {
     onCheck(els, state, fakeDoc);
     vi.runAllTimers();
     expect([status.textContent, quiet.at(-1)]).toEqual(["Paste the text of a document first.", false]);
+  });
+});
+import { instantOpen } from "../../browser/toggletip.ts";
+describe("The DOM binding, revision 5: motion", () => {
+  afterEach(() => vi.useRealTimers());
+  it("R56.5: a jump marks its target as landed for 900ms", () => {
+    vi.useFakeTimers();
+    const attrs = new Map<string, string>();
+    const target = { setAttribute: (k: string, v: string) => void attrs.set(k, v), removeAttribute: (k: string) => void attrs.delete(k) };
+    markLanded(target);
+    expect(attrs.has("data-landed")).toBe(true);
+    vi.advanceTimersByTime(899);
+    expect(attrs.has("data-landed")).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(attrs.has("data-landed")).toBe(false);
+  });
+  it("R56.3: a tip opened within 300ms of another closing opens at once", () => {
+    expect(instantOpen(null, 1000)).toBe(false);
+    expect(instantOpen(1000, 1200)).toBe(true);
+    expect(instantOpen(1000, 1299)).toBe(true);
+    expect(instantOpen(1000, 1300)).toBe(false);
   });
 });

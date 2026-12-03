@@ -15,7 +15,8 @@ function parse(css: string): Rule[] {
       const open = css.indexOf("{", i);
       if (open < 0 || open >= end) break;
       const head = css.slice(i, open).trim();
-      if (head.startsWith("@media")) {
+      // Revision 5: @keyframes blocks are read like @media blocks, so their steps do not spill into the next rules.
+      if (head.startsWith("@media") || head.startsWith("@keyframes")) {
         let depth = 1;
         let j = open + 1;
         while (depth > 0) {
@@ -70,8 +71,27 @@ describe("Styles", () => {
     // Revision 3: --mark-bg is a background; the text on it must reach 4.5 to 1.
     expect(contrastRatio(light["--fg"]!, light["--mark-bg"]!)).toBeGreaterThanOrEqual(4.5);
   });
-  it("R2.10: the styles hold no animation or transition", () => {
-    expect(CSS).not.toMatch(/transition|animation|@keyframes/i);
+  // Changed in revision 5 (R56.1): short motion of transform and opacity only, and only when no reduced motion is asked for.
+  it("R2.10: every transition and animation sits in the no-preference query and moves only transform and opacity", () => {
+    const NO_PREF = "@media (prefers-reduced-motion: no-preference)";
+    const moving = RULES.filter((r) => r.decls.some((d) => /^(transition|animation)/.test(d)));
+    expect(moving.length).toBeGreaterThan(0);
+    const frames = new Map<string, string[]>();
+    for (const r of RULES) if (r.media?.startsWith("@keyframes")) frames.set(r.media.slice(11).trim(), [...(frames.get(r.media.slice(11).trim()) ?? []), ...r.decls]);
+    for (const r of moving) {
+      expect(r.media, r.sel).toBe(NO_PREF);
+      for (const d of r.decls.filter((x) => /^(transition|animation)/.test(x))) {
+        const value = d.slice(d.indexOf(":") + 1).trim();
+        if (value === "none") continue;
+        for (const ms of [...value.matchAll(/(\d+)ms/g)].map((m) => Number(m[1]))) expect(ms === 900 ? r.sel.includes("[data-landed]") : ms <= 200, `${r.sel} ${d}`).toBe(true);
+        if (d.startsWith("transition")) for (const part of value.split(",")) expect(["transform", "opacity"], `${r.sel} ${d}`).toContain(part.trim().split(/\s+/)[0]);
+        if (d.startsWith("animation:")) {
+          const name = value.split(/\s+/)[0]!;
+          expect(frames.has(name), name).toBe(true);
+          for (const f of frames.get(name)!) expect(f, name).toMatch(/^(opacity|transform):/);
+        }
+      }
+    }
   });
   it("R25.1: at 1024 px and wider the layout has 2 columns", () => {
     const wide = RULES.filter((r) => r.media !== null && /min-width:\s*1024px/.test(r.media));
@@ -271,5 +291,42 @@ describe("Styles, revision 5: surfaces and the plate", () => {
     expect(d(".vertebra", "background")).toBe("var(--vertebra)");
     // The plate's own set is the same in both themes: the night set does not touch it.
     expect(Object.keys(vars(NIGHT)).filter((k) => k in plate)).toEqual([]);
+  });
+});
+
+describe("Styles, revision 5: motion", () => {
+  const NO_PREF = "@media (prefers-reduced-motion: no-preference)";
+  const inPref = (sel: string, prop: string) => RULES.filter((r) => r.media === NO_PREF && r.sel.split(",").map((s) => s.trim()).includes(sel)).flatMap((r) => r.decls).filter((x) => x.startsWith(`${prop}:`)).map((x) => x.slice(prop.length + 1).trim()).at(-1);
+  it("R56.2: buttons and button-styled links scale to 0.97 when pressed, over 120ms", () => {
+    for (const s of ["button", "a.action"]) {
+      expect(inPref(s, "transition"), s).toBe("transform 120ms var(--ease-out)");
+      expect(inPref(`${s}:active`, "transform"), s).toBe("scale(0.97)");
+    }
+  });
+  it("R56.3: an open Info_Tip grows from its button over 125ms, and an instant one does not", () => {
+    expect(inPref(".info-tip[data-open]", "transform-origin")).toBe("top left");
+    expect(inPref(".info-tip[data-open]", "animation")).toBe("shall-tip 125ms var(--ease-out)");
+    expect(inPref(".info-tip[data-open][data-instant]", "animation")).toBe("none");
+    const tip = RULES.filter((r) => r.media === "@keyframes shall-tip").flatMap((r) => r.decls);
+    expect(tip).toEqual(["opacity: 0", "transform: scale(0.97)", "opacity: 1", "transform: scale(1)"]);
+  });
+  it("R56.4: the Summary_Line and each Pack_Section enter over 200ms, 60ms apart, with at most 4 delays and nothing left hidden", () => {
+    expect(inPref(".results-column .summary", "animation")).toBe("shall-enter 200ms var(--ease-out) backwards");
+    expect(inPref(".results-column .pack", "animation")).toBe("shall-enter 200ms var(--ease-out) backwards");
+    const delays = RULES.filter((r) => r.media === NO_PREF).flatMap((r) => r.decls.filter((x) => x.startsWith("animation-delay:")).map((x) => x.slice(16).trim()));
+    expect(delays).toEqual(["60ms", "120ms", "180ms"]);
+    // backwards fill: before and after the animation the element keeps its own opacity of 1.
+    expect(RULES.filter((r) => r.media === "@keyframes shall-enter").flatMap((r) => r.decls)).toEqual(["opacity: 0", "transform: translateY(8px)"]);
+  });
+  it("R56.5: a landed target shows a mark layer that fades over 900ms, and shows without a fade under reduced motion", () => {
+    const base = RULES.filter((r) => r.media === null && r.sel === "[data-landed]::after").flatMap((r) => r.decls);
+    expect(base).toEqual(expect.arrayContaining(["background: var(--mark-bg)", "opacity: 1", "z-index: -1"]));
+    expect(inPref("[data-landed]::after", "animation")).toBe("shall-land 900ms var(--ease-out) forwards");
+    expect(RULES.filter((r) => r.media === "@keyframes shall-land").flatMap((r) => r.decls)).toEqual(["opacity: 1", "opacity: 0"]);
+  });
+  it("R56.6: every hover style sits in the hover and fine pointer query", () => {
+    const hover = RULES.filter((r) => r.sel.includes(":hover"));
+    expect(hover.length).toBeGreaterThan(0);
+    for (const r of hover) expect(r.media, r.sel).toBe("@media (hover: hover) and (pointer: fine)");
   });
 });

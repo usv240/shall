@@ -49,6 +49,7 @@ test.describe("R39: visual checks", () => {
           await page.click("#sample");
           await page.click("#check");
           await page.waitForSelector("#summary");
+          await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
           await checkState(page, info, `${slug}-after`);
         }
       });

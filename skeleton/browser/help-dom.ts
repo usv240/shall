@@ -2,7 +2,7 @@
 // One set of listeners on the document drives the pure state of toggletip.ts. It never parses HTML and never
 // touches the network, the console, cookies or the address bar. Its flags go through prefs.ts (D35).
 import { readGuideClosed, readTheme, writeGuideClosed, writeTheme } from "./prefs.ts";
-import { CLOSED_TIP, nextTip, type TipEvent, type TipState } from "./toggletip.ts";
+import { CLOSED_TIP, instantOpen, nextTip, type TipEvent, type TipState } from "./toggletip.ts";
 
 /** The space an open Info_Tip keeps from each side of the viewport, in CSS pixels (R41.5). */
 const EDGE = 8;
@@ -20,6 +20,7 @@ function place(tip: HTMLElement): void {
 
 export function bindInfo(doc: Document): void {
   let state: TipState = CLOSED_TIP;
+  let lastClose: number | null = null;
   let next = 0;
   const ids = new WeakMap<Element, number>();
   const byId = new Map<number, HTMLButtonElement>();
@@ -41,13 +42,17 @@ export function bindInfo(doc: Document): void {
     const old = state.open === null ? null : tipOf(byId.get(state.open));
     if (old !== null) {
       old.removeAttribute("data-open");
+      old.removeAttribute("data-instant");
       old.textContent = "";
+      lastClose = performance.now();
     }
     state = s;
     const b = s.open === null ? undefined : byId.get(s.open);
     const tip = tipOf(b);
     if (b === undefined || tip === null) return;
     tip.textContent = b.getAttribute("data-info") ?? "";
+    // R56.3: right after another tip closed, this one opens at once.
+    if (instantOpen(lastClose, performance.now())) tip.setAttribute("data-instant", "");
     tip.setAttribute("data-open", "");
     place(tip);
   };

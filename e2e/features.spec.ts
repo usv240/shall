@@ -8,6 +8,7 @@ async function checkSample(page: Page, path: string): Promise<void> {
   await page.click("#sample");
   await page.click("#check");
   await page.waitForFunction(() => document.activeElement?.id === "summary");
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
 }
 const shown = (page: Page, s: string) => page.locator(s).evaluateAll((es) => es.filter((e) => getComputedStyle(e).display !== "none" && e.getClientRects().length > 0).length);
 

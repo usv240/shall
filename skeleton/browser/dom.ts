@@ -113,6 +113,13 @@ function jumpTo(root: HTMLElement, id: string): void {
   const focusable = target.tagName === "DETAILS" ? (target.querySelector<HTMLElement>("summary") ?? target) : target;
   focusable.focus({ preventScroll: true });
   focusable.scrollIntoView({ block: "center" });
+  markLanded(target);
+}
+
+/** R56.5: the target of a jump shows its landing mark for 900ms. */
+export function markLanded(target: { setAttribute(k: string, v: string): void; removeAttribute(k: string): void }, schedule: (f: () => void, ms: number) => unknown = setTimeout): void {
+  target.setAttribute("data-landed", "");
+  schedule(() => target.removeAttribute("data-landed"), 900);
 }
 
 export function mountShell(config: AppConfig, root: HTMLElement): void {
