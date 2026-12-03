@@ -6,13 +6,34 @@ This version, shipped for Dec 4, 2026, checks text you paste into a page in your
 
 This is information, not legal advice.
 
+## Judges: try it
+
+There is no login and nothing to install.
+
+- Start here: https://usv240.github.io/shall/
+- Funeral app, for a funeral home's general price list: https://usv240.github.io/shall/funeral/
+- Pay-range app, for a job posting: https://usv240.github.io/shall/pay-range/
+
+On either app, press "Use the sample", then press "Check". The sample is a made-up document, not a real business. You can also paste your own text.
+
+Each card gives one of 4 verdicts:
+
+- possible violation: the document lacks something the clause asks for. The card quotes the clause and says what is missing.
+- needs human review: the text does not settle it, for example the scope or a price is unclear. The card says why.
+- pass: the document shows what the clause asks for. The card quotes the words it found.
+- not applicable: the document shows the clause does not apply, for example the job is in another state.
+
+After "Check", your text appears read-only beside the cards. Each quoted passage is marked with its card's number. "Edit the text" brings the box back.
+
+Nothing you paste leaves the page. The pages make no network request, store nothing and use no cookies. A Content-Security-Policy in each page blocks any connection.
+
 ## The skeleton
 
 `skeleton/` is the engine. It knows nothing about funerals or jobs.
 
 - `skeleton/src/` holds the rule-pack format, the pack validator and the Check_Engine of spec 01, the normalization and Quote search of spec 02, and the deterministic extractor of spec 03. The extractor takes from the pasted text only what the text proves: a required statement found word for word, a labelled line such as a location, or a pay range read with its exact numbers. When it cannot decide, the field is unsure. It never calls a model.
 - Each check returns one of 4 verdicts: pass, possible violation, needs human review, or not applicable. A possible violation always carries the clause text, its citation, and either a passage that appears in the document or a plain statement that a required item is absent. Anything less becomes needs human review.
-- `skeleton/browser/` is the shared page: a paste box, a Check button, a "Use the sample" button, and one card per check. Each card says "Found", "Missing", "Cannot tell" or "Does not apply", names the verdict, quotes the clause, and shows its citation, source file and retrieval date.
+- `skeleton/browser/` is the shared page: a paste box, a Check button, a "Use the sample" button, one card per check, and the read-only view of your text with each quoted passage marked. Each card says "Found", "Missing", "Cannot tell" or "Does not apply", names the verdict, quotes the clause, and shows its citation, source file and retrieval date.
 
 ## The two apps
 
@@ -58,10 +79,16 @@ npm run test:browser
 
 Open the apps from the GitHub Pages address or from a local server, not from disk. `npm run serve` serves `dist/` at http://127.0.0.1:4173/ on your own computer only. Open that address, choose an app, press "Use the sample", then "Check".
 
-`npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and dark themes, reduced motion, page width, and that no page asks for any file but its own. The first time, run `npx playwright install chromium`.
+`npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and dark themes, reduced motion, page widths of 390, 768 and 1440 pixels, and that no page asks for any file but its own. The first time, run `npx playwright install chromium`.
+
+The GitHub Actions workflow `.github/workflows/ci.yml` runs the type check, every test, the browser checks and the build on every push.
+
 ## Add a law
 
-Write one Pack_Spec under `.kiro/specs/` with one EARS requirement per clause, write one pack module and one extraction plan under `apps/<app>/packs/<pack>/`, and add one line to `apps/<app>/packs/index.ts`. The test suite then runs every shared property on the new pack.
+1. Save the law's text in `docs/sources/` and list it with its hash in `docs/sources.md`.
+2. Write one Pack_Spec under `.kiro/specs/`, with one EARS requirement per clause that quotes the clause word for word.
+3. Write the pack module and its extraction plan under `apps/<app>/packs/<pack>/`.
+4. Add the pack to `apps/<app>/packs/index.ts`. The test suite then runs every shared property on the new pack.
 
 ## Deferred
 
@@ -73,6 +100,79 @@ These are planned and not in this version:
 - deeds, the pre-filled requests and complaints;
 - scope questions, which would let you confirm facts such as headcount;
 - the New York State pack, and New York City and Colorado.
+
+## Third-party material and pre-existing work
+
+All code in this repository was written from Nov 15, 2026, the date of the first commit, inside the Oct 30 to Dec 4, 2026 submission period. There is no pre-existing code beyond the packages listed below.
+
+### Packages
+
+The built apps hold no third-party code: the build refuses any bundled file under `node_modules` (spec 03 R20.4). These packages are used to build and test, or by the deferred server package. Their own dependencies are listed in `package-lock.json`.
+
+| Package | Installed version | Licence | Used for |
+|---|---|---|---|
+| `@axe-core/playwright` | 4.14.1 | MPL-2.0 | Accessibility checks in the browser tests (dev) |
+| `@playwright/test` | 1.65.2 | Apache-2.0 | Browser checks in Chromium (dev) |
+| `@types/node` | 24.19.2 | MIT | Node.js type definitions (dev) |
+| `esbuild` | 0.28.2 | MIT | Bundles each app into a static folder (dev) |
+| `fast-check` | 4.10.2 | MIT | Property-based tests (dev) |
+| `typescript` | 7.0.2 | Apache-2.0 | Type check (dev) |
+| `vitest` | 5.1.0 | MIT | Test runner (dev) |
+| `parse5` | 8.1.1 | MIT | HTML reading in `skeleton/html/`, for the deferred web address intake; not in the apps |
+| `@aws-sdk/client-bedrock-runtime` | 3.1172.0 | Apache-2.0 | Deferred server package; not in the apps |
+| `@aws-sdk/client-textract` | 3.1172.0 | Apache-2.0 | Deferred server package; not in the apps |
+| `pdf-lib` | 1.17.1 | MIT | Deferred server package; not in the apps |
+| `pdfjs-dist` | 6.5.438 | Apache-2.0 | Deferred server package; not in the apps |
+| `server-only` | 0.0.1 | MIT | Deferred server package; not in the apps |
+
+### Legal sources
+
+Every file was retrieved on 2026-11-15. Statutes, regulations and enacted local laws are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)); federal works are also public domain under 17 U.S.C. 105. Agency guidance is a government agency's publication, quoted with attribution; it names no licence. `docs/sources.md` gives the method and SHA-256 of each file.
+
+| File | URL | Retrieved | Status |
+|---|---|---|---|
+| `16-cfr-453_2026-11-15.xml` | https://www.ecfr.gov/api/versioner/v1/full/2026-11-12/title-16.xml?part=453 | 2026-11-15 | Federal regulation, public domain |
+| `16-cfr-453_2026-11-15.txt` | same, text derived from the XML | 2026-11-15 | Federal regulation, public domain |
+| `ca-lab-432.3_2026-11-15.txt` | https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3 | 2026-11-15 | State statute, not covered by copyright |
+| `ny-lab-194-b_2026-11-15.txt` | https://www.nysenate.gov/legislation/laws/LAB/194-B | 2026-11-15 | State statute, not covered by copyright |
+| `wa-rcw-49.58.110_2026-11-15.html` | https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110 | 2026-11-15 | State statute, not covered by copyright |
+| `wa-rcw-49.58.110_2026-11-15.txt` | same, text derived from the HTML | 2026-11-15 | State statute, not covered by copyright |
+| `wa-wac-296-123-010_2026-11-15.html` | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-010 | 2026-11-15 | State regulation, not covered by copyright |
+| `wa-wac-296-123-010_2026-11-15.txt` | same, text derived from the HTML | 2026-11-15 | State regulation, not covered by copyright |
+| `wa-wac-296-123-060_2026-11-15.html` | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-060 | 2026-11-15 | State regulation, not covered by copyright |
+| `wa-wac-296-123-060_2026-11-15.txt` | same, text derived from the HTML | 2026-11-15 | State regulation, not covered by copyright |
+| `wa-wac-296-123-105_2026-11-15.html` | https://app.leg.wa.gov/WAC/default.aspx?cite=296-123-105 | 2026-11-15 | State regulation, not covered by copyright |
+| `wa-wac-296-123-105_2026-11-15.txt` | same, text derived from the HTML | 2026-11-15 | State regulation, not covered by copyright |
+| `nyc-local-law-59-2022_2026-11-15.pdf` | https://nyc.gov/assets/cchr/downloads/pdf/amendments/Local-Law-59.pdf | 2026-11-15 | Enacted local law, not covered by copyright; out of scope |
+| `nyc-local-law-59-2022_2026-11-15.txt` | same, text derived from the PDF | 2026-11-15 | Enacted local law, not covered by copyright; out of scope |
+| `co-session-law-2023-ch347-sb23-105_2026-11-15.pdf` | https://leg.colorado.gov/laws/session-laws/SB23-105/347/download | 2026-11-15 | State session law, not covered by copyright; out of scope |
+| `co-session-law-2023-ch347-sb23-105_2026-11-15.txt` | same, text derived from the PDF | 2026-11-15 | State session law, not covered by copyright; out of scope |
+| `co-session-law-2019-ch247-sb19-085_2026-11-15.pdf` | https://leg.colorado.gov/laws/session-laws/SB19-085/247/download | 2026-11-15 | State session law, not covered by copyright; out of scope |
+| `co-session-law-2019-ch247-sb19-085_2026-11-15.txt` | same, text derived from the PDF | 2026-11-15 | State session law, not covered by copyright; out of scope |
+| `guidance-ca-dlse-equal-pay-and-pay-transparency-faq_2026-11-15.html` | https://www.dir.ca.gov/dlse/california_equal_pay_act.htm | 2026-11-15 | State agency guidance, quoted with attribution |
+| `guidance-ca-dlse-equal-pay-and-pay-transparency-faq_2026-11-15.txt` | same, text derived from the HTML | 2026-11-15 | State agency guidance, quoted with attribution |
+| `guidance-ny-dol-p689-pay-transparency-faqs_2026-11-15.pdf` | https://dol.ny.gov/pay-transparency-law-faqs-p689 | 2026-11-15 | State agency guidance, not quoted in this version |
+| `guidance-ny-dol-p689-pay-transparency-faqs_2026-11-15.txt` | same, text derived from the PDF | 2026-11-15 | State agency guidance, not quoted in this version |
+| `guidance-ny-dol-p687-pay-transparency-employers_2026-11-15.pdf` | https://dol.ny.gov/system/files/documents/2023/10/p687-pay-transparency-law-for-employers_0.pdf | 2026-11-15 | State agency guidance, not quoted in this version |
+| `guidance-ny-dol-p687-pay-transparency-employers_2026-11-15.txt` | same, text derived from the PDF | 2026-11-15 | State agency guidance, not quoted in this version |
+| `guidance-ny-dol-proposed-12-nycrr-194-2_2026-11-15.pdf` | https://dol.ny.gov/pay-transparency-proposed-regulatory-text | 2026-11-15 | Proposed rule, state agency publication, not quoted in this version |
+| `guidance-ny-dol-proposed-12-nycrr-194-2_2026-11-15.txt` | same, text derived from the PDF | 2026-11-15 | Proposed rule, state agency publication, not quoted in this version |
+| `guidance-wa-lni-es-e-2-job-posting-requirements_2026-11-15.pdf` | https://lni.wa.gov/workers-rights/_docs/ES.E.2.pdf | 2026-11-15 | State agency guidance, not quoted in this version |
+| `guidance-wa-lni-es-e-2-job-posting-requirements_2026-11-15.txt` | same, text derived from the PDF | 2026-11-15 | State agency guidance, not quoted in this version |
+
+### Fonts and assets
+
+None. The pages use the fonts already on your computer (a system sans and a system serif), and hold no images, icons or font files. The diagram on the root page is drawn with HTML and CSS.
+
+## How Kiro built this
+
+Everything Kiro did is in `.kiro/`:
+
+- `.kiro/specs/`: one folder per spec, each with requirements in EARS form, a design and a task list; each rule pack has its own Pack_Spec.
+- `.kiro/hooks/`: the hooks that guard the evidence log, log finished tasks and run the pack-to-spec and source checks on save.
+- `.kiro/steering/`: the product, legal, copy, testing, design and AWS rules every change follows.
+- `.kiro/agents/`: the clause-auditor custom agent, which checks clause text, verdict names and citations; its report is in `docs/agent-runs/`.
+- `.kiro/EVIDENCE.md`: the append-only, hash-chained log of finished tasks and failing property runs, written only by `scripts/evidence.mjs`.
 
 ## Licence
 

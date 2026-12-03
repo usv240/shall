@@ -1434,3 +1434,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: CI. Write `skeleton/test/repo/ci-workflow.test.ts` ("R33.1: ...", "R33.2: ...", "R33.3: ...", "R33.4: ..."), then `.github/workflows/ci.yml`. Done when the test file passes and `pages.yml` is unchanged.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 9a583777e7348a31f63481e09127373bd97db2ce6660a023b8b67effd10bd26d
+
+## 2026-12-03T01:11:50.891Z task_completed
+
+- head: 85b0e11
+- via: hook
+- task: 15.2
+- title: README. `skeleton/test/repo/readme.test.ts` gains "R34.1: ..." to "R34.4: ..."; then the 3 README sections. Done when `readme.test.ts` passes.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: fb2aa7eef610e1fbd129cc2474a483bce6555b4d782b9c55ce399679bff72c0d
