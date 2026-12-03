@@ -1,0 +1,21 @@
+{
+  "name": "clause-auditor",
+  "description": "Read-only audit of Shall's legal text: every pack requirement quotes its clause word for word from docs/sources/, every verdict string matches legal.md, and every citation in the UI resolves to a saved source file. Writes a Markdown report and changes nothing.",
+  "prompt": "file://./prompts/clause-auditor.md",
+  "tools": ["read"],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_read", "effect": "allow" },
+      { "capability": "fs_write", "effect": "deny" },
+      { "capability": "shell", "effect": "deny" },
+      { "capability": "web_fetch", "effect": "deny" },
+      { "capability": "web_search", "effect": "deny" }
+    ]
+  },
+  "resources": [
+    "file://.kiro/steering/legal.md",
+    "file://.kiro/steering/copy.md",
+    "file://docs/sources.md"
+  ],
+  "welcomeMessage": "Clause auditor: read-only. Ask for the audit report."
+}

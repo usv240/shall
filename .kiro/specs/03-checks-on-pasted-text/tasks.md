@@ -286,9 +286,11 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Result: Dec 2, 2026, CI_Workflow run https://github.com/usv240/shall/actions/runs/47038942539 on 1f251da is green: `npm run typecheck`, `npx vitest --run` (108 files, 1228 tests), `npm run test:browser` (28 of 28) and `npm run build`. Pages run https://github.com/usv240/shall/actions/runs/47038942378 on the same commit passed. The earlier CI runs of 15.1 to 15.6 were green too. Ticked by hand from the Kiro CLI; the PostTaskExec hook command was run by hand after ticking.
   - _Requirements: R2.4, R4.5, R24.1, R29.1, R33.1 to R39.5. Properties: P16, P17._
 
-- [ ] 16. Clause auditor agent
+- [-] 16. Clause auditor agent
   - Approved in advance Dec 2, 2026 by the user (revision 3, Requirement 40).
-  - [ ] 16.1 Write `skeleton/test/repo/clause-auditor.test.ts` ("R40.1: ...", "R40.2: ...", "R40.3: ..."), then `.kiro/agents/clause-auditor.json` in the Kiro CLI format, checked with `kiro-cli agent validate`. Done when the test's R40.1 and R40.2 pass and `kiro-cli agent validate` accepts the file.
+  - [x] 16.1 Write `skeleton/test/repo/clause-auditor.test.ts` ("R40.1: ...", "R40.2: ...", "R40.3: ..."), then `.kiro/agents/clause-auditor.json` in the Kiro CLI format, checked with `kiro-cli agent validate`. Done when the test's R40.1 and R40.2 pass and `kiro-cli agent validate` accepts the file.
+    - Failing run: Dec 2, 2026, 3 failing tests in `clause-auditor.test.ts` (R40.1 to R40.3: no agent and no report). One run.
+    - Result: Dec 2, 2026, R40.1 and R40.2 pass; R40.3 fails until 16.2 saves the report, as planned. The format was checked against the Kiro docs (configuration reference, tools and headless pages on kiro.dev): Kiro CLI 3.8.1 reads V3 JSON agents with `tools`, `permissions` rules and `resources`; `allowedTools` is the 2.x form and is not used. Unghost's IDE Markdown agents were not copied. The agent has the `read` tool tag only, and its rules allow `fs_read` and deny `fs_write`, `shell`, `web_fetch` and `web_search`; its prompt sits in `.kiro/agents/prompts/clause-auditor.md`. `kiro-cli agent validate --path .kiro/agents/clause-auditor.json` exits 0, and `kiro-cli agent list` shows it as a workspace agent in the v3 format. The PostTaskExec hook command was run by hand from the Kiro CLI after ticking.
   - [ ] 16.2 Run it once with `kiro-cli chat --agent clause-auditor --no-interactive`, save the report to `docs/agent-runs/clause-auditor-2026-12-02.md`, log it with `node scripts/evidence.mjs note --via manual`, and fix each finding or record why not, here. Done when R40.3 passes, every finding has a line here, and a CI_Workflow run on the last commit is green.
   - _Requirements: R40.1 to R40.4. Properties: none._
 

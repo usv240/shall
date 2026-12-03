@@ -1515,3 +1515,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Judges, glance and frame (revision 3)
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: e855d5a133c4de1da3f7d640f8c927f4a87cc0bb2ad56a216827066d13defad8
+
+## 2026-12-03T05:00:55.743Z task_completed
+
+- head: 16ce53a
+- via: hook
+- task: 16.1
+- title: Write `skeleton/test/repo/clause-auditor.test.ts` ("R40.1: ...", "R40.2: ...", "R40.3: ..."), then `.kiro/agents/clause-auditor.json` in the Kiro CLI format, checked with `kiro-cli agent validate`. Done when the test's R40.1 and R40.2 pass and `kiro-cli agent validate` accepts the file.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: fbd5ee1a63ec8a16859abb5e4cac149cf6965fe16831d1661dd0e385e0e01db8
