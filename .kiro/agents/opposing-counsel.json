@@ -1,0 +1,28 @@
+{
+  "name": "opposing-counsel",
+  "description": "Read-only adversary for Shall: writes synthetic price lists and job postings that should fool the checker, runs each through the shall MCP server's check_document, and reports every wrong verdict. Changes nothing.",
+  "prompt": "file://./prompts/opposing-counsel.md",
+  "mcpServers": {
+    "shall": { "command": "node", "args": ["skeleton/mcp/server.ts"] }
+  },
+  "includeMcpJson": false,
+  "tools": ["read", "@shall"],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_read", "effect": "allow" },
+      { "capability": "mcp", "match": ["shall/*"], "effect": "allow" },
+      { "capability": "fs_write", "effect": "deny" },
+      { "capability": "shell", "effect": "deny" },
+      { "capability": "web_fetch", "effect": "deny" },
+      { "capability": "web_search", "effect": "deny" }
+    ]
+  },
+  "resources": [
+    "file://.kiro/steering/legal.md",
+    "file://.kiro/steering/adversarial-documents.md"
+  ],
+  "hooks": [
+    { "name": "Known limits at session start", "trigger": "SessionStart", "action": { "type": "command", "command": "node scripts/hook-log.mjs opposing-counsel SessionStart -- node scripts/known-limits.mjs" } }
+  ],
+  "welcomeMessage": "Opposing counsel: read-only. Ask for the report."
+}
