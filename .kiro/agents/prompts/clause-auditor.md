@@ -22,7 +22,7 @@ Read `.kiro/steering/legal.md`. The only verdict names are "possible violation",
 
 ## Check 3: every citation in the UI resolves to a source file
 
-- List every citation the apps show: each clause `citation` in the 3 pack modules, and each citation written in `README.md`.
+- List every citation the apps show: each clause `citation` in the 3 pack modules, and each citation written in `README.md`. The 2 citations in the README's "Legal sources" part that explain the copyright status of the sources (a court case and a federal statute) are not clauses the apps check or show; report them only if the README stops saying so.
 - For each, check that a clause with that citation names a `sourcePath` that exists in `docs/sources/` and is listed with its hash in `docs/sources.md`, and that the section number in the citation (for example "453.3(b)(2)", "432.3(c)(3)" or "49.58.110(1)(a)(i)") can be found in that source file's text.
 
 ## The report

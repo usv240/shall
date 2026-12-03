@@ -36,3 +36,15 @@ describe("R43: principles and their tests", () => {
     }
   });
 });
+
+describe("R45: judge audit", () => {
+  it("R45.3: the judge audit scores all 5 criteria and the clause audit of Dec 3 is saved", () => {
+    for (const f of ["docs/agent-runs/judge-audit-2026-12-03.md", "docs/agent-runs/clause-auditor-2026-12-03.md"]) expect(existsSync(ROOT + f), f).toBe(true);
+    const audit = read("docs/agent-runs/judge-audit-2026-12-03.md");
+    for (const c of ["Potential Impact", "Technological Implementation", "Design", "Innovation", "Presentation"]) {
+      expect(audit, c).toMatch(new RegExp(`^## ${c}[^\\n]*\\n+Score: [0-5](\\.5)? out of 5\\.`, "m"));
+    }
+    for (const s of ["## Submission requirements", "## Where a judge could take points off", "## Fixed in this round", "## Not fixed"]) expect(audit, s).toContain(s);
+    expect(read("docs/agent-runs/clause-auditor-2026-12-03.md")).toMatch(/kiro-cli chat --agent clause-auditor --no-interactive --v3/);
+  });
+});

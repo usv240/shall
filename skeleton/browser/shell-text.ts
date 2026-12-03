@@ -143,7 +143,7 @@ export type RootInfoKey = keyof typeof ROOT_INFO;
 
 /** The Info_Text of each Verdict_Label. Its Info_Term is the label shown. */
 export const VERDICT_INFO: Readonly<Record<Verdict, string>> = {
-  possible_violation: "The text may not meet this rule. It is a reason to look closer, not a finding, and the card shows why.",
+  possible_violation: "The text may not meet this rule. The card quotes the clause and its citation, and shows the exact words or the missing item.",
   needs_human_review: "The page cannot decide this rule from the text alone. A person needs to read the card and the document.",
   pass: "The text shows what this rule asks for. The card shows the words the result rests on.",
   not_applicable: "The text shows this rule does not apply here. The card says why.",
@@ -166,11 +166,11 @@ export const GUIDE_CLOSED = "The guide is closed. It stays closed until you clos
 export const GUIDE_STEPS = [
   "What this page does: it reads the text of a document and checks it against the exact words of a law.",
   "What to press: \"Use the sample\", then \"Check\". You can also paste your own text first.",
-  "How to read the result: each card gives a verdict and its proof. Press \"i\" next to any word to learn more.",
+  "How to read the result: each card gives a verdict and the reason for it. Press \"i\" next to any word to learn more.",
 ] as const;
 /** The 3 steps of the Root_Page. */
 export const ROOT_GUIDE_STEPS = [
   "What this site does: it checks a document a business gave you against the exact words of a consumer law.",
   "What to press: \"Open\" on one of the 2 apps below, then \"Use the sample\" and \"Check\".",
-  "How to read the result: each card gives a verdict and its proof. Press \"i\" next to any word to learn more.",
+  "How to read the result: each card gives a verdict and the reason for it. Press \"i\" next to any word to learn more.",
 ] as const;

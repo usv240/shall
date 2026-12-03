@@ -14,7 +14,7 @@ Spec 03 is now 03-checks-on-pasted-text, so deeds move to a later spec. Next.js,
 
 # Product: Shall
 
-Shall lets a person hold a document a business gave them up against a consumer law. It shows each clause the document may break, quotes the evidence, and pre-fills the complaint or request the law provides. The person reviews it and sends it themselves.
+Shall lets a person hold a document a business gave them up against a consumer law. It shows each clause the document may not meet, quotes the evidence, and pre-fills the complaint or request the law provides. The person reviews it and sends it themselves.
 
 Read the brief, `docs/brief.md`, before proposing scope changes.
 

@@ -4,7 +4,7 @@ Brief written Nov 15, 2026 by Claude Code with the entrant, before any Kiro work
 
 ## One line
 
-Laws are already written as requirements. Shall turns each clause of a consumer law into a Kiro requirement with its citation, so a person can hold a document a business gave them up against the law, see every clause it breaks with the evidence quoted, and send the complaint the law provides.
+Laws are already written as requirements. Shall turns each clause of a consumer law into a Kiro requirement with its citation, so a person can hold a document a business gave them up against the law, see every clause it may not meet with the evidence quoted, and send the complaint the law provides.
 
 ## Category
 

@@ -1,6 +1,6 @@
 # Shall
 
-Shall lets a person hold a document a business gave them up against a consumer law. It shows each clause the document may break, quotes the law word for word, and shows the exact words in the document that the result rests on.
+Shall lets a person hold a document a business gave them up against a consumer law. It shows each clause the document may not meet, quotes the law word for word, and shows the exact words in the document that the result rests on.
 
 This version, shipped for Dec 4, 2026, checks text you paste into a page in your browser. Nothing you paste leaves the page, and nothing is saved.
 
@@ -16,6 +16,8 @@ There is no login and nothing to install.
 
 On either app, press "Use the sample", then press "Check". The sample is a made-up document, not a real business. You can also paste your own text.
 
+New to the page? A short "New here?" guide above the main button gives 3 steps, and you can close it. Every term, label, verdict, figure and heading has a small "i" button next to it. Hover over it, tab to it or tap it for a plain explanation of one or two sentences. Escape or a tap elsewhere closes it.
+
 Each card gives one of 4 verdicts:
 
 - possible violation: the document lacks something the clause asks for. The card quotes the clause and says what is missing.
@@ -25,7 +27,7 @@ Each card gives one of 4 verdicts:
 
 After "Check", your text appears read-only beside the cards. Each quoted passage is marked with its card's number. "Edit the text" brings the box back.
 
-Nothing you paste leaves the page. The pages make no network request, store nothing and use no cookies. A Content-Security-Policy in each page blocks any connection.
+Nothing you paste leaves the page. The pages make no network request, store nothing you type and use no cookies. The only thing kept is a flag in the tab's session storage that says you closed the "New here?" guide; it holds no text and is gone when you close the tab. A Content-Security-Policy in each page blocks any connection.
 
 ## The skeleton
 
@@ -79,7 +81,7 @@ npm run test:browser
 
 Open the apps from the GitHub Pages address or from a local server, not from disk. `npm run serve` serves `dist/` at http://127.0.0.1:4173/ on your own computer only. Open that address, choose an app, press "Use the sample", then "Check".
 
-`npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and dark themes, reduced motion, page widths of 390, 768 and 1440 pixels, and that no page asks for any file but its own. The first time, run `npx playwright install chromium`.
+`npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and dark themes, reduced motion, page widths of 320, 390, 768 and 1440 pixels, and that no page asks for any file but its own. They also check every "i" button (hover, focus, Enter, tap, Escape and a tap outside), the "New here?" guide, targets of at least 24 by 24 pixels, that a focused element is never hidden, and one primary action per screen. `.kiro/specs/03-checks-on-pasted-text/design.md` has a table of each usability and accessibility principle applied and the test that checks it. The first time, run `npx playwright install chromium`.
 
 The GitHub Actions workflow `.github/workflows/ci.yml` runs the type check, every test, the browser checks and the build on every push.
 
@@ -174,7 +176,7 @@ Everything Kiro did is in `.kiro/`:
 - `.kiro/agents/`: the clause-auditor custom agent, which checks clause text, verdict names and citations; its report is in `docs/agent-runs/`.
 - `.kiro/EVIDENCE.md`: the append-only, hash-chained log of finished tasks and failing property runs, written only by `scripts/evidence.mjs`.
 
-Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 and 16 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026, in commits 85b0e11 to efebc37. The wrap-up checks of Dec 3, 2026 were also run from the Kiro CLI.
+Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 and 16 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026, in commits 85b0e11 to efebc37. The wrap-up checks of Dec 3, 2026 and spec 03 task 17 (revision 4: the "i" buttons, the guide, the principle checks and the judge audit) were also run from the Kiro CLI.
 
 Hooks in the Kiro CLI runs:
 
@@ -186,6 +188,10 @@ The clause-auditor agent, `.kiro/agents/clause-auditor.json`, is read only. It w
 
 - `docs/agent-runs/clause-auditor-2026-12-02.md`: the clause audit of the 3 Pack_Specs, verdict names and citations, with 2 findings and what was done about each.
 - `docs/agent-runs/write-up-check-2026-12-03.md`: a check of the Devpost write-up's claims and numbers against this repository.
+- `docs/agent-runs/clause-auditor-2026-12-03.md`: the clause audit run again, with a fourth check over every "i" text and the guide.
+- `docs/agent-runs/judge-audit-2026-12-03.md`: a score of the live site, this README and `.kiro/` against the 5 judging criteria and the submission rules, with what was fixed and what was not.
+
+Property-based testing: every correctness property in the specs is a fast-check property, run against generated rule packs and documents and against every shipped pack. Spec 03 alone has 19 (P1 to P19). When a property fails, the Vitest reporter logs it to the evidence log by itself, so the failures that shaped the code are on record.
 
 ## Licence
 

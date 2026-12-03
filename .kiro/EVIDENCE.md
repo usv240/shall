@@ -1583,3 +1583,19 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Principles. `e2e/help.spec.ts` gains "R43.2: ...", "R43.3: ...", "R43.4: ..." and "R43.5: ...", `e2e/visual.spec.ts` adds 320 px, and `skeleton/test/repo/judge-audit.test.ts` gains "R43.1: ...". Then fix what they find. Done when the touched files and `npm run test:browser` pass.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: afe3cefaaef50f3735214de490b08558720e808a42d383fad165945e1b7976a0
+
+## 2026-12-03T06:37:17.790Z note
+
+- head: ab505f2
+- via: manual
+- note: Spec 03 task 17.4: clause-auditor agent run Dec 3, 2026 with --v3 over the revision 4 copy; report saved at docs/agent-runs/clause-auditor-2026-12-03.md; 3 findings, recorded in tasks.md task 17.4.
+- prev: ec2ee5178ddcbe9104895c1d0359eb97ef55b0374699650748187b88942969bd
+
+## 2026-12-03T06:54:15.843Z task_completed
+
+- head: ab505f2
+- via: hook
+- task: 17.4
+- title: Judge audit. `judge-audit.test.ts` gains "R45.3: ...". Run the Clause_Auditor with `--v3` over the revision 4 copy, save its report to `docs/agent-runs/clause-auditor-2026-12-03.md` and log it with `node scripts/evidence.mjs note --via manual`. Read `C:/Hackathons/Kiroween 2026/Rules.md` (read only)
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: bf54f7255cc4a64ea774a65b1764536c5853868e5949b37aecc8def22a1d6c13
