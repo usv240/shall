@@ -286,7 +286,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Result: Dec 2, 2026, CI_Workflow run https://github.com/usv240/shall/actions/runs/47038942539 on 1f251da is green: `npm run typecheck`, `npx vitest --run` (108 files, 1228 tests), `npm run test:browser` (28 of 28) and `npm run build`. Pages run https://github.com/usv240/shall/actions/runs/47038942378 on the same commit passed. The earlier CI runs of 15.1 to 15.6 were green too. Ticked by hand from the Kiro CLI; the PostTaskExec hook command was run by hand after ticking.
   - _Requirements: R2.4, R4.5, R24.1, R29.1, R33.1 to R39.5. Properties: P16, P17._
 
-- [-] 16. Clause auditor agent
+- [x] 16. Clause auditor agent
   - Approved in advance Dec 2, 2026 by the user (revision 3, Requirement 40).
   - [x] 16.1 Write `skeleton/test/repo/clause-auditor.test.ts` ("R40.1: ...", "R40.2: ...", "R40.3: ..."), then `.kiro/agents/clause-auditor.json` in the Kiro CLI format, checked with `kiro-cli agent validate`. Done when the test's R40.1 and R40.2 pass and `kiro-cli agent validate` accepts the file.
     - Failing run: Dec 2, 2026, 3 failing tests in `clause-auditor.test.ts` (R40.1 to R40.3: no agent and no report). One run.
@@ -297,6 +297,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - Finding 1 (card readings "Found", "Missing", "Cannot tell", "Does not apply" name verdicts in other words): not changed. Why: the readings are decision D2, approved Dec 1, 2026, and each card also shows the exact verdict name as its Verdict_Label (R4.9, P6), so legal.md's 4 names are always shown. The agent's 2 suggested fixes would change the readings or add an exception to `legal.md`, and the revision 3 approval forbids changing verdict wording or `legal.md`. Left for the user to decide.
     - Finding 2 (README cites "Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)" and "17 U.S.C. 105" with no source file): fixed in the README. The citations explain the sources' copyright status, are not clauses the apps check or show, and the README now says so. No source file was added.
     - Result: Dec 2, 2026, `clause-auditor.test.ts` (R40.1 to R40.3) and `readme.test.ts` pass (12 tests) and `npm run typecheck` passes. The commit of 16.1 (69c776e) had R40.3 failing by design, so its CI run is red; the CI run for this subtask is recorded under task 16. PostTaskExec hook command run by hand from the Kiro CLI after ticking.
+  - Result: Dec 2, 2026, CI_Workflow run https://github.com/usv240/shall/actions/runs/47040277057 on c0b4fbf is green: type check, `npx vitest --run` (109 files, 1231 tests), `npm run test:browser` (28 of 28) and the build. Pages run https://github.com/usv240/shall/actions/runs/47040277065 on the same commit passed. The CI run of 69c776e (https://github.com/usv240/shall/actions/runs/47039474235) failed only on R40.3, which waited for the report of 16.2. Ticked by hand from the Kiro CLI; the PostTaskExec hook command was run by hand after ticking.
   - _Requirements: R40.1 to R40.4. Properties: none._
 
 ## Build record
@@ -308,6 +309,19 @@ Dec 2, 2026, esbuild 0.28.2, `npm run build:funeral` and `npm run build:pay-rang
 | funeral | 678 | 75,569 | 2,265 | 78,512 |
 | pay-range | 684 | 75,707 | 2,265 | 78,656 |
 
+Revision 3, Dec 2, 2026, esbuild 0.28.2, `npm run build:site`. Sizes in bytes of `dist/`, before task 15 (at 9c1de46) and after task 16 (at c0b4fbf):
+
+| File | Before | After |
+|---|---|---|
+| `index.html` (Root_Page) | 1,472 | 5,482 |
+| `app.css` (each of 3 copies) | 3,606 | 7,356 |
+| `funeral/index.html` | 678 | 678 |
+| `funeral/app.js` | 78,076 | 84,544 |
+| `pay-range/index.html` | 684 | 684 |
+| `pay-range/app.js` | 78,206 | 84,709 |
+| Total of `dist/` | 169,934 | 198,165 |
+
+No font, image or other new file type was added.
 ## Final checks
 
 Dec 2, 2026. `npx vitest --run --maxWorkers=1`: 98 files, 1158 tests, all passing. This run also covers tasks 11 and 12. `npm run typecheck` passes (both configurations). `npm run check:repo` passes (3 tests). `node scripts/evidence.mjs verify`: ""evidence log ok: 154 entries"".

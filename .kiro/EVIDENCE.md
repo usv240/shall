@@ -1540,3 +1540,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Run it once with `kiro-cli chat --agent clause-auditor --no-interactive`, save the report to `docs/agent-runs/clause-auditor-2026-12-02.md`, log it with `node scripts/evidence.mjs note --via manual`, and fix each finding or record why not, here. Done when R40.3 passes, every finding has a line here,
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 329cced31a9d398bcc714bbda24c45997b33dc8f6038b5b69c351699937d842f
+
+## 2026-12-03T05:10:15.528Z task_completed
+
+- head: c0b4fbf
+- via: hook
+- task: 16
+- title: Clause auditor agent
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 3dc6ee2f661c1c8eeb3154dc5940172e15fe01d159905f70be3e1ac6eb30cf55
