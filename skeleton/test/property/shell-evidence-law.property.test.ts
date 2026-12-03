@@ -24,6 +24,8 @@ describe("P13", () => {
         walk(renderResults(out), (n, up) => {
           if (n.tag !== "blockquote") return;
           const q = n.attrs["data-quote"];
+          // Revision 5: a Next_Step quotes part of a clause; P20 checks that it is word for word.
+          if (q === "law-excerpt") return;
           const box = up.at(-1)!;
           const block = q === "document" ? box : up.at(-2)!;
           if (q === "document") {

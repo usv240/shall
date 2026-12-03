@@ -36,9 +36,10 @@ describe("Verdict_Cards", () => {
     const two = buildResultsScreen([{ pack, run: run({ ...PASS, checkId: "a" as CheckId }, { ...PASS, checkId: "b" as CheckId }) }], PASTE);
     expect(two.sections[0]!.cards.map((c) => c.checkId)).toEqual(["a", "b"]);
   });
+  // Changed in revision 5 (R51.1): a card also carries its Next_Step, or null.
   it("R4.2: a card shows its parts in order", () => {
     const c = buildCard(PV, pack, PASTE);
-    expect(Object.keys(c)).toEqual(["number", "checkId", "verdict", "reading", "verdictLabel", "required", "reason", "evidence", "reviewLines", "clauses", "guidance", "collapsed"]);
+    expect(Object.keys(c)).toEqual(["number", "checkId", "verdict", "reading", "verdictLabel", "required", "reason", "evidence", "reviewLines", "clauses", "guidance", "collapsed", "nextStep"]);
     expect(c.evidence.map((e) => e.kind)).toEqual(["absent", "passage"]);
   });
   it("R4.3: each law clause shows text, citation, retrieval date and source file", () => {
@@ -150,5 +151,23 @@ describe("Verdict_Cards, revision 3", () => {
     expect(screen(PV).rest).toBeNull();
     expect(screen(PASS).rest).toBe("1 pass");
     for (const s of [TEXT.NO_PV_FOUND, TEXT.NO_CHECK_RAN]) expect(containsForbiddenWord(s)).toBe(false);
+  });
+});
+
+// Revision 5.
+const STEP = { checkId: "c-possible_violation", text: "You can ask for the list.", quote: "A quoted" };
+describe("Verdict_Cards, revision 5: next steps", () => {
+  it("R51.1: a possible violation card with a next step carries its text, quote and citation", () => {
+    expect(buildCard(PV, pack, PASTE, 1, [STEP]).nextStep).toEqual({ text: STEP.text, quote: STEP.quote, citation: law.citation });
+    const s = buildResultsScreen([{ pack, run: run(PV, PASS) }], PASTE, { nextSteps: [STEP] });
+    expect(s.sections[0]!.cards.map((c) => c.nextStep)).toEqual([{ text: STEP.text, quote: STEP.quote, citation: law.citation }, null]);
+    // A step for another Check, or a quote no clause of the card holds, gives none.
+    expect(buildCard(PV, pack, PASTE, 1, [{ ...STEP, checkId: "other" }]).nextStep).toBeNull();
+    expect(buildCard(PV, pack, PASTE, 1, [{ ...STEP, quote: "Not in the clause" }]).nextStep).toBeNull();
+    expect(buildCard(PV, pack, PASTE).nextStep).toBeNull();
+    expect(TEXT.NEXT_STEP_LABEL).toBe("What you can do");
+  });
+  it("R51.3: no next step on any other verdict", () => {
+    for (const r of [PASS, NHR, NA]) expect(buildCard({ ...r, checkId: STEP.checkId as CheckId }, pack, PASTE, 1, [STEP]).nextStep, r.verdict).toBeNull();
   });
 });

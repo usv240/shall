@@ -7,7 +7,7 @@ import { intakeError } from "../src/intake/intake-errors.ts";
 import { MAX_DOCUMENT_CHARS, type Document, type IsoDate, type ValidatedPack } from "../src/types.ts";
 import { validatePack } from "../src/validator.ts";
 import type { AppConfig } from "./app-config.ts";
-import { buildResultsScreen, type ResultsScreen } from "./cards.ts";
+import { buildResultsScreen, type ResultsScreen, type ScreenExtras } from "./cards.ts";
 import { EMPTY_PASTE, LOAD_FAILED } from "./shell-text.ts";
 
 export interface LoadedPack {
@@ -15,7 +15,8 @@ export interface LoadedPack {
   readonly plan: ExtractionPlan;
 }
 
-export type ShellState = { readonly kind: "ready"; readonly packs: readonly LoadedPack[] } | { readonly kind: "load_failed" };
+/** Revision 5: the ready state also keeps what the App adds to its Results_Screen (R51). */
+export type ShellState = { readonly kind: "ready"; readonly packs: readonly LoadedPack[]; readonly extras?: ScreenExtras } | { readonly kind: "load_failed" };
 
 export type CheckOutcome = { readonly kind: "message"; readonly text: string } | { readonly kind: "results"; readonly screen: ResultsScreen };
 
@@ -33,7 +34,7 @@ export function loadShell(config: AppConfig, today: IsoDate): ShellState {
     if (!v.ok) return { kind: "load_failed" };
     packs.push({ pack: v.pack, plan: s.plan });
   }
-  return { kind: "ready", packs };
+  return { kind: "ready", packs, extras: { nextSteps: config.nextSteps } };
 }
 
 export interface CheckRunDeps {
@@ -51,5 +52,5 @@ export function runCheckRun(state: ShellState, pastedText: string, deps: CheckRu
     pack,
     run: deps.runPack(pack, doc, extractFields(doc, pack, plan, index), { mode: "person" }),
   }));
-  return { kind: "results", screen: buildResultsScreen(sections, pastedText) };
+  return { kind: "results", screen: buildResultsScreen(sections, pastedText, state.extras) };
 }

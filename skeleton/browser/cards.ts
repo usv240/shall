@@ -2,6 +2,7 @@
 import type { RunResult } from "../src/engine.ts";
 import { VERDICT_LINE } from "../src/reasons.ts";
 import type { CheckDecl, CheckResult, Clause, ReviewReason, RulePack, Verdict } from "../src/types.ts";
+import type { NextStep } from "./app-config.ts";
 import { DISCLAIMER, NO_CHECK_RAN, NO_PV_FOUND, PACK_INPUT_ERROR, REASON_LINES, RETRIEVED_PREFIX, SOURCE_PREFIX, type CardReading } from "./shell-text.ts";
 
 export interface ClauseView {
@@ -30,6 +31,15 @@ export interface VerdictCardView {
   readonly clauses: readonly ClauseView[];
   readonly guidance: readonly ClauseView[];
   readonly collapsed: boolean;
+  /** R51.1: a step the person can take, on a possible violation card only, or null. */
+  readonly nextStep: NextStepView | null;
+}
+
+export interface NextStepView {
+  readonly text: string;
+  /** A verbatim part of a law Clause the card quotes (R51.2). */
+  readonly quote: string;
+  readonly citation: string;
 }
 
 export interface PackSection {
@@ -89,8 +99,11 @@ export function requiredItem(check: Pick<CheckDecl, "reads" | "scopeFields">, pa
   return pack.fields.find((f) => f.id === id)?.description ?? "";
 }
 
-export function buildCard(r: CheckResult, pack: RulePack, pastedText: string, number = 0): VerdictCardView {
+export function buildCard(r: CheckResult, pack: RulePack, pastedText: string, number = 0, nextSteps: readonly NextStep[] = []): VerdictCardView {
   const check = (pack.checks ?? []).find((c) => c.id === r.checkId);
+  // R51.1, R51.3: only on a possible violation, and only with a quote that a law Clause of the card holds.
+  const step = r.verdict === "possible_violation" ? nextSteps.find((s) => s.checkId === r.checkId) : undefined;
+  const from = step === undefined ? undefined : r.clauses.find((c) => c.kind === "law" && c.quotedText.includes(step.quote));
   return {
     number,
     checkId: r.checkId,
@@ -108,6 +121,7 @@ export function buildCard(r: CheckResult, pack: RulePack, pastedText: string, nu
     clauses: r.clauses.map(clauseView),
     guidance: r.guidance.map(clauseView),
     collapsed: r.verdict === "not_applicable",
+    nextStep: step === undefined || from === undefined ? null : { text: step.text, quote: step.quote, citation: from.citation },
   };
 }
 
@@ -131,21 +145,26 @@ export function headlineOf(cards: readonly { readonly verdict: Verdict }[]): { h
   return { headline: { tone: "none", count: null, text: NO_CHECK_RAN }, rest: null };
 }
 
-export function buildResultsScreen(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string): ResultsScreen {
+/** What an App adds to its Results_Screen (revision 5). */
+export interface ScreenExtras {
+  readonly nextSteps?: readonly NextStep[];
+}
+
+export function buildResultsScreen(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string, extras: ScreenExtras = {}): ResultsScreen {
   let n = 0;
   // R36.2: one number per card, in the order the screen shows them.
-  const built = buildSections(sections, pastedText).map((s) => ({ ...s, cards: s.cards.map((c) => ({ ...c, number: ++n })) }));
+  const built = buildSections(sections, pastedText, extras.nextSteps ?? []).map((s) => ({ ...s, cards: s.cards.map((c) => ({ ...c, number: ++n })) }));
   const cards = built.flatMap((s) => s.cards);
   return { summary: summaryLine(cards), ...headlineOf(cards), disclaimer: DISCLAIMER, sections: built };
 }
 
-function buildSections(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string): PackSection[] {
+function buildSections(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string, nextSteps: readonly NextStep[]): PackSection[] {
   return sections.map(({ pack, run }) => {
       const heading = `${pack.name} (${pack.jurisdiction})`;
       const lawClauses = (pack.clauses ?? []).filter((c) => c.kind === "law").length;
       if (!run.ok) return { packId: pack.id, heading, lawClauses, error: PACK_INPUT_ERROR, cards: [] };
       const cards = run.report.results
-        .map((r, i) => ({ card: buildCard(r, pack, pastedText), i }))
+        .map((r, i) => ({ card: buildCard(r, pack, pastedText, 0, nextSteps), i }))
         .sort((a, b) => VERDICT_RANK[a.card.verdict] - VERDICT_RANK[b.card.verdict] || a.i - b.i)
         .map((x) => x.card);
       return { packId: pack.id, heading, lawClauses, error: null, cards };

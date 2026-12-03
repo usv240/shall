@@ -164,6 +164,7 @@ blockquote[data-quote="document"] {
 }
 blockquote[data-quote="law"],
 blockquote[data-quote="guidance"],
+blockquote[data-quote="law-excerpt"],
 .law-words,
 .hero-clause {
   font-family: var(--font-law);
@@ -597,4 +598,11 @@ a.home {
 #paste-hint {
   margin: 0.25rem 0 0.5rem;
   color: var(--muted);
+}
+/* Revision 5 (R51): the next step on a possible violation card. */
+.next-step {
+  margin: 1rem 0;
+}
+.next-step p {
+  margin: 0.25rem 0;
 }

@@ -1653,3 +1653,21 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Checklist and scope (R50, P22). Tests: `shell-page.test.ts`, `shell-dom.test.ts` (the Checklist comes back), `skeleton/test/property/shell-checklist.property.test.ts`, the clause count check in `shell-config.test.ts`. Then `renderChecklist`, the scope line and the jump target.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: d784ee887c91209976bd2767b4676e58ffbdbdce0096dd93b904ca6ba9ca45f2
+
+## 2026-12-03T08:01:48.829Z property_failure
+
+- head: eb81ea7
+- via: reporter
+- test: P20: next steps quote the law
+- file: skeleton/test/property/shell-next-step.property.test.ts
+- seed: 1099476991
+- prev: 8064e50b4f12ff312d91969962d1fbfd4a372794c555258ab4d2dc2455079623
+
+## 2026-12-03T08:03:46.690Z task_completed
+
+- head: eb81ea7
+- via: hook
+- task: 18.4
+- title: Next steps (R51, P20). Tests: `shell-cards.test.ts`, `shell-page.test.ts`, `skeleton/test/property/shell-next-step.property.test.ts`; the funeral sample shows exactly one Next_Step (embalming) and the pay-range sample exactly one (benefits); P2 still reads only `data-quote="law"`. Then `nextStep` in
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 3836052d1243c3e59d5b7e6d60075ac58abf88b6a14e9951786047168baceaa0

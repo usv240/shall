@@ -188,3 +188,22 @@ describe("App_Config, revision 5: the clause count", () => {
     for (const a of apps) expect(codes(a)).toEqual([]);
   });
 });
+describe("App_Config, revision 5: next steps", () => {
+  it("R51.2: checkAppConfig reports a next step with an unknown check, a quote not in its clauses, or blank words", async () => {
+    const check = base.packs[0].pack.checks![0]!;
+    const clause = base.packs[0].pack.clauses.find((c) => check.implements.includes(c.id) && c.kind === "law")!;
+    const quote = clause.quotedText.slice(0, 8);
+    expect(codes({ ...base, nextSteps: [{ checkId: check.id, text: "You can ask.", quote }] })).toEqual([]);
+    expect(checkAppConfig({ ...base, nextSteps: [{ checkId: "no-such-check", text: "You can ask.", quote }] })).toContainEqual({ code: "next_step_unknown_check", index: 0 });
+    expect(checkAppConfig({ ...base, nextSteps: [{ checkId: check.id, text: "You can ask.", quote: "words in no clause" }] })).toContainEqual({ code: "next_step_not_verbatim", index: 0 });
+    for (const b of BLANKS) {
+      expect(checkAppConfig({ ...base, nextSteps: [{ checkId: check.id, text: b, quote }] })).toContainEqual({ code: "blank_next_step", index: 0 });
+      expect(checkAppConfig({ ...base, nextSteps: [{ checkId: check.id, text: "You can ask.", quote: b }] })).toContainEqual({ code: "blank_next_step", index: 0 });
+    }
+    const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
+    for (const a of apps) {
+      expect(a.nextSteps.length, a.title).toBe(3);
+      expect(codes(a)).toEqual([]);
+    }
+  });
+});

@@ -114,6 +114,7 @@ export const INFO = {
   document: { term: "your document", text: "Your pasted text, unchanged. Marked words are quoted on the card with the same number." },
   not_in_doc: { term: "items not in this document", text: "Items a rule asks for that your text does not show. Each number leads to its card." },
   checklist: { term: "this list", text: "The items this page looks for, one per check. Each one comes from a clause of the law." },
+  next_step: { term: "what you can do", text: "A step you can take yourself. Shall does not contact anyone for you." },
   edit: { term: "Edit the text", text: "Brings back the box with your text in it. The results are cleared, because they would no longer match." },
   // Revision 5: the excerpt note now sits on App pages too (R48.1).
   excerpt: { term: "part of the clause", text: "Only part of a longer clause is shown here. Its words are exact, and the app shows the whole clause." },
@@ -194,3 +195,6 @@ export const CHECKLIST_NOTE = "Press \"<checkLabel>\" to check your document aga
 export const PACK_SCOPE = "This checks <n> clauses of this law, not all of it.";
 export const PACK_SCOPE_ONE = "This checks 1 clause of this law, not all of it.";
 export const PACK_SCOPE_LINK = "What is not checked";
+
+// ---------- Revision 5 (R51): next steps. ----------
+export const NEXT_STEP_LABEL = "What you can do";

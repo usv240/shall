@@ -81,7 +81,8 @@ describe("The page", () => {
     expect(levels[0]).toBe(1);
     for (let i = 1; i < levels.length; i++) expect(levels[i]! - levels[i - 1]!, String(levels)).toBeLessThanOrEqual(1);
     expect(byTag(results, "blockquote").length).toBeGreaterThan(0);
-    for (const q of byTag(results, "blockquote")) expect(["law", "guidance", "document"]).toContain(q.attrs["data-quote"]);
+    // Revision 5 (R51.1): a Next_Step quotes part of a clause as law-excerpt.
+    for (const q of byTag(results, "blockquote")) expect(["law", "guidance", "document", "law-excerpt"]).toContain(q.attrs["data-quote"]);
     expect(byTag(page, "ul").length).toBeGreaterThan(0);
   });
   it("R2.8: the page has a polite status live region", () => {
@@ -350,6 +351,34 @@ describe("The page, revision 5: checklist and scope", () => {
       expect(s.children.indexOf(line)).toBe(s.children.indexOf(byTag(s, "h3")[0]!) + 1);
       expect(textOf(line)).toBe(`${n === 1 ? "This checks 1 clause of this law, not all of it." : `This checks ${n} clauses of this law, not all of it.`} What is not checked`);
       expect(byTag(line, "a")).toEqual([el("a", { href: "#scope", "data-jump": "" }, "What is not checked")]);
+    }
+  });
+});
+describe("The page, revision 5: next steps", () => {
+  it("R51.1: the next step sits after the evidence and before Show the full clause, one on each sample", async () => {
+    const apps = await loadApps5(fileURLToPath5(new URL("../../../", import.meta.url)));
+    const expected: Record<string, string> = { "ftc-funeral-rule": "embalming-statement", "ca-lab-432-3": "wa-benefits" };
+    for (const a of apps) {
+      const out = runCheckRun(loadShell(a, "2026-12-03" as IsoDate), a.sampleDocument);
+      const tree = renderResults(out);
+      const steps = all(tree, (n) => n.attrs.class === "next-step");
+      expect(steps, a.title).toHaveLength(1);
+      const card = all(tree, (n) => n.attrs.class === "card" && all(n, (x) => x.attrs.class === "next-step").length > 0)[0]!;
+      expect(card.attrs["data-verdict"]).toBe("possible_violation");
+      const step = a.nextSteps.find((s) => s.checkId === expected[a.packs[0].pack.id])!;
+      const s = steps[0]!;
+      const kids = s.children.filter((c): c is ViewNode => typeof c !== "string");
+      expect(kids.map((k) => `${k.tag}.${k.attrs.class ?? k.attrs["data-quote"] ?? ""}`)).toEqual(["p.label", "p.", "blockquote.law-excerpt", "p.citation", "p.meta"]);
+      expect(textOf(kids[0]!)).toBe("What you can do");
+      expect(hasInfoAt(s, kids[0]!)).toBe(true);
+      expect(textOf(kids[1]!)).toBe(step.text);
+      expect(textOf(kids[2]!)).toBe(step.quote);
+      expect(textOf(kids[4]!)).toBe(TEXT.EXCERPT_NOTE);
+      // After the evidence, before the full clause.
+      const order = card.children.filter((c): c is ViewNode => typeof c !== "string").map((k) => k.attrs.class ?? k.tag);
+      expect(order.indexOf("next-step")).toBe(order.indexOf("full-clause") - 1);
+      for (const k of ["reason", "required"]) expect(order.indexOf(k)).toBeLessThan(order.indexOf("next-step"));
+      if (order.includes("from-document")) expect(order.indexOf("from-document")).toBeLessThan(order.indexOf("next-step"));
     }
   });
 });

@@ -1,9 +1,9 @@
 // The page and the Results_Screen as ViewNodes (spec 03 design, "View and rendering", and revision 2).
 import type { AppConfig } from "./app-config.ts";
-import { requiredItem, type ClauseView, type EvidenceView, type VerdictCardView } from "./cards.ts";
+import { requiredItem, type ClauseView, type EvidenceView, type NextStepView, type VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  CARD_LABEL, CARD_MORE, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, REQUIRED_PREFIX,
+  CARD_LABEL, CARD_MORE, EXCERPT_NOTE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, REQUIRED_PREFIX,
   REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SCOPE_CHECKS, WORDMARK, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
 import { featuredOf, renderFeatured } from "./featured.ts";
@@ -119,6 +119,8 @@ function cardBody(c: VerdictCardView): ViewChild[] {
     ...absences.filter((e) => e.description !== c.required).map((e) => el("p", { class: "absent" }, `${NOT_FOUND} ${e.description}`, infoFor("not_found"))),
     ...(passages.length > 0 ? [el("div", { class: "from-document" }, el("p", { class: "label" }, FROM_DOCUMENT, infoFor("from_document")), ...passages.flatMap((e, i) => [el("blockquote", { "data-quote": "document" }, e.text), quoteLink(c.number, i + 1)]))] : []),
     ...(c.reviewLines.length > 0 ? [el("p", { class: "label" }, REASONS_LABEL, infoFor("reasons")), el("ul", { class: "reasons" }, ...c.reviewLines.map((l) => el("li", {}, l)))] : []),
+    // R51.1: after the evidence, before the full clause.
+    ...(c.nextStep === null ? [] : [nextStep(c.nextStep)]),
     el(
       "details",
       { class: "full-clause" },
@@ -127,6 +129,19 @@ function cardBody(c: VerdictCardView): ViewChild[] {
       ...(c.guidance.length > 0 ? [el("div", { class: "guidance" }, el("p", { class: "label" }, GUIDANCE_LABEL, infoFor("guidance")), ...c.guidance.map((x) => clauseBlock(x, "guidance")))] : []),
     ),
   ];
+}
+
+/** R51.1, D39: a step the person takes, with the clause's own words. */
+function nextStep(s: NextStepView): ViewNode {
+  return el(
+    "div",
+    { class: "next-step" },
+    el("p", { class: "label" }, NEXT_STEP_LABEL, infoFor("next_step")),
+    el("p", {}, s.text),
+    el("blockquote", { "data-quote": "law-excerpt" }, s.quote),
+    el("p", { class: "citation" }, s.citation, infoFor("citation")),
+    el("p", { class: "meta" }, EXCERPT_NOTE, infoFor("excerpt")),
+  );
 }
 
 /** R36.4: from a passage on card n to its Highlight in the Document_View. */

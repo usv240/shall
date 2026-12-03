@@ -208,7 +208,14 @@ function checkAppWords(config: AppConfig): ConfigProblem[] {
     (config.voice !== "law" && config.voice !== "ui") ||
     (ft.kind === "print" ? blank(ft.label) : ft.kind === "lead" ? blank(ft.heading) || infoTextProblem(ft.info) !== null || ft.checkIds.length === 0 || ft.checkIds.some((id) => !checks.has(id)) : true);
   if (badFeature) out.push({ code: "bad_feature" });
-  // R50.3: the sentence states the number of law Clauses of the Shipped_Packs.
+  // R51.2: each Next_Step names a Check and quotes, word for word, a law Clause that Check implements.
+  config.nextSteps.forEach((s, index) => {
+    if (blank(s.text) || blank(s.quote)) return void out.push({ code: "blank_next_step", index });
+    const pack = config.packs.find(({ pack }) => (pack.checks ?? []).some((c) => c.id === s.checkId))?.pack;
+    const check = pack?.checks?.find((c) => c.id === s.checkId);
+    if (pack === undefined || check === undefined) return void out.push({ code: "next_step_unknown_check", index });
+    if (!pack.clauses.some((c) => c.kind === "law" && check.implements.includes(c.id) && c.quotedText.includes(s.quote))) out.push({ code: "next_step_not_verbatim", index });
+  });  // R50.3: the sentence states the number of law Clauses of the Shipped_Packs.
   const n = lawClauseCount(config);
   const stated = [...config.forWhom.matchAll(/\b(\d+) clauses?\b/gu)].map((m) => Number(m[1]));
   if (stated.length !== 1 || stated[0] !== n || !config.forWhom.includes(n === 1 ? "1 clause" : `${n} clauses`)) out.push({ code: "clause_count_mismatch" });
