@@ -457,3 +457,13 @@ describe("The page, revision 5: App_Features", () => {
     expect(feature(d.tree)).toHaveLength(0);
   });
 });
+describe("The page, revision 5: primary action", () => {
+  it("R53.3: the paste box has 10 rows", () => {
+    expect(byId(page, "paste")!.attrs.rows).toBe("10");
+  });
+  it("R53.4: the load message is shown, not hidden", () => {
+    const failed = renderPage(config, { kind: "load_failed" });
+    expect(byId(failed, "status")!.attrs["data-quiet"]).toBeUndefined();
+    expect(byId(page, "status")!.attrs["data-quiet"]).toBeUndefined();
+  });
+});

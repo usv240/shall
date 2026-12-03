@@ -19,7 +19,8 @@ export interface DomLike {
 export interface ShellElements {
   readonly paste: { value: string; focus(): void };
   readonly check: { focus(): void };
-  readonly status: { textContent: string | null };
+  /** `toggleAttribute` sets data-quiet, which hides "Checking" and "Results are ready" from sight only (R53.4). */
+  readonly status: { textContent: string | null; toggleAttribute?(name: string, force: boolean): unknown };
   readonly results: { replaceChildren(...nodes: never[]): void };
   /** The Document_View section (R36.1). */
   readonly document: { replaceChildren(...nodes: never[]): void };
@@ -58,9 +59,15 @@ export function onSample(els: ShellElements, config: AppConfig): void {
   els.check.focus();
 }
 
+/** R53.4: screen readers hear every status; only the 2 routine ones are hidden from sight. */
+function setStatus(els: ShellElements, text: string): void {
+  els.status.textContent = text;
+  els.status.toggleAttribute?.("data-quiet", text === STATUS_CHECKING || text === STATUS_READY);
+}
+
 /** R2.8: "Checking" first, then the results in the next task so the first text is announced. */
 export function onCheck(els: ShellElements, state: ShellState, doc: DomLike, schedule: (f: () => void, ms: number) => unknown = setTimeout): void {
-  els.status.textContent = STATUS_CHECKING;
+  setStatus(els, STATUS_CHECKING);
   schedule(() => {
     const outcome = runCheckRun(state, els.paste.value);
     els.results.replaceChildren(toDom(renderResults(outcome), doc) as never);
@@ -71,7 +78,7 @@ export function onCheck(els: ShellElements, state: ShellState, doc: DomLike, sch
       els.document.replaceChildren();
       els.setMode("edit");
     }
-    els.status.textContent = outcome.kind === "results" ? STATUS_READY : outcome.text;
+    setStatus(els, outcome.kind === "results" ? STATUS_READY : outcome.text);
     if (outcome.kind === "results") els.showResults();
   }, 0);
 }

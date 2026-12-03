@@ -120,6 +120,8 @@ textarea {
   background: var(--bg);
   border: 1px solid var(--border);
   padding: 0.5rem;
+  height: clamp(12rem, 40vh, 22rem);
+  resize: vertical;
 }
 .buttons {
   display: flex;
@@ -141,6 +143,20 @@ button {
 #check {
   background: var(--accent);
   color: var(--band-fg);
+  border-color: var(--accent);
+  min-height: 48px;
+  font-size: var(--size-h4);
+  font-weight: 600;
+}
+/* Revision 5 (R53.2): the Sample_Button is a text button. */
+#sample {
+  border: 0;
+  min-height: 44px;
+  padding: 0.25rem 0.25rem;
+  background: transparent;
+  color: var(--focus);
+  text-decoration: underline;
+  font-weight: 600;
 }
 button[disabled] {
   cursor: not-allowed;
@@ -148,6 +164,10 @@ button[disabled] {
   border-color: var(--muted);
 }
 .sample-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
   font-weight: 600;
 }
 :focus-visible {
@@ -677,4 +697,14 @@ button.secondary {
   .lead-link {
     display: none;
   }
+}
+/* Revision 5 (R53.4): the routine status words are for screen readers only. */
+#status[data-quiet] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

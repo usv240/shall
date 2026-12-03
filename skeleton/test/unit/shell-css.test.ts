@@ -208,3 +208,30 @@ describe("Styles, revision 4", () => {
     for (const r of RULES) for (const d of r.decls) if (/^transition(-property)?:/.test(d)) expect(d, r.sel).not.toMatch(/color|background|border|all/);
   });
 });
+
+describe("Styles, revision 5: one clear primary action", () => {
+  const d = (sel: string, prop: string) => RULES.filter((r) => r.media === null && r.sel.split(",").map((s) => s.trim()).includes(sel)).flatMap((r) => r.decls).filter((x) => x.startsWith(`${prop}:`)).map((x) => x.slice(prop.length + 1).trim()).at(-1);
+  it("R53.1: the Check_Button is the one filled control, 48 px tall, at 1.125rem and weight 600", () => {
+    expect(d("#check", "background")).toBe("var(--accent)");
+    expect(parseFloat(d("#check", "min-height") ?? "0")).toBeGreaterThanOrEqual(48);
+    expect(d("#check", "font-size")).toBe("var(--size-h4)");
+    expect(vars(null)["--size-h4"]).toBe("1.125rem");
+    expect(d("#check", "font-weight")).toBe("600");
+  });
+  it("R53.2: the sample button is an underlined text button at least 44 px tall", () => {
+    expect(d("#sample", "border")).toBe("0");
+    expect(d("#sample", "text-decoration")).toBe("underline");
+    expect(parseFloat(d("#sample", "min-height") ?? "0")).toBeGreaterThanOrEqual(44);
+    expect(d(".sample-prompt", "gap")).toBe("0.75rem");
+  });
+  it("R53.3: the paste box has 10 rows and a clamped height", () => {
+    expect(d("textarea", "height")).toBe("clamp(12rem, 40vh, 22rem)");
+    expect(d("textarea", "resize")).toBe("vertical");
+  });
+  it("R53.4: the live region hides only Checking and Results are ready", () => {
+    expect(d("#status[data-quiet]", "position")).toBe("absolute");
+    expect(d("#status[data-quiet]", "clip-path")).toBe("inset(50%)");
+    expect(d("#status[data-quiet]", "width")).toBe("1px");
+    expect(d("#status", "display") ?? "block").not.toBe("none");
+  });
+});

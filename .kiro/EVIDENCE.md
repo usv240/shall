@@ -1734,3 +1734,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: App_Features (R49.3, R49.4). Tests: `shell-page.test.ts`, `shell-dom.test.ts` (print opens and restores `details`, with `window.print` stubbed) and `e2e/features.spec.ts`. Then the print button and styles, and the Lead.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 0b2962b9c740ca44f66e4eaa610a47b7c0d879af4968fff3f88bbfe9d9a0b8fb
+
+## 2026-12-03T08:15:58.890Z task_completed
+
+- head: 518b631
+- via: hook
+- task: 18.7
+- title: Primary action (R53). Tests: `shell-page.test.ts`, `shell-css.test.ts`, the R43.5 check, and the browser sizes and status checks. Then the form styles and the quiet status.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: bcb429005a3156516b1abb5587a1645fc8d67b35675a7f1385ed180028f043ee

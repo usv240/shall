@@ -182,3 +182,22 @@ describe("The DOM binding, revision 5: print", () => {
     expect(d.map((x) => x.open)).toEqual([false, true, false]);
   });
 });
+describe("The DOM binding, revision 5: quiet status", () => {
+  afterEach(() => vi.useRealTimers());
+  it("R53.4: the live region hides only Checking and Results are ready", () => {
+    vi.useFakeTimers();
+    const quiet: boolean[] = [];
+    const e = elements();
+    const status = { textContent: "" as string | null, toggleAttribute: (name: string, on: boolean) => void (name === "data-quiet" && quiet.push(on)) };
+    const els = { ...e, status };
+    els.paste.value = config.sampleDocument;
+    onCheck(els, state, fakeDoc);
+    expect([status.textContent, quiet.at(-1)]).toEqual([STATUS_CHECKING, true]);
+    vi.runAllTimers();
+    expect([status.textContent, quiet.at(-1)]).toEqual([STATUS_READY, true]);
+    els.paste.value = "  ";
+    onCheck(els, state, fakeDoc);
+    vi.runAllTimers();
+    expect([status.textContent, quiet.at(-1)]).toEqual(["Paste the text of a document first.", false]);
+  });
+});

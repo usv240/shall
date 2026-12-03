@@ -176,8 +176,10 @@ test.describe("R31: browser checks", () => {
         expect(m.doc.height).toBeGreaterThan(0);
         if (width >= 1024) expect(m.results.left).toBeGreaterThanOrEqual(m.doc.left + m.doc.width - 1);
         else expect(m.doc.top).toBeGreaterThanOrEqual(m.results.top + m.results.height - 1);
-        expect(Math.abs(buttons.sample - buttons.check)).toBeLessThan(1);
-        expect(buttons.sampleBorder).toBeGreaterThan(0);
+        // Changed in revision 5 (R27.2, R53.1, R53.2): the Check_Button is the one filled control; the Sample_Button is a text button.
+        expect(buttons.check).toBeGreaterThanOrEqual(48);
+        expect(buttons.sample).toBeGreaterThanOrEqual(44);
+        expect(buttons.sampleBorder).toBe(0);
       });
     }
   }

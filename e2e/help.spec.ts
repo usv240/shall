@@ -264,3 +264,29 @@ test.describe("R43: principles in the browser", () => {
     });
   }
 });
+test.describe("R53: one clear primary action in the browser", () => {
+  for (const path of APPS) {
+    test(`R53: ${path} has a 48 px Check_Button, a 44 px sample button and a quiet status`, async ({ page }) => {
+      await page.goto(path);
+      const size = await page.evaluate(() => {
+        const h = (s: string) => document.querySelector(s)!.getBoundingClientRect().height;
+        const sample = getComputedStyle(document.querySelector("#sample")!);
+        return { check: h("#check"), sample: h("#sample"), border: parseFloat(sample.borderTopWidth), underline: sample.textDecorationLine };
+      });
+      expect(size.check).toBeGreaterThanOrEqual(48);
+      expect(size.sample).toBeGreaterThanOrEqual(44);
+      expect(size.border).toBe(0);
+      expect(size.underline).toContain("underline");
+      // An empty box: the message is shown.
+      await page.click("#check");
+      await expect(page.locator("#status")).toHaveText("Paste the text of a document first.");
+      expect(await page.locator("#status").evaluate((e) => e.getBoundingClientRect().width > 1)).toBe(true);
+      // After a check: "Results are ready" is in the live region but not shown.
+      await page.click("#sample");
+      await page.click("#check");
+      await page.waitForFunction(() => document.activeElement?.id === "summary");
+      await expect(page.locator("#status")).toHaveText("Results are ready");
+      expect(await page.locator("#status").evaluate((e) => e.getBoundingClientRect().width <= 1 && e.getBoundingClientRect().height <= 1)).toBe(true);
+    });
+  }
+});

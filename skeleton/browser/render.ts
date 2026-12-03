@@ -72,7 +72,7 @@ export function renderPage(config: AppConfig, state: ShellState, options: { read
           // R41.7: the Info_Button sits beside the label, not in it, so the box keeps its name.
           el("div", { class: "label-row" }, el("label", { for: "paste" }, config.pasteLabel), infoFor("paste")),
           el("p", { id: "paste-hint" }, config.pasteHint),
-          el("textarea", { id: "paste", rows: "14", spellcheck: "false", autocomplete: "off", "aria-describedby": "paste-hint" }),
+          el("textarea", { id: "paste", rows: "10", spellcheck: "false", autocomplete: "off", "aria-describedby": "paste-hint" }),
           el("div", { class: "buttons" }, el("button", failed ? { id: "check", type: "button", disabled: "" } : { id: "check", type: "button" }, config.checkLabel), info(config.checkLabel, INFO.check.text)),
         ),
         el("p", { id: "status", role: "status", "aria-live": "polite" }, ...(failed ? [LOAD_FAILED] : [])),
