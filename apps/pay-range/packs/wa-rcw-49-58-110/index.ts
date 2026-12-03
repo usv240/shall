@@ -22,7 +22,7 @@ export const PAY = "pay_range" as FieldId;
 export const BENEFITS = "benefits" as FieldId;
 
 const fields: FieldDecl[] = [
-  { id: PAY, type: "money_range", description: "The wage scale or salary range the text states for the job", absenceSearchTerms: ["wage", "salary", "pay range", "pay scale", "hourly", "per hour", "per year", "$"] },
+  { id: PAY, type: "money_range", description: "The wage scale or salary range the text states for the job", absenceSearchTerms: ["wage", "salary", "pay range", "pay scale", "hourly", "per hour", "per year", "$", "dollar", "thousand"] },
   {
     id: BENEFITS,
     type: "text",

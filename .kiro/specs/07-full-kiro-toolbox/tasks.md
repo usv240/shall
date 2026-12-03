@@ -34,7 +34,9 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - Failing run: Dec 3, 2026, `scripts/test/hook-log.test.ts` and `scripts/test/clause-check.test.ts` fail on import with 0 collected tests (the scripts do not exist); `skeleton/test/repo/agents.test.ts` 1 failing test (no Stop hook); `scripts/test/hooks.test.ts` 4 failing tests (3 hook commands not wrapped, the guard writes no log line).
   - [x] 3.2 Write both scripts; route every workspace hook's command through the wrapper; give clause-auditor its Stop hook.
     - Result: Dec 3, 2026, the 4 files and the rest of `scripts/test/` pass (78 tests with `workspace.test.ts`), `npm run typecheck` passes, and `kiro-cli agent validate --path .kiro/agents/clause-auditor.json` exits 0. The Hook_Log is `docs/agent-runs/hook-runs.tsv` (tab-separated, so the name in the design changed from `.log`). A first local run of the guard tests wrote 1 line to the real log, so `vitest.config.ts` now sets `SHALL_HOOK_LOG` to a temporary file for every test; that line was deleted before the first commit of the log.
-  - [ ] 3.3 Run clause-auditor with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; save its report; check the Hook_Log line.
+  - [x] 3.3 Run clause-auditor with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; save its report; check the Hook_Log line.
+    - Run: Dec 3, 2026, Run_Record `docs/agent-runs/clause-auditor-2026-12-03-toolbox.md` (62 tool calls). The Stop hook ran on its own when the agent stopped: `docs/agent-runs/hook-runs.tsv` has "clause-auditor Stop exit=0" at 16:55:53Z. A first run was stopped by hand after a few seconds, before it read anything, because the New York pack was still being written.
+    - Findings: 2. Finding 1 (the card readings "Cannot tell" and "Does not apply" beside the verdict names) is spec 03 D2, kept as before and answered the same way in `docs/agent-runs/clause-auditor-2026-12-02.md`. Finding 2 (2 New York section numbers in the README "Deferred" list with no clause) is fixed: the README now names the saved source and says they are not clauses of any pack yet.
   - _Requirements: R6, R7. Properties: P4._
 
 - [-] 4. The add-a-law power and the New York pack
@@ -53,10 +55,16 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - Result: the 26 files pass (321 tests), `npm run typecheck` passes, `npm run test:browser` passes after the R52.2 change (95 of 96 before it, then R52 3 of 3), with axe and the byte budgets unchanged in their tests.
   - _Requirements: R3, R4. Properties: P5._
 
-- [ ] 5. opposing-counsel
-  - [ ] 5.1 Write the failing agent tests; write the agent, its prompt, `scripts/known-limits.mjs` and the manual steering file.
-  - [ ] 5.2 Run it with `kiro-cli chat --agent opposing-counsel --no-interactive --v3`; save its report.
-  - [ ] 5.3 For each wrong verdict: a failing test, then a fix toward "needs human review", or a recorded limit in the Scope_List and the design's limits table.
+- [x] 5. opposing-counsel
+  - [x] 5.1 Write the failing agent tests; write the agent, its prompt, `scripts/known-limits.mjs` and the manual steering file.
+    - Failing run: Dec 3, 2026, `scripts/test/known-limits.test.ts` failed on import with 0 collected tests. The 4 new tests in `skeleton/test/repo/agents.test.ts` were written after the agent file by mistake and passed on their first run. Result: both files pass (7 tests); `kiro-cli agent validate --path .kiro/agents/opposing-counsel.json` exits 0.
+  - [x] 5.2 Run it with `kiro-cli chat --agent opposing-counsel --no-interactive --v3`; save its report.
+    - Run: Dec 3, 2026, Run_Record `docs/agent-runs/opposing-counsel-2026-12-03.md` (47 tool calls, all file reads and `shall` MCP calls). Its SessionStart hook ran on its own (Hook_Log, 16:53:36Z, exit 0). 29 documents, 116 cards, 15 wrong verdicts in 14 documents.
+  - [x] 5.3 For each wrong verdict: a failing test, then a fix toward "needs human review", or a recorded limit in the Scope_List and the design's limits table.
+    - Failing run: Dec 3, 2026, `apps/funeral/test/opposing-counsel.test.ts` and `apps/pay-range/test/opposing-counsel.test.ts`: 3 failing tests (D3 pass, D23 not applicable, D16 possible violation), 2 passing (the samples).
+    - Fixed: D3, D16, D23 (design, "Limits found by opposing-counsel"). Every move is toward needs human review, with reasons that already existed. Both samples give the same cards. The D16 terms made `skeleton/test/repo/check-budget.test.ts` build its budget Document 1 character short; its loop condition was fixed.
+    - Recorded: D1, D4, D6, D7, D9, D10, D11, D12, D24, D26, D27, in the design's limits table (which the SessionStart hook now gives the agent) and as 4 new "It does not check" lines, 2 per App.
+    - Result: `apps`, `skeleton/test/repo`, `scripts/test` and the shell config and page files pass (433 tests); the extractor, shell and MCP property files pass; `npm run test:browser` 96 of 96; `dist/` is 243,656 bytes.
   - _Requirements: R5, R9.2, R9.3._
 
 - [x] 6. A second Kiro surface

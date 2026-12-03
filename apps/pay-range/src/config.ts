@@ -14,6 +14,8 @@ export const config: AppConfig = {
     "It does not check the job description or the commission statement that New York State law also asks for.",
     "It does not check whether the pay range is a good faith estimate.",
     "It does not check whether a single fixed pay amount meets the Washington rule. A person needs to look at that.",
+    "It reads pay only as a range of amounts with a $ sign. It does not read pay written in words, or tell the pay of this job from other pay figures in the posting.",
+    "It reads the employer's size only from a labelled line, such as \"Company size: 250 employees\".",
   ],
   links: [
     { text: "Check a funeral home's price list", href: "../funeral/" },

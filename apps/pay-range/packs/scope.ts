@@ -28,8 +28,11 @@ export function scopeRows(input: CheckInput, state: string, stateName: string, i
   if (size?.status === "found" && typeof size.value === "number" && size.value < 15) return na(size.passage, "The text says the employer has fewer than 15 employees.");
   if (loc?.status === "found") {
     const v = loc.value as { text: string; state?: string };
-    if (v.state !== undefined && v.state !== state) return na(loc.passage, `The text places the job outside ${stateName}.`);
-    if (v.state === undefined) {
+    // Spec 07 R5.4 (opposing-counsel D23): a remote job is not shown to be outside the state, even when
+    // the line names an office elsewhere, so it is read as a location with no state.
+    const remoteJob = /\bremote\b/i.test(v.text);
+    if (v.state !== undefined && v.state !== state && !remoteJob) return na(loc.passage, `The text places the job outside ${stateName}.`);
+    if (v.state === undefined || (remoteJob && v.state !== state)) {
       const r = remote?.(v.text) ?? null;
       return r ?? review(`The text does not show whether the job is in ${stateName}.`);
     }

@@ -1936,3 +1936,48 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Fix what it finds in the README, or record why not.
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: e798ca889b2599e37926f6e7a5316a43c140fd86e289e3a728000b047e7d0d83
+
+## 2026-12-03T17:05:55.179Z task_completed
+
+- head: 51152a4
+- via: hook
+- task: 3.3
+- title: Run clause-auditor with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; save its report; check the Hook_Log line.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 01bf95858ac9b0b4fbf476b9364f48a990a55e77118dfb2e3debaa0595c3e933
+
+## 2026-12-03T17:05:55.183Z task_completed
+
+- head: 51152a4
+- via: hook
+- task: 5
+- title: opposing-counsel
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 0f453638f1bc5446587bc943132dfe436be16037dacfade888ac606b34153713
+
+## 2026-12-03T17:05:55.186Z task_completed
+
+- head: 51152a4
+- via: hook
+- task: 5.1
+- title: Write the failing agent tests; write the agent, its prompt, `scripts/known-limits.mjs` and the manual steering file.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 79e375ba3ab3b9d84cc49f2477b171f27654af4fc945f86f7f5a9f74b00e3dee
+
+## 2026-12-03T17:05:55.189Z task_completed
+
+- head: 51152a4
+- via: hook
+- task: 5.2
+- title: Run it with `kiro-cli chat --agent opposing-counsel --no-interactive --v3`; save its report.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: ff3c793a7dfa5db873487aab3bb1c43778845c41f62d1d917c28be5b18b7b82f
+
+## 2026-12-03T17:05:55.191Z task_completed
+
+- head: 51152a4
+- via: hook
+- task: 5.3
+- title: For each wrong verdict: a failing test, then a fix toward "needs human review", or a recorded limit in the Scope_List and the design's limits table.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 7e33fad5d2b4f604233be95930fa4e418840dad941dc38b15768b6e2fe124342

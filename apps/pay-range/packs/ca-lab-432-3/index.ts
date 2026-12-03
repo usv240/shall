@@ -26,7 +26,7 @@ const clauses: Clause[] = [
 export const PAY = "pay_scale" as FieldId;
 
 const fields: FieldDecl[] = [
-  { id: PAY, type: "money_range", description: "The salary or hourly wage range the text states for the job", absenceSearchTerms: ["pay scale", "pay range", "salary", "hourly", "per hour", "per year", "$"] },
+  { id: PAY, type: "money_range", description: "The salary or hourly wage range the text states for the job", absenceSearchTerms: ["pay scale", "pay range", "salary", "hourly", "per hour", "per year", "$", "dollar", "thousand"] },
   { id: SIZE, type: "number", description: "How many employees the employer has", absenceSearchTerms: SIZE_TERMS },
   { id: LOCATION, type: "location", description: "Where the job is done", absenceSearchTerms: LOCATION_TERMS },
 ];

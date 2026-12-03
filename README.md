@@ -111,7 +111,7 @@ These are planned and not in this version:
 - the server and any network request from the apps;
 - deeds, the pre-filled requests and complaints;
 - scope questions, which would let you confirm facts such as headcount;
-- the New York State job description and commission statement (194-b(1)(a)(ii) and 194-b(1)(b)), and New York City and Colorado.
+- the New York State job description and commission statement, which are in the saved source `docs/sources/ny-lab-194-b_2026-11-15.txt` but are not clauses of any pack yet, and New York City and Colorado.
 
 ## Third-party material and pre-existing work
 

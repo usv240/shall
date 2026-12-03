@@ -19,7 +19,9 @@ function budgetDocument(pack: ValidatedPack): Document {
   const terms = pack.fields.flatMap((f) => f.absenceSearchTerms);
   const parts: string[] = [];
   let length = 0;
-  for (let i = 0; length < MAX_DOCUMENT_CHARS; i++) {
+  // The joined text is 1 shorter than `length` (no space after the last part), so loop until it reaches the
+  // limit. Spec 07: with the New York terms the old condition stopped 1 character short.
+  for (let i = 0; length - 1 < MAX_DOCUMENT_CHARS; i++) {
     const part = i % 3 === 0 ? terms[(i / 3) % terms.length]! : FILLER[i % FILLER.length]!;
     parts.push(part);
     length += part.length + 1;

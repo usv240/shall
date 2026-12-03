@@ -14,6 +14,8 @@ export const config: AppConfig = {
     "It does not check the casket price list, the outer burial container price list or the statement of goods and services selected.",
     "It does not check the other items a general price list must show, such as each itemized price.",
     "It does not check state funeral law.",
+    "It does not check where each statement sits on the list, such as next to the embalming price, or whether other words on the list contradict it.",
+    "It does not check that the caption is the heading of the list, or that the list of containers is filled in. It reads a price only when it has a $ sign.",
   ],
   links: [
     { text: "Check a job posting for pay information", href: "../pay-range/" },

@@ -52,6 +52,9 @@ function statementRule(field: FieldDecl, rule: Extract<ExtractionRule, { kind: "
     for (const span of r.spans) if (best === null || span.start < best.span.start) best = { span, form: i };
   }
   if (best === null) return absenceOrUnsure(field, index);
+  // Spec 07 R5.4 (opposing-counsel D3): a Quote_Form found inside a longer word, such as "general price
+  // list" in "GENERAL PRICE LISTING", is not the statement. The Field is unsure, never found.
+  if (WORD_CHAR.test(doc.text[best.span.start - 1] ?? "") || WORD_CHAR.test(doc.text[best.span.end] ?? "")) return UNSURE;
   return finish(field, doc, best.span.text, best.span);
 }
 

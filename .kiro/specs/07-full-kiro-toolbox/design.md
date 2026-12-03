@@ -114,10 +114,19 @@ Install: `kiro-cli powers install ./powers/add-a-law`. Use: one `kiro-cli chat -
 
 ### Limits found by opposing-counsel
 
-Filled in by task 6. Each row is a wrong verdict the checker gives, and why it is recorded rather than fixed.
+Filled in by task 5.3 from `docs/agent-runs/opposing-counsel-2026-12-03.md` (29 documents, 116 cards, 15 wrong). Fixed, each with a failing test first and a move toward needs human review: D3 (a statement inside a longer word, in `skeleton/src/extract/rules.ts`), D16 (pay in words, by adding "dollar" and "thousand" to the pay fields' absence terms in the 3 pay-range packs) and D23 (a remote job is read as a location with no state, in `apps/pay-range/packs/scope.ts`). Each row below is a wrong verdict the checker still gives, and why it is recorded rather than fixed. Each is also a line in the App's "It does not check" list.
 
 | Document | Checker says | A careful reader says | Why recorded, not fixed |
 |---|---|---|---|
+| D1: the embalming statement in a footnote, far from the price (funeral) | pass | needs human review | The extractor reads words, not layout. "In immediate conjunction" needs the position on the page, which pasted text does not keep reliably. |
+| D9: the choose-only statement below the prices (funeral) | pass | needs human review | Same: "immediately above the prices" is a layout rule. |
+| D7, D10: a statement found, then contradicted in the next sentence (funeral) | pass | needs human review | Reading a contradiction needs judgment of meaning; `legal.md` forbids a verdict on model judgment alone, and there is no model. |
+| D4, D12: "general price list" inside a sentence, not as the heading (funeral) | pass | possible violation or needs human review | Telling a heading from a sentence needs layout; a rule on line length would also fail real lists whose caption sits in a longer line. |
+| D11 and the sample: the list of containers left blank or a placeholder (funeral) | pass | needs human review | The quote form ends before "(specify containers)" by design, and changing it would change the funeral sample's verdicts. |
+| D6: prices without a $ sign, such as "Embalming .... 795" (funeral) | needs human review | possible violation | A safe answer: the person is told to look. A bare number may not be a price. |
+| D24: "Pay range: not shared. Last year this role paid ..." (pay-range) | pass | possible violation or needs human review | Telling the pay of this job from another pay figure needs judgment of meaning. |
+| D26: "a company of over 10,000 people" (pay-range) | needs human review | possible violation | A safe answer. The size is read only from a labelled line, and "over" is a qualifier the extractor does not resolve (spec 03 R9.7). |
+| D27: 8 employees, the benefits card (pay-range) | needs human review | not applicable | The engine turns any verdict that reads an unsure field into needs human review (`legal.md`, "When to say needs human review"). That rule wins over the scope row. |
 
 ## Clause-auditor Stop hook (R6)
 
