@@ -449,9 +449,19 @@ describe("The page, revision 5: App_Features", () => {
     const nhr = c.out.kind === "results" ? c.out.screen.sections.flatMap((s) => s.cards).find((x) => x.checkId === "wa-pay-range")! : undefined;
     expect(nhr!.verdict).toBe("needs_human_review");
     expect(textOf(all(lead(c.tree)[0]!, (n) => n.attrs.class === "lead-line")[0]!)).toBe(nhr!.reason);
-    // Every listed card not applicable: no Lead.
-    const d = run5(pay.sampleDocument.replace("Seattle, Washington", "Portland, Oregon"));
-    const listed = d.out.kind === "results" ? d.out.screen.sections.flatMap((s) => s.cards).filter((x) => pay.feature.kind === "lead" && pay.feature.checkIds.includes(x.checkId)) : [];
+    // Spec 07 R4.4: the New York check never says not applicable, so in Oregon the Lead gives its review reason.
+    const oregon = pay.sampleDocument.replace("Seattle, Washington", "Portland, Oregon");
+    const e = run5(oregon);
+    const ny = e.out.kind === "results" ? e.out.screen.sections.flatMap((s) => s.cards).find((x) => x.checkId === "ny-compensation")! : undefined;
+    expect(ny!.verdict).toBe("needs_human_review");
+    expect(textOf(all(lead(e.tree)[0]!, (n) => n.attrs.class === "lead-line")[0]!)).toBe(ny!.reason);
+    // Every listed card not applicable: no Lead. Shown with the Lead's 2 checks of before spec 07.
+    const before = { ...pay, feature: { ...pay.feature, checkIds: ["wa-pay-range", "pay-scale-in-posting"] as [string, ...string[]] } };
+    const d = (() => {
+      const out = runCheckRun(loadShell(before, "2026-12-03" as IsoDate), oregon);
+      return { out, tree: renderResults(out) };
+    })();
+    const listed = d.out.kind === "results" ? d.out.screen.sections.flatMap((s) => s.cards).filter((x) => before.feature.checkIds.includes(x.checkId)) : [];
     expect(listed.map((x) => x.verdict)).toEqual(["not_applicable", "not_applicable"]);
     expect(lead(d.tree)).toHaveLength(0);
     expect(feature(d.tree)).toHaveLength(0);

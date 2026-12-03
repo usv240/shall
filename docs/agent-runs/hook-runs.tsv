@@ -2,3 +2,5 @@
 2026-12-03T16:44:52.799Z	pack-spec-check-on-save	PostFileSave	exit=0	1791ms
 2026-12-03T16:44:54.146Z	pack-spec-check-on-save	PostFileSave	exit=0	1735ms
 2026-12-03T16:46:17.377Z	evidence-guard	PreToolUse	exit=2	0ms
+2026-12-03T16:53:36.740Z	opposing-counsel	SessionStart	exit=0	185ms
+2026-12-03T16:55:53.176Z	clause-auditor	Stop	exit=0	211ms
