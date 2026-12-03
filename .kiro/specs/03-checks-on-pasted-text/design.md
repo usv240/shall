@@ -4,6 +4,8 @@ Approved Dec 1, 2026 by the user.
 
 Revision 2: Approved Dec 2, 2026 by the user. See "Revision 2: design review fixes" at the end of this file. Where that section differs from an earlier one, it wins.
 
+Revision 3: Approved in advance Dec 2, 2026 by the user, on the conditions recorded in `requirements.md` (no verdict name, verdict rule, pack clause or `legal.md` wording changes; no network request and the same Content-Security-Policy; zero axe violations). See "Revision 3: judges, glance and frame" at the end of this file. Where it differs from an earlier section, it wins.
+
 Requirement, decision and property IDs (R<n>.<m>, D1 to D14, P1 to P12) refer to `requirements.md` in this folder. "Spec 01 R<n>.<m>" and "spec 02 R<n>.<m>" refer to those specs.
 
 This file holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2212 MINUS SIGN character and no exclamation mark. Prose writes each dash by name in brackets, such as "[EN DASH]". Code builds them with escapes, such as `\u2013` in a regex. A "-" in this file is always U+002D HYPHEN-MINUS.
@@ -1034,3 +1036,107 @@ Dev dependencies `@playwright/test` and `@axe-core/playwright`, pinned exactly. 
 - **P13** (`shell-evidence-law.property.test.ts`): R23.1, R23.2, on `arbAppOrLoaded` and `arbAppText`, reading the ViewNode tree.
 - **P14** (`shell-summary.property.test.ts`): R24.1.
 - **P15** (`normalize-fast-path.property.test.ts`): R32.2.
+
+## Revision 3: judges, glance and frame
+
+Approved in advance Dec 2, 2026 by the user. Requirements 33 to 40, properties P16 and P17, decisions D21 to D26. Nothing here changes a verdict name, a verdict rule, a pack clause, the engine, the extractor or the Content-Security-Policy.
+
+### CI workflow (R33)
+
+`.github/workflows/ci.yml`, named "CI": `on: push` (every branch) and `workflow_dispatch`; `permissions: contents: read`; one job on `ubuntu-latest`: `actions/checkout@v4`, `actions/setup-node@v4` (Node 24, npm cache), `npm ci`, `npm run typecheck`, `npx vitest --run`, `npx playwright install --with-deps chromium`, `npm run test:browser`, `npm run build`, and `actions/upload-artifact@v4` with `if: always()` for `test-results/` (the screenshots). `pages.yml` is not touched. `skeleton/test/repo/ci-workflow.test.ts` reads both files.
+
+### README (R34)
+
+New order: title, the two opening paragraphs, "## Judges: try it", then the sections of revision 2, then "## Third-party material and pre-existing work" and "## How Kiro built this", then "## Licence". The third-party section has 3 tables: packages (name, version range from `package.json`, installed version, licence), legal sources (file, URL, retrieved, status) and fonts and assets ("None: system fonts, no images, no icons"). The bundles hold no third-party code: the esbuild metafile check of R20.4 refuses any input under `node_modules`. Status of the sources: law texts (statutes and regulations) are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)), and federal works are public domain under 17 U.S.C. 105; agency guidance is quoted for reference with its source named, and its status is written as "state agency publication, quoted with attribution". `skeleton/test/repo/readme.test.ts` gains R34.1 to R34.4; R34.3 reads each installed `node_modules/<name>/package.json` and every file name in `docs/sources/`.
+
+### Summary and the dropped line (R35, P16)
+
+`ResultsScreen` gains `headline: { text: string; tone: "possible_violation" | "pass" | "none"; count: number | null }` and `rest: string | null`. `summary` (R24.1) stays. `renderResults` puts first:
+
+```
+div#summary.summary[tabindex=-1]
+  p.headline[data-tone=<tone>]  span.headline-count {count} + span.headline-words " possible violation"   (tone possible_violation)
+                                {text}                                                                  (other tones)
+  p.summary-rest {rest}                                                                                 when rest is not null
+```
+
+The count uses `--size-display`, the words `--size-h2`; the colour is `var(--pv)` or `var(--pass)`. `cardBody` skips an absence whose description equals `required` (R35.4). The view model keeps every Evidence item, so P6 and the engine rules are unchanged.
+
+### Card numbers and the Document_View (R36, P17, D22 to D24)
+
+`VerdictCardView` gains `number` (from 1, over all sections in display order). Each passage `EvidenceView` keeps `start` and `end`. A rendered card gets `id="card-<n>"` and `tabindex="-1"`, and a `span.card-number` before its reading. In "From the document", each block quote is followed by `p.quote-link > a#quote-<n>-<k>[href=#doc-<n>-<k>][data-jump]` "Show in your document" (k from 1 per card).
+
+`renderDocument(screen, pastedText)` in `skeleton/browser/document-view.ts`:
+
+```
+div.document-view
+  h2 "Your document"
+  p.doc-note "Read-only. Each number leads to its card."
+  div.not-in-doc                         only when some card holds an absence
+    p.label "Not in this document:"
+    ol > li[value=<n>] > a#absent-<n>-<k>[href=#card-<n>][data-jump] {description}
+  div.buttons > button#edit[type=button] "Edit the text"
+  div.doc-text                           white-space: pre-wrap
+    segments of the Pasted_Text in order
+```
+
+The segments come from every boundary (0, the text length, each passage start and end). Before a segment, each passage that starts there adds `a.doc-ref#doc-<n>-<k>[href=#card-<n>][data-jump][aria-label="Card <n>"]` {n}. A segment that any passage covers is a `mark` with `data-cards` listing the numbers; any other segment is a text node. So overlapping passages share marks and the text appears once. `ViewTag` gains `mark` and `ol`.
+
+`renderPage` wraps the sample prompt, label, Paste_Box and Check_Button in `div#paste-area`, and adds `section#document.document-column[hidden]` after `section#results` (R2.1 order unchanged). `dom.ts`: `ShellElements` gains `document` and `setMode(mode: "edit" | "read")`, which sets `hidden` on `#paste-area` or `#document`. `onCheck` on results also fills `#document` and calls `setMode("read")`; on a message it calls `setMode("edit")`. `onEdit` clears `#results`, `#document` and `#status`, calls `setMode("edit")` and focuses the Paste_Box. One click listener on the root handles `#edit` and `a[data-jump]`: it calls `preventDefault`, finds the target by id, focuses it (the `summary` of a collapsed card, which opens nothing), and calls `scrollIntoView({ block: "center" })`. The address bar does not change (D23, R8.4).
+
+Layout at 1024 px and wider: `.input-column` at column 1 row 1, `.results-column` at column 2 rows 1 and 2, `.document-column` at column 1 row 2, `.scope` across both columns. Below 1024 px the DOM order puts the Document_View after the results (R36.7).
+
+### Type (R37)
+
+`:root` defines the scale and the stacks once: `--size-body: 1rem`, `--size-h4: 1.125rem`, `--size-h3: 1.25rem`, `--size-h2: 1.5rem`, `--size-h1: 2rem`, `--size-display: 3rem`; `--font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; `--font-law: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif`. Every `font-size` is `var(--size-...)`. Law_Words: `blockquote[data-quote="law"]`, `blockquote[data-quote="guidance"]`, `.law-words` (the Required_Item, a span after the "What the law asks for: " prefix) and `.hero-clause`. Document quotes keep `border-left: 4px solid var(--border)` and `--font-ui`; law quotes lose the rule and get the serif. The dark and light sets gain `--mark-bg` (a background, so `--fg` must reach 4.5 to 1 on it, and it is exempt from the check against `--bg`): light `#FFF0B3`, dark `#4D3B00`. The R2.7 test resolves `var(--size-...)`.
+
+### Root page (R38, D25)
+
+`AppConfig` gains `featured: readonly [FeaturedClause, ...FeaturedClause[]]`, `FeaturedClause = { clauseId: string; excerpt?: string }`, one per Shipped_Pack. `checkAppConfig` adds `featured_count`, `featured_unknown_clause`, `featured_not_law`, `featured_not_verbatim` and `featured_no_obligation`. Funeral: `453.3(b)(2)` with the excerpt "funeral providers must place the following disclosure in immediate conjunction with the price range shown for direct cremations". Pay-range: the California clause 432.3(c)(3) and the Washington clause 49.58.110(1)(a)(i), whole.
+
+`scripts/build-site.mjs` builds each App, groups the metafile inputs into Skeleton_Parts (shared parts as the union over both Apps), counts lines (`text.split("\n")` without a last empty item), and passes `RootPageData` to `rootPageHtml`:
+
+```ts
+interface RootPageData {
+  apps: { title; forWhom; href; packs: { name; citations: string[] }[]; featured: { text; citation; retrieved; excerpt: boolean }[]; lines: { packs: number; settings: number } }[];
+  shared: { extractor: number; engine: number; shell: number };
+}
+```
+
+`renderRootPage` (no app words, all text from the data and `shell-text.ts`):
+
+```
+header.title-bar > h1 "Shall"
+main.root
+  section.hero
+    per featured clause: div.hero-item > blockquote.hero-clause[data-quote=law] {text, with mark.obligation around each shall or must} + p.citation {citation} + p.meta {retrieved}
+    p.hero-line "Each clause says what a business shall do. Shall checks whether the document does."
+  section.apps > h2 "One skeleton, two apps" + per App article.app-card > h3 {title} + p {forWhom} + per pack p.pack-name + ul > li {citation} + p > a.open[href] "Open"
+  section.diagram-section > h2 "One skeleton" + p + div.diagram
+    ul.diagram-shared > li.part > span.part-name + span.part-lines "<n> lines"
+    div.diagram-apps > per App div.part-app > h3 {title} + ul > li.part (Rule packs, Page settings)
+    p.diagram-note {each App's added lines against the shared lines}
+  section.add-law > h2 "Add a law in four steps" + ol > li {ADD_LAW_STEPS}
+  section.scope > h2 SCOPE_HEADING + ul > li SCOPE_SENTENCES
+  p.disclaimer {DISCLAIMER}
+footer.site-footer > div.frame > p FOOTER_TEXT
+```
+
+The joining lines of the diagram are borders of `.diagram-apps` drawn with CSS. Every number is written with digits and a comma for thousands.
+
+### Scope and frame (R39)
+
+The App Scope_Section becomes: `h2`, `h3 "What it checks"` + per pack `p.pack-name` + `ul > li {citation}`, `h3 "What it does not check"` + `ul > li`, `h3 "Your text"` + `ul > li`. The footer holds one `div.frame`, and `.layout`, `.root` and `.frame` share one width rule: `max-width: 70ch` below 1024 px and `1400px` from 1024 px, the same side padding, `margin: 0 auto`.
+
+### Browser checks (R39)
+
+`e2e/pages.spec.ts` changes R31.6 to measure the Document_View, labels links by id, and runs axe with no impact filter on every state with the Document_View shown. `e2e/visual.spec.ts` adds: for each page, width (390, 768, 1440) and scheme, no sideways scroll, footer edges within 1 px of the main content, a screenshot attached with `testInfo.attach`; for each App after checking the sample: the count's computed font size is at least 2.5 times the body size and its colour equals `--pv`; the Document_View's place; one `a.doc-ref` per passage with the card's number; Enter on a quote link focuses its `a.doc-ref`, and Enter on that focuses the card; law quotes have a serif family and document quotes do not; "Edit the text" shows the Paste_Box with the text kept and focus in it.
+
+### Clause auditor (R40)
+
+`.kiro/agents/clause-auditor.json` in the Kiro CLI agent format (`name`, `description`, `prompt`, `tools`, `allowedTools`, `resources`), with read-only tools. Its prompt names the 3 checks and the report format. It is run once with `kiro-cli chat --agent clause-auditor --no-interactive`, and its report is saved by hand to `docs/agent-runs/clause-auditor-2026-12-02.md`.
+
+### Properties added
+
+- **P16** (`shell-headline.property.test.ts`): R35.1 to R35.3, on `arbAppOrLoaded` and `arbAppText`.
+- **P17** (`shell-document-view.property.test.ts`): R36.1, R36.3, R36.5, reading the ViewNode tree of `renderDocument`.

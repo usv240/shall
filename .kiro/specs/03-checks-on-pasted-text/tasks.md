@@ -252,6 +252,24 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - GitHub Pages (Dec 2, 2026): run https://github.com/usv240/shall/actions/runs/46929161808. Attempt 1: the build job passed on GitHub (`npm ci`, typecheck, `npx vitest --run` with 104 files passing, `npm run build:site`), and the deploy job failed with "Failed to create deployment (status: 404)", because the repository's Pages site did not exist yet (`gh api repos/usv240/shall/pages` answered 404). Pages was turned on with `gh api -X POST repos/usv240/shall/pages -f build_type=workflow`, which sets the source to GitHub Actions, as the user had meant to. Attempt 2 (`gh run rerun --failed`): build and deploy both passed.
   - Live check (Dec 2, 2026, `npm run test:live`, opt-in, Chromium, `e2e-live/live.spec.ts` with `playwright.live.config.ts`): 3 of 3 pass. https://usv240.github.io/shall/ loads with the heading "One skeleton, two apps" and links to both Apps. https://usv240.github.io/shall/funeral/ checks the sample and shows "1 possible violation, 3 pass", with focus on the summary line. https://usv240.github.io/shall/pay-range/ checks the sample and shows "1 possible violation, 1 pass, 1 not applicable". No page logged a console error, and every request went to https://usv240.github.io. The live test titles start with "live:", and the suite is outside `test:browser`, so it runs only on demand.  - _Requirements: R2.1, R4.2, R20.6, R21.2, R23.1 to R32.2. Properties: P13, P14, P15._
 
+- [ ] 15. Judges, glance and frame (revision 3)
+  - Approved in advance Dec 2, 2026 by the user, on the conditions in `requirements.md` (revision 3). Builds Requirements 33 to 39, the changed R2.4, R4.5, R24.1 and R29.1, and properties P16 and P17 (design, "Revision 3: judges, glance and frame"). Run from the Kiro CLI: IDE hooks do not fire there, so each hook command is run by hand at the moment the hook would fire, and the notes say so. Locally each subtask runs only the test files it touches, with `--no-file-parallelism --maxWorkers=1`, plus `npm run typecheck` and the build; the full suite runs in the CI_Workflow. Each subtask writes its tests first, records the failing run, then builds until they pass, and is committed and pushed on its own.
+  - [ ] 15.1 CI. Write `skeleton/test/repo/ci-workflow.test.ts` ("R33.1: ...", "R33.2: ...", "R33.3: ...", "R33.4: ..."), then `.github/workflows/ci.yml`. Done when the test file passes and `pages.yml` is unchanged.
+  - [ ] 15.2 README. `skeleton/test/repo/readme.test.ts` gains "R34.1: ..." to "R34.4: ..."; then the 3 README sections. Done when `readme.test.ts` passes.
+  - [ ] 15.3 Results at a glance. `skeleton/test/property/shell-headline.property.test.ts` ("P16: ..."), `shell-cards.test.ts` gains "R35.1: ..." to "R35.3: ...", `shell-page.test.ts` gains "R35.4: ...", and P14 reads the new container. Then `headline` and `rest` in `cards.ts`, the render and the styles. Done when the touched files, `npm run typecheck` and `npm run build` pass.
+  - [ ] 15.4 The document beside its verdicts. `skeleton/test/property/shell-document-view.property.test.ts` ("P17: ..."), `skeleton/test/unit/shell-document.test.ts` ("R36.1: ..." to "R36.8: ..."), `shell-dom.test.ts` gains the edit, mode and jump handlers, and the touched revision 2 tests (R2.1, R23.1, R25.1) follow the new structure. Then `document-view.ts`, `cards.ts`, `render.ts`, `dom.ts` and `shell.css`, and R31.6 in `e2e/pages.spec.ts`. Done when the touched files, `npm run typecheck`, `npm run build` and `npm run test:browser` pass.
+  - [ ] 15.5 Type with intent. `shell-css.test.ts` gains "R37.1: ..." to "R37.4: ..." and R2.7 resolves the scale. Then the type scale and the 2 stacks in `shell.css`. Done when `shell-css.test.ts`, `npm run typecheck` and `npm run build` pass.
+  - [ ] 15.6 A root page that shows the skeleton. `site-build.test.ts` gains "R38.1: ..." to "R38.5: ..." and the changed "R29.1: ...", `shell-config.test.ts` gains "R38.2: ...". Then `featured` in `app-config.ts` and both App_Configs, `root-page.ts`, `scripts/build-site.mjs` and the styles. Done when the touched files, `npm run typecheck`, `npm run build` and `npm run test:browser` pass.
+  - [ ] 15.7 Finish the frame. `shell-page.test.ts` gains "R39.2: ..." and the changed "R2.4: ..."; `e2e/visual.spec.ts` ("R39.1: ...", "R39.3: ...", "R39.4: ...") and R39.5 in `e2e/pages.spec.ts`. Then the scope structure and the shared frame. Done when the touched files, `npm run typecheck`, `npm run build` and `npm run test:browser` pass.
+  - Done when every subtask above is ticked and a CI_Workflow run on the last commit is green; its address goes here.
+  - _Requirements: R2.4, R4.5, R24.1, R29.1, R33.1 to R39.5. Properties: P16, P17._
+
+- [ ] 16. Clause auditor agent
+  - Approved in advance Dec 2, 2026 by the user (revision 3, Requirement 40).
+  - [ ] 16.1 Write `skeleton/test/repo/clause-auditor.test.ts` ("R40.1: ...", "R40.2: ...", "R40.3: ..."), then `.kiro/agents/clause-auditor.json` in the Kiro CLI format, checked with `kiro-cli agent validate`. Done when the test's R40.1 and R40.2 pass and `kiro-cli agent validate` accepts the file.
+  - [ ] 16.2 Run it once with `kiro-cli chat --agent clause-auditor --no-interactive`, save the report to `docs/agent-runs/clause-auditor-2026-12-02.md`, log it with `node scripts/evidence.mjs note --via manual`, and fix each finding or record why not, here. Done when R40.3 passes, every finding has a line here, and a CI_Workflow run on the last commit is green.
+  - _Requirements: R40.1 to R40.4. Properties: none._
+
 ## Build record
 
 Dec 2, 2026, esbuild 0.28.2, `npm run build:funeral` and `npm run build:pay-range`. Sizes in bytes:
@@ -600,7 +618,16 @@ These are the "Checks in tasks (manual)" of the design. They need a person and a
     { "id": 18, "tasks": ["11.1", "12.1"] },
     { "id": 19, "tasks": ["11.2", "12.2"] },
     { "id": 20, "tasks": ["14.1"] },
-    { "id": 21, "tasks": ["14.2"] }
+    { "id": 21, "tasks": ["14.2"] },
+    { "id": 22, "tasks": ["15.1"] },
+    { "id": 23, "tasks": ["15.2"] },
+    { "id": 24, "tasks": ["15.3"] },
+    { "id": 25, "tasks": ["15.4"] },
+    { "id": 26, "tasks": ["15.5"] },
+    { "id": 27, "tasks": ["15.6"] },
+    { "id": 28, "tasks": ["15.7"] },
+    { "id": 29, "tasks": ["16.1"] },
+    { "id": 30, "tasks": ["16.2"] }
   ]
 }
 ```

@@ -6,6 +6,8 @@ Approved Dec 1, 2026 by the user.
 
 Revision 2: Approved Dec 2, 2026 by the user, after the user's design review. It adds Requirements 23 to 31 and properties P13 to P15, and changes R2.1, R4.2, R20.6 and R21.2 as noted under each. D15 to D20 record the review decisions.
 
+Revision 3: Approved in advance Dec 2, 2026 by the user, on these conditions: no verdict name, verdict rule, pack clause or `legal.md` wording changes; the Apps still make no network request and the Content-Security-Policy stays; the axe checks stay at zero violations. It adds Requirements 33 to 40 and properties P16 and P17, and changes R2.4, R4.5, R24.1 and R29.1 as noted under each. D21 to D26 record the decisions. Built as task 15 (and task 16 for Requirement 40).
+
 ## Introduction
 
 This spec ships the first working version of both apps for Dec 4, 2026. A person pastes the text of a document into a page in their browser. The page runs spec 01's Check_Engine on that text with the app's Rule_Packs and shows one card per Check: what the text shows, what the law says, and the exact words that support the result. Nothing leaves the page and nothing is stored.
@@ -68,6 +70,15 @@ The rules in `.kiro/steering/legal.md`, `copy.md`, `testing.md`, `product.md` an
 - **Root_Page**: the page at `dist/index.html` that links to both Apps.
 - **Site_Build**: the npm script `build:site`, which writes the Root_Page and both Apps into `dist/`.
 - **Build_Script**: an npm script that bundles one App with esbuild into `apps/<app>/dist/`.
+- **Headline**: the first line of the Summary_Line container (revision 3, R35).
+- **Card_Number**: the number of a Verdict_Card, from 1, in the order the Results_Screen shows the cards (revision 3, R36).
+- **Document_View**: the read-only view of the Pasted_Text that the Shell shows after a Check_Run, in place of the Paste_Box (revision 3, R36).
+- **Highlight**: a marked run of the Pasted_Text in the Document_View that a Verdict_Card quotes under "From the document".
+- **Law_Words**: the text that comes from a law or a pack's Field declarations: the Quoted_Text of law and guidance Clauses, the Required_Item, and the clauses on the Root_Page.
+- **Featured_Clause**: the one law Clause per Shipped_Pack that an App_Config names for the Root_Page, with an optional Verbatim excerpt of its Quoted_Text.
+- **Skeleton_Part**: one group of bundled files on the Root_Page diagram: the Extractor, the Check engine and the Browser shell, shared by both Apps, and each App's Rule packs and Page settings.
+- **CI_Workflow**: `.github/workflows/ci.yml`.
+- **Clause_Auditor**: the Kiro CLI custom agent at `.kiro/agents/clause-auditor.json`.
 
 ## Decisions
 
@@ -105,6 +116,13 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 - **D19. Two themes.** The Shell has a light and a dark colour set, chosen by `prefers-color-scheme`.
 - **D20. One site.** A root page and both Apps build into one `dist/` folder that GitHub Pages publishes: the root page at `dist/index.html` and each App at `dist/<app>/`.
 
+- **D21. Full runs on GitHub (Dec 2, 2026).** The development computer runs out of memory on the full suite, so the CI_Workflow runs the type check, every Vitest test, the browser checks and the build on every push. Local runs cover only the files a task touches.
+- **D22. Every quoted passage is highlighted.** The Document_View highlights every Evidence_Passage any card shows under "From the document", not only those of "Found" cards, because a "Missing" or "Does not apply" card can also quote a line (such as a price line or a location) that the reader wants to find.
+- **D23. Links move focus, not the address.** A link between a card and its Highlight moves focus to its target and scrolls to it with no change to the address bar (R8.4). Its `href` still names the target, so it reads as a link.
+- **D24. Edit clears the results.** "Edit the text" brings back the Paste_Box with the text kept and clears the Results_Screen and the Document_View, because the Highlights would no longer match an edited text.
+- **D25. Shall or must.** The Washington clauses this version checks say "must", not "shall", so the Root_Page marks both words. Its sentence says what a business "shall" do, which covers both.
+- **D26. Visual checks measure, not compare pixels.** The browser checks measure sizes, colours, positions and edges, and attach a screenshot of each state to the run, rather than compare pixels with stored images, because fonts differ between Windows and the Linux CI runner.
+
 ## Requirements
 
 ### Requirement 1: App configuration
@@ -129,7 +147,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 1. THE Shell SHALL show, in this order: the App_Config title as the page's only level 1 heading, the App_Config sentence, the line "No document at hand?" with the Sample_Button, the Paste_Box with the visible label "Paste the text of the document", the Check_Button, the live region, the Results_Screen area, the Scope_Section, and the footer of R29.2. (Changed in revision 2: the Sample_Button moved above the Paste_Box, R27.)
 2. WHEN the person presses the Sample_Button, THE Shell SHALL replace the Paste_Box content with the App's Sample_Document and SHALL move focus to the Check_Button.
 3. WHEN the Paste_Box content changes after a Check_Run, THE Shell SHALL remove the Results_Screen of that Check_Run.
-4. THE Scope_Section SHALL list, for each Shipped_Pack in App_Config order, the pack's name and the Citation of each of its law Clauses, then each Not_Checked_Line, then these 3 fixed sentences: "It reads only the text you paste. It does not read web pages, PDFs or photos in this version.", "Your text stays in this page. It is not sent anywhere and not saved." and "It does not contact the business or any agency."
+4. THE Scope_Section SHALL list, for each Shipped_Pack in App_Config order, the pack's name and the Citation of each of its law Clauses, then each Not_Checked_Line, then these 3 fixed sentences: "It reads only the text you paste. It does not read web pages, PDFs or photos in this version.", "Your text stays in this page. It is not sent anywhere and not saved." and "It does not contact the business or any agency." (Changed in revision 3, R39.2: the 3 groups sit under their own level 3 headings, "What it checks", "What it does not check" and "Your text", each a list of one level, and a pack's name is a paragraph above the list of its Citations.)
 5. THE Shell SHALL make the Check_Button, the Sample_Button and every collapsed card usable with a keyboard alone, with a visible focus indicator.
 6. THE Shell SHALL use HTML `button` elements for both buttons, a `label` element for the Paste_Box, headings in order with no level skipped, `blockquote` for quoted law and quoted document text, and lists for lists.
 7. THE Shell SHALL show body text at 16 CSS pixels or larger, with a line height of 1.5 or more.
@@ -162,7 +180,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 2. THE Verdict_Card SHALL show, in this order: the Card_Reading, the Verdict_Label, the Required_Item, the Check's reason as the Report gives it, the evidence of criteria 4 to 6, and then, inside the disclosure of R26.3, each law Clause the Check implements. (Changed in revision 2, D17.)
 3. THE Verdict_Card SHALL show for each law Clause its Quoted_Text in a block quote, exactly as the Rule_Pack declares it, then its Citation, then "Text retrieved " followed by its Retrieval_Date, then "Source file: " followed by its source file path.
 4. WHEN a Check result holds an accepted Evidence_Passage, THE Verdict_Card SHALL show, under the label "From the document", the Pasted_Text between that passage's start and end offsets, in a block quote.
-5. WHEN a Check result holds an accepted Absence_Statement, THE Verdict_Card SHALL show "Not found in the document:" followed by the description of the absent Field, with no block quote.
+5. WHEN a Check result holds an accepted Absence_Statement, THE Verdict_Card SHALL show "Not found in the document:" followed by the description of the absent Field, with no block quote, except where R35.4 drops that line.
 6. WHEN a Check result is Needs_Human_Review, THE Verdict_Card SHALL show one Reason_Line for each review reason of the result, in the Report's order.
 7. WHEN a Needs_Human_Review result quotes guidance Clauses, THE Verdict_Card SHALL show each under the label "Agency guidance, not law", with its Quoted_Text in a block quote, its Citation, its Retrieval_Date and its source file path.
 8. WHERE a Check result is Not_Applicable, THE Verdict_Card SHALL be collapsed by default and SHALL show its Card_Reading and Verdict_Label while collapsed.
@@ -432,7 +450,7 @@ Approved Dec 2, 2026 by the user.
 
 #### Acceptance Criteria
 
-1. WHEN the Shell shows a Results_Screen, THE Results_Screen SHALL start with a Summary_Line that lists, in the order of D5, each Verdict with at least one card as its count, one space and its exact name in lower case, joined by a comma and a space; WHEN no card is shown, THE Summary_Line SHALL be "No check could run."
+1. WHEN the Shell shows a Results_Screen, THE Results_Screen SHALL start with a Summary_Line that lists, in the order of D5, each Verdict with at least one card as its count, one space and its exact name in lower case, joined by a comma and a space; WHEN no card is shown, THE Summary_Line SHALL be "No check could run." (Changed in revision 3: the Results_Screen keeps this line as `summary` in its data, and shows it as the Headline and the line under it of R35.)
 2. WHEN the Shell shows a Results_Screen after the Check_Button is pressed, THE Shell SHALL scroll the Summary_Line into view and move keyboard focus to it.
 
 ### Requirement 25: Layout
@@ -490,7 +508,7 @@ Approved Dec 2, 2026 by the user.
 
 #### Acceptance Criteria
 
-1. THE Site_Build SHALL write a Root_Page with the level 1 heading "One skeleton, two apps", one sentence on the skeleton, and one card per App with the App's title, its one sentence on who it is for, and a link to the App.
+1. THE Site_Build SHALL write a Root_Page with one card per App with the App's title, its one sentence on who it is for, and a link to the App. (Changed in revision 3: the level 1 heading is "Shall" and the page follows R38.1; the cards sit under the level 2 heading "One skeleton, two apps".)
 2. THE Shell SHALL end each App page with a footer that names the Shall skeleton and links to the other App and to the Root_Page, using links the App_Config lists.
 3. THE Root_Page SHALL carry the Content-Security-Policy of R8.2, SHALL load no script, and SHALL load only files inside `dist/`.
 4. THE Site_Build SHALL write each App to `dist/<app>/` with the same three files as its Build_Script.
@@ -533,6 +551,116 @@ Approved Dec 2, 2026 by the user.
 1. THE skeleton SHALL export `normalizeMappedFull`, which runs every grapheme cluster through `Intl.Segmenter`, beside `normalizeMapped`, which uses the ASCII fast path.
 2. THE test suite SHALL fail if, for any generated text that mixes ASCII, letters outside ASCII, combining marks, emoji, U+000D, U+000A and U+000D U+000A, `normalizeMapped` and `normalizeMappedFull` differ in their text or in any start or end offset, or one returns null and the other does not.
 
+### Requirement 33: Continuous integration
+
+**User Story:** As the entrant, I want every push checked in full on GitHub, so that the whole suite runs without this computer's memory.
+
+Approved in advance Dec 2, 2026 by the user (revision 3).
+
+#### Acceptance Criteria
+
+1. THE repository SHALL hold the CI_Workflow, which on every push to any branch runs on `ubuntu-latest` with Node 24, installs the dependencies with `npm ci`, and runs `npm run typecheck`, `npx vitest --run`, the Chromium browser of Playwright, `npm run test:browser` and `npm run build`.
+2. THE CI_Workflow SHALL use no secret and SHALL ask only for the permission `contents: read`.
+3. THE CI_Workflow SHALL keep the screenshots of the browser checks as a run artifact, also when a step fails.
+4. THE `.github/workflows/pages.yml` file SHALL stay as revision 2 left it.
+
+### Requirement 34: README for judges and the rules
+
+**User Story:** As a judge, I want the README to tell me how to try the apps, what third-party material they use and how Kiro built them, so that I can score the entry quickly.
+
+Approved in advance Dec 2, 2026 by the user (revision 3).
+
+#### Acceptance Criteria
+
+1. THE root `README.md` SHALL have "Judges: try it" as its first level 2 section, which gives the 3 live addresses, says that no login is needed, says to press "Use the sample" and then "Check", says what each of the 4 verdicts means, and says that nothing leaves the page.
+2. THE root `README.md` SHALL have a section "Third-party material and pre-existing work" that lists every package in the `dependencies` and `devDependencies` of the root, `skeleton` and `server` `package.json` files with its version and the licence its installed `package.json` names; each file in `docs/sources/` with its URL, its retrieval date and its public domain or licence status; the fonts and assets used; and the statement that all code was written from Nov 15, 2026, the date of the first commit, inside the Oct 30 to Dec 4, 2026 submission period, with no pre-existing code beyond the listed packages.
+3. THE test suite SHALL fail if a package or a file in `docs/sources/` is missing from that section, or if a listed licence differs from the installed package's.
+4. THE root `README.md` SHALL have a section "How Kiro built this" that points, one line each, to `.kiro/specs/`, `.kiro/hooks/`, `.kiro/steering/`, `.kiro/agents/` and `.kiro/EVIDENCE.md`.
+
+### Requirement 35: Results at a glance
+
+**User Story:** As a person checking a document, I want the result count to be the first thing I see, so that I know at once whether anything needs my attention.
+
+Approved in advance Dec 2, 2026 by the user (revision 3).
+
+#### Acceptance Criteria
+
+1. WHEN the Results_Screen holds at least one Possible_Violation card, THE Headline SHALL be the count of those cards, one space and "possible violation", with the count at the display size of the type scale and in the possible violation colour.
+2. WHEN the Results_Screen holds cards and no Possible_Violation card, THE Headline SHALL be "No possible violation found", in the pass colour; WHEN it holds no card, THE Headline SHALL be "No check could run."
+3. WHEN another Verdict has at least one card, THE Summary_Line container SHALL show under the Headline one line that lists each such Verdict as in R24.1, in the order of D5; otherwise it SHALL show no such line. The Headline and that line SHALL name Verdicts only by the names in `legal.md`, in lower case.
+4. WHEN the description of an absent Field equals the card's Required_Item, THE Verdict_Card SHALL not show the "Not found in the document:" line, so that no card says the same sentence twice. The Card_Reading "Missing", the line "What the law asks for: " with the Required_Item, and the list of R36.5 still state the absence.
+
+### Requirement 36: The document beside its verdicts
+
+**User Story:** As a person checking a document, I want to see my own text next to the cards with each quoted passage marked, so that I can see where each result comes from.
+
+Approved in advance Dec 2, 2026 by the user (revision 3).
+
+#### Acceptance Criteria
+
+1. WHEN the Shell shows a Results_Screen, THE Shell SHALL hide the Sample_Button, the Paste_Box and the Check_Button, and SHALL show in their place the Document_View, which holds the Pasted_Text, read-only and unchanged.
+2. THE Results_Screen SHALL give each Verdict_Card its Card_Number, and THE Verdict_Card SHALL show it.
+3. FOR each accepted Evidence_Passage a card shows under "From the document", THE Document_View SHALL show the Pasted_Text between its offsets as a Highlight, preceded by a link that shows the card's Card_Number and leads to the card.
+4. THE Verdict_Card SHALL show, after each of its passages, a link that leads to that passage's Highlight. WHEN a person activates a link of criterion 3 or 4, THE Shell SHALL move keyboard focus to its target and scroll it into view, without changing the address bar. Each link SHALL be reachable with the Tab key and show a visible focus outline.
+5. WHEN any card holds an accepted Absence_Statement, THE Document_View SHALL start with "Not in this document:" and a numbered list of each absent item's description, numbered with its card's Card_Number and linked to that card.
+6. THE Document_View SHALL hold a button "Edit the text". WHEN it is pressed, THE Shell SHALL show the Paste_Box again with the Pasted_Text kept, clear the Results_Screen, the Document_View and the live region, and move focus to the Paste_Box.
+7. WHERE the viewport is narrower than 1024 CSS pixels, THE Document_View SHALL follow the Results_Screen; WHERE it is 1024 CSS pixels or wider, THE Document_View SHALL sit in the left column.
+8. THE Shell SHALL build the Document_View from the Results_Screen and the Pasted_Text alone, in `skeleton/browser/`, so that an App adds no code for it.
+
+### Requirement 37: Type with intent
+
+**User Story:** As a person reading a card, I want the law's own words to look different from what the app says, so that I can tell them apart without reading the labels.
+
+Approved in advance Dec 2, 2026 by the user (revision 3).
+
+#### Acceptance Criteria
+
+1. THE styles SHALL set Law_Words in a serif system font stack, and every other text in the sans system font stack of R2.7.
+2. THE styles SHALL load no font: no `@font-face` and no `url(`, and no build output SHALL hold a font file.
+3. THE styles SHALL keep a left rule on every block quote of words from the document.
+4. THE styles SHALL write every `font-size` as one custom property of one type scale, defined once in the `:root` rule of `skeleton/browser/shell.css`, which both Apps and the Root_Page load.
+
+### Requirement 38: A root page that shows the skeleton
+
+**User Story:** As a judge, I want the first page to show what Shall does and how little each app adds to the skeleton, so that I understand the entry in one read.
+
+Approved in advance Dec 2, 2026 by the user (revision 3).
+
+#### Acceptance Criteria
+
+1. THE Root_Page SHALL show, in this order: the level 1 heading "Shall"; each App's Featured_Clauses with each "shall" and "must" marked, each with its Citation and "Text retrieved " and its Retrieval_Date; the sentence "Each clause says what a business shall do. Shall checks whether the document does."; one card per App with its title, its sentence on who it is for, each Shipped_Pack's name and law Citations, and a link "Open" to the App; the section "One skeleton"; the section "Add a law in four steps"; the scope sentences of R2.4; and the Disclaimer_Line once.
+2. THE App_Config SHALL name one Featured_Clause per Shipped_Pack, by Clause_Id of a law Clause; IF an excerpt is given and does not appear Verbatim in that Clause's Quoted_Text, or holds neither "shall" nor "must", THEN `checkAppConfig` SHALL report it and the Site_Build SHALL fail.
+3. THE section "One skeleton" SHALL show, drawn in HTML and CSS with no image, each Skeleton_Part with its number of lines, which the Site_Build counts from the files in the esbuild metafile of each App: the Extractor, bundled files under `skeleton/src/extract/`; the Check engine, the other bundled files under `skeleton/src/`; the Browser shell, bundled files under `skeleton/browser/` and `shell.css`; and for each App its Rule packs, bundled files under `apps/<app>/packs/`, and its Page settings, bundled files under `apps/<app>/src/` and `apps/<app>/index.html`.
+4. THE section "Add a law in four steps" SHALL hold the same 4 steps as the section "Add a law" of the root `README.md`.
+5. THE Root_Page SHALL keep R29.3, use the colour sets of R28 and the type scale of R37, and not scroll sideways from 390 to 1440 CSS pixels wide.
+
+### Requirement 39: The frame and the visual checks
+
+**User Story:** As a person on any screen, I want the page edges to line up and the lists to read plainly, so that the page looks finished.
+
+Approved in advance Dec 2, 2026 by the user (revision 3).
+
+#### Acceptance Criteria
+
+1. THE footer's content SHALL start and end at the same left and right edges as the main content of its page, at 390, 768 and 1440 CSS pixels wide, within 1 pixel.
+2. THE Scope_Section SHALL hold no list inside a list item.
+3. THE browser checks SHALL check the Root_Page and each App at 390, 768 and 1440 CSS pixels wide, in the light and the dark colour set, before and after checking the sample: no sideways scroll, criterion 1, and a screenshot attached to the run.
+4. THE browser checks SHALL check, after checking the sample: the Headline's size and colour (R35.1); the Document_View's place (R36.7); one Highlight per passage with the card's number (R36.3); both links of R36.4 by keyboard; the serif Law_Words and the sans document quotes (R37.1); and "Edit the text" (R36.6).
+5. THE axe checks of R31.3 SHALL also run on the Document_View, and SHALL find no violation of any impact on any page.
+
+### Requirement 40: Clause auditor agent
+
+**User Story:** As the entrant, I want a custom Kiro agent that audits the clause text, the verdict names and the citations, so that a second reader checks the legal rules.
+
+Approved in advance Dec 2, 2026 by the user (revision 3).
+
+#### Acceptance Criteria
+
+1. THE repository SHALL hold the Clause_Auditor in the agent format the Kiro CLI reads, and `kiro-cli agent validate` SHALL accept it.
+2. THE Clause_Auditor's prompt SHALL ask it to check that every pack requirement quotes its Clause Verbatim from `docs/sources/`, that every verdict string in the Apps and the Shell matches `legal.md`, and that every Citation the UI shows resolves to a file in `docs/sources/`, and to write a report; its tools SHALL let it read files and not write them.
+3. THE report of one run SHALL be saved at `docs/agent-runs/clause-auditor-2026-12-02.md` and logged with `scripts/evidence.mjs`.
+4. EACH finding of the report SHALL be fixed or have its reason recorded in `tasks.md`.
+
 ## Correctness Properties
 
 Each property holds for every App, every Shipped_Pack and every Pasted_Text the generators can produce, up to `MAX_DOCUMENT_CHARS` UTF-16 code units, including the Sample_Documents and texts built from Quote_Forms, Labels, Range_Candidates and Absence_Search_Terms of the Shipped_Packs. Each becomes one fast-check property, tagged with its ID (see `.kiro/steering/testing.md`).
@@ -553,5 +681,7 @@ Each property holds for every App, every Shipped_Pack and every Pasted_Text the 
 - **P13. Evidence and law apart.** For every App and Pasted_Text, every text under "From the document" occurs in the Pasted_Text at its offsets, and every text under "The law says" or "Agency guidance, not law" appears Verbatim in its Clause's source file. (R23.1, R23.2) Revision 2.
 - **P14. Summary counts.** For every App and accepted Pasted_Text, the Summary_Line gives for each Verdict exactly the number of cards with that Verdict, in the order of D5, and names no Verdict with no card. (R24.1) Revision 2.
 - **P15. Fast path changes nothing.** For every generated text of R32.2, `normalizeMapped` and `normalizeMappedFull` give deeply equal results. (R32.2) Revision 2.
+- **P16. Headline counts.** For every App and accepted Pasted_Text, the Headline and the line under it follow R35.1 to R35.3 from the cards shown: the Headline counts the Possible_Violation cards, the line under it equals the Summary_Line of R24.1 without its possible violation part, and the line is absent when that part is all of it. (R35.1 to R35.3) Revision 3.
+- **P17. Highlights point at the quoted words.** For every App and accepted Pasted_Text, the Document_View's text, without the Card_Number links, equals the Pasted_Text; every passage a card shows under "From the document" has exactly one Card_Number link with that card's number, placed at the passage's start offset, and every character of the Pasted_Text between the passage's offsets sits inside a Highlight; every highlighted character lies inside such a passage; and every absent item of the list of R36.5 is the description of an Absence_Statement of the card with that number. (R36.1, R36.3, R36.5) Revision 3.
 
 Requirements without a property are covered by example tests: R1.1 to R1.6, R2.1 to R2.10, R3.1 to R3.7, R4.1, R4.2, R4.5 to R4.8, R6.2, R6.3, R7.2, R7.3, R8.2, R8.3, R8.5, R9.2, R9.10, R10.1, R10.2, R10.4, R10.5, R11.1 to R11.5, R12.1 to R12.6, R13.1, R13.2, R14.1 to R14.10, R15.1 to R15.12, R16.1 to R16.9, R17.1 to R17.3, R17.5, R17.6, R18.3, R19.1 to R19.4, R20.1 to R20.7, R21.1 to R21.4, R22.1 to R22.4. Each pack's example tests use a document that gives each Verdict its Checks can return, as `testing.md` requires.
