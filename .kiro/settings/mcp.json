@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "shall": {
+      "command": "node",
+      "args": ["skeleton/mcp/server.ts"],
+      "disabled": false,
+      "autoApprove": ["list_packs", "check_document", "quote_clause"]
+    }
+  }
+}

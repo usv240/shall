@@ -16,8 +16,8 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - [x] 1.1 Read the CLI help and the Kiro docs; write requirements, design and tasks.
   - _Requirements: R1.1, R1.2._
 
-- [ ] 2. The skeleton's MCP server
-  - [ ] 2.1 Write the failing tests: protocol, tools, parity and server files (design, "Testing").
+- [-] 2. The skeleton's MCP server
+  - [-] 2.1 Write the failing tests: protocol, tools, parity and server files (design, "Testing").
   - [ ] 2.2 Write `skeleton/mcp/protocol.ts`, `tools.ts` and `server.ts` until the tests pass; add `.kiro/settings/mcp.json`.
   - [ ] 2.3 Call each tool from a Kiro CLI run, with `check_document` on both Sample_Documents; save the call log as `docs/agent-runs/mcp-calls-2026-12-03.md`.
   - [ ] 2.4 Write `e2e/mcp-parity.spec.ts` and run it.
