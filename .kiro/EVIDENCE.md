@@ -1792,3 +1792,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Look, measure, record. Rebuild, save screenshots of the Root_Page and both Apps at 320, 390, 768 and 1440 px, light and night, before and after checking the sample, under `test-results/`, and look at every one. Run axe as the conditions say. Fix what is found, record the sizes in "Build record", and
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: b373df67d66a6ee227a72e21936e7a617012fdb9996426417e6311f440cf732f
+
+## 2026-12-03T16:27:16.050Z task_completed
+
+- head: 54aab77
+- via: hook
+- task: 1.1
+- title: Read the CLI help and the Kiro docs; write requirements, design and tasks.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 5baefcadf7b5cadab7e1e9fc00f1c6f943730ab277a2a0e51f5c5f4bbe4192d1
