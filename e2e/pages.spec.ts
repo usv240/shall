@@ -62,7 +62,8 @@ test.describe("R31: browser checks", () => {
       await checkSampleByKeyboard(page);
       const seen = await tabThrough(page);
       const summaries = await page.locator("summary").count();
-      const links = await page.locator("a").evaluateAll((as) => as.map((a) => `a:${a.getAttribute("href")}`));
+      // Revision 3: links with an id (the Document_View links) are labelled by their id.
+      const links = await page.locator("a").evaluateAll((as) => as.map((a) => (a.id !== "" ? `#${a.id}` : `a:${a.getAttribute("href")}`)));
       expect(summaries).toBeGreaterThan(0);
       expect(seen.filter((s) => s.startsWith("summary:")).length).toBe(summaries);
       for (const l of links) expect(seen, l).toContain(l);
@@ -136,6 +137,12 @@ test.describe("R31: browser checks", () => {
         await page.setViewportSize({ width, height });
         await page.goto(path);
         await page.click("#sample");
+        // R27.2 is measured before Check, because the Document_View replaces the buttons after it (R36.1).
+        const buttons = await page.evaluate(() => ({
+          sample: document.querySelector("#sample")!.getBoundingClientRect().height,
+          check: document.querySelector("#check")!.getBoundingClientRect().height,
+          sampleBorder: parseFloat(getComputedStyle(document.querySelector("#sample")!).borderTopWidth),
+        }));
         await page.click("#check");
         await page.waitForSelector("#summary");
         await page.waitForFunction(() => document.activeElement?.id === "summary");
@@ -145,21 +152,73 @@ test.describe("R31: browser checks", () => {
           return {
             scrollWidth: document.documentElement.scrollWidth,
             clientWidth: document.documentElement.clientWidth,
-            paste: r("#paste").toJSON() as DOMRect,
+            doc: r("#document").toJSON() as DOMRect,
             results: r("#results").toJSON() as DOMRect,
             summaryInView: s.top >= 0 && s.top < window.innerHeight,
-            sample: r("#sample").toJSON() as DOMRect,
-            check: r("#check").toJSON() as DOMRect,
-            sampleBorder: parseFloat(getComputedStyle(document.querySelector("#sample")!).borderTopWidth),
           };
         });
         expect(m.scrollWidth).toBeLessThanOrEqual(m.clientWidth);
         expect(m.summaryInView).toBe(true);
-        if (width >= 1024) expect(m.results.left).toBeGreaterThanOrEqual(m.paste.left + m.paste.width - 1);
-        else expect(m.results.top).toBeGreaterThanOrEqual(m.paste.top + m.paste.height - 1);
-        expect(Math.abs(m.sample.height - m.check.height)).toBeLessThan(1);
-        expect(m.sampleBorder).toBeGreaterThan(0);
+        // R25.1, R25.2 and R36.7: the Document_View is left of the results when wide, and follows them when narrow.
+        expect(m.doc.height).toBeGreaterThan(0);
+        if (width >= 1024) expect(m.results.left).toBeGreaterThanOrEqual(m.doc.left + m.doc.width - 1);
+        else expect(m.doc.top).toBeGreaterThanOrEqual(m.results.top + m.results.height - 1);
+        expect(Math.abs(buttons.sample - buttons.check)).toBeLessThan(1);
+        expect(buttons.sampleBorder).toBeGreaterThan(0);
       });
     }
+  }
+
+  for (const path of APPS) {
+    test(`R36: ${path} shows the document beside its verdicts, with links both ways and Edit the text`, async ({ page }) => {
+      await page.goto(path);
+      await page.click("#sample");
+      const sample = await page.inputValue("#paste");
+      await page.click("#check");
+      await page.waitForFunction(() => document.activeElement?.id === "summary");
+      // R36.1: the paste box is hidden and the Document_View holds the text.
+      await expect(page.locator("#paste")).toBeHidden();
+      await expect(page.locator("#document")).toBeVisible();
+      const docText = await page.evaluate(() => {
+        const box = document.querySelector(".doc-text")!.cloneNode(true) as HTMLElement;
+        box.querySelectorAll(".doc-ref").forEach((a) => a.remove());
+        return box.textContent;
+      });
+      expect(docText).toBe(sample);
+      // R36.3: one numbered link per quoted passage, each naming its card.
+      const refs = await page.locator("a.doc-ref").evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute("href")]));
+      expect(refs.length).toBe(await page.locator(".quote-link a").count());
+      expect(refs.length).toBeGreaterThan(0);
+      for (const [n, href] of refs) expect(href).toBe(`#card-${n}`);
+      expect(await page.locator("mark").count()).toBeGreaterThan(0);
+      // R36.4: by keyboard, a card quote leads to its highlight link, and that link back to the card.
+      // A quote link inside a collapsed card is hidden until the card is opened, so start from a visible one.
+      const quote = page.locator(".quote-link a:visible").first();
+      const target = (await quote.getAttribute("href"))!.slice(1);
+      await quote.focus();
+      await page.keyboard.press("Enter");
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe(target);
+      const card = (await page.locator(`#${target}`).getAttribute("href"))!.slice(1);
+      await page.keyboard.press("Enter");
+      expect(await page.evaluate((id) => {
+        const a = document.activeElement;
+        return a?.id === id || a?.closest(`#${id}`) !== null;
+      }, card)).toBe(true);
+      // Every Highlight link reaches its card, also a collapsed one (focus goes to its summary).
+      for (const id of await page.locator("a.doc-ref").evaluateAll((as) => as.map((a) => a.id))) {
+        await page.locator(`#${id}`).focus();
+        await page.keyboard.press("Enter");
+        const href = (await page.locator(`#${id}`).getAttribute("href"))!.slice(1);
+        expect(await page.evaluate((c) => document.activeElement?.closest(`#${c}`) !== null, href), id).toBe(true);
+      }
+      expect(new URL(page.url()).hash).toBe("");
+      // R36.6: Edit the text.
+      await page.click("#edit");
+      await expect(page.locator("#paste")).toBeVisible();
+      expect(await page.inputValue("#paste")).toBe(sample);
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe("paste");
+      await expect(page.locator("#document")).toBeHidden();
+      expect(await page.locator("#results").textContent()).toBe("");
+    });
   }
 });

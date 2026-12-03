@@ -1470,3 +1470,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Results at a glance. `skeleton/test/property/shell-headline.property.test.ts` ("P16: ..."), `shell-cards.test.ts` gains "R35.1: ..." to "R35.3: ...", `shell-page.test.ts` gains "R35.4: ...", and P14 reads the new container. Then `headline` and `rest` in `cards.ts`, the render and the styles. Done wh
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: bd9a953a7dc39133188db0f114453d9bd0360fe5a1bdca0e190513021006e58f
+
+## 2026-12-03T04:45:23.813Z task_completed
+
+- head: 94026a1
+- via: hook
+- task: 15.4
+- title: The document beside its verdicts. `skeleton/test/property/shell-document-view.property.test.ts` ("P17: ..."), `skeleton/test/unit/shell-document.test.ts` ("R36.1: ..." to "R36.8: ..."), `shell-dom.test.ts` gains the edit, mode and jump handlers, and the touched revision 2 tests (R2.1, R23.1, R25.1)
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 877b74097400499e470cb44e1c184cad8b187ffa5e2c93995bf2a74397750169

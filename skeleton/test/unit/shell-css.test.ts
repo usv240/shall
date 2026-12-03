@@ -60,7 +60,9 @@ describe("Styles", () => {
   it("R2.9: every colour of the light set meets 4.5 to 1 with its background", () => {
     const light = vars(null);
     expect(light["--bg"]).toBe("#FFFFFF");
-    for (const [k, v] of Object.entries(light)) if (k !== "--bg" && k !== "--accent") expect(contrastRatio(v, light["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
+    for (const [k, v] of Object.entries(light)) if (k !== "--bg" && k !== "--accent" && k !== "--mark-bg") expect(contrastRatio(v, light["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
+    // Revision 3: --mark-bg is a background; the text on it must reach 4.5 to 1.
+    expect(contrastRatio(light["--fg"]!, light["--mark-bg"]!)).toBeGreaterThanOrEqual(4.5);
   });
   it("R2.10: the styles hold no animation or transition", () => {
     expect(CSS).not.toMatch(/transition|animation|@keyframes/i);
@@ -85,14 +87,16 @@ describe("Styles", () => {
   it("R28.2: every colour of the dark set meets 4.5 to 1 with its background", () => {
     const dark = vars(DARK);
     expect(contrastRatio(dark["--bg"]!, "#000000")).toBeLessThan(2);
-    for (const [k, v] of Object.entries(dark)) if (k !== "--bg") expect(contrastRatio(v, dark["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
+    for (const [k, v] of Object.entries(dark)) if (k !== "--bg" && k !== "--mark-bg") expect(contrastRatio(v, dark["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(dark["--fg"]!, dark["--mark-bg"]!)).toBeGreaterThanOrEqual(4.5);
   });
   it("R28.3: no colour is written outside the 2 colour sets, except white text on the accent", () => {
     for (const r of RULES) {
       if (r.sel === ":root") continue;
       const onAccent = r.decls.includes("background: var(--accent)");
       for (const d of r.decls) for (const hex of d.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []) expect(onAccent && d === "color: #FFFFFF", `${r.sel} ${d}`).toBe(true);
-      for (const d of r.decls) expect(/\b(rgb|hsl)a?\(|\b(white|black|red|gray|grey)\b/.test(d), `${r.sel} ${d}`).toBe(false);
+      // Revision 3: only the value is read, so a property name such as white-space is not taken for a colour.
+      for (const d of r.decls) expect(/\b(rgb|hsl)a?\(|\b(white|black|red|gray|grey)\b(?!-)/.test(d.slice(d.indexOf(":") + 1)), `${r.sel} ${d}`).toBe(false);
     }
   });
 });

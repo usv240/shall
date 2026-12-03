@@ -3,7 +3,7 @@ import type { AppConfig } from "./app-config.ts";
 import type { ClauseView, EvidenceView, VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  CHECK_BUTTON, FOOTER_TEXT, FROM_DOCUMENT, GUIDANCE_LABEL, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PASTE_LABEL, REQUIRED_PREFIX,
+  CARD_LABEL, CHECK_BUTTON, FOOTER_TEXT, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PASTE_LABEL, REQUIRED_PREFIX,
   RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_PROMPT, SCOPE_HEADING, SCOPE_SENTENCES, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
 import { el, type ViewChild, type ViewNode } from "./view.ts";
@@ -24,13 +24,19 @@ export function renderPage(config: AppConfig, state: ShellState): ViewNode {
         "div",
         { class: "input-column" },
         el("p", { class: "for-whom" }, config.forWhom),
-        el("p", { class: "sample-prompt" }, `${SAMPLE_PROMPT} `, el("button", { id: "sample", type: "button" }, SAMPLE_BUTTON)),
-        el("label", { for: "paste" }, PASTE_LABEL),
-        el("textarea", { id: "paste", rows: "14", spellcheck: "false", autocomplete: "off" }),
-        el("div", { class: "buttons" }, el("button", failed ? { id: "check", type: "button", disabled: "" } : { id: "check", type: "button" }, CHECK_BUTTON)),
+        // R36.1: this area is hidden while the Document_View is shown.
+        el(
+          "div",
+          { id: "paste-area" },
+          el("p", { class: "sample-prompt" }, `${SAMPLE_PROMPT} `, el("button", { id: "sample", type: "button" }, SAMPLE_BUTTON)),
+          el("label", { for: "paste" }, PASTE_LABEL),
+          el("textarea", { id: "paste", rows: "14", spellcheck: "false", autocomplete: "off" }),
+          el("div", { class: "buttons" }, el("button", failed ? { id: "check", type: "button", disabled: "" } : { id: "check", type: "button" }, CHECK_BUTTON)),
+        ),
         el("p", { id: "status", role: "status", "aria-live": "polite" }, ...(failed ? [LOAD_FAILED] : [])),
       ),
       el("section", { id: "results", class: "results-column" }),
+      el("section", { id: "document", class: "document-column", hidden: "" }),
       el(
         "section",
         { class: "scope" },
@@ -63,7 +69,7 @@ function cardBody(c: VerdictCardView): ViewChild[] {
     el("p", { class: "reason" }, c.reason),
     // R35.4: an absence that repeats the Required_Item is stated by the reading and the line above.
     ...absences.filter((e) => e.description !== c.required).map((e) => el("p", { class: "absent" }, `${NOT_FOUND} ${e.description}`)),
-    ...(passages.length > 0 ? [el("div", { class: "from-document" }, el("p", { class: "label" }, FROM_DOCUMENT), ...passages.map((e) => el("blockquote", { "data-quote": "document" }, e.text)))] : []),
+    ...(passages.length > 0 ? [el("div", { class: "from-document" }, el("p", { class: "label" }, FROM_DOCUMENT), ...passages.flatMap((e, i) => [el("blockquote", { "data-quote": "document" }, e.text), quoteLink(c.number, i + 1)]))] : []),
     ...(c.reviewLines.length > 0 ? [el("ul", { class: "reasons" }, ...c.reviewLines.map((l) => el("li", {}, l)))] : []),
     el(
       "details",
@@ -75,16 +81,30 @@ function cardBody(c: VerdictCardView): ViewChild[] {
   ];
 }
 
+/** R36.4: from a passage on card n to its Highlight in the Document_View. */
+function quoteLink(n: number, k: number): ViewNode {
+  return el("p", { class: "quote-link" }, el("a", { id: `quote-${n}-${k}`, href: `#doc-${n}-${k}`, "data-jump": "" }, QUOTE_LINK));
+}
+
 function renderCard(c: VerdictCardView): ViewNode {
+  const id = `card-${c.number}`;
+  const number = `${CARD_LABEL} ${c.number}`;
   if (c.collapsed) {
     return el(
       "details",
-      { class: "card", "data-verdict": c.verdict },
-      el("summary", {}, el("span", { class: "reading" }, c.reading), " ", el("span", { class: "verdict" }, c.verdictLabel)),
+      { class: "card", id, "data-verdict": c.verdict },
+      el("summary", {}, el("span", { class: "card-number" }, number), " ", el("span", { class: "reading" }, c.reading), " ", el("span", { class: "verdict" }, c.verdictLabel)),
       ...cardBody(c),
     );
   }
-  return el("article", { class: "card", "data-verdict": c.verdict }, el("h4", {}, c.reading), el("p", { class: "verdict" }, c.verdictLabel), ...cardBody(c));
+  return el(
+    "article",
+    { class: "card", id, tabindex: "-1", "data-verdict": c.verdict },
+    el("p", { class: "card-number" }, number),
+    el("h4", {}, c.reading),
+    el("p", { class: "verdict" }, c.verdictLabel),
+    ...cardBody(c),
+  );
 }
 
 /** The content of section#results. */

@@ -113,7 +113,10 @@ describe("The page, revision 2", () => {
     for (const q of qs) expect(q.ok).toBe(true);
     for (const b of all(funeralLike, (n) => n.attrs.class === "from-document")) {
       expect(textOf(b.children[0]!)).toBe("From the document");
-      expect(b.children.slice(1).every((c) => typeof c !== "string" && c.tag === "blockquote")).toBe(true);
+      // Revision 3 (R36.4): each block quote is followed by its link to the Document_View.
+      const rest = b.children.slice(1);
+      expect(rest.length % 2).toBe(0);
+      rest.forEach((c, i) => expect(typeof c !== "string" && (i % 2 === 0 ? c.tag === "blockquote" : c.attrs.class === "quote-link")).toBe(true));
     }
   });
   it("R23.2: law text sits only in a The law says block", () => {

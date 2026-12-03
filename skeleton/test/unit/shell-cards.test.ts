@@ -38,7 +38,7 @@ describe("Verdict_Cards", () => {
   });
   it("R4.2: a card shows its parts in order", () => {
     const c = buildCard(PV, pack, PASTE);
-    expect(Object.keys(c)).toEqual(["checkId", "verdict", "reading", "verdictLabel", "required", "reason", "evidence", "reviewLines", "clauses", "guidance", "collapsed"]);
+    expect(Object.keys(c)).toEqual(["number", "checkId", "verdict", "reading", "verdictLabel", "required", "reason", "evidence", "reviewLines", "clauses", "guidance", "collapsed"]);
     expect(c.evidence.map((e) => e.kind)).toEqual(["absent", "passage"]);
   });
   it("R4.3: each law clause shows text, citation, retrieval date and source file", () => {

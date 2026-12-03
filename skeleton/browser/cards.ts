@@ -16,6 +16,8 @@ export type EvidenceView =
   | { readonly kind: "absent"; readonly description: string };
 
 export interface VerdictCardView {
+  /** The Card_Number, from 1 in display order (R36.2). 0 until the Results_Screen numbers it. */
+  readonly number: number;
   readonly checkId: string;
   readonly verdict: Verdict;
   readonly reading: CardReading;
@@ -85,9 +87,10 @@ export function requiredItem(check: Pick<CheckDecl, "reads" | "scopeFields">, pa
   return pack.fields.find((f) => f.id === id)?.description ?? "";
 }
 
-export function buildCard(r: CheckResult, pack: RulePack, pastedText: string): VerdictCardView {
+export function buildCard(r: CheckResult, pack: RulePack, pastedText: string, number = 0): VerdictCardView {
   const check = (pack.checks ?? []).find((c) => c.id === r.checkId);
   return {
+    number,
     checkId: r.checkId,
     verdict: r.verdict,
     reading: cardReading(r),
@@ -127,7 +130,9 @@ export function headlineOf(cards: readonly { readonly verdict: Verdict }[]): { h
 }
 
 export function buildResultsScreen(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string): ResultsScreen {
-  const built = buildSections(sections, pastedText);
+  let n = 0;
+  // R36.2: one number per card, in the order the screen shows them.
+  const built = buildSections(sections, pastedText).map((s) => ({ ...s, cards: s.cards.map((c) => ({ ...c, number: ++n })) }));
   const cards = built.flatMap((s) => s.cards);
   return { summary: summaryLine(cards), ...headlineOf(cards), disclaimer: DISCLAIMER, sections: built };
 }

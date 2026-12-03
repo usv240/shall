@@ -2,6 +2,7 @@
 // the browser DOM. It never parses HTML and never touches storage, cookies, the address bar, the console or the network.
 import type { AppConfig } from "./app-config.ts";
 import { loadShell, localIsoDate, runCheckRun, type ShellState } from "./check-run.ts";
+import { renderDocument } from "./document-view.ts";
 import { renderPage, renderResults } from "./render.ts";
 import { STATUS_CHECKING, STATUS_READY } from "./shell-text.ts";
 import type { ViewChild } from "./view.ts";
@@ -14,10 +15,14 @@ export interface DomLike {
 
 /** The elements the handlers change. Tests pass small fakes. */
 export interface ShellElements {
-  readonly paste: { value: string };
+  readonly paste: { value: string; focus(): void };
   readonly check: { focus(): void };
   readonly status: { textContent: string | null };
   readonly results: { replaceChildren(...nodes: never[]): void };
+  /** The Document_View section (R36.1). */
+  readonly document: { replaceChildren(...nodes: never[]): void };
+  /** "read" shows the Document_View in place of the paste area; "edit" shows the paste area (R36.1, R36.6). */
+  readonly setMode: (mode: "edit" | "read") => void;
   /** Scrolls the Summary_Line into view and moves focus to it (R24.2). */
   readonly showResults: () => void;
 }
@@ -32,6 +37,7 @@ export function toDom(node: ViewChild, doc: DomLike): unknown {
 
 const clear = (els: ShellElements) => {
   els.results.replaceChildren();
+  els.document.replaceChildren();
   els.status.textContent = "";
 };
 
@@ -53,9 +59,32 @@ export function onCheck(els: ShellElements, state: ShellState, doc: DomLike, sch
   schedule(() => {
     const outcome = runCheckRun(state, els.paste.value);
     els.results.replaceChildren(toDom(renderResults(outcome), doc) as never);
+    if (outcome.kind === "results") {
+      els.document.replaceChildren(toDom(renderDocument(outcome.screen, els.paste.value), doc) as never);
+      els.setMode("read");
+    } else {
+      els.document.replaceChildren();
+      els.setMode("edit");
+    }
     els.status.textContent = outcome.kind === "results" ? STATUS_READY : outcome.text;
     if (outcome.kind === "results") els.showResults();
   }, 0);
+}
+
+/** R36.6: back to the paste box with the text kept; the results no longer match an edited text (D24). */
+export function onEdit(els: ShellElements): void {
+  clear(els);
+  els.setMode("edit");
+  els.paste.focus();
+}
+
+/** R36.4, D23: focus the target of a jump link and scroll to it. The address bar does not change. */
+function jumpTo(root: HTMLElement, id: string): void {
+  const target = [...root.querySelectorAll<HTMLElement>("[id]")].find((e) => e.id === id);
+  if (target === undefined) return;
+  const focusable = target.tagName === "DETAILS" ? (target.querySelector<HTMLElement>("summary") ?? target) : target;
+  focusable.focus({ preventScroll: true });
+  focusable.scrollIntoView({ block: "center" });
 }
 
 export function mountShell(config: AppConfig, root: HTMLElement): void {
@@ -68,6 +97,11 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
     check: get<HTMLButtonElement>("check"),
     status: get("status"),
     results: get("results") as unknown as ShellElements["results"],
+    document: get("document") as unknown as ShellElements["document"],
+    setMode: (mode) => {
+      get("paste-area").hidden = mode === "read";
+      get("document").hidden = mode === "edit";
+    },
     showResults: () => {
       const summary = root.querySelector<HTMLElement>("#summary");
       if (summary === null) return;
@@ -78,4 +112,16 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
   get("paste").addEventListener("input", () => onInput(els));
   get("sample").addEventListener("click", () => onSample(els, config));
   get("check").addEventListener("click", () => onCheck(els, state, document));
+  root.addEventListener("click", (ev) => {
+    const t = ev.target instanceof Element ? ev.target : null;
+    if (t === null) return;
+    if (t.closest("#edit") !== null) {
+      onEdit(els);
+      return;
+    }
+    const a = t.closest("a[data-jump]");
+    if (a === null) return;
+    ev.preventDefault();
+    jumpTo(root, (a.getAttribute("href") ?? "").slice(1));
+  });
 }

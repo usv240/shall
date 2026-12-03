@@ -2,7 +2,7 @@
 import fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadShell } from "../../browser/check-run.ts";
-import { onCheck, onInput, onSample, toDom, type DomLike, type ShellElements } from "../../browser/dom.ts";
+import { onCheck, onEdit, onInput, onSample, toDom, type DomLike, type ShellElements } from "../../browser/dom.ts";
 import { STATUS_CHECKING, STATUS_READY } from "../../browser/shell-text.ts";
 import type { IsoDate } from "../../src/types.ts";
 import { arbAppConfig } from "../arbitraries-shell.ts";
@@ -19,13 +19,18 @@ const fakeDoc: DomLike = {
   },
   createTextNode: (text: string) => ({ text, attrs: {}, children: [] }) as never,
 };
-function elements(): ShellElements & { focused: number; shown: FakeNode[][]; revealed: number } {
+function elements(): ShellElements & { focused: number; shown: FakeNode[][]; revealed: number; docShown: unknown[][]; modes: string[]; pasteFocused: number } {
   const e = {
     focused: 0,
     revealed: 0,
+    pasteFocused: 0,
     showResults: () => void e.revealed++,
     shown: [] as FakeNode[][],
-    paste: { value: "" },
+    docShown: [] as unknown[][],
+    modes: [] as string[],
+    setMode: (m: "edit" | "read") => void e.modes.push(m),
+    document: { replaceChildren: (...n: unknown[]) => void e.docShown.push(n) },
+    paste: { value: "", focus: () => void e.pasteFocused++ },
     check: { focus: () => void e.focused++ },
     status: { textContent: "" as string | null },
     results: { replaceChildren: (...n: unknown[]) => void e.shown.push(n as FakeNode[]) },
@@ -89,5 +94,37 @@ describe("The DOM binding, revision 2", () => {
     onCheck(empty, state, fakeDoc);
     vi.runAllTimers();
     expect(empty.revealed).toBe(0);
+  });
+});
+describe("The DOM binding, revision 3", () => {
+  afterEach(() => vi.useRealTimers());
+  it("R36.1: after Check with results the Document_View is filled and shown in place of the paste box", () => {
+    vi.useFakeTimers();
+    const e = elements();
+    e.paste.value = config.sampleDocument;
+    onCheck(e, state, fakeDoc);
+    expect(e.modes).toEqual([]);
+    vi.runAllTimers();
+    expect(e.modes).toEqual(["read"]);
+    expect(e.docShown.at(-1)!.length).toBe(1);
+    const empty = elements();
+    onCheck(empty, state, fakeDoc);
+    vi.runAllTimers();
+    expect(empty.modes).toEqual(["edit"]);
+    expect(empty.docShown.at(-1)).toEqual([]);
+  });
+  it("R36.6: Edit the text brings back the paste box with the text kept, clears the results, and moves focus to it", () => {
+    vi.useFakeTimers();
+    const e = elements();
+    e.paste.value = config.sampleDocument;
+    onCheck(e, state, fakeDoc);
+    vi.runAllTimers();
+    onEdit(e);
+    expect(e.paste.value).toBe(config.sampleDocument);
+    expect(e.modes.at(-1)).toBe("edit");
+    expect(e.shown.at(-1)).toEqual([]);
+    expect(e.docShown.at(-1)).toEqual([]);
+    expect(e.status.textContent).toBe("");
+    expect(e.pasteFocused).toBe(1);
   });
 });
