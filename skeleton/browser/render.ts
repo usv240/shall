@@ -1,9 +1,9 @@
 // The page and the Results_Screen as ViewNodes (spec 03 design, "View and rendering", and revision 2).
 import type { AppConfig } from "./app-config.ts";
-import type { ClauseView, EvidenceView, VerdictCardView } from "./cards.ts";
+import { requiredItem, type ClauseView, type EvidenceView, type VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  CARD_LABEL, CARD_MORE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, REQUIRED_PREFIX,
+  CARD_LABEL, CARD_MORE, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, REQUIRED_PREFIX,
   REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SCOPE_CHECKS, WORDMARK, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
 import { featuredOf, renderFeatured } from "./featured.ts";
@@ -77,11 +77,13 @@ export function renderPage(config: AppConfig, state: ShellState, options: { read
         ),
         el("p", { id: "status", role: "status", "aria-live": "polite" }, ...(failed ? [LOAD_FAILED] : [])),
       ),
-      el("section", { id: "results", class: "results-column" }),
+      // R50.1: before a Check_Run the results column shows the law's own list.
+      el("section", { id: "results", class: "results-column" }, renderChecklist(config)),
       el("section", { id: "document", class: "document-column", hidden: "" }),
       el(
         "section",
-        { class: "scope" },
+        // R50.2: the target of each "What is not checked" link.
+        { class: "scope", id: "scope", tabindex: "-1" },
         el("h2", {}, SCOPE_HEADING, infoFor("scope")),
         // R39.2: one list level per idea.
         el("h3", {}, SCOPE_CHECKS, infoFor("scope_checks")),
@@ -148,6 +150,32 @@ function renderCard(c: VerdictCardView): ViewNode {
   return el("article", { class: "card", id, tabindex: "-1", "data-verdict": c.verdict }, ...lead, ...cardBody(c));
 }
 
+/** R50.2: how much of the law a Pack_Section checks, with a link to the Scope_Section. */
+function packScope(n: number): ViewNode {
+  return el("p", { class: "pack-scope" }, `${n === 1 ? PACK_SCOPE_ONE : PACK_SCOPE.replace("<n>", String(n))} `, el("a", { href: "#scope", "data-jump": "" }, PACK_SCOPE_LINK));
+}
+
+/** R50.1, D38: what the law asks the document to show, one item per Check, before any Check_Run. */
+export function renderChecklist(config: AppConfig): ViewNode {
+  return el(
+    "section",
+    { class: "checklist", "aria-labelledby": "checklist-heading" },
+    el("h2", { id: "checklist-heading" }, CHECKLIST_HEADING, infoFor("checklist")),
+    ...config.packs.flatMap(({ pack }) => [
+      el("p", { class: "pack-name" }, pack.name, infoFor("pack")),
+      el(
+        "ol",
+        { class: "checklist-items", "data-pack": pack.id },
+        ...(pack.checks ?? []).map((check) => {
+          const cites = pack.clauses.filter((c) => c.kind === "law" && check.implements.includes(c.id)).map((c) => c.citation);
+          return el("li", { "data-check": check.id }, el("span", { class: "law-words" }, requiredItem(check, pack)), " ", el("span", { class: "checklist-cites" }, `(${cites.join(", ")})`), " ", el("span", { class: "pending" }, CHECKLIST_PENDING));
+        }),
+      ),
+    ]),
+    el("p", { class: "checklist-note" }, CHECKLIST_NOTE.replace("<checkLabel>", config.checkLabel)),
+  );
+}
+
 /** The content of section#results. */
 export function renderResults(outcome: CheckOutcome): ViewNode {
   if (outcome.kind === "message") return el("div", {}, el("p", { class: "message" }, outcome.text));
@@ -171,7 +199,7 @@ export function renderResults(outcome: CheckOutcome): ViewNode {
     el("h2", {}, RESULTS_HEADING, infoFor("results")),
     el("p", { class: "disclaimer" }, s.disclaimer, infoFor("disclaimer")),
     ...s.sections.map((p) =>
-      el("section", { class: "pack" }, el("h3", {}, p.heading, infoFor("pack")), ...(p.error === null ? p.cards.map(renderCard) : [el("p", { class: "message" }, p.error)])),
+      el("section", { class: "pack" }, el("h3", {}, p.heading, infoFor("pack")), packScope(p.lawClauses), ...(p.error === null ? p.cards.map(renderCard) : [el("p", { class: "message" }, p.error)])),
     ),
   );
 }

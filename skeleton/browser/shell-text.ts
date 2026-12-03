@@ -113,6 +113,7 @@ export const INFO = {
   source: { term: "the source file", text: "The saved copy of the law in this project. You can read it in the public code on GitHub." },
   document: { term: "your document", text: "Your pasted text, unchanged. Marked words are quoted on the card with the same number." },
   not_in_doc: { term: "items not in this document", text: "Items a rule asks for that your text does not show. Each number leads to its card." },
+  checklist: { term: "this list", text: "The items this page looks for, one per check. Each one comes from a clause of the law." },
   edit: { term: "Edit the text", text: "Brings back the box with your text in it. The results are cleared, because they would no longer match." },
   // Revision 5: the excerpt note now sits on App pages too (R48.1).
   excerpt: { term: "part of the clause", text: "Only part of a longer clause is shown here. Its words are exact, and the app shows the whole clause." },
@@ -183,3 +184,13 @@ export const THEME_TOGGLE = "Night reading";
 export const WORDMARK = "Shall";
 export const HOME_LABEL = "Shall: one skeleton, two apps";
 export const FACT_SOURCE = "Source:";
+
+// ---------- Revision 5 (R50): the Checklist and the scope line. ----------
+export const CHECKLIST_HEADING = "What the law asks the document to show";
+export const CHECKLIST_PENDING = "Not checked yet";
+/** The Shell fills in <checkLabel>. */
+export const CHECKLIST_NOTE = "Press \"<checkLabel>\" to check your document against each line.";
+/** The Shell fills in <n>; for 1 it says "1 clause". */
+export const PACK_SCOPE = "This checks <n> clauses of this law, not all of it.";
+export const PACK_SCOPE_ONE = "This checks 1 clause of this law, not all of it.";
+export const PACK_SCOPE_LINK = "What is not checked";

@@ -1635,3 +1635,21 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: The person's moment (R48, R49.1, R49.2, R49.5). Tests: `shell-config.test.ts` (every new `checkAppConfig` code, both configs clean, the Fact address in `docs/brief.md` and `docs/sources.md`), `shell-page.test.ts` (the band order, `a.home`, the Moment, the Fact link with `rel="noreferrer"`, the marke
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: f973358dddd17a6d87c512784015db352f8aea9d0ed38548fc49fde313c995d4
+
+## 2026-12-03T07:54:20.383Z property_failure
+
+- head: c14d0e0
+- via: reporter
+- test: P22: the checklist becomes the results
+- file: skeleton/test/property/shell-checklist.property.test.ts
+- seed: -599884930
+- prev: 205b94fce72d2a069dc98809fb5d09dd43fb21b1580611607d21450c1ec6c340
+
+## 2026-12-03T08:00:27.698Z task_completed
+
+- head: c14d0e0
+- via: hook
+- task: 18.3
+- title: Checklist and scope (R50, P22). Tests: `shell-page.test.ts`, `shell-dom.test.ts` (the Checklist comes back), `skeleton/test/property/shell-checklist.property.test.ts`, the clause count check in `shell-config.test.ts`. Then `renderChecklist`, the scope line and the jump target.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: d784ee887c91209976bd2767b4676e58ffbdbdce0096dd93b904ca6ba9ca45f2

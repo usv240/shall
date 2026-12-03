@@ -195,6 +195,11 @@ const arbSentence = fc.array(arbVocab, { minLength: 2, maxLength: 8 }).map((ws) 
 /** Dark colours, so the contrast with white is at least 4.5 to 1 (each channel at most 0x50). */
 const arbAccent = fc.tuple(fc.nat(0x50), fc.nat(0x50), fc.nat(0x50)).map((cs) => `#${cs.map((c) => c.toString(16).padStart(2, "0")).join("")}`.toUpperCase());
 
+/** "1 clause" or "<n> clauses", for the law Clauses of the packs (R50.3). */
+function countOf(packs: readonly { pack: RulePack }[]): string {
+  const n = packs.reduce((s, { pack }) => s + pack.clauses.filter((c) => c.kind === "law").length, 0);
+  return n === 1 ? "1 clause" : `${n} clauses`;
+}
 export const arbAppConfig: fc.Arbitrary<AppConfig> = fc
   .record({
     packs: fc.array(arbPlannedPack, { minLength: 1, maxLength: 2 }),
@@ -214,7 +219,8 @@ export const arbAppConfig: fc.Arbitrary<AppConfig> = fc
     return fc.tuple(body, fc.array(arbFillerLine, { minLength: 2, maxLength: 4 })).map(([lines, filler]) => ({
       packs: packs as unknown as AppConfig["packs"],
       title: r.title,
-      forWhom: r.forWhom,
+      // Revision 5 (R50.3): the sentence states how many law clauses the packs check.
+      forWhom: `${r.forWhom} It checks ${countOf(packs)}.`,
       accentColour: r.accentColour,
       sampleDocument: [SAMPLE_LABEL, ...filler, ...lines].join("\n"),
       notChecked: r.notChecked as unknown as AppConfig["notChecked"],

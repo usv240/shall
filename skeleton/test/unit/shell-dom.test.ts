@@ -34,10 +34,14 @@ function elements(): ShellElements & { focused: number; shown: FakeNode[][]; rev
     check: { focus: () => void e.focused++ },
     status: { textContent: "" as string | null },
     results: { replaceChildren: (...n: unknown[]) => void e.shown.push(n as FakeNode[]) },
+    // Revision 5 (R50.1): the Checklist the results column shows when it holds no results.
+    checklist: () => CHECKLIST,
   };
   return e;
 }
 const config = fc.sample(arbAppConfig, { numRuns: 1, seed: 9 })[0]!;
+/** Stands for the Checklist node in the fakes. */
+const CHECKLIST = { tag: "section", attrs: { class: "checklist" }, children: [] } as unknown as FakeNode;
 const state = loadShell(config, "2026-12-01" as IsoDate);
 
 describe("The DOM binding", () => {
@@ -48,7 +52,7 @@ describe("The DOM binding", () => {
     onSample(e, config);
     expect(e.paste.value).toBe(config.sampleDocument);
     expect(e.focused).toBe(1);
-    expect(e.shown.at(-1)).toEqual([]);
+    expect(e.shown.at(-1)).toEqual([CHECKLIST]);
   });
   it("R2.3: editing the box after a run clears the results", () => {
     vi.useFakeTimers();
@@ -58,7 +62,7 @@ describe("The DOM binding", () => {
     vi.runAllTimers();
     expect(e.shown.at(-1)!.length).toBe(1);
     onInput(e);
-    expect(e.shown.at(-1)).toEqual([]);
+    expect(e.shown.at(-1)).toEqual([CHECKLIST]);
     expect(e.status.textContent).toBe("");
   });
   it("R2.8: the live region says Checking, then Results are ready", () => {
@@ -122,9 +126,26 @@ describe("The DOM binding, revision 3", () => {
     onEdit(e);
     expect(e.paste.value).toBe(config.sampleDocument);
     expect(e.modes.at(-1)).toBe("edit");
-    expect(e.shown.at(-1)).toEqual([]);
+    expect(e.shown.at(-1)).toEqual([CHECKLIST]);
     expect(e.docShown.at(-1)).toEqual([]);
     expect(e.status.textContent).toBe("");
     expect(e.pasteFocused).toBe(1);
+  });
+});
+describe("The DOM binding, revision 5", () => {
+  afterEach(() => vi.useRealTimers());
+  it("R50.1: clearing the results brings back the checklist", () => {
+    vi.useFakeTimers();
+    const e = elements();
+    e.paste.value = config.sampleDocument;
+    onCheck(e, state, fakeDoc);
+    vi.runAllTimers();
+    expect(e.shown.at(-1)).not.toEqual([CHECKLIST]);
+    for (const clear of [() => onEdit(e), () => onInput(e), () => onSample(e, config)]) {
+      onCheck(e, state, fakeDoc);
+      vi.runAllTimers();
+      clear();
+      expect(e.shown.at(-1)).toEqual([CHECKLIST]);
+    }
   });
 });

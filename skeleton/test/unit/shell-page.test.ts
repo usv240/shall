@@ -8,7 +8,7 @@ import * as TEXT from "../../browser/shell-text.ts";
 import { el, toHtml } from "../../browser/view.ts";
 import type { IsoDate } from "../../src/types.ts";
 import { arbAppConfig } from "../arbitraries-shell.ts";
-import { all, byId, byTag, textOf, walk } from "./view-helpers.ts";
+import { all, byId, byTag, hasInfoAt, textOf, walk } from "./view-helpers.ts";
 
 const config = fc.sample(arbAppConfig.filter((c) => c.packs.length === 2), { numRuns: 1, seed: 5 })[0]!;
 const state = loadShell(config, "2026-12-01" as IsoDate);
@@ -308,5 +308,48 @@ describe("The page, revision 5: the person's moment", () => {
     // The Guide names the Check_Button by its label.
     expect(textOf(byId(page, "guide")!)).toContain(`"${config.checkLabel}"`);
     expect(textOf(byId(page, "guide")!)).not.toContain('"Check"');
+  });
+});
+// Revision 5, task 18.3.
+import { requiredItem } from "../../browser/cards.ts";
+describe("The page, revision 5: checklist and scope", () => {
+  it("R50.1: before a Check_Run the results column shows the checklist", () => {
+    const res = byId(page, "results")!;
+    const list = all(res, (n) => n.attrs.class === "checklist");
+    expect(list).toHaveLength(1);
+    const c = list[0]!;
+    expect(c.tag).toBe("section");
+    expect(byTag(c, "h2").map(textOf)).toEqual([TEXT.CHECKLIST_HEADING]);
+    expect(TEXT.CHECKLIST_HEADING).toBe("What the law asks the document to show");
+    expect(hasInfoAt(c, byTag(c, "h2")[0]!)).toBe(true);
+    expect(all(c, (n) => n.attrs.class === "pack-name").map(textOf)).toEqual(config.packs.map((s) => s.pack.name));
+    const lists = all(c, (n) => n.attrs.class === "checklist-items");
+    expect(lists.map((l) => l.tag)).toEqual(config.packs.map(() => "ol"));
+    config.packs.forEach(({ pack }, i) => {
+      const items = byTag(lists[i]!, "li");
+      expect(items.map((li) => li.attrs["data-check"])).toEqual((pack.checks ?? []).map((k) => k.id));
+      items.forEach((li, k) => {
+        const check = pack.checks![k]!;
+        const cites = pack.clauses.filter((x) => x.kind === "law" && check.implements.includes(x.id)).map((x) => x.citation);
+        expect(textOf(li)).toBe(`${requiredItem(check, pack)} (${cites.join(", ")}) ${TEXT.CHECKLIST_PENDING}`);
+      });
+    });
+    expect(TEXT.CHECKLIST_PENDING).toBe("Not checked yet");
+    expect(textOf(all(c, (n) => n.attrs.class === "checklist-note")[0]!)).toBe(`Press "${config.checkLabel}" to check your document against each line.`);
+  });
+  it("R50.2: each Pack_Section says how many clauses it checks and links to the scope", () => {
+    const scope = all(page, (n) => n.attrs.class === "scope")[0]!;
+    expect(scope.attrs).toMatchObject({ id: "scope", tabindex: "-1" });
+    const sections = all(results, (n) => n.attrs.class === "pack");
+    expect(sections.length).toBe(config.packs.length);
+    for (const s of sections) {
+      const heading = textOf(byTag(s, "h3")[0]!);
+      const pack = config.packs.find((x) => heading === `${x.pack.name} (${x.pack.jurisdiction})`)!.pack;
+      const n = pack.clauses.filter((x) => x.kind === "law").length;
+      const line = all(s, (x) => x.attrs.class === "pack-scope")[0]!;
+      expect(s.children.indexOf(line)).toBe(s.children.indexOf(byTag(s, "h3")[0]!) + 1);
+      expect(textOf(line)).toBe(`${n === 1 ? "This checks 1 clause of this law, not all of it." : `This checks ${n} clauses of this law, not all of it.`} What is not checked`);
+      expect(byTag(line, "a")).toEqual([el("a", { href: "#scope", "data-jump": "" }, "What is not checked")]);
+    }
   });
 });

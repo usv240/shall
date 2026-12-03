@@ -5,7 +5,7 @@ import type { AppConfig } from "./app-config.ts";
 import { loadShell, localIsoDate, runCheckRun, type ShellState } from "./check-run.ts";
 import { renderDocument } from "./document-view.ts";
 import { bindGuide, bindInfo, bindTheme, guideClosed } from "./help-dom.ts";
-import { renderPage, renderResults } from "./render.ts";
+import { renderChecklist, renderPage, renderResults } from "./render.ts";
 import { STATUS_CHECKING, STATUS_READY } from "./shell-text.ts";
 import type { ViewChild } from "./view.ts";
 
@@ -25,6 +25,8 @@ export interface ShellElements {
   readonly document: { replaceChildren(...nodes: never[]): void };
   /** "read" shows the Document_View in place of the paste area; "edit" shows the paste area (R36.1, R36.6). */
   readonly setMode: (mode: "edit" | "read") => void;
+  /** A new Checklist node for the results column when it holds no results (R50.1). */
+  readonly checklist: () => unknown;
   /** Scrolls the Summary_Line into view and moves focus to it (R24.2). */
   readonly showResults: () => void;
 }
@@ -38,7 +40,8 @@ export function toDom(node: ViewChild, doc: DomLike): unknown {
 }
 
 const clear = (els: ShellElements) => {
-  els.results.replaceChildren();
+  // R50.1: the results column shows the Checklist again.
+  els.results.replaceChildren(els.checklist() as never);
   els.document.replaceChildren();
   els.status.textContent = "";
 };
@@ -110,6 +113,7 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
       get("paste-area").hidden = mode === "read";
       get("document").hidden = mode === "edit";
     },
+    checklist: () => toDom(renderChecklist(config), document),
     showResults: () => {
       const summary = root.querySelector<HTMLElement>("#summary");
       if (summary === null) return;

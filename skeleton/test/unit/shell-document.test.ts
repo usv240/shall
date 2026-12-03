@@ -27,7 +27,8 @@ describe("The Document_View", () => {
     for (const { app } of runs) {
       const page = renderPage(app, loadShell(app, TODAY));
       const area = byId(page, "paste-area")!;
-      expect(ids(area)).toEqual(["paste-area", "sample", "paste", "check"]);
+      // Revision 5 (R49.5): the hint under the label sits in the area too.
+    expect(ids(area)).toEqual(["paste-area", "sample", "paste-hint", "paste", "check"]);
       const doc = byId(page, "document")!;
       expect(doc.tag).toBe("section");
       expect(doc.attrs.hidden).toBe("");
@@ -66,7 +67,8 @@ describe("The Document_View", () => {
     for (const { screen, text } of runs) {
       const results = renderResults({ kind: "results", screen });
       const view = renderDocument(screen, text);
-      const all_ids = new Set([...ids(results), ...ids(view)]);
+      // Revision 5 (R50.2): "What is not checked" leads to the Scope_Section, which the page holds.
+      const all_ids = new Set([...ids(results), ...ids(view), "scope"]);
       const jumps: string[] = [];
       walk(results, (n) => {
         if (n.attrs["data-jump"] !== undefined) jumps.push(n.attrs.href!);

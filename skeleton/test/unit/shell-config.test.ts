@@ -174,3 +174,17 @@ describe("App_Config, revision 5", () => {
     }
   });
 });
+describe("App_Config, revision 5: the clause count", () => {
+  it("R50.3: checkAppConfig reports a sentence that does not state the clause count", async () => {
+    const n = base.packs.reduce((s, { pack }) => s + pack.clauses.filter((c) => c.kind === "law").length, 0);
+    expect(base.forWhom).toContain(n === 1 ? "1 clause" : `${n} clauses`);
+    expect(codes(base)).not.toContain("clause_count_mismatch");
+    expect(codes({ ...base, forWhom: "A sentence with no count." })).toContain("clause_count_mismatch");
+    expect(codes({ ...base, forWhom: `It checks ${n + 1} clauses.` })).toContain("clause_count_mismatch");
+    const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
+    const by = (id: string) => apps.find((a) => a.packs[0].pack.id === id)!;
+    expect(by("ftc-funeral-rule").forWhom).toContain("4 clauses");
+    expect(by("ca-lab-432-3").forWhom).toContain("5 clauses");
+    for (const a of apps) expect(codes(a)).toEqual([]);
+  });
+});

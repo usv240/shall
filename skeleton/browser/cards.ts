@@ -35,6 +35,8 @@ export interface VerdictCardView {
 export interface PackSection {
   readonly packId: string;
   readonly heading: string;
+  /** The number of law Clauses of the pack (R50.2). */
+  readonly lawClauses: number;
   readonly error: string | null;
   readonly cards: readonly VerdictCardView[];
 }
@@ -140,11 +142,12 @@ export function buildResultsScreen(sections: readonly { readonly pack: RulePack;
 function buildSections(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string): PackSection[] {
   return sections.map(({ pack, run }) => {
       const heading = `${pack.name} (${pack.jurisdiction})`;
-      if (!run.ok) return { packId: pack.id, heading, error: PACK_INPUT_ERROR, cards: [] };
+      const lawClauses = (pack.clauses ?? []).filter((c) => c.kind === "law").length;
+      if (!run.ok) return { packId: pack.id, heading, lawClauses, error: PACK_INPUT_ERROR, cards: [] };
       const cards = run.report.results
         .map((r, i) => ({ card: buildCard(r, pack, pastedText), i }))
         .sort((a, b) => VERDICT_RANK[a.card.verdict] - VERDICT_RANK[b.card.verdict] || a.i - b.i)
         .map((x) => x.card);
-      return { packId: pack.id, heading, error: null, cards };
+      return { packId: pack.id, heading, lawClauses, error: null, cards };
   });
 }

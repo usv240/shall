@@ -208,6 +208,10 @@ function checkAppWords(config: AppConfig): ConfigProblem[] {
     (config.voice !== "law" && config.voice !== "ui") ||
     (ft.kind === "print" ? blank(ft.label) : ft.kind === "lead" ? blank(ft.heading) || infoTextProblem(ft.info) !== null || ft.checkIds.length === 0 || ft.checkIds.some((id) => !checks.has(id)) : true);
   if (badFeature) out.push({ code: "bad_feature" });
+  // R50.3: the sentence states the number of law Clauses of the Shipped_Packs.
+  const n = lawClauseCount(config);
+  const stated = [...config.forWhom.matchAll(/\b(\d+) clauses?\b/gu)].map((m) => Number(m[1]));
+  if (stated.length !== 1 || stated[0] !== n || !config.forWhom.includes(n === 1 ? "1 clause" : `${n} clauses`)) out.push({ code: "clause_count_mismatch" });
   const p = config.rootPanel;
   if (blank(p.heading) || blank(p.moment) || blank(p.action)) out.push({ code: "blank_root_panel" });
   else if (tooLong(p.moment)) out.push({ code: "moment_too_long" });
@@ -225,4 +229,9 @@ export function appWords(c: AppConfig): string[] {
     ...c.nextSteps.map((s) => s.text),
     ...c.infoTerms.map((t) => t.text),
   ];
+}
+
+/** The number of law Clauses of the App's Shipped_Packs (R50.3). */
+export function lawClauseCount(config: Pick<AppConfig, "packs">): number {
+  return config.packs.reduce((s, { pack }) => s + pack.clauses.filter((c) => c.kind === "law").length, 0);
 }

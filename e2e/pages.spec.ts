@@ -26,6 +26,7 @@ async function checkSampleByKeyboard(page: Page): Promise<void> {
 /** Tabs through the whole page and returns a label for each element that took focus, failing on any focus with no visible outline. */
 async function tabThrough(page: Page): Promise<string[]> {
   const seen: string[] = [];
+  const keys = new Set<number>();
   // Revision 4: each card has its own Info_Buttons, so the walk may take up to 1,000 steps.
   for (let i = 0; i < 1000; i++) {
     await page.keyboard.press("Tab");
@@ -38,11 +39,13 @@ async function tabThrough(page: Page): Promise<string[]> {
       const tag = el.tagName.toLowerCase();
       const index = [...document.querySelectorAll(tag)].indexOf(el);
       const label = el.id !== "" ? `#${el.id}` : tag === "a" ? `a:${el.getAttribute("href")}` : `${tag}:${index}:${(el.textContent ?? "").trim().slice(0, 40)}`;
-      return { label, visible: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2 };
+      return { label, key: [...document.querySelectorAll("*")].indexOf(el), visible: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2 };
     });
     if (info === null) break;
     expect(info.visible, `no visible focus on ${info.label}`).toBe(true);
-    if (seen.includes(info.label)) break;
+    // Revision 5: 2 links can share a label (each Pack_Section has "What is not checked"), so the walk ends on an element seen before.
+    if (keys.has(info.key)) break;
+    keys.add(info.key);
     seen.push(info.label);
     // A closed disclosure hides the controls inside it, so the walk opens each one with Enter,
     // as a keyboard user would, and checks that it opened.
@@ -228,7 +231,9 @@ test.describe("R31: browser checks", () => {
       expect(await page.inputValue("#paste")).toBe(sample);
       expect(await page.evaluate(() => document.activeElement?.id)).toBe("paste");
       await expect(page.locator("#document")).toBeHidden();
-      expect(await page.locator("#results").textContent()).toBe("");
+      // Changed in revision 5 (R50.1): the results column shows the Checklist again.
+      await expect(page.locator("#results .checklist")).toBeVisible();
+      expect(await page.locator("#results .card").count()).toBe(0);
     });
   }
 });
