@@ -1900,3 +1900,39 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Review the run's pack against D5 and the design table; fix what differs, with failing tests first; update the pay-range App's law list and Scope_List, the repository tests that count packs, and the browser checks.
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: 993cdeb3d2417d4683212bdd22c9065b7bafcbd57e81a076d667f302e7a5efab
+
+## 2026-12-03T16:55:39.932Z task_completed
+
+- head: 3e4083c
+- via: hook
+- task: 7.1
+- title: Write `skeleton/test/repo/properties-covered.test.ts` and fill any gap it finds; add the steering mode test.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 8afd90c8c94d702beae1c1bac074e12f9768a5f24cf167f7d31e280313da24f6
+
+## 2026-12-03T16:57:17.173Z task_completed
+
+- head: 306955f
+- via: hook
+- task: 6
+- title: A second Kiro surface
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: a9e99317e632789e7f1c2f302bd1885ff505fb8642b763054bbe49d901736cf2
+
+## 2026-12-03T16:57:17.178Z task_completed
+
+- head: 306955f
+- via: hook
+- task: 6.1
+- title: Run the cloud session on a fresh clone; save its report.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 9fecbff219fbe98615c845229da8e4c6b5ea0bdb8e55358a1a52c93ca835110a
+
+## 2026-12-03T16:57:17.180Z task_completed
+
+- head: 306955f
+- via: hook
+- task: 6.2
+- title: Fix what it finds in the README, or record why not.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: e798ca889b2599e37926f6e7a5316a43c140fd86e289e3a728000b047e7d0d83

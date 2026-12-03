@@ -59,9 +59,11 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - [ ] 5.3 For each wrong verdict: a failing test, then a fix toward "needs human review", or a recorded limit in the Scope_List and the design's limits table.
   - _Requirements: R5, R9.2, R9.3._
 
-- [ ] 6. A second Kiro surface
-  - [ ] 6.1 Run the cloud session on a fresh clone; save its report.
-  - [ ] 6.2 Fix what it finds in the README, or record why not.
+- [x] 6. A second Kiro surface
+  - [x] 6.1 Run the cloud session on a fresh clone; save its report.
+    - Result: Dec 3, 2026. `--repo` needs a connected source provider, which this account does not have (exact message in the Run_Record). 4 cloud sessions ran without `--repo`. The sandbox could not clone the public repository or load the live pages: its GitHub gateway answered "not found" and its proxy answered "CONNECT tunnel failed, response 403" for github.io, raw.githubusercontent.com, codeload.github.com and registry.npmjs.org. A fifth session reviewed the exact text of "Judges: try it" as a judge, with 23 points. Run_Record: `docs/agent-runs/cloud-judge-2026-12-03.md`. Kiro Web and Kiro Crew were not used, so the write-up does not claim them.
+  - [x] 6.2 Fix what it finds in the README, or record why not.
+    - Result: the README section now has numbered steps and the other fixes the Run_Record lists; the points not changed are listed there with the reason. `skeleton/test/repo/readme.test.ts` passes (9 tests). The narrow-screen sentence was checked in Chromium at 390 px first: the document view starts below the first card, so the README says "below them".
   - _Requirements: R8._
 
 - [-] 7. Specs, steering and properties used in full

@@ -14,9 +14,16 @@ There is no login and nothing to install.
 - Funeral app, for a funeral home's general price list: https://usv240.github.io/shall/funeral/
 - Pay-range app, for a job posting: https://usv240.github.io/shall/pay-range/
 
-On either app, press "Use the sample", then the check button ("Check the price list" on the funeral app, "Check the posting" on the pay-range app). The sample is a made-up document, not a real business. You can also paste your own text.
+The start page explains the idea and links to the 2 apps. To see a check:
 
-New to the page? A short "New here?" guide above the main button gives 3 steps, and you can close it. Every term, label, verdict, figure and heading has a small "i" button next to it. Hover over it, tab to it or tap it for a plain explanation of one or two sentences. Escape or a tap elsewhere closes it. Every page opens in light colours. "Night reading" in the header switches to darker colours for the rest of the tab.
+1. Open one of the 2 apps. You can do both, one after the other.
+2. Press "Use the sample". It puts a made-up document, not a real business, in the text box, in place of anything already there.
+3. Press the check button under the box: "Check the price list" on the funeral app, "Check the posting" on the pay-range app.
+4. Read the cards. The funeral sample gives 1 possible violation and 3 pass. The pay-range sample gives 1 possible violation, 1 needs human review, 1 pass and 1 not applicable.
+
+You can also paste your own text: a funeral home's price list on the funeral app, or a job posting on the pay-range app.
+
+New to the page? A short "New here?" guide above the "Use the sample" button gives 3 steps. You can close it, and it stays closed until you close the tab. Every term, label, verdict, figure and heading has a small "i" button next to it. Hover over it, move to it with the Tab key, or click or tap it for a plain explanation of one or two sentences. Escape, or a click or tap anywhere else, closes it. Every page opens in light colours. "Night reading", at the top of each page, switches to darker colours on every page until you close the tab, and pressing it again switches back.
 
 Each card gives one of 4 verdicts:
 
@@ -25,7 +32,7 @@ Each card gives one of 4 verdicts:
 - pass: the document shows what the clause asks for. The card quotes the words it found.
 - not applicable: the document shows the clause does not apply, for example the job is in another state.
 
-After the check, your text appears read-only beside the cards. Each quoted passage is marked with its card's number. "Edit the text" brings the box back.
+After the check, your text appears read-only beside the cards, or below them on a narrow screen. Each quoted passage is marked with its card's number. "Edit the text" brings the box back.
 
 Nothing you paste leaves the page. The pages make no network request, store nothing you type and use no cookies. The only things kept are 2 flags in the tab's session storage: one says you closed the "New here?" guide, and one says you turned on "Night reading". They hold no text and are gone when you close the tab. A Content-Security-Policy in each page blocks any connection.
 
