@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "add-a-law",
+  "version": "1.0.0",
+  "description": "Add a law to a Shall skeleton as a rule pack: fetch the clause once from its official source, save it with its SHA-256, write a Pack_Spec that quotes it word for word with clause tags, then the pack module, its extraction plan and its tests.",
+  "author": { "name": "Shall", "url": "https://github.com/usv240/shall" },
+  "keywords": ["add a law", "rule pack", "pack spec", "Pack_Spec", "clause", "statute", "regulation", "citation", "EARS", "shall", "consumer law", "pay transparency", "funeral rule"],
+  "homepage": "https://github.com/usv240/shall#add-a-law",
+  "repository": "https://github.com/usv240/shall",
+  "license": "Apache-2.0"
+}

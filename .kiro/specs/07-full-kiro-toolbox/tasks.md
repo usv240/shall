@@ -37,10 +37,12 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - [ ] 3.3 Run clause-auditor with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; save its report; check the Hook_Log line.
   - _Requirements: R6, R7. Properties: P4._
 
-- [ ] 4. The add-a-law power and the New York pack
-  - [ ] 4.1 Write the failing power structure tests.
-  - [ ] 4.2 Write the Power until the tests pass.
-  - [ ] 4.3 Install it with `kiro-cli powers install ./powers/add-a-law` and use it once from a Kiro CLI run to add New York Labor Law 194-b to `apps/pay-range`; save the transcript.
+- [-] 4. The add-a-law power and the New York pack
+  - [x] 4.1 Write the failing power structure tests.
+    - Not test first: the Power's files were written before `skeleton/test/repo/power.test.ts`, by mistake, so there is no failing run. The test was written next and passes (5 tests).
+  - [x] 4.2 Write the Power until the tests pass.
+    - Result: Dec 3, 2026, `skeleton/test/repo/power.test.ts` passes (5 tests) and `npm run typecheck` passes (`tsconfig.json` includes `powers`). `kiro-cli powers install ./powers/add-a-law` answered "Installed power "add-a-law"" (exit 0).
+  - [-] 4.3 Install it with `kiro-cli powers install ./powers/add-a-law` and use it once from a Kiro CLI run to add New York Labor Law 194-b to `apps/pay-range`; save the transcript.
   - [ ] 4.4 Review the run's pack against D5 and the design table; fix what differs, with failing tests first; update the pay-range App's law list and Scope_List, the repository tests that count packs, and the browser checks.
   - _Requirements: R3, R4. Properties: P5._
 

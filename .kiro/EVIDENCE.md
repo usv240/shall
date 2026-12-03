@@ -1855,3 +1855,21 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Write both scripts; route every workspace hook's command through the wrapper; give clause-auditor its Stop hook.
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: 62c0b158c59ecd3abe5e53b9ef044d59dbfddfb9774330b2b91463d113c59b8f
+
+## 2026-12-03T16:42:30.781Z task_completed
+
+- head: da6f8af
+- via: hook
+- task: 4.1
+- title: Write the failing power structure tests.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 2341f800578541ff41502e641ff52ea765eecef6e7b8e047b7c706a73237fe03
+
+## 2026-12-03T16:42:30.792Z task_completed
+
+- head: da6f8af
+- via: hook
+- task: 4.2
+- title: Write the Power until the tests pass.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 53f46535da9da8e84aef430881a6aaa42dddf6c62650ecd1a8dd21c5caaaa39c
