@@ -237,3 +237,42 @@ test.describe("R31: browser checks", () => {
     });
   }
 });
+test.describe("R52: results in order of importance", () => {
+  test("R52.2: the pay-range sample shows the Washington section first, with card 1", async ({ page }) => {
+    await page.goto("/pay-range/");
+    await page.click("#sample");
+    await page.click("#check");
+    await page.waitForSelector("#summary");
+    const heads = await page.locator("#results section.pack h3").allTextContents();
+    expect(heads[0]).toMatch(/^Washington/);
+    expect(heads[1]).toMatch(/^California/);
+    const first = page.locator("#results section.pack").first();
+    await expect(first.locator(".card").first()).toHaveAttribute("id", "card-1");
+    await expect(first.locator(".card").first()).toHaveAttribute("data-verdict", "possible_violation");
+  });
+  for (const path of APPS) {
+    test(`R52.4: ${path} keeps scrollY at 0 at 1440 px and shows the summary at 390 px`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      await page.click("#sample");
+      // The press itself must not scroll, so the button is pressed from script at the top of the page.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => (document.querySelector("#check") as HTMLButtonElement).click());
+      await page.waitForFunction(() => document.activeElement?.id === "summary");
+      const wide = await page.evaluate(() => ({ y: window.scrollY, top: document.querySelector("#summary")!.getBoundingClientRect().top, h: window.innerHeight }));
+      expect(wide.y).toBe(0);
+      expect(wide.top).toBeLessThan(wide.h);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(path);
+      await page.click("#sample");
+      await page.click("#check");
+      await page.waitForFunction(() => document.activeElement?.id === "summary");
+      const narrow = await page.evaluate(() => {
+        const r = document.querySelector("#summary")!.getBoundingClientRect();
+        return { top: r.top, h: window.innerHeight };
+      });
+      expect(narrow.top).toBeGreaterThanOrEqual(-1);
+      expect(narrow.top).toBeLessThan(narrow.h);
+    });
+  }
+});

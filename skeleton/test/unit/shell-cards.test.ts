@@ -171,3 +171,23 @@ describe("Verdict_Cards, revision 5: next steps", () => {
     for (const r of [PASS, NHR, NA]) expect(buildCard({ ...r, checkId: STEP.checkId as CheckId }, pack, PASTE, 1, [STEP]).nextStep, r.verdict).toBeNull();
   });
 });
+
+describe("Verdict_Cards, revision 5: results order", () => {
+  const packOf = (id: string) => ({ ...pack, id, name: `Pack ${id}` }) as unknown as RulePack;
+  const failed: RunResult = { ok: false, errors: [] } as unknown as RunResult;
+  it("R52.2: pack sections are ordered by their most serious verdict, error sections last", () => {
+    const s = buildResultsScreen(
+      [
+        { pack: packOf("a"), run: run(PASS, NA) },
+        { pack: packOf("e"), run: failed },
+        { pack: packOf("b"), run: run(NA, PV) },
+        { pack: packOf("c"), run: run(PASS) },
+        { pack: packOf("d"), run: run(NHR) },
+      ],
+      PASTE,
+    );
+    expect(s.sections.map((x) => x.packId)).toEqual(["b", "d", "a", "c", "e"]);
+    expect(s.sections.flatMap((x) => x.cards.map((c) => c.number))).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(s.sections[0]!.cards.map((c) => c.verdict)).toEqual(["possible_violation", "not_applicable"]);
+  });
+});

@@ -19,7 +19,8 @@ describe("P14", () => {
         const parts = ORDER.map(([v, name]) => [cards.filter((x) => x.verdict === v).length, name] as const).filter(([n]) => n > 0).map(([n, name]) => `${n} ${name}`);
         const expected = parts.length === 0 ? "No check could run." : parts.join(", ");
         expect(out.screen.summary).toBe(expected);
-        const first = renderResults(out).children[0]!;
+        // Changed in revision 5 (R52.1): the Summary_Line container follows the Results heading.
+        const first = renderResults(out).children.find((c) => typeof c !== "string" && c.attrs.id === "summary")!;
         expect(typeof first !== "string" && first.attrs.id).toBe("summary");
         // Revision 3 (R35): the container shows the Headline and the line under it; P16 checks their text.
       }),

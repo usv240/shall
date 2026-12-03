@@ -606,3 +606,19 @@ a.home {
 .next-step p {
   margin: 0.25rem 0;
 }
+/* Revision 5 (R52.3, R52.4): the card head and the summary's scroll margin. */
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.verdict-tag {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 2px solid currentColor;
+  border-radius: 0.25rem;
+}
+.summary {
+  scroll-margin-top: 1rem;
+}

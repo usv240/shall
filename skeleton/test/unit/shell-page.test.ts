@@ -166,9 +166,12 @@ describe("The page, revision 2", () => {
     expect(textOf(f)).toContain("Shall skeleton");
     expect(byTag(f, "a").map((a) => [textOf(a), a.attrs.href])).toEqual(config.links.map((l) => [l.text, l.href]));
   });
-  it("R24.1: the results start with the Summary_Line, which can take focus", () => {
-    const first = funeralLike.children[0]!;
-    expect(typeof first !== "string" && first.attrs).toMatchObject({ id: "summary", tabindex: "-1" });
+  // Changed in revision 5 (R52.1): the Results heading comes first, then the Summary_Line.
+  it("R24.1: the results start with the Results heading, then the Summary_Line, which can take focus", () => {
+    const [first, second] = funeralLike.children;
+    expect(typeof first !== "string" && first!.tag).toBe("h2");
+    expect(textOf(first!)).toBe(TEXT.RESULTS_HEADING);
+    expect(typeof second !== "string" && second!.attrs).toMatchObject({ id: "summary", tabindex: "-1" });
   });
 });
 
@@ -205,7 +208,8 @@ describe("The page, revision 3", () => {
   });
   it("R35.1: the count sits in its own span, and the Headline carries its tone", () => {
     const screen = buildResultsScreen([{ pack: pack35, run: { ok: true, report: { packId: "p35", packVersion: "1", origin: "pasted_text", mode: "person", results: [pv35("c-a", "f", "The statement")] } } }], P35);
-    const first = renderResults({ kind: "results", screen }).children[0]!;
+    // Changed in revision 5 (R52.1): the Summary_Line container follows the Results heading.
+    const first = renderResults({ kind: "results", screen }).children.find((c) => typeof c !== "string" && c.attrs.id === "summary")!;
     const head = all(first, (n) => n.attrs.class === "headline")[0]!;
     expect(head.attrs["data-tone"]).toBe("possible_violation");
     // Revision 4: the Headline ends with its Info_Button.
@@ -379,6 +383,26 @@ describe("The page, revision 5: next steps", () => {
       expect(order.indexOf("next-step")).toBe(order.indexOf("full-clause") - 1);
       for (const k of ["reason", "required"]) expect(order.indexOf(k)).toBeLessThan(order.indexOf("next-step"));
       if (order.includes("from-document")) expect(order.indexOf("from-document")).toBeLessThan(order.indexOf("next-step"));
+    }
+  });
+});
+
+describe("The page, revision 5: results order", () => {
+  it("R52.1: the results hold the heading, the Summary_Line, the feature, the disclaimer, then the packs", () => {
+    const kids = funeralLike.children.filter((c): c is ViewNode => typeof c !== "string").map((k) => (k.tag === "h2" ? "h2" : k.attrs.id ?? k.attrs.class));
+    const order = kids.filter((k) => k !== "feature");
+    expect(order).toEqual(["h2", "summary", "disclaimer", ...config.packs.map(() => "pack")]);
+    if (kids.includes("feature")) expect(kids.indexOf("feature")).toBe(2);
+  });
+  it("R52.3: an open card shows its number, then its reading as its heading with the verdict tag", () => {
+    const cards = all(funeralLike, (n) => n.attrs.class === "card");
+    expect(cards.length).toBeGreaterThan(0);
+    for (const c of cards) {
+      const [num, head] = c.children.filter((x): x is ViewNode => typeof x !== "string");
+      expect(num!.attrs.class).toBe("card-number");
+      expect(head!.attrs.class).toBe("card-head");
+      const parts = head!.children.filter((x): x is ViewNode => typeof x !== "string");
+      expect(parts.map((p) => `${p.tag}.${p.attrs.class ?? ""}`)).toEqual(["h4.", "span.verdict verdict-tag"]);
     }
   });
 });

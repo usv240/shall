@@ -1671,3 +1671,57 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Next steps (R51, P20). Tests: `shell-cards.test.ts`, `shell-page.test.ts`, `skeleton/test/property/shell-next-step.property.test.ts`; the funeral sample shows exactly one Next_Step (embalming) and the pay-range sample exactly one (benefits); P2 still reads only `data-quote="law"`. Then `nextStep` in
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 3836052d1243c3e59d5b7e6d60075ac58abf88b6a14e9951786047168baceaa0
+
+## 2026-12-03T08:05:10.595Z property_failure
+
+- head: 70c674c
+- via: reporter
+- test: P21: most serious first
+- file: skeleton/test/property/shell-section-order.property.test.ts
+- seed: 1173740406
+- prev: a76810811f89fccd0954c21f4868987a0b33e72c5b260ac4b4b9170e6010b6ec
+
+## 2026-12-03T08:06:12.364Z property_failure
+
+- head: 70c674c
+- via: reporter
+- test: P14: the Summary_Line counts each verdict's cards, in the order of D5
+- file: skeleton/test/property/shell-summary.property.test.ts
+- seed: 761901646
+- prev: 8b3916b0f2442c0a685a8f6c869ad23cd3f13bbaf3f72c3f99553c5732337132
+
+## 2026-12-03T08:06:14.993Z property_failure
+
+- head: 70c674c
+- via: reporter
+- test: P16: the Headline counts the possible violation cards, and the line under it counts the others
+- file: skeleton/test/property/shell-headline.property.test.ts
+- seed: 2078833949
+- prev: b02d8d0d20a7d3a86a2253f8a9942837ea9221bf2bab2a2caaef1d29c83d1713
+
+## 2026-12-03T08:06:53.659Z property_failure
+
+- head: 70c674c
+- via: reporter
+- test: P14: the Summary_Line counts each verdict's cards, in the order of D5
+- file: skeleton/test/property/shell-summary.property.test.ts
+- seed: -1150447239
+- prev: ff3d642c1c34eb18c4f77b0815afdc7dda0f27a779e14051c831d6a09df3b206
+
+## 2026-12-03T08:06:53.720Z property_failure
+
+- head: 70c674c
+- via: reporter
+- test: P16: the Headline counts the possible violation cards, and the line under it counts the others
+- file: skeleton/test/property/shell-headline.property.test.ts
+- seed: 51311479
+- prev: 766aa57ca3f3ae1a3f795680080ceb0264823208811f60310416ac7a11e8d8a6
+
+## 2026-12-03T08:08:35.190Z task_completed
+
+- head: 70c674c
+- via: hook
+- task: 18.5
+- title: Results order (R52, P21). Tests: `shell-cards.test.ts`, `skeleton/test/property/shell-section-order.property.test.ts`, the changed R24.1 and R24.2 tests, and `pages.spec.ts` (the Washington section first with card 1; at 1440 px `scrollY` stays 0 and focus is on the Summary_Line; at 390 px the Summar
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 56613d72cd16fdafb8051bb29002db1465329a18a08a037fdb5d10d6878b1d25

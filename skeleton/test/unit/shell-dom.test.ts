@@ -2,7 +2,7 @@
 import fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadShell } from "../../browser/check-run.ts";
-import { onCheck, onEdit, onInput, onSample, toDom, type DomLike, type ShellElements } from "../../browser/dom.ts";
+import { onCheck, onEdit, onInput, onSample, revealSummary, toDom, type DomLike, type ShellElements } from "../../browser/dom.ts";
 import { STATUS_CHECKING, STATUS_READY } from "../../browser/shell-text.ts";
 import type { IsoDate } from "../../src/types.ts";
 import { arbAppConfig } from "../arbitraries-shell.ts";
@@ -147,5 +147,19 @@ describe("The DOM binding, revision 5", () => {
       clear();
       expect(e.shown.at(-1)).toEqual([CHECKLIST]);
     }
+  });
+});
+describe("The DOM binding, revision 5: focus", () => {
+  it("R52.4: wide, the summary takes focus without scrolling; narrow, it scrolls into view first", () => {
+    const calls: string[] = [];
+    const summary = {
+      focus: (o?: FocusOptions) => void calls.push(`focus ${o?.preventScroll === true ? "no-scroll" : "scroll"}`),
+      scrollIntoView: (o?: ScrollIntoViewOptions) => void calls.push(`scroll ${o?.block ?? ""}`),
+    };
+    revealSummary(summary, true);
+    expect(calls).toEqual(["focus no-scroll"]);
+    calls.length = 0;
+    revealSummary(summary, false);
+    expect(calls).toEqual(["scroll start", "focus no-scroll"]);
   });
 });

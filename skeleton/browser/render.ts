@@ -152,10 +152,10 @@ function quoteLink(n: number, k: number): ViewNode {
 function renderCard(c: VerdictCardView): ViewNode {
   const id = `card-${c.number}`;
   const number = `${CARD_LABEL} ${c.number}`;
+  // R52.3: the number above, then the reading as the heading with the verdict as a tag on the same line.
   const lead = [
     el("p", { class: "card-number" }, number, infoFor("card_number")),
-    el("h4", {}, c.reading, readingInfo(c.reading)),
-    el("p", { class: "verdict" }, c.verdictLabel, verdictInfo(c.verdict, c.verdictLabel)),
+    el("div", { class: "card-head" }, el("h4", {}, c.reading, readingInfo(c.reading)), el("span", { class: "verdict verdict-tag" }, c.verdictLabel, verdictInfo(c.verdict, c.verdictLabel))),
   ];
   // R4.8, D31: a collapsed card shows its number, reading and label, each with its Info_Button, and keeps the
   // rest in a closed disclosure. A button inside a summary would be nested interactive content.
@@ -198,6 +198,8 @@ export function renderResults(outcome: CheckOutcome): ViewNode {
   return el(
     "div",
     {},
+    // R52.1: the heading, then the Summary_Line, the App_Feature, the disclaimer and the packs.
+    el("h2", {}, RESULTS_HEADING, infoFor("results")),
     el(
       "div",
       { id: "summary", class: "summary", tabindex: "-1" },
@@ -211,7 +213,6 @@ export function renderResults(outcome: CheckOutcome): ViewNode {
       ),
       ...(s.rest === null ? [] : [el("p", { class: "summary-rest" }, s.rest, infoFor("summary_rest"))]),
     ),
-    el("h2", {}, RESULTS_HEADING, infoFor("results")),
     el("p", { class: "disclaimer" }, s.disclaimer, infoFor("disclaimer")),
     ...s.sections.map((p) =>
       el("section", { class: "pack" }, el("h3", {}, p.heading, infoFor("pack")), packScope(p.lawClauses), ...(p.error === null ? p.cards.map(renderCard) : [el("p", { class: "message" }, p.error)])),

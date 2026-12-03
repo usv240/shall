@@ -76,6 +76,12 @@ export function onCheck(els: ShellElements, state: ShellState, doc: DomLike, sch
   }, 0);
 }
 
+/** R52.4: wide, the results column is already in view, so focus moves without scrolling; narrow, the Summary_Line
+ * is scrolled to the top (with the 1rem margin of its scroll-margin-top) first. */
+export function revealSummary(summary: { focus(o?: FocusOptions): void; scrollIntoView(o?: ScrollIntoViewOptions): void }, wide: boolean): void {
+  if (!wide) summary.scrollIntoView({ block: "start" });
+  summary.focus({ preventScroll: true });
+}
 /** R36.6: back to the paste box with the text kept; the results no longer match an edited text (D24). */
 export function onEdit(els: ShellElements): void {
   clear(els);
@@ -116,9 +122,7 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
     checklist: () => toDom(renderChecklist(config), document),
     showResults: () => {
       const summary = root.querySelector<HTMLElement>("#summary");
-      if (summary === null) return;
-      summary.scrollIntoView({ block: "start" });
-      summary.focus();
+      if (summary !== null) revealSummary(summary, window.matchMedia("(min-width: 1024px)").matches);
     },
   };
   get("paste").addEventListener("input", () => onInput(els));

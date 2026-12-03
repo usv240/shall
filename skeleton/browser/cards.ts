@@ -153,9 +153,16 @@ export interface ScreenExtras {
 export function buildResultsScreen(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string, extras: ScreenExtras = {}): ResultsScreen {
   let n = 0;
   // R36.2: one number per card, in the order the screen shows them.
-  const built = buildSections(sections, pastedText, extras.nextSteps ?? []).map((s) => ({ ...s, cards: s.cards.map((c) => ({ ...c, number: ++n })) }));
+  // R52.2: most serious first; error sections last; ties keep App_Config order (the sort is stable).
+  const built = buildSections(sections, pastedText, extras.nextSteps ?? [])
+    .sort((a, b) => sectionRank(a) - sectionRank(b)).map((s) => ({ ...s, cards: s.cards.map((c) => ({ ...c, number: ++n })) }));
   const cards = built.flatMap((s) => s.cards);
   return { summary: summaryLine(cards), ...headlineOf(cards), disclaimer: DISCLAIMER, sections: built };
+}
+
+/** The D5 rank of the most serious Verdict of a section; 4 for a section with an error or no card. */
+export function sectionRank(s: PackSection): number {
+  return s.error !== null ? 4 : Math.min(4, ...s.cards.map((c) => VERDICT_RANK[c.verdict]));
 }
 
 function buildSections(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string, nextSteps: readonly NextStep[]): PackSection[] {

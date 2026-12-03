@@ -26,7 +26,8 @@ describe("P16", () => {
         expect(out.screen.rest).toBe(rest);
         expect(out.screen.summary).toBe([...(pv > 0 ? [expected] : []), ...(rest === null ? [] : [rest])].join(", ") || "No check could run.");
 
-        const first = renderResults(out).children[0]!;
+        // Changed in revision 5 (R52.1): the Summary_Line container follows the Results heading.
+        const first = renderResults(out).children.find((c) => typeof c !== "string" && c.attrs.id === "summary")!;
         expect(typeof first !== "string" && first.attrs.id).toBe("summary");
         const head = all(first, (n) => n.attrs.class === "headline");
         expect(head).toHaveLength(1);
