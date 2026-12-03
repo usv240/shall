@@ -10,6 +10,8 @@ Revision 3: Approved in advance Dec 2, 2026 by the user, on these conditions: no
 
 Revision 4: Approved in advance Dec 3, 2026 by the user, on these conditions: no verdict name, verdict rule, score, review reason or `legal.md` wording changes; the byte budgets are kept; the axe checks stay at zero violations; no new network request. It adds Requirements 41 to 46 and properties P18 and P19, and changes R2.1, R2.6, R8.4, R29.3, R31.5 and R39.3 as noted under each. D27 to D33 record the decisions. Built as task 17. Goal: a judge who has never heard of this project understands every part of each page without leaving it.
 
+Revision 5: Approved in advance Dec 3, 2026 by the user, on these conditions: no verdict name, verdict rule, review reason, card reading, pack clause, extraction plan or `legal.md` wording changes (verdict colour, border and tint may change); no network request, and the Content-Security-Policy stays exactly as it is; axe finds no violation of any impact on every page, before and after checking the sample, in both colour sets, with an Info_Tip open, with the Guide closed and with the print styles; the copy rules of `copy.md` and `legal.md`; synthetic data only, and the 2 Sample_Documents stay; every figure shown comes from `docs/brief.md` or `docs/sources.md`, with its source named next to it; the byte budgets of R46 stay, with `minifyWhitespace` first and a recorded decision for any raise, and `dist/` never above 280,000 bytes; `.kiro/steering/design-system.md` changes in the same commit as the first code that departs from it. It adds Requirements 47 to 56 and properties P20 to P22, and changes R1.1, R1.4, R2.1, R2.10, R8.4, R24.1, R24.2, R27.1, R27.2, R28.1, R29.1, R29.3, R29.4, R31.5, R36.6, R38.1, R38.3, R39.1, R41.8, R42.1, R42.5 and R46.1 as noted under each. D34 to D40 record the decisions. Built as task 18. Goal: a grieving family, a job seeker and a judge who has never seen Shall each understand, on the page, what Shall is, why it matters to them, what to press and what to do with the result, and the 2 Apps feel like 2 products on one skeleton.
+
 ## Introduction
 
 This spec ships the first working version of both apps for Dec 4, 2026. A person pastes the text of a document into a page in their browser. The page runs spec 01's Check_Engine on that text with the app's Rule_Packs and shows one card per Check: what the text shows, what the law says, and the exact words that support the result. Nothing leaves the page and nothing is stored.
@@ -88,6 +90,20 @@ The rules in `.kiro/steering/legal.md`, `copy.md`, `testing.md`, `product.md` an
 - **Main_Action**: the Sample_Button on an App page, and the App cards on the Root_Page.
 - **Help_Script**: `dist/help.js`, the bundle of `skeleton/browser/root-main.ts` that the Root_Page loads (D28).
 - **Clause_Auditor**: the Kiro CLI custom agent at `.kiro/agents/clause-auditor.json`.
+- **Light_Set** and **Night_Set**: the 2 colour sets of the Shell (revision 5, R47). The Light_Set is on `:root`; the Night_Set is on `html[data-theme="night"]`.
+- **Theme_Toggle**: the "Night reading" button in every page header (R47.2).
+- **Theme_Flag**: the `sessionStorage` entry `shall.theme` with the value `night` (D35).
+- **Theme_Script**: `theme.js`, the bundle of `skeleton/browser/theme-boot.ts`, which each page loads in its `head` before the first paint (R47.3).
+- **Header_Band**: the `header.band` at the top of each page, in the page's Accent_Colour (R48.1).
+- **Moment**: 1 or 2 sentences in an App_Config, in second person, that describe the person's situation (R48, D36).
+- **Fact**: an optional App_Config figure with its source name and address, taken from `docs/brief.md` or `docs/sources.md` (R48).
+- **Voice**: the App_Config choice `law` (the serif Law_Words stack) or `ui` (the sans stack) for the Header_Band's heading and Moment (R49.2).
+- **App_Feature**: the one App-specific part of the Results_Screen, `print` or `lead` (R49.3, R49.4).
+- **Lead**: the `lead` App_Feature: the document's own words for the first listed Check, shown after the Headline.
+- **Checklist**: the list of what the law asks the document to show, one item per Check, shown in the results column before a Check_Run (R50.1).
+- **Next_Step**: a step the person can take on a Possible_Violation card, with a Verbatim excerpt of the Clause (R51).
+- **Panel**: one `article.panel` per App on the Root_Page, in that App's Accent_Colour (R54.1).
+- **Skeleton_Plate**: the Root_Page drawing of the shared parts as a spine and the 2 Apps as limbs (R54.4, D40).
 
 ## Decisions
 
@@ -140,6 +156,14 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 - **D32. Byte budgets.** No budget was written down before this revision; the "Build record" in `tasks.md` gave the sizes. Revision 4 writes the budgets of R46 and a test keeps them.
 - **D33. Every repeated term gets its own button.** Each card has its own Info_Buttons, so a person never has to find the first card to learn what a word means.
 
+- **D34. Light first (Dec 3, 2026).** The person may be reading in daylight at a kitchen table, and the Light_Set is the designed one. So every page opens in the Light_Set, whatever `prefers-color-scheme` says, and the Night_Set is one press away.
+- **D35. The theme is kept for the tab.** The Theme_Flag sits in `sessionStorage`, like the Guide flag (D29): no record outlives the tab, and nothing about the document is stored. Both flags are read and written only in `skeleton/browser/prefs.ts`, each in a `try` block.
+- **D36. Moments, not testimonials.** A Moment is written in second person as the person's situation ("You may be at the kitchen table ..."), never as a quote from a person, so no words are put in anyone's mouth.
+- **D37. Two products on one skeleton.** The Apps differ in Voice, in their own words and in one App_Feature, each chosen for its user: a family takes the result to a meeting with the funeral home, so the funeral App prints it; a job seeker wants the pay line first, so the pay-range App leads with it. Every such word lives in the App_Config. The Lead's Info_Text also lives there, because it names the App's document.
+- **D38. The Checklist fills the empty column.** Before a Check_Run the results column shows the law's own list of items, so the page shows what it will look for, and each Pack_Section then says how many clauses it checks, so the scope is visible where the result appears.
+- **D39. Next steps the person takes.** A Next_Step says what the person can do themselves and quotes the clause word for word. It never says what a court or agency would decide, and the Shell never contacts anyone.
+- **D40. One Kiroween note.** The Skeleton_Plate draws the real shared code as a skeleton. There are no ghosts or pumpkins, because the subject is grief and law.
+
 ## Requirements
 
 ### Requirement 1: App configuration
@@ -148,10 +172,10 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 
 #### Acceptance Criteria
 
-1. THE Shell SHALL take one App_Config with these members: a non-empty list of Shipped_Packs in display order, a title, one sentence on who the App is for, an Accent_Colour, a Sample_Document, and a non-empty list of Not_Checked_Lines.
+1. THE Shell SHALL take one App_Config with these members: a non-empty list of Shipped_Packs in display order, a title, one sentence on who the App is for, an Accent_Colour, a Sample_Document, and a non-empty list of Not_Checked_Lines. (Changed in revision 5: the App_Config also holds the members of R49.1.)
 2. THE test suite SHALL fail for an App_Config whose title, sentence, Sample_Document or any Not_Checked_Line is empty after White_Space is removed from both ends.
 3. THE test suite SHALL fail for an App_Config whose Accent_Colour is not `#` followed by 6 hexadecimal digits, or whose contrast ratio with white (#FFFFFF), computed as WCAG 2.2 defines it, is below 4.5 to 1.
-4. THE Shell SHALL use the Accent_Colour only for the title bar and the Check_Button, with white text on it.
+4. THE Shell SHALL use the Accent_Colour only for the title bar and the Check_Button, with white text on it. (Changed in revision 5: the Accent_Colour fills the Header_Band and the Check_Button only, with `var(--band-fg)` text on it; the Root_Page Panels use their own App's Accent_Colour, R54.3.)
 5. THE `apps/funeral` App_Config SHALL list exactly the funeral pack of Requirement 14, and THE `apps/pay-range` App_Config SHALL list exactly the California pack of Requirement 15 and then the Washington pack of Requirement 16.
 6. THE test suite SHALL fail if any source file under `skeleton/browser/` contains, in any letter case, the word "funeral", "casket", "embalm", "posting", "employer", "salary" or "wage".
 
@@ -161,7 +185,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 
 #### Acceptance Criteria
 
-1. THE Shell SHALL show, in this order: the App_Config title as the page's only level 1 heading, the App_Config sentence, the line "No document at hand?" with the Sample_Button, the Paste_Box with the visible label "Paste the text of the document", the Check_Button, the live region, the Results_Screen area, the Scope_Section, and the footer of R29.2. (Changed in revision 2: the Sample_Button moved above the Paste_Box, R27.) (Changed in revision 4: the Guide of R42 sits between the App_Config sentence and the line "No document at hand?".)
+1. THE Shell SHALL show, in this order: the App_Config title as the page's only level 1 heading, the App_Config sentence, the line "No document at hand?" with the Sample_Button, the Paste_Box with the visible label "Paste the text of the document", the Check_Button, the live region, the Results_Screen area, the Scope_Section, and the footer of R29.2. (Changed in revision 2: the Sample_Button moved above the Paste_Box, R27.) (Changed in revision 4: the Guide of R42 sits between the App_Config sentence and the line "No document at hand?".) (Changed in revision 5: the title sits in the Header_Band of R48.1, the sample line starts with `samplePrompt`, the Paste_Box label is `pasteLabel` with the hint `pasteHint` under it, and the Check_Button text is `checkLabel`, R49.5.)
 2. WHEN the person presses the Sample_Button, THE Shell SHALL replace the Paste_Box content with the App's Sample_Document and SHALL move focus to the Check_Button.
 3. WHEN the Paste_Box content changes after a Check_Run, THE Shell SHALL remove the Results_Screen of that Check_Run.
 4. THE Scope_Section SHALL list, for each Shipped_Pack in App_Config order, the pack's name and the Citation of each of its law Clauses, then each Not_Checked_Line, then these 3 fixed sentences: "It reads only the text you paste. It does not read web pages, PDFs or photos in this version.", "Your text stays in this page. It is not sent anywhere and not saved." and "It does not contact the business or any agency." (Changed in revision 3, R39.2: the 3 groups sit under their own level 3 headings, "What it checks", "What it does not check" and "Your text", each a list of one level, and a pack's name is a paragraph above the list of its Citations.)
@@ -170,7 +194,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 7. THE Shell SHALL show body text at 16 CSS pixels or larger, with a line height of 1.5 or more.
 8. WHEN a Check_Run starts, THE Shell SHALL put the text "Checking" in a live region, and WHEN the Results_Screen is shown, THE Shell SHALL replace it with "Results are ready", so that screen readers announce both.
 9. THE Shell SHALL meet WCAG 2.2 level AA colour contrast for every text and verdict colour it uses, and SHALL show every Verdict as text, so that colour is never the only signal.
-10. WHERE the person's system asks for reduced motion, THE Shell SHALL use no animation.
+10. WHERE the person's system asks for reduced motion, THE Shell SHALL use no animation. (Changed in revision 5: Requirement 56 allows short motion of `transform` and `opacity` only under `prefers-reduced-motion: no-preference`; under reduced motion nothing animates or transitions.)
 
 ### Requirement 3: Running a check
 
@@ -258,7 +282,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 1. WHILE a Check_Run is in progress, THE Shell SHALL make no Network_Or_Storage_Call.
 2. THE built `index.html` of each App SHALL carry a Content-Security-Policy that sets `connect-src 'none'`, `form-action 'none'`, `base-uri 'none'` and `object-src 'none'`, and allows scripts and styles only from the App's own build output.
 3. THE built output of each App SHALL load no script, style, font or image from outside its own `dist` folder.
-4. THE Shell SHALL keep the Pasted_Text, the Extraction_Results and the Reports only in page memory, and SHALL write none of them to the address bar, a cookie or any browser storage. (Changed in revision 4, D29: the only storage the Shell uses is the Guide flag of R42.3, in `skeleton/browser/help-dom.ts`.)
+4. THE Shell SHALL keep the Pasted_Text, the Extraction_Results and the Reports only in page memory, and SHALL write none of them to the address bar, a cookie or any browser storage. (Changed in revision 4, D29: the only storage the Shell uses is the Guide flag of R42.3, in `skeleton/browser/help-dom.ts`.) (Changed in revision 5, D35: storage is named only in `skeleton/browser/prefs.ts`, and only for the keys `shall.guide` and `shall.theme`.)
 5. THE Shell SHALL log nothing to the browser console about the Pasted_Text, Fields, Evidence_Passages or Reports.
 
 ### Requirement 9: The deterministic extractor
@@ -467,8 +491,8 @@ Approved Dec 2, 2026 by the user.
 
 #### Acceptance Criteria
 
-1. WHEN the Shell shows a Results_Screen, THE Results_Screen SHALL start with a Summary_Line that lists, in the order of D5, each Verdict with at least one card as its count, one space and its exact name in lower case, joined by a comma and a space; WHEN no card is shown, THE Summary_Line SHALL be "No check could run." (Changed in revision 3: the Results_Screen keeps this line as `summary` in its data, and shows it as the Headline and the line under it of R35.)
-2. WHEN the Shell shows a Results_Screen after the Check_Button is pressed, THE Shell SHALL scroll the Summary_Line into view and move keyboard focus to it.
+1. WHEN the Shell shows a Results_Screen, THE Results_Screen SHALL start with a Summary_Line that lists, in the order of D5, each Verdict with at least one card as its count, one space and its exact name in lower case, joined by a comma and a space; WHEN no card is shown, THE Summary_Line SHALL be "No check could run." (Changed in revision 3: the Results_Screen keeps this line as `summary` in its data, and shows it as the Headline and the line under it of R35.) (Changed in revision 5, R52.1: the Results_Screen starts with the level 2 heading "Results", then the Summary_Line container.)
+2. WHEN the Shell shows a Results_Screen after the Check_Button is pressed, THE Shell SHALL scroll the Summary_Line into view and move keyboard focus to it. (Changed in revision 5, R52.4: at 1024 CSS pixels and wider focus moves to the Summary_Line without scrolling; below that the Shell scrolls it into view with a 1rem margin.)
 
 ### Requirement 25: Layout
 
@@ -502,8 +526,8 @@ Approved Dec 2, 2026 by the user.
 
 #### Acceptance Criteria
 
-1. THE Shell SHALL show, above the Paste_Box, the text "No document at hand?" followed by the Sample_Button "Use the sample".
-2. THE Sample_Button SHALL be an HTML button with a visible border and the same size as the Check_Button.
+1. THE Shell SHALL show, above the Paste_Box, the text "No document at hand?" followed by the Sample_Button "Use the sample". (Changed in revision 5: the text is the App_Config's `samplePrompt`, R49.5.)
+2. THE Sample_Button SHALL be an HTML button with a visible border and the same size as the Check_Button. (Changed in revision 5, R53.2: the Sample_Button is a text button, underlined with no border, at least 44 CSS pixels tall; the Check_Button is the one filled control.)
 
 ### Requirement 28: Dark theme
 
@@ -513,7 +537,7 @@ Approved Dec 2, 2026 by the user.
 
 #### Acceptance Criteria
 
-1. WHERE the person's system asks for a dark colour scheme, THE Shell and the Root_Page SHALL use the dark colour set.
+1. WHERE the person's system asks for a dark colour scheme, THE Shell and the Root_Page SHALL use the dark colour set. (Changed in revision 5, R47: the second set is the Night_Set on `html[data-theme="night"]`, chosen by the Theme_Toggle, not by `prefers-color-scheme`.)
 2. THE test suite SHALL fail if any text, border or focus colour of either colour set has a contrast ratio below 4.5 to 1 with that set's background.
 3. THE test suite SHALL fail if any colour of the styles is written outside the 2 colour sets, except white text on the Accent_Colour.
 
@@ -525,10 +549,10 @@ Approved Dec 2, 2026 by the user.
 
 #### Acceptance Criteria
 
-1. THE Site_Build SHALL write a Root_Page with one card per App with the App's title, its one sentence on who it is for, and a link to the App. (Changed in revision 3: the level 1 heading is "Shall" and the page follows R38.1; the cards sit under the level 2 heading "One skeleton, two apps".)
+1. THE Site_Build SHALL write a Root_Page with one card per App with the App's title, its one sentence on who it is for, and a link to the App. (Changed in revision 3: the level 1 heading is "Shall" and the page follows R38.1; the cards sit under the level 2 heading "One skeleton, two apps".) (Changed in revision 5: the Root_Page follows R54.1, with one Panel per App and the level 1 heading "Hold a document up to the law".)
 2. THE Shell SHALL end each App page with a footer that names the Shall skeleton and links to the other App and to the Root_Page, using links the App_Config lists.
-3. THE Root_Page SHALL carry the Content-Security-Policy of R8.2, SHALL load no script, and SHALL load only files inside `dist/`. (Changed in revision 4, D28: it loads one script, the Help_Script, from `dist/`.)
-4. THE Site_Build SHALL write each App to `dist/<app>/` with the same three files as its Build_Script.
+3. THE Root_Page SHALL carry the Content-Security-Policy of R8.2, SHALL load no script, and SHALL load only files inside `dist/`. (Changed in revision 4, D28: it loads one script, the Help_Script, from `dist/`.) (Changed in revision 5: it also loads the Theme_Script, and its only link to another site is the Fact's source address, a plain link that makes no request.)
+4. THE Site_Build SHALL write each App to `dist/<app>/` with the same three files as its Build_Script. (Changed in revision 5: each App folder also holds the Theme_Script, and so does `dist/`.)
 
 ### Requirement 30: GitHub Pages
 
@@ -554,7 +578,7 @@ Approved Dec 2, 2026 by the user.
 2. THE browser checks SHALL reach, with the Tab key alone, the Sample_Button, the Paste_Box, the Check_Button, every disclosure summary and every link of each App, and every link of the Root_Page, each with a visible focus outline.
 3. THE browser checks SHALL find no axe finding of impact serious or critical on each App before and after checking the sample, and on the Root_Page, in the light and the dark colour sets.
 4. WHERE reduced motion is asked for, THE browser checks SHALL find no running animation and no transition on each App after checking the sample.
-5. THE browser checks SHALL record every request a page makes and SHALL fail on any request for a file other than the page's own files. (Changed in revision 4: the Root_Page's own files are `index.html`, `app.css` and the Help_Script.)
+5. THE browser checks SHALL record every request a page makes and SHALL fail on any request for a file other than the page's own files. (Changed in revision 4: the Root_Page's own files are `index.html`, `app.css` and the Help_Script.) (Changed in revision 5: each page's own files also include its `theme.js`.)
 6. THE browser checks SHALL test R25.1 to R25.3 at 1440 and 390 CSS pixels wide.
 
 ### Requirement 32: Mapped normalization fast path
@@ -620,7 +644,7 @@ Approved in advance Dec 2, 2026 by the user (revision 3).
 3. FOR each accepted Evidence_Passage a card shows under "From the document", THE Document_View SHALL show the Pasted_Text between its offsets as a Highlight, preceded by a link that shows the card's Card_Number and leads to the card.
 4. THE Verdict_Card SHALL show, after each of its passages, a link that leads to that passage's Highlight. WHEN a person activates a link of criterion 3 or 4, THE Shell SHALL move keyboard focus to its target and scroll it into view, without changing the address bar. Each link SHALL be reachable with the Tab key and show a visible focus outline.
 5. WHEN any card holds an accepted Absence_Statement, THE Document_View SHALL start with "Not in this document:" and a numbered list of each absent item's description, numbered with its card's Card_Number and linked to that card.
-6. THE Document_View SHALL hold a button "Edit the text". WHEN it is pressed, THE Shell SHALL show the Paste_Box again with the Pasted_Text kept, clear the Results_Screen, the Document_View and the live region, and move focus to the Paste_Box.
+6. THE Document_View SHALL hold a button "Edit the text". WHEN it is pressed, THE Shell SHALL show the Paste_Box again with the Pasted_Text kept, clear the Results_Screen, the Document_View and the live region, and move focus to the Paste_Box. (Changed in revision 5, R50.1: clearing the Results_Screen brings back the Checklist.)
 7. WHERE the viewport is narrower than 1024 CSS pixels, THE Document_View SHALL follow the Results_Screen; WHERE it is 1024 CSS pixels or wider, THE Document_View SHALL sit in the left column.
 8. THE Shell SHALL build the Document_View from the Results_Screen and the Pasted_Text alone, in `skeleton/browser/`, so that an App adds no code for it.
 
@@ -645,9 +669,9 @@ Approved in advance Dec 2, 2026 by the user (revision 3).
 
 #### Acceptance Criteria
 
-1. THE Root_Page SHALL show, in this order: the level 1 heading "Shall"; each App's Featured_Clauses with each "shall" and "must" marked, each with its Citation and "Text retrieved " and its Retrieval_Date; the sentence "Each clause says what a business shall do. Shall checks whether the document does."; one card per App with its title, its sentence on who it is for, each Shipped_Pack's name and law Citations, and a link "Open" to the App; the section "One skeleton"; the section "Add a law in four steps"; the scope sentences of R2.4; and the Disclaimer_Line once.
+1. THE Root_Page SHALL show, in this order: the level 1 heading "Shall"; each App's Featured_Clauses with each "shall" and "must" marked, each with its Citation and "Text retrieved " and its Retrieval_Date; the sentence "Each clause says what a business shall do. Shall checks whether the document does."; one card per App with its title, its sentence on who it is for, each Shipped_Pack's name and law Citations, and a link "Open" to the App; the section "One skeleton"; the section "Add a law in four steps"; the scope sentences of R2.4; and the Disclaimer_Line once. (Changed in revision 5: the order is that of R54.1.)
 2. THE App_Config SHALL name one Featured_Clause per Shipped_Pack, by Clause_Id of a law Clause; IF an excerpt is given and does not appear Verbatim in that Clause's Quoted_Text, or holds neither "shall" nor "must", THEN `checkAppConfig` SHALL report it and the Site_Build SHALL fail.
-3. THE section "One skeleton" SHALL show, drawn in HTML and CSS with no image, each Skeleton_Part with its number of lines, which the Site_Build counts from the files in the esbuild metafile of each App: the Extractor, bundled files under `skeleton/src/extract/`; the Check engine, the other bundled files under `skeleton/src/`; the Browser shell, bundled files under `skeleton/browser/` and `shell.css`; and for each App its Rule packs, bundled files under `apps/<app>/packs/`, and its Page settings, bundled files under `apps/<app>/src/` and `apps/<app>/index.html`.
+3. THE section "One skeleton" SHALL show, drawn in HTML and CSS with no image, each Skeleton_Part with its number of lines, which the Site_Build counts from the files in the esbuild metafile of each App: the Extractor, bundled files under `skeleton/src/extract/`; the Check engine, the other bundled files under `skeleton/src/`; the Browser shell, bundled files under `skeleton/browser/` and `shell.css`; and for each App its Rule packs, bundled files under `apps/<app>/packs/`, and its Page settings, bundled files under `apps/<app>/src/` and `apps/<app>/index.html`. (Changed in revision 5: the section is the Skeleton_Plate "The skeleton both apps share" of R54.4, with the same counts.)
 4. THE section "Add a law in four steps" SHALL hold the same 4 steps as the section "Add a law" of the root `README.md`.
 5. THE Root_Page SHALL keep R29.3, use the colour sets of R28 and the type scale of R37, and not scroll sideways from 390 to 1440 CSS pixels wide.
 
@@ -659,7 +683,7 @@ Approved in advance Dec 2, 2026 by the user (revision 3).
 
 #### Acceptance Criteria
 
-1. THE footer's content SHALL start and end at the same left and right edges as the main content of its page, at 390, 768 and 1440 CSS pixels wide, within 1 pixel.
+1. THE footer's content SHALL start and end at the same left and right edges as the main content of its page, at 390, 768 and 1440 CSS pixels wide, within 1 pixel. (Changed in revision 5: the same holds for the Header_Band's content.)
 2. THE Scope_Section SHALL hold no list inside a list item.
 3. THE browser checks SHALL check the Root_Page and each App at 390, 768 and 1440 CSS pixels wide (changed in revision 4: and at 320, R43.4), in the light and the dark colour set, before and after checking the sample: no sideways scroll, criterion 1, and a screenshot attached to the run.
 4. THE browser checks SHALL check, after checking the sample: the Headline's size and colour (R35.1); the Document_View's place (R36.7); one Highlight per passage with the card's number (R36.3); both links of R36.4 by keyboard; the serif Law_Words and the sans document quotes (R37.1); and "Edit the text" (R36.6).
@@ -693,7 +717,7 @@ Approved in advance Dec 3, 2026 by the user (revision 4).
 5. AN open Info_Tip SHALL start below the bottom of its Info_Button, so that it covers neither the button nor the words before it, and SHALL stay inside the viewport from left to right at every width from 320 CSS pixels.
 6. EACH Info_Text SHALL be plain words in 1 or 2 sentences of fewer than 30 words in all, SHALL pass the checks of P7, and SHALL be kept in `skeleton/browser/shell-text.ts` or, for an App's own terms, in its App_Config.
 7. THE Shell SHALL show an Info_Button next to: each Info_Term of the App_Config in the App_Config sentence; the Sample_Button, the Paste_Box label and the Check_Button; every level 2 and level 3 heading; the Headline, the line under it, the Results heading and the Disclaimer_Line; each Pack_Section heading; on every Verdict_Card, its Card_Number, its Card_Reading, its Verdict_Label, "What the law asks for: ", "From the document", "Not found in the document:", its list of Reason_Lines, "The law says", "Agency guidance, not law", and each Citation, "Text retrieved " line and "Source file: " line; in the Document_View, "Not in this document:" and "Edit the text".
-8. THE Root_Page SHALL show an Info_Button next to: every level 2 and level 3 heading; each Featured_Clause's Citation, its "Text retrieved " line and its excerpt note; the line that explains the marked words; each pack name; each Skeleton_Part name and each line count; each "Open" link; the terms "Pack_Spec", "EARS requirement" and "extraction plan" in the four steps; and the Disclaimer_Line.
+8. THE Root_Page SHALL show an Info_Button next to: every level 2 and level 3 heading; each Featured_Clause's Citation, its "Text retrieved " line and its excerpt note; the line that explains the marked words; each pack name; each Skeleton_Part name and each line count; each "Open" link; the terms "Pack_Spec", "EARS requirement" and "extraction plan" in the four steps; and the Disclaimer_Line. (Changed in revision 5: the "Open" links are gone; their Info_Buttons sit after the Panel action links, R54.2.)
 9. THE App_Config SHALL hold a list of Info_Terms, each with its Info_Text; IF a term is blank or does not appear in the App_Config sentence, or its Info_Text breaks criterion 6, THEN `checkAppConfig` SHALL report it and the Site_Build SHALL fail.
 
 ### Requirement 42: The "New here?" guide
@@ -704,11 +728,11 @@ Approved in advance Dec 3, 2026 by the user (revision 4).
 
 #### Acceptance Criteria
 
-1. THE App page SHALL show the Guide between the App_Config sentence and the line "No document at hand?", and THE Root_Page SHALL show it first in its main content, above the Main_Action. The Guide SHALL hold the level 2 heading "New here?", an ordered list of exactly 3 steps (what the page does, what to press, how to read the result), and the button "Close the guide".
+1. THE App page SHALL show the Guide between the App_Config sentence and the line "No document at hand?", and THE Root_Page SHALL show it first in its main content, above the Main_Action. The Guide SHALL hold the level 2 heading "New here?", an ordered list of exactly 3 steps (what the page does, what to press, how to read the result), and the button "Close the guide". (Changed in revision 5: the line is the App_Config's sample line of R49.5.)
 2. WHEN "Close the guide" is pressed, THE Shell SHALL put in place of the steps the line "The guide is closed. It stays closed until you close this tab." in an element with `role="status"`, SHALL keep the Guide's height, and SHALL move focus to that line, so that no other element of the page moves.
 3. WHEN "Close the guide" is pressed, THE Shell SHALL keep the Guide flag of D29; WHILE it is set, THE App pages and THE Root_Page SHALL show no Guide on a later load in that tab, and the Root_Page SHALL hide it before the first paint.
 4. IF the browser refuses the storage, THEN THE Guide SHALL still close on that page.
-5. THE test suite SHALL fail if any Shell or App source names browser storage outside `skeleton/browser/help-dom.ts`, or if that file uses it for anything but reading and writing the Guide flag.
+5. THE test suite SHALL fail if any Shell or App source names browser storage outside `skeleton/browser/help-dom.ts`, or if that file uses it for anything but reading and writing the Guide flag. (Changed in revision 5, D35: the file is `skeleton/browser/prefs.ts`, and it may read and write the Guide flag and the Theme_Flag only.)
 
 ### Requirement 43: Established principles, checked
 
@@ -757,9 +781,139 @@ Approved in advance Dec 3, 2026 by the user (revision 4, D32).
 
 #### Acceptance Criteria
 
-1. THE Site_Build output SHALL keep these budgets, in bytes: each App's `index.html` at most 1,000, each App's `app.js` at most 100,000, every `app.css` at most 14,000, the Root_Page's `index.html` at most 20,000, the Help_Script at most 8,000, and all of `dist/` at most 260,000.
+1. THE Site_Build output SHALL keep these budgets, in bytes: each App's `index.html` at most 1,000, each App's `app.js` at most 100,000, every `app.css` at most 14,000, the Root_Page's `index.html` at most 20,000, the Help_Script at most 8,000, and all of `dist/` at most 260,000. (Changed in revision 5: each Theme_Script at most 1,000.)
 2. THE test suite SHALL fail if any budget of criterion 1 is passed.
 
+### Requirement 47: Light first, Night reading on request
+
+**User Story:** As a person reading at a kitchen table in daylight, I want every page to open in the light colours, with a plain way to switch to darker colours, so that the page is easy to read where I am.
+
+Approved in advance Dec 3, 2026 by the user (revision 5, D34, D35).
+
+#### Acceptance Criteria
+
+1. WHEN a page of the site is first loaded in a tab, THE page SHALL use the Light_Set, whatever `prefers-color-scheme` says.
+2. EVERY page header SHALL hold one Theme_Toggle, `button#theme-toggle.theme-toggle[type=button][aria-pressed]`, with the visible text "Night reading" and `aria-pressed="false"` in the Light_Set and `"true"` in the Night_Set. WHEN it is pressed, THE page SHALL switch to the other set at once, with no colour transition.
+3. WHEN the Theme_Toggle is pressed, THE Shell SHALL keep the choice for the tab only, as the Theme_Flag (absent means light), and EVERY page of the site in that tab SHALL apply it before the first paint, through the Theme_Script.
+4. IF the browser refuses the storage, THEN THE Theme_Toggle SHALL still switch the set on that page.
+5. THE Night_Set SHALL hold the values of the revision 2 dark set, selected by `html[data-theme="night"]` and not by `@media (prefers-color-scheme: dark)`. `:root` SHALL set `color-scheme: light` and `[data-theme="night"]` SHALL set `color-scheme: dark`.
+
+### Requirement 48: The person's moment
+
+**User Story:** As a grieving family member or a job seeker, I want the page to open on my situation, so that I know at once that it is for me and what it will do.
+
+Approved in advance Dec 3, 2026 by the user (revision 5, D36).
+
+#### Acceptance Criteria
+
+1. EACH App page and the Root_Page SHALL open with a Header_Band in the page's Accent_Colour that holds, in order: a top row with the wordmark and the Theme_Toggle; the level 1 heading; the Moment; on an App whose App_Config has a Fact, the Fact line with its source; and on an App page, its Featured_Clauses with "shall" and "must" marked, each with its Citation, its "Text retrieved " line and, for an excerpt, the note "Part of the clause, word for word.".
+2. ON an App page, THE wordmark SHALL be a link `a.home` with the text "Shall", the accessible name "Shall: one skeleton, two apps" and `href="../"`. ON the Root_Page it SHALL be plain text.
+3. EACH Moment, Fact and Panel line SHALL be plain words in second person, never a testimonial, SHALL pass the checks of P7, and each of its sentences SHALL have fewer than 30 words.
+4. IF a Moment line is blank or has a sentence of 30 words or more, or a Fact's text is blank, or its source address does not start with `https://`, or that address does not appear in `docs/brief.md` or `docs/sources.md`, THEN `checkAppConfig` (and, for the file check, the Site_Build) SHALL report it and the Site_Build SHALL fail.
+
+### Requirement 49: Two distinct Apps on one skeleton
+
+**User Story:** As a judge, I want the 2 Apps to feel like 2 products made for 2 different people, so that I can see what the shared skeleton makes possible.
+
+Approved in advance Dec 3, 2026 by the user (revision 5, D37).
+
+#### Acceptance Criteria
+
+1. THE App_Config SHALL hold `voice` (`"law"` or `"ui"`), `moment`, an optional `fact`, `pasteLabel`, `pasteHint`, `samplePrompt`, `checkLabel`, `nextSteps`, `feature` and `rootPanel`, and THE Shell SHALL read each App's own words from them and never from an App name in skeleton code.
+2. WHERE `voice` is `"law"`, THE Header_Band SHALL set its level 1 heading and Moment in `--font-law`, in one column at most 44rem wide. WHERE `voice` is `"ui"`, THE Header_Band SHALL set them in `--font-ui`, with the Featured_Clauses in a second column at 1024 CSS pixels and wider.
+3. WHERE the App_Feature is `print`, THE Results_Screen SHALL show, after the Headline, a secondary button with the App_Config's label. WHEN it is pressed, THE Shell SHALL open every `details` in the Results_Screen and the Document_View, call `window.print()`, and on `afterprint` close the ones it opened. THE print styles SHALL show the Header_Band's level 1 heading, the Headline, the Disclaimer_Line, every card open, the Document_View and the Scope_Section, SHALL hide the Theme_Toggle, the wordmark link, the Guide, the Info_Buttons, the buttons, "Edit the text" and the footer links, and SHALL use the Light_Set.
+4. WHERE the App_Feature is `lead`, THE Results_Screen SHALL show after the Headline `div.lead` with `p.lead-label` (the App_Config's heading, with an Info_Button) and the document's own words for the first Check id in `checkIds` whose card is not Not_Applicable: for a Pass card, its first passage in `blockquote[data-quote="document"]` at `--size-h2` with its "Show in your document" link; for a Possible_Violation card, the line "No pay range found in the text."; for a Needs_Human_Review card, that card's reason. IF every listed card is Not_Applicable, THEN THE Results_Screen SHALL show no Lead.
+5. THE Paste_Box label SHALL be `pasteLabel`, the hint `p#paste-hint` SHALL be `pasteHint` and be named by `aria-describedby` on the Paste_Box, the sample line SHALL start with `samplePrompt`, and the Check_Button text SHALL be `checkLabel`. THE Guide's steps SHALL name the Check_Button by `checkLabel`.
+
+### Requirement 50: The law's checklist and the scope beside the results
+
+**User Story:** As a first-time visitor, I want to see what the law asks the document to show before I press anything, and how much of the law each result covers, so that I know what the page looks for and what it leaves out.
+
+Approved in advance Dec 3, 2026 by the user (revision 5, D38).
+
+#### Acceptance Criteria
+
+1. BEFORE any Check_Run, and again WHEN the Results_Screen is cleared, THE results column SHALL show `section.checklist`: the level 2 heading "What the law asks the document to show" with an Info_Button; then for each Shipped_Pack in App_Config order its name and an ordered list with one item per Check in pack order, each with the Check's Required_Item, the Citations of the law Clauses it implements, and the words "Not checked yet"; then the line `Press "<checkLabel>" to check your document against each line.`
+2. WHEN a Results_Screen is shown, EACH Pack_Section SHALL show under its heading the line `This checks <n> clauses of this law, not all of it.` (with `1 clause` when n is 1), where n is the number of law Clauses of that Shipped_Pack, followed by the link "What is not checked" to the Scope_Section, which moves focus without changing the address bar.
+3. IF the App_Config sentence does not state the number of law Clauses of its Shipped_Packs as `<n> clauses` (or `1 clause`), THEN `checkAppConfig` SHALL report `clause_count_mismatch` and the Site_Build SHALL fail.
+
+### Requirement 51: A next step on each possible violation
+
+**User Story:** As a person who has found a possible violation, I want to know one thing I can do myself, with the law's own words, so that I can act without being told what an agency would decide.
+
+Approved in advance Dec 3, 2026 by the user (revision 5, D39).
+
+#### Acceptance Criteria
+
+1. WHEN a Possible_Violation card's Check has a Next_Step in `nextSteps`, THE card SHALL show, after its evidence and before "Show the full clause", `div.next-step` with `p.label` "What you can do" and an Info_Button, a paragraph with the Next_Step's text, and `blockquote[data-quote="law-excerpt"]` with its quote, followed by the Citation of the Clause it comes from and the note "Part of the clause, word for word.".
+2. IF a Next_Step names a Check that does not exist, or its quote is not a Verbatim substring of the Quoted_Text of a law Clause that Check implements, or its text or quote is blank, THEN `checkAppConfig` SHALL report it and the Site_Build SHALL fail.
+3. THE Shell SHALL show no Next_Step on a Pass, Needs_Human_Review or Not_Applicable card.
+
+### Requirement 52: Results in order of importance
+
+**User Story:** As a tired person, I want the most serious result first, so that I do not have to search for it.
+
+Approved in advance Dec 3, 2026 by the user (revision 5).
+
+#### Acceptance Criteria
+
+1. THE Results_Screen SHALL hold, in order: the level 2 heading "Results", the Summary_Line container (the Headline and the line under it), which takes focus, the App_Feature, the Disclaimer_Line, and the Pack_Sections.
+2. THE Results_Screen SHALL order the Pack_Sections by the most serious Verdict among their cards, in the order of D5, with sections that hold an error last and ties in App_Config order, and SHALL number the cards in the order shown.
+3. EACH card that is not collapsed SHALL show its Card_Number above in muted text, then its Card_Reading as its heading with its Verdict_Label as a tag on the same line, `span.verdict-tag`.
+4. WHEN a Check_Run shows a Results_Screen, WHERE the viewport is 1024 CSS pixels or wider, THE Shell SHALL move focus to the Summary_Line without scrolling; WHERE it is narrower, THE Shell SHALL scroll the Summary_Line into view with a 1rem margin and move focus to it.
+
+### Requirement 53: One clear primary action
+
+**User Story:** As a person who does not know the page, I want one obvious button, so that I know what to press.
+
+Approved in advance Dec 3, 2026 by the user (revision 5).
+
+#### Acceptance Criteria
+
+1. THE Check_Button SHALL be the only control filled with the Accent_Colour, at least 48 CSS pixels tall, with text at 1.125rem and weight 600.
+2. THE Sample_Button SHALL be a text button with no border, underlined, at least 44 CSS pixels tall, 0.75rem after its prompt.
+3. THE Paste_Box SHALL have `rows="10"`, the height `clamp(12rem, 40vh, 22rem)`, and vertical resize only.
+4. THE live region SHALL hold "Checking" and "Results are ready" visually hidden, so that screen readers still announce them, and SHALL show every other message it holds.
+
+### Requirement 54: The Root_Page as the front door, and the Skeleton_Plate
+
+**User Story:** As a judge or a visitor, I want the front page to say what Shall does, who each App is for, and how the code is shared, so that I can choose where to go in one look.
+
+Approved in advance Dec 3, 2026 by the user (revision 5, D40).
+
+#### Acceptance Criteria
+
+1. THE Root_Page SHALL show, in order: the Header_Band with the wordmark "Shall", the Theme_Toggle, the level 1 heading "Hold a document up to the law" and the lead sentence; in `main`, the Guide; the section "One skeleton, two apps" with one Panel per App, each in its App's Accent_Colour with white text, holding a level 3 heading, its Moment, on an App with a Fact the Fact line and source, its action link styled as a button with a white fill and accent text, then its Featured_Clauses marked, its pack names and Citations; then the line "Each clause says what a business shall do. Shall checks whether the document does."; then the Skeleton_Plate; then "Add a law in four steps"; then the scope list; then the Disclaimer_Line.
+2. THE Root_Page `<title>` SHALL be "Shall: hold a document up to the law". THE Root_Page SHALL hold no "Open" link; the Info_Buttons of R41.8 for those links SHALL sit after the Panel action links, and every other place of R41.8 SHALL keep its Info_Button.
+3. THE Site_Build SHALL append to the Root_Page's own `app.css` a block that starts `/* Generated from the App_Configs */` and sets `--panel` for each `.panel[data-app="<app>"]` to that App's Accent_Colour, so that no skeleton code names an App.
+4. THE Skeleton_Plate (`.diagram`, level 2 heading "The skeleton both apps share") SHALL show the 3 shared parts stacked as a spine of filled vertebrae down the middle and the 2 Apps as limbs to the left and right, joined to the spine by 4 px bone lines, with the line counts of R38.3, in its own colours, the same in both sets. BELOW 768 CSS pixels THE Skeleton_Plate SHALL show the spine, then the 2 limbs stacked.
+5. THE footer SHALL have no rule, sit on `--surface`, and hold the footer line, the links, and "Made for Kiroween 2026, in the Skeleton Crew category."
+
+### Requirement 55: Surfaces by tone, not lines
+
+**User Story:** As a reader, I want calm surfaces, so that the page does not look like a form full of boxes.
+
+Approved in advance Dec 3, 2026 by the user (revision 5).
+
+#### Acceptance Criteria
+
+1. THE styles SHALL draw no 1 px border except on the Paste_Box and the Document_View's numbered links (`.doc-ref`); the footer, `.doc-text`, the Skeleton_Plate parts and the Panels SHALL be set apart by a tone step on `--surface`.
+2. EVERY card SHALL have no box, a 4 px left rule in its verdict colour and the padding `1rem 1.25rem`; THE Possible_Violation card SHALL also have `background: var(--pv-tint)`.
+
+### Requirement 56: Motion that serves
+
+**User Story:** As a person who may be upset, I want any motion to be small and quick, and none at all if I ask for less motion, so that the page never distracts me.
+
+Approved in advance Dec 3, 2026 by the user (revision 5; changes R2.10).
+
+#### Acceptance Criteria
+
+1. EVERY `transition` and `animation` SHALL sit inside `@media (prefers-reduced-motion: no-preference)`, SHALL name only `transform` and `opacity`, and SHALL last 200ms or less, except the 900ms landing highlight of criterion 5.
+2. WHEN a button or a button-styled link is pressed, THE styles SHALL scale it to `0.97` over 120ms with `var(--ease-out)`.
+3. WHEN an Info_Tip opens, IT SHALL grow from its button: `transform-origin: top left`, opacity from 0 to 1 and `scale(0.97)` to `scale(1)` over 125ms; WHEN a tip opens within 300ms of another closing, THE Shell SHALL set `data-instant` on it and it SHALL open with no transition.
+4. WHEN a Check_Run shows a Results_Screen, THE Summary_Line and then each Pack_Section SHALL enter with opacity from 0 to 1 and `translateY(8px)` to 0 over 200ms, 60ms apart, with at most 4 delays; nothing SHALL stay hidden if the animation does not run, and focus and reading SHALL never wait for it.
+5. WHEN a person follows "Show in your document" or a numbered Highlight link, THE Shell SHALL set `data-landed` on the target for 900ms, and a `::after` layer in `var(--mark-bg)` SHALL fade from opacity 1 to 0 over 900ms; under reduced motion the layer SHALL show for 900ms with no fade.
+6. EVERY hover style SHALL sit inside `@media (hover: hover) and (pointer: fine)`.
 ## Correctness Properties
 
 Each property holds for every App, every Shipped_Pack and every Pasted_Text the generators can produce, up to `MAX_DOCUMENT_CHARS` UTF-16 code units, including the Sample_Documents and texts built from Quote_Forms, Labels, Range_Candidates and Absence_Search_Terms of the Shipped_Packs. Each becomes one fast-check property, tagged with its ID (see `.kiro/steering/testing.md`).
@@ -784,5 +938,7 @@ Each property holds for every App, every Shipped_Pack and every Pasted_Text the 
 - **P17. Highlights point at the quoted words.** For every App and accepted Pasted_Text, the Document_View's text, without the Card_Number links, equals the Pasted_Text; every passage a card shows under "From the document" has exactly one Card_Number link with that card's number, placed at the passage's start offset, and every character of the Pasted_Text between the passage's offsets sits inside a Highlight; every highlighted character lies inside such a passage; and every absent item of the list of R36.5 is the description of an Absence_Statement of the card with that number. (R36.1, R36.3, R36.5) Revision 3.
 - **P18. Info buttons add help and no words.** For every App and accepted Pasted_Text, in the page, the Results_Screen and the Document_View: every Info_Button follows R41.2 with an Info_Text that the content files hold; every place R41.7 lists holds an Info_Button; no element has a `title` attribute; and removing every Info_Button and Info_Tip leaves the same text, so the buttons add no words to any heading, label, quote or line. (R41.1, R41.2, R41.6, R41.7) Revision 4.
 - **P19. The toggletip follows its rules.** For every sequence of hover, leave, focus, blur, press, Escape and outside tap events over any number of Info_Buttons, the toggletip state after each event follows R41.3 and R41.4: at most one Info_Tip is open; hover, focus and press open their tip; a press never closes it; Escape and an outside tap close every tip; blur closes its tip; a leave closes its tip only when no press opened it. (R41.3, R41.4) Revision 4.
-
+- **P20. Next steps quote the law.** For every App and every Next_Step, the Check exists and the quote is a Verbatim substring of the Quoted_Text of a law Clause that Check implements; and for every App and Pasted_Text, a card shows `div.next-step` exactly when it is a Possible_Violation card and its Check has a Next_Step. (R51) Revision 5.
+- **P21. Most serious first.** For every App and Pasted_Text, the Pack_Sections are in non-decreasing order of the D5 rank of their most serious Verdict, with error sections last and ties in App_Config order, and the Card_Numbers run from 1 to n in the order shown. (R52.2) Revision 5.
+- **P22. The Checklist becomes the results.** For every App, the Checklist shows one item per Check, in pack order and then Check order; and for every Pasted_Text, each card's Required_Item equals the Checklist item of its Check. (R50.1) Revision 5.
 Requirements without a property are covered by example tests: R1.1 to R1.6, R2.1 to R2.10, R3.1 to R3.7, R4.1, R4.2, R4.5 to R4.8, R6.2, R6.3, R7.2, R7.3, R8.2, R8.3, R8.5, R9.2, R9.10, R10.1, R10.2, R10.4, R10.5, R11.1 to R11.5, R12.1 to R12.6, R13.1, R13.2, R14.1 to R14.10, R15.1 to R15.12, R16.1 to R16.9, R17.1 to R17.3, R17.5, R17.6, R18.3, R19.1 to R19.4, R20.1 to R20.7, R21.1 to R21.4, R22.1 to R22.4. Each pack's example tests use a document that gives each Verdict its Checks can return, as `testing.md` requires.

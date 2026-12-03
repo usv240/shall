@@ -8,6 +8,8 @@ Revision 3: Approved in advance Dec 2, 2026 by the user, on the conditions recor
 
 Revision 4: Approved in advance Dec 3, 2026 by the user, on the conditions recorded in `requirements.md` (no verdict name, verdict rule, score, review reason or `legal.md` wording changes; byte budgets kept; zero axe violations; no new network request). See "Revision 4: first-time visitors and judges" at the end of this file. Where it differs from an earlier section, it wins.
 
+Revision 5: Approved in advance Dec 3, 2026 by the user, on the conditions recorded in `requirements.md` (no verdict name, verdict rule, review reason, card reading, pack clause, extraction plan or `legal.md` wording changes; no network request and the same Content-Security-Policy; zero axe violations in both colour sets, with an Info_Tip open, with the Guide closed and in print; byte budgets kept). See "Revision 5: design for people and judges" at the end of this file. Where it differs from an earlier section, it wins.
+
 Requirement, decision and property IDs (R<n>.<m>, D1 to D14, P1 to P12) refer to `requirements.md` in this folder. "Spec 01 R<n>.<m>" and "spec 02 R<n>.<m>" refer to those specs.
 
 This file holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2212 MINUS SIGN character and no exclamation mark. Prose writes each dash by name in brackets, such as "[EN DASH]". Code builds them with escapes, such as `\u2013` in a regex. A "-" in this file is always U+002D HYPHEN-MINUS.
@@ -1227,3 +1229,176 @@ The audit reads `C:/Hackathons/Kiroween 2026/Rules.md` (read only), the live sit
 
 - **P18** (`shell-info.property.test.ts`): R41.1, R41.2, R41.6, R41.7, on `arbAppOrLoaded` and `arbAppText`.
 - **P19** (`toggletip.property.test.ts`): R41.3, R41.4, on generated event sequences over 1 to 5 tips.
+
+## Revision 5: design for people and judges
+
+Approved in advance Dec 3, 2026 by the user. Requirements 47 to 56, properties P20 to P22, decisions D34 to D40. Nothing here changes a verdict name, a verdict rule, a review reason, a card reading, a pack clause, an extraction plan, the engine, the extractor, the Sample_Documents or the Content-Security-Policy.
+
+### Files
+
+| Change | Where |
+|---|---|
+| Storage for the Guide flag and the Theme_Flag, each in `try` | new `skeleton/browser/prefs.ts`: `readGuideClosed`, `writeGuideClosed`, `readTheme`, `writeTheme`. `help-dom.ts` imports it and names no storage itself. |
+| Theme before the first paint | new `skeleton/browser/theme-boot.ts` (imports only `prefs.ts`; sets `document.documentElement.dataset.theme = "night"` when the Theme_Flag is set), bundled to `theme.js` by `scripts/build-app.mjs` (each App folder) and `scripts/build-site.mjs` (`dist/`), loaded with `<script src="theme.js"></script>` in `head`, without `defer`, in both App `index.html` files and in `rootPageHtml` before `help.js`. `tsconfig.json` excludes it; `tsconfig.browser.json` includes it. |
+| Toggle binding | `bindTheme(doc)` in `help-dom.ts`, called by `mountShell` and `root-main.ts`. It syncs `aria-pressed` with `html[data-theme]` when bound and on each press. |
+| App_Config members and checks | `skeleton/browser/app-config.ts`, both `apps/*/src/config.ts`. New problem codes: `blank_moment`, `moment_too_long`, `bad_fact`, `blank_paste_label`, `blank_paste_hint`, `blank_sample_prompt`, `blank_check_label`, `next_step_unknown_check`, `next_step_not_verbatim`, `blank_next_step`, `bad_feature`, `blank_root_panel`, `clause_count_mismatch`. The Site_Build also checks that each Fact's address is in `docs/brief.md` or `docs/sources.md`. |
+| Band, Checklist, scope line, Next_Step, App_Feature, results order, form | `render.ts`, `cards.ts` (section order, `nextStep` on each card and `lead` on the screen), new `featured.ts` (the Featured_Clause view both pages use, with `markObligations`), `dom.ts` (print, focus without scroll at 1024 px and wider, the quiet status, the landing highlight), `document-view.ts`. |
+| Root_Page | `root-page.ts` (the new order, the Panels, the Skeleton_Plate), `root-main.ts` (`bindTheme`), `scripts/build-site.mjs` (Panel data from the App_Configs, the generated accent block, `theme.js`). |
+| Styles, print styles, motion | `skeleton/browser/shell.css` only. |
+| Copy | `skeleton/browser/shell-text.ts` and the 2 App_Configs only. |
+| Steering | `.kiro/steering/design-system.md`, in the commit of task 18.1, the first code that departs from it. |
+
+### Theme (R47, D34, D35)
+
+```
+html[data-theme="night"]?            set by theme.js before the first paint when shall.theme is "night"
+  ... header.band > div.frame > div.band-top
+        a.home | span.wordmark  "Shall"
+        button#theme-toggle.theme-toggle[type=button][aria-pressed=false|true]  "Night reading"
+```
+
+`:root` holds the Light_Set and `color-scheme: light`; `html[data-theme="night"]` holds the revision 2 dark values unchanged plus `--surface` and `--pv-tint`, and `color-scheme: dark`. There is no `prefers-color-scheme` query. A press sets or removes `data-theme`, writes the flag (in `try`, R47.4) and sets `aria-pressed`. No colour has a transition.
+
+### App_Config, revision 5 (R49.1)
+
+```ts
+voice: "law" | "ui";
+moment: readonly [string, ...string[]];             // 1 or 2 sentences
+fact?: { text: string; source: string; sourceHref: string };
+pasteLabel: string; pasteHint: string; samplePrompt: string; checkLabel: string;
+nextSteps: readonly { checkId: string; text: string; quote: string }[];
+feature: { kind: "print"; label: string } | { kind: "lead"; heading: string; info: string; checkIds: readonly [string, ...string[]] };
+rootPanel: { heading: string; moment: string; action: string };
+```
+
+The Lead's Info_Text is `feature.info` in the App_Config, because it names the App's document (D37, R1.6); P18 counts it as an App text, like the Info_Terms.
+
+### Header_Band (R48, R49.2)
+
+```
+header.band[data-voice=law|ui]
+  div.frame
+    div.band-top: a.home[href="../"][aria-label="Shall: one skeleton, two apps"] "Shall" + button#theme-toggle
+    div.band-body
+      div.band-words: h1 {title} + p.moment {moment joined by a space} + p.fact? {fact.text} " " a[href][rel=noreferrer] {source}
+      div.band-clauses: div.band-clause per Featured_Clause: blockquote.hero-clause[data-quote=law] (marked) + p.citation + p.meta "Text retrieved ..." + p.meta excerpt note
+```
+
+`--size-band-h1` and `--size-moment` size the heading and the Moment. Inside `.band` and `.panel`, `:focus-visible` uses `var(--band-focus)`, because the focus blue is 1.2 to 1 on the funeral accent. `voice` law: `.band-body` at most 44rem, heading and Moment in `--font-law`. `voice` ui: a 2-column grid at 1024 px and wider.
+
+### Form (R49.5, R53)
+
+```
+div#paste-area
+  p.sample-prompt  {samplePrompt} " " button#sample.text-button "Use the sample" + info
+  div.label-row    label[for=paste] {pasteLabel} + info
+  p#paste-hint     {pasteHint}
+  textarea#paste[rows=10][aria-describedby=paste-hint]
+  div.buttons      button#check {checkLabel} + info
+p#status[role=status][aria-live=polite][data-quiet]?     "Checking" and "Results are ready" visually hidden
+```
+
+### Checklist (R50, D38, P22)
+
+```
+section.checklist[aria-labelledby=checklist-heading]
+  h2#checklist-heading "What the law asks the document to show" + info
+  for each pack: p.pack-name {name} + info; ol.checklist-items > li[data-check=<id>]
+      span.law-words {requiredItem} + " " + span.checklist-cites "(<citations>)" + " " + span.pending "Not checked yet"
+  p.checklist-note  Press "<checkLabel>" to check your document against each line.
+```
+
+`renderChecklist(config)` builds it; `renderPage` puts it in `section#results`, and `dom.ts` puts it back whenever the results are cleared (edit, sample, a changed paste, D24).
+
+### Results_Screen, revision 5 (R49.3, R49.4, R50.2, R51, R52)
+
+```
+h2 "Results" + info
+div#summary.summary[tabindex=-1]  p.headline ... + p.summary-rest?
+div.feature                         button#print.secondary {label}        (print)
+                                  | div.lead > p.lead-label {heading} + info, then blockquote[data-quote=document] + p.quote-link a#lead-quote, or p.lead-line
+p.disclaimer
+section.pack (most serious first)
+  h3 {heading} + info
+  p.pack-scope "This checks <n> clauses of this law, not all of it." + " " + a[href=#scope][data-jump] "What is not checked"
+  article.card[data-verdict]
+    p.card-number "Card <n>" + info
+    div.card-head: h4 {reading} + info, span.verdict.verdict-tag {label} + info
+    p.required, p.reason, p.absent*, div.from-document?, reasons?
+    div.next-step? (possible violation only): p.label "What you can do" + info, p {text}, blockquote[data-quote=law-excerpt] {quote}, p.citation, p.meta "Part of the clause, word for word."
+    details.full-clause ...
+```
+
+`cards.ts`: `buildResultsScreen(sections, text, extras)` sorts the sections by `min(VERDICT_RANK)` of their cards (error sections rank 4, ties keep App_Config order) before numbering (P21). Each card gets `nextStep: { text, quote, citation } | null` from the App's `nextSteps` when its Verdict is Possible_Violation (P20). The screen gets `lead: { kind: "quote", text, card, k } | { kind: "line", text } | null`. `loadShell` keeps `nextSteps` and `feature` in the ready state, so `runCheckRun` passes them on. The Scope_Section gets `id="scope"` and `tabindex="-1"` as a jump target. P2 and P13 read only `data-quote="law"` and `"guidance"`; the Next_Step excerpt is `law-excerpt` and is checked by P20.
+
+Print (R49.3): `onPrint(root, win)` in `dom.ts` sets `open` on every closed `details` in `#results` and `#document`, calls `win.print()`, and on `afterprint` removes it from those. `@media print` uses the Light_Set values, shows the band's h1, the Headline, the Disclaimer_Line, every card, the Document_View and the Scope_Section, and hides the rest listed in R49.3.
+
+Focus (R52.4): `revealSummary(summary, wide)` focuses with `preventScroll` when `wide` (`matchMedia("(min-width: 1024px)")`), and otherwise scrolls it into view first; `.summary` has `scroll-margin-top: 1rem`.
+
+### Root_Page, revision 5 (R54)
+
+```
+header.band > div.frame > div.band-top (span.wordmark "Shall" + toggle) + h1 "Hold a document up to the law" + p.moment {ROOT_LEAD}
+main.root
+  section#guide
+  section.apps: h2 "One skeleton, two apps" + info
+    div.panels > article.panel[data-app=<slug>]
+      h3 {rootPanel.heading} + info, p.moment {rootPanel.moment}, p.fact? + source link,
+      p.panel-action > a.action[href=<slug>/] {rootPanel.action} + info,
+      div.band-clause per Featured_Clause, p.pack-name + ul citations per pack
+  p.hero-line {HERO_LINE} + info
+  section.diagram-section: h2 "The skeleton both apps share" + info, p {DIAGRAM_SENTENCE}
+    div.diagram
+      div.limb[data-side=left]  (first App: h3, own lines, ul of 2 parts)
+      div.spine (p.diagram-label shared lines, ul.vertebrae of 3 parts)
+      div.limb[data-side=right] (second App)
+  section.add-law, section.scope, p.disclaimer
+footer.site-footer > div.frame > p {FOOTER_TEXT} + p {KIROWEEN_LINE}
+```
+
+`scripts/build-site.mjs` builds `RootPageApp` from each App_Config (`slug`, `rootPanel`, `fact`, the Featured_Clauses, packs, lines) and appends the generated block of R54.3 to `dist/app.css` only; the App folders keep the plain `shell.css`. The Skeleton_Plate is a 3-column grid at 768 px and wider (limb, spine, limb), with 4 px `--bone` connectors drawn by `::before` on each limb, and one column below. Its colours are `--plate`, `--vertebra`, `--bone` and `--bone-muted`, the same in both sets.
+
+### Tokens (shell.css)
+
+Light (`:root`): the revision 2 light values plus `--surface: #F3F4F6; --pv-tint: #FDF3E1; --band-fg: #FFFFFF; --band-focus: #FFFFFF; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --size-band-h1: clamp(2rem, 1.2rem + 2.6vw, 3.5rem); --size-moment: clamp(1.25rem, 1rem + 0.9vw, 1.75rem)`. Night (`html[data-theme="night"]`): the revision 2 dark values plus `--surface: #1C1F23; --pv-tint: #2A2112`. Plate (`.diagram`): `--plate: #13202B; --vertebra: #233645; --bone: #E9E4D8; --bone-muted: #A9B4BF`. The 2 hard-coded `#FFFFFF` become `var(--band-fg)`.
+
+Measured contrasts the tests keep: `--pv` on `--pv-tint` 5.75 (light) and 8.59 (night); `--muted` on `--surface` 6.36; `--focus` on `--surface` 5.44; `--bone` on `--plate` 13.04 and on `--vertebra` 9.82; `--bone-muted` on `--plate` 7.85 and on `--vertebra` 5.92; `--band-fg` on #3B5B7A 7.09 and on #2F5D50 7.49; night `--muted` on `--surface` 7.89 and `--focus` on `--surface` 7.85.
+
+### Surfaces and motion (R55, R56)
+
+Cards lose their box: a 4 px left rule in the verdict colour, padding `1rem 1.25rem`, and `var(--pv-tint)` behind a Possible_Violation card. The footer, `.doc-text`, the plate parts and the Panels use tone steps. Every `transition` and `animation` sits in `@media (prefers-reduced-motion: no-preference)` and names only `transform` and `opacity`: the press scale (120ms), the Info_Tip growth (125ms, `data-instant` set by `help-dom.ts` when a tip opens within 300ms of a close), the results entry (200ms, delays of 0, 60, 120 and 180ms, with `animation-fill-mode: backwards` so nothing stays hidden if it does not run), and the 900ms landing fade on `[data-landed]::after`. Under reduced motion `[data-landed]::after` shows with no animation for the 900ms that `data-landed` is set. Hover styles sit in `@media (hover: hover) and (pointer: fine)`.
+
+### Byte budgets (R46)
+
+Each `theme.js` is at most 1,000 bytes. If an `app.js` passes 100,000, the App and Help_Script builds first add `minifyWhitespace: true`, recorded as a decision in `tasks.md`; a budget is raised only if that is not enough, by the smallest amount, with the measured sizes, and `dist/` never above 280,000.
+
+### Tests (revision 5)
+
+| Criterion or property | Test file | Test title |
+|---|---|---|
+| R47.1 | `e2e/theme.spec.ts` | R47.1: ${path} opens in the light set with a dark system setting |
+| R47.2 | `e2e/theme.spec.ts`, `skeleton/test/unit/shell-page.test.ts`, `skeleton/test/repo/site-build.test.ts` | R47.2: ${path} switches to night and back at once; R47.2: the page header holds the Night reading toggle; R47.2: the root page header holds the Night reading toggle and loads the Theme_Script first |
+| R47.3 | `e2e/theme.spec.ts` | R47.3: the night set is kept for the tab, applied before the first paint, and a new context opens light |
+| R47.4 | `e2e/theme.spec.ts` | R47.4: ${path} switches the set when sessionStorage throws |
+| R47.5, R28.1 (changed) | `skeleton/test/unit/shell-css.test.ts` | R47.5: the night set sits under [data-theme="night"], with no prefers-color-scheme query; R28.1: the dark set sets every colour of the light set |
+| R8.4 (changed), R42.5 (changed) | `skeleton/test/unit/shell-source-words.test.ts` | R8.4: no Shell or App source touches storage, cookies, location or history; R42.5: only prefs.ts names browser storage, and only for the Guide flag and the Theme_Flag |
+| R46.1 (changed) | `skeleton/test/repo/byte-budget.test.ts` | R46.1: the built site keeps every byte budget |
+| R48.1, R48.2, R49.2 | `skeleton/test/unit/shell-page.test.ts` | R48.1: the header band holds the top row, the heading, the moment, the fact and the featured clauses in order; R48.2: the wordmark is a home link on an App page; R49.2: the voice is set on the band |
+| R48.3, R48.4, R49.1 | `skeleton/test/unit/shell-config.test.ts` | R48.3: every moment, fact and panel line is plain and each sentence has fewer than 30 words; R48.4: checkAppConfig reports a blank or long moment and a bad fact; R48.4: each fact address appears in docs/brief.md or docs/sources.md; R49.1: checkAppConfig reports blank App words, a bad feature and a blank root panel |
+| R49.5, R2.1 (changed), R27.1 (changed) | `skeleton/test/unit/shell-page.test.ts` | R49.5: the paste label, hint, sample prompt and Check label come from the App_Config; R2.1: the page shows its parts in order |
+| R50.1, P22 | `skeleton/test/unit/shell-page.test.ts`, `skeleton/test/unit/shell-dom.test.ts`, `skeleton/test/property/shell-checklist.property.test.ts` | R50.1: before a Check_Run the results column shows the checklist; R50.1: clearing the results brings back the checklist; P22: the checklist becomes the results |
+| R50.2 | `skeleton/test/unit/shell-page.test.ts` | R50.2: each Pack_Section says how many clauses it checks and links to the scope |
+| R50.3 | `skeleton/test/unit/shell-config.test.ts` | R50.3: checkAppConfig reports a sentence that does not state the clause count |
+| R51.1, R51.3, P20 | `skeleton/test/unit/shell-cards.test.ts`, `skeleton/test/unit/shell-page.test.ts`, `skeleton/test/property/shell-next-step.property.test.ts` | R51.1: a possible violation card with a next step carries its text, quote and citation; R51.3: no next step on any other verdict; R51.1: the next step sits after the evidence and before Show the full clause, one on each sample; P20: next steps quote the law |
+| R51.2 | `skeleton/test/unit/shell-config.test.ts` | R51.2: checkAppConfig reports a next step with an unknown check, a quote not in its clauses, or blank words |
+| R52.1, R24.1 (changed) | `skeleton/test/unit/shell-page.test.ts` | R24.1: the results start with the Results heading, then the Summary_Line, which can take focus |
+| R52.2, P21 | `skeleton/test/unit/shell-cards.test.ts`, `skeleton/test/property/shell-section-order.property.test.ts`, `e2e/pages.spec.ts` | R52.2: pack sections are ordered by their most serious verdict, error sections last; P21: most serious first; R52.2: the pay-range sample shows the Washington section first, with card 1 |
+| R52.3 | `skeleton/test/unit/shell-page.test.ts` | R52.3: an open card shows its number, then its reading as its heading with the verdict tag |
+| R52.4, R24.2 (changed) | `skeleton/test/unit/shell-dom.test.ts`, `e2e/pages.spec.ts` | R52.4: wide, the summary takes focus without scrolling; narrow, it scrolls into view first; R52.4: ${path} keeps scrollY at 0 at 1440 px and shows the summary at 390 px |
+| R49.3 | `skeleton/test/unit/shell-page.test.ts`, `skeleton/test/unit/shell-dom.test.ts`, `e2e/features.spec.ts` | R49.3: the print feature is a secondary button after the Headline; R49.3: print opens every details, prints and closes them again; R49.3: the funeral print button prints once and the print styles show the right parts |
+| R49.4 | `skeleton/test/unit/shell-page.test.ts`, `e2e/features.spec.ts` | R49.4: the lead quotes a pass card, says no pay range found, gives the review reason, or is absent; R49.4: the pay-range lead quotes the pay range and its link reaches the Highlight |
+| R49.3, R49.4 | `e2e/features.spec.ts` | R49.3 and R49.4: the funeral page has no lead and the pay-range page no print button |
+| R53.1 to R53.4, R27.2 (changed) | `skeleton/test/unit/shell-css.test.ts`, `skeleton/test/unit/shell-page.test.ts`, `e2e/help.spec.ts` | R53.1: the Check_Button is the one filled control, 48 px tall, at 1.125rem and weight 600; R53.2: the sample button is an underlined text button at least 44 px tall; R53.3: the paste box has 10 rows and a clamped height; R53.4: the live region hides only Checking and Results are ready; R53: ${path} has a 48 px Check_Button, a 44 px sample button and a quiet status |
+| R54.1 to R54.5, R29.1, R38.1, R41.8 (changed) | `skeleton/test/repo/site-build.test.ts`, `skeleton/test/unit/shell-info.test.ts`, `e2e/visual.spec.ts` | R54.1: the root page shows its parts in order; R54.2: the root page title and the panel action links; R54.3: the panel accents are generated from the App_Configs; R54.4: the skeleton plate has a spine of 3 parts and 2 limbs with the line counts; R54.5: the footer names Kiroween; R41.8: every place on the Root_Page holds an Info_Button; R54: the panel action links are in the first screen at 1440 px |
+| R55.1, R55.2, R54.4 colours | `skeleton/test/unit/shell-css.test.ts` | R55.1: no 1 px border outside the paste box and the highlight numbers; R55.2: cards have a 4 px verdict rule and the possible violation tint; R54.4: the plate colours meet 4.5 to 1 against the plate and the vertebrae |
+| R56.1 to R56.6, R2.10 (changed) | `skeleton/test/unit/shell-css.test.ts`, `skeleton/test/unit/shell-dom.test.ts`, `e2e/pages.spec.ts` | R2.10: every transition and animation sits in the no-preference query and moves only transform and opacity; R56.2 to R56.6 by their own titles; R56.5: a jump marks its target as landed for 900ms; R31.4: ${path} has no animation or transition with reduced motion |
