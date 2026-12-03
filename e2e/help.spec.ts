@@ -135,20 +135,17 @@ test.describe("R44: Info_Buttons in the browser", () => {
 
 test.describe("R44.3: the Guide in the browser", () => {
   for (const path of PAGES) {
-    test(`R44.3: ${path} closes the Guide with nothing moving, and keeps it closed in the tab`, async ({ page, context }) => {
+    test(`R44.3: ${path} closes the Guide with no box left, and keeps it closed in the tab`, async ({ page, context }) => {
       await page.goto(path);
       await expect(page.locator("#guide")).toBeVisible();
-      const main = path === "/" ? ".apps" : "#sample";
-      // Revision 5: measured on the page, not the viewport, because the taller Header_Band can make the click scroll.
-      const where = () => page.locator(main).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top + window.scrollY, left: r.left + window.scrollX }; });
-      const before = await where();
       await page.click("#guide-close");
-      const after = await where();
-      expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(1);
-      expect(Math.abs(after.left - before.left)).toBeLessThanOrEqual(1);
-      expect(await page.evaluate(() => document.activeElement?.id)).toBe("guide-status");
+      await expect(page.locator("#guide:visible")).toHaveCount(0);
+      // Focus moves to the next control after the Guide: the sample button on an App, the first Panel link on the root page.
+      expect(await page.evaluate(() => document.activeElement?.id || document.activeElement?.getAttribute("href"))).toBe(path === "/" ? "funeral/" : "sample");
+      // The status line is for screen readers only and takes no space.
       await expect(page.locator("#guide-status")).toHaveText("The guide is closed. It stays closed until you close this tab.");
       await expect(page.locator("#guide-status")).toHaveAttribute("role", "status");
+      expect(await page.locator("#guide-status").evaluate((e) => e.getBoundingClientRect().width <= 1 && e.getBoundingClientRect().height <= 1)).toBe(true);
       // A later load in the same tab shows no Guide, on this page and the others.
       for (const p of PAGES) {
         await page.goto(p);
@@ -164,6 +161,54 @@ test.describe("R44.3: the Guide in the browser", () => {
       await expect(other.locator("#guide")).toBeVisible();
       await other.close();
     });
+  }
+});
+// Bug fix, Dec 3, 2026 (R42.2): closing the Guide left a tall empty box in its place. Now its space collapses: every
+// other element lands where a load with the Guide closed puts it, and the browser records no layout shift.
+test.describe("R42.2: closing the Guide leaves no box", () => {
+  const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
+  /** The box of every shown element outside the Guide and its status line, measured from the top of the page. */
+  const boxes = (page: Page) =>
+    page.evaluate(() => {
+      window.scrollTo(0, 0);
+      const skip = (e: Element) => e.closest("#guide, #guide-status") !== null;
+      return [...document.body.querySelectorAll("*")]
+        .filter((e) => !skip(e) && e.getClientRects().length > 0)
+        .map((e) => {
+          const r = e.getBoundingClientRect();
+          return `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`;
+        });
+    });
+  for (const path of PAGES) {
+    for (const width of [390, 768, 1440] as const) {
+      test(`R42.2: ${path} at ${width} px: closing the Guide leaves no box, moves nothing else and shifts nothing`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        await settled(page);
+        await page.evaluate(() => {
+          const w = window as unknown as { shifts: number[] };
+          w.shifts = [];
+          new PerformanceObserver((l) => {
+            for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) w.shifts.push(e.value);
+          }).observe({ type: "layout-shift" });
+        });
+        await page.click("#guide-close");
+        await settled(page);
+        // No box: nothing of the Guide is shown and the status line takes no space.
+        await expect(page.locator("#guide:visible")).toHaveCount(0);
+        const status = await page.locator("#guide-status").evaluate((e) => e.getBoundingClientRect());
+        expect(status.width <= 1 && status.height <= 1, "the status line takes no space").toBe(true);
+        // No layout shift that the click did not cause (the measure of Cumulative Layout Shift).
+        await page.waitForTimeout(600);
+        expect(await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts)).toEqual([]);
+        // Nothing else moves: the page lays out exactly as a load with the Guide closed, main action included.
+        const closed = await boxes(page);
+        await page.reload();
+        await settled(page);
+        await expect(page.locator("#guide:visible")).toHaveCount(0);
+        expect(closed).toEqual(await boxes(page));
+      });
+    }
   }
 });
 test.describe("R43: principles in the browser", () => {

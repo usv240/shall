@@ -102,22 +102,32 @@ export function bindInfo(doc: Document): void {
 /** True once the Guide was closed in this tab. False when the browser refuses the storage. */
 export const guideClosed = readGuideClosed;
 
-/** On "Close the guide": keep the flag, keep the Guide's height, show one status line and move focus to it. */
+/** The first main action after the Guide: the sample button on an App page, the first Panel link on the Root_Page. */
+function nextControl(guide: Element): HTMLElement | null {
+  const all = [...guide.ownerDocument.querySelectorAll<HTMLElement>("#sample, a.action")];
+  return all.find((e) => (guide.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 && !guide.contains(e)) ?? null;
+}
+
+/**
+ * On "Close the guide": keep the flag, put a status line for screen readers in place of the Guide, so its space
+ * collapses and no box is left (bug fix, Dec 3, 2026), and move focus to the main action below it. The removal runs inside
+ * the click, so the browser counts no layout shift.
+ */
 export function bindGuide(doc: Document): void {
   doc.addEventListener("click", (e) => {
     const t = e.target instanceof Element ? e.target.closest("#guide-close") : null;
     const guide = t === null ? null : doc.getElementById("guide");
     if (guide === null) return;
     writeGuideClosed();
-    guide.style.minHeight = `${guide.getBoundingClientRect().height}px`;
+    const next = nextControl(guide);
     const line = doc.createElement("p");
     line.id = "guide-status";
     line.setAttribute("role", "status");
-    line.setAttribute("tabindex", "-1");
-    line.textContent = guide.getAttribute("data-closed-text") ?? "";
-    guide.removeAttribute("aria-labelledby");
-    guide.replaceChildren(line);
-    line.focus({ preventScroll: true });
+    const text = guide.getAttribute("data-closed-text") ?? "";
+    guide.replaceWith(line);
+    next?.focus({ preventScroll: true });
+    // The text goes in after the empty live region is in place, so screen readers announce it.
+    setTimeout(() => { line.textContent = text; }, 50);
   });
 }
 

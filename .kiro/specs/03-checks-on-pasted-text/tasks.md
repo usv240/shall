@@ -467,7 +467,7 @@ Revision 5, Dec 3, 2026, esbuild 0.28.2, `npm run build`, after task 18.9. Sizes
 | R41.8 | `skeleton/test/unit/shell-info.test.ts` | R41.8: every place on the Root_Page holds an Info_Button |
 | R41.9 | `skeleton/test/unit/shell-info.test.ts` | R41.9: checkAppConfig reports a blank Info_Term, one not in the sentence, and a bad Info_Text |
 | R42.1 | `skeleton/test/unit/shell-info.test.ts` | R42.1: the Guide sits above the main action, with a heading, 3 steps and a close button |
-| R42.2, R42.3 | `e2e/help.spec.ts` | R44.3: ${path} closes the Guide with nothing moving, and keeps it closed in the tab |
+| R42.2, R42.3 | `e2e/help.spec.ts` | R44.3: ${path} closes the Guide with no box left, and keeps it closed in the tab; R42.2: ${path} at ${width} px: closing the Guide leaves no box, moves nothing else and shifts nothing |
 | R42.4, R42.5 | `skeleton/test/unit/shell-source-words.test.ts` | R42.5: only help-dom.ts names browser storage, and only to read and write the Guide flag |
 | R43.1 | `skeleton/test/repo/judge-audit.test.ts` | R43.1: every test the principles table names exists |
 | R43.2 | `e2e/help.spec.ts` | R43.2: ${path} has targets of at least 24 by 24 px |
