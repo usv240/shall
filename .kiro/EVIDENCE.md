@@ -1425,3 +1425,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Implement until the tests pass, as "Revision 2: design review fixes" in the design says: `normalizeMappedFull`; the card, summary, page, footer, link and colour set changes in `skeleton/browser/`; `skeleton/browser/root-page.ts`, `scripts/build-site.mjs`, `scripts/serve.mjs`, `playwright.config.ts`,
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 3cd72a50e0c985b4426fe23e480fedf672081455fcc1ecbec9fb5060d88ed7bf
+
+## 2026-12-03T01:08:58.150Z task_completed
+
+- head: 9c1de46
+- via: hook
+- task: 15.1
+- title: CI. Write `skeleton/test/repo/ci-workflow.test.ts` ("R33.1: ...", "R33.2: ...", "R33.3: ...", "R33.4: ..."), then `.github/workflows/ci.yml`. Done when the test file passes and `pages.yml` is unchanged.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 9a583777e7348a31f63481e09127373bd97db2ce6660a023b8b67effd10bd26d
