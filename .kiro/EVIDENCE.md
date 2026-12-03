@@ -1549,3 +1549,10 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Clause auditor agent
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 3dc6ee2f661c1c8eeb3154dc5940172e15fe01d159905f70be3e1ac6eb30cf55
+
+## 2026-12-03T05:28:57.188Z note
+
+- head: efebc37
+- via: manual
+- note: Write-up check, Dec 3, 2026: kiro-cli chat --agent clause-auditor --no-interactive --v3 at efebc37, exit 0, 15 findings, checked from the shell as well. Report saved at docs/agent-runs/write-up-check-2026-12-03.md. Card readings kept (D2). Run by hand from the Kiro CLI.
+- prev: f069be245fb5fb41220aa78dce46a2b98c5f41b2681094b69cd35d9e633bb2ba

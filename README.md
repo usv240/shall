@@ -174,6 +174,19 @@ Everything Kiro did is in `.kiro/`:
 - `.kiro/agents/`: the clause-auditor custom agent, which checks clause text, verdict names and citations; its report is in `docs/agent-runs/`.
 - `.kiro/EVIDENCE.md`: the append-only, hash-chained log of finished tasks and failing property runs, written only by `scripts/evidence.mjs`.
 
+Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 and 16 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026, in commits 85b0e11 to efebc37. The wrap-up checks of Dec 3, 2026 were also run from the Kiro CLI.
+
+Hooks in the Kiro CLI runs:
+
+- Fired on its own: `evidence-guard` (PreToolUse). On Dec 3 it blocked 2 shell commands of the agent that named the evidence log.
+- Run by hand: `evidence-task-completed` (PostTaskExec). The Kiro CLI has no spec task runner, so after each box was ticked its command, `node scripts/evidence.mjs tasks --via hook`, was run by hand. The 11 task entries from 15.1 to 16 say `via: hook` for that reason, and each task note says the command was run by hand.
+- Run by hand: `pack-spec-check-on-save` and `repo-check-on-source-save` (PostFileSave). They showed no sign of running when a matched file was saved, so `npm run check:pack-spec` and `npm run check:repo` were run by hand. The CI workflow runs both with the full suite on every push.
+
+The clause-auditor agent, `.kiro/agents/clause-auditor.json`, is read only. It was run with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; without `--v3` the CLI does not load it. Its reports:
+
+- `docs/agent-runs/clause-auditor-2026-12-02.md`: the clause audit of the 3 Pack_Specs, verdict names and citations, with 2 findings and what was done about each.
+- `docs/agent-runs/write-up-check-2026-12-03.md`: a check of the Devpost write-up's claims and numbers against this repository.
+
 ## Licence
 
 Apache-2.0.

@@ -7,6 +7,7 @@
 - Repository at commit 69c776e.
 - Below is the agent's final answer, unchanged. PowerShell had decoded the CLI's UTF-8 output as code page 437, so it was decoded back (for example the section sign and curly quotation marks). The agent's progress lines are left out.
 - What was done about each finding is recorded in `.kiro/specs/03-checks-on-pasted-text/tasks.md`, task 16.2.
+- Dec 3, 2026: the user decided to keep the card readings of Finding 1. Decision D2 stands. `docs/agent-runs/write-up-check-2026-12-03.md` records it too.
 
 ---
 # Clause audit report
