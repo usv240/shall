@@ -1999,3 +1999,66 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Check every hook against the Hook_Log and the evidence log; remove or explain any hook with no run.
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: 83eb547b862a73c6a9123d12b6bc82aa769dc7f8f369f18a133596fb49ffd9fa
+
+## 2026-12-03T17:16:17.913Z task_completed
+
+- head: 5cc8ab7
+- via: hook
+- task: 8.1
+- title: README "How Kiro built this" and the submission write-up "How Kiro was used", one paragraph per feature, the "Unexpected uses" paragraph, the AWS paragraph and "Needs confirmation".
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: bea46a562f3cf4844dd9afd4d17a8be430468319c2b42c8f17842c0a924d9366
+
+## 2026-12-03T17:16:21.512Z task_completed
+
+- head: 5cc8ab7
+- via: hook
+- task: 8
+- title: The write-up
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 9af054659af29564ff29ed3a0415fcb9bdebe936efca3edc74217be40b64e1e0
+
+## 2026-12-03T17:16:21.527Z task_completed
+
+- head: 5cc8ab7
+- via: hook
+- task: 8.2
+- title: Green CI and Pages, and the live check.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 90a078534e2ef94cb3647d6b8fb1a6ef3dc421ed2a8f5c7376c1ef30a57ce51f
+
+## 2026-12-03T17:16:24.155Z task_completed
+
+- head: 5cc8ab7
+- via: hook
+- task: 2
+- title: The skeleton's MCP server
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 267fdcd5cdac1ff4bb2af553701df0cce06dc3ae6d7421ffd7b7d8def41f6caa
+
+## 2026-12-03T17:16:24.927Z task_completed
+
+- head: 5cc8ab7
+- via: hook
+- task: 3
+- title: Hook runs logged, the clause check and the clause-auditor Stop hook
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 6ae52c0972201147411930a8dbe7e5f90175f5628f1cff89cf9b0ff157a5c434
+
+## 2026-12-03T17:16:25.605Z task_completed
+
+- head: 5cc8ab7
+- via: hook
+- task: 4
+- title: The add-a-law power and the New York pack
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: e267959a9f703f12b1c01a792f24fa797a3f416a17653f227de7f969aa508c8a
+
+## 2026-12-03T17:16:25.618Z task_completed
+
+- head: 5cc8ab7
+- via: hook
+- task: 7
+- title: Specs, steering and properties used in full
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 98665fd1861b0a179e6f2f46b45673e836a927153b09e083daa8c87855a20894

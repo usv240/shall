@@ -6,6 +6,11 @@
         "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
         "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
         "timestamp": 1796317663469
+      },
+      {
+        "executionId": "9e83ed3a-ada9-4173-bb4e-0a3f5d9cabef",
+        "chatSessionId": "sess_a9337df5-4a5a-46a6-81b8-21a6705fc473",
+        "timestamp": 1796318183500
       }
     ],
     "3. Hook runs logged, the clause check and the clause-auditor Stop hook": [
@@ -13,6 +18,11 @@
         "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
         "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
         "timestamp": 1796317663589
+      },
+      {
+        "executionId": "9e83ed3a-ada9-4173-bb4e-0a3f5d9cabef",
+        "chatSessionId": "sess_a9337df5-4a5a-46a6-81b8-21a6705fc473",
+        "timestamp": 1796318184213
       }
     ],
     "4. The add-a-law power and the New York pack": [
@@ -20,6 +30,11 @@
         "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
         "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
         "timestamp": 1796317663612
+      },
+      {
+        "executionId": "9e83ed3a-ada9-4173-bb4e-0a3f5d9cabef",
+        "chatSessionId": "sess_a9337df5-4a5a-46a6-81b8-21a6705fc473",
+        "timestamp": 1796318184866
       }
     ],
     "7. Specs, steering and properties used in full": [
@@ -27,6 +42,11 @@
         "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
         "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
         "timestamp": 1796317663638
+      },
+      {
+        "executionId": "9e83ed3a-ada9-4173-bb4e-0a3f5d9cabef",
+        "chatSessionId": "sess_a9337df5-4a5a-46a6-81b8-21a6705fc473",
+        "timestamp": 1796318184910
       }
     ],
     "1. The spec and the survey of what this Kiro supports": [
@@ -39,6 +59,27 @@
         "executionId": "ca5eb6d0-b51f-4aae-ae3c-6e23f5cee902",
         "chatSessionId": "sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40",
         "timestamp": 1796317665137
+      }
+    ],
+    "8.1 README \"How Kiro built this\" and the submission write-up \"How Kiro was used\", one paragraph per feature, the \"Unexpected uses\" paragraph, the AWS paragraph and \"Needs confirmation\".": [
+      {
+        "executionId": "9e83ed3a-ada9-4173-bb4e-0a3f5d9cabef",
+        "chatSessionId": "sess_a9337df5-4a5a-46a6-81b8-21a6705fc473",
+        "timestamp": 1796318177247
+      }
+    ],
+    "8.2 Green CI and Pages, and the live check.": [
+      {
+        "executionId": "9e83ed3a-ada9-4173-bb4e-0a3f5d9cabef",
+        "chatSessionId": "sess_a9337df5-4a5a-46a6-81b8-21a6705fc473",
+        "timestamp": 1796318180787
+      }
+    ],
+    "8. The write-up": [
+      {
+        "executionId": "9e83ed3a-ada9-4173-bb4e-0a3f5d9cabef",
+        "chatSessionId": "sess_a9337df5-4a5a-46a6-81b8-21a6705fc473",
+        "timestamp": 1796318180816
       }
     ]
   }

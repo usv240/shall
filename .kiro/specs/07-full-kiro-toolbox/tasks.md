@@ -16,7 +16,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - [x] 1.1 Read the CLI help and the Kiro docs; write requirements, design and tasks.
   - _Requirements: R1.1, R1.2._
 
-- [ ] 2. The skeleton's MCP server
+- [x] 2. The skeleton's MCP server
   - [x] 2.1 Write the failing tests: protocol, tools, parity and server files (design, "Testing").
     - Failing run: Dec 3, 2026, `npx vitest --run` on the 4 files: 4 failing files. 3 fail on import with 0 collected tests (`skeleton/mcp/protocol.ts` and `load.ts` do not exist), and `skeleton/test/repo/mcp-server.test.ts` has 3 failing tests (the server exits 1, no `skeleton/mcp/*.ts`, no `.kiro/settings/mcp.json`).
   - [x] 2.2 Write `skeleton/mcp/protocol.ts`, `tools.ts` and `server.ts` until the tests pass; add `.kiro/settings/mcp.json`.
@@ -30,7 +30,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - CI: green on the task's last commit, https://github.com/usv240/shall/actions/runs/47152627810.
   - _Requirements: R2.1 to R2.9. Properties: P1, P2, P3._
 
-- [ ] 3. Hook runs logged, the clause check and the clause-auditor Stop hook
+- [x] 3. Hook runs logged, the clause check and the clause-auditor Stop hook
   - [x] 3.1 Write the failing tests for `scripts/hook-log.mjs`, `scripts/clause-check.mjs` and the agent hooks.
     - Failing run: Dec 3, 2026, `scripts/test/hook-log.test.ts` and `scripts/test/clause-check.test.ts` fail on import with 0 collected tests (the scripts do not exist); `skeleton/test/repo/agents.test.ts` 1 failing test (no Stop hook); `scripts/test/hooks.test.ts` 4 failing tests (3 hook commands not wrapped, the guard writes no log line).
   - [x] 3.2 Write both scripts; route every workspace hook's command through the wrapper; give clause-auditor its Stop hook.
@@ -41,7 +41,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - CI: green, https://github.com/usv240/shall/actions/runs/47153289896 (tasks 3.1 and 3.2) and https://github.com/usv240/shall/actions/runs/47158447809 (task 3.3).
   - _Requirements: R6, R7. Properties: P4._
 
-- [ ] 4. The add-a-law power and the New York pack
+- [x] 4. The add-a-law power and the New York pack
   - [x] 4.1 Write the failing power structure tests.
     - Not test first: the Power's files were written before `skeleton/test/repo/power.test.ts`, by mistake, so there is no failing run. The test was written next and passes (5 tests).
   - [x] 4.2 Write the Power until the tests pass.
@@ -79,7 +79,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - CI: the task's commit ran before the R49.4 fix and failed that 1 test; the next commit is green: https://github.com/usv240/shall/actions/runs/47156937711.
   - _Requirements: R8._
 
-- [-] 7. Specs, steering and properties used in full
+- [x] 7. Specs, steering and properties used in full
   - [x] 7.1 Write `skeleton/test/repo/properties-covered.test.ts` and fill any gap it finds; add the steering mode test.
     - Result: Dec 3, 2026. The test maps each spec's properties to their files (IDs repeat across specs) and checks each design's declared IDs, a titled test and a fast-check call; a property of a deferred task must have an open box. Spec 02 has 12 properties in deferred tasks 14 to 34 (P3, P4, P7, P9, P10, P11, P13, P14, P16, P18, P19, P20), listed with their tasks.
     - Gap found: spec 03 P5 had only an example test (today's date). Its failing run: 1 failing test ("uses fast-check"). Filled with `skeleton/test/property/shipped-packs-valid.property.test.ts`, which checks every Shipped_Pack on every date from its latest retrieval date to 2036. Both files pass (9 tests).
@@ -90,9 +90,9 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - CI: green, https://github.com/usv240/shall/actions/runs/47159541452.
   - _Requirements: R7.3, R9.1, R9.2._
 
-- [ ] 8. The write-up
-  - [-] 8.1 README "How Kiro built this" and the submission write-up "How Kiro was used", one paragraph per feature, the "Unexpected uses" paragraph, the AWS paragraph and "Needs confirmation".
+- [x] 8. The write-up
+  - [x] 8.1 README "How Kiro built this" and the submission write-up "How Kiro was used", one paragraph per feature, the "Unexpected uses" paragraph, the AWS paragraph and "Needs confirmation".
     - Result: Dec 3, 2026. README "How Kiro built this" has one paragraph per feature with its file path and Run_Record, the AWS paragraph and the corrected hook account; `skeleton/test/repo/readme.test.ts` and `toolbox-records.test.ts` pass. The submission write-up (outside the repository, not committed) has one section per feature, "Unexpected uses", the AWS section, 4 new "Needs confirmation" items and 3 new notes for the Kiro team.
-  - [ ] 8.2 Green CI and Pages, and the live check.
+  - [x] 8.2 Green CI and Pages, and the live check.
     - Result: Dec 3, 2026, at ae72a98: CI https://github.com/usv240/shall/actions/runs/47159541452 and Pages https://github.com/usv240/shall/actions/runs/47159541202 green. `npm run test:live`: 3 of 3 pass; the pay-range page shows "1 possible violation" over "1 needs human review, 1 pass, 1 not applicable", with no console error and no request to another origin.
   - _Requirements: R10._
