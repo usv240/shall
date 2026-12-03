@@ -81,7 +81,7 @@ test.describe("R31: browser checks", () => {
 
   for (const scheme of ["light", "dark"] as const) {
     for (const path of PAGES) {
-      test(`R31.3: ${path} has no serious or critical axe finding in the ${scheme} theme`, async ({ page }) => {
+      test(`R31.3: ${path} has no axe finding in the ${scheme} theme, also with the Document_View shown`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.goto(path);
         const runs = [await new AxeBuilder({ page }).analyze()];
@@ -93,7 +93,8 @@ test.describe("R31: browser checks", () => {
           runs.push(await new AxeBuilder({ page }).analyze());
         }
         for (const r of runs) {
-          const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+          // Revision 3 (R39.5): no violation of any impact.
+          const bad = r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
           expect(bad).toEqual([]);
         }
       });

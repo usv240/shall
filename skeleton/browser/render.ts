@@ -4,19 +4,20 @@ import type { ClauseView, EvidenceView, VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
   CARD_LABEL, CHECK_BUTTON, FOOTER_TEXT, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PASTE_LABEL, REQUIRED_PREFIX,
-  RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_PROMPT, SCOPE_HEADING, SCOPE_SENTENCES, SHOW_FULL_CLAUSE,
+  RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_PROMPT, SCOPE_CHECKS, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
 import { el, type ViewChild, type ViewNode } from "./view.ts";
 
 export function renderPage(config: AppConfig, state: ShellState): ViewNode {
   const failed = state.kind === "load_failed";
-  const packList = el("ul", {}, ...config.packs.map(({ pack }) =>
-    el("li", {}, pack.name, el("ul", {}, ...pack.clauses.filter((c) => c.kind === "law").map((c) => el("li", {}, c.citation)))),
-  ));
+  const packList = config.packs.flatMap(({ pack }) => [
+    el("p", { class: "pack-name" }, pack.name),
+    el("ul", {}, ...pack.clauses.filter((c) => c.kind === "law").map((c) => el("li", {}, c.citation))),
+  ]);
   return el(
     "div",
     { class: "shell" },
-    el("header", { class: "title-bar" }, el("h1", {}, config.title)),
+    el("header", { class: "title-bar" }, el("div", { class: "frame" }, el("h1", {}, config.title))),
     el(
       "main",
       { class: "layout" },
@@ -41,12 +42,16 @@ export function renderPage(config: AppConfig, state: ShellState): ViewNode {
         "section",
         { class: "scope" },
         el("h2", {}, SCOPE_HEADING),
-        packList,
+        // R39.2: one list level per idea.
+        el("h3", {}, SCOPE_CHECKS),
+        ...packList,
+        el("h3", {}, SCOPE_NOT_CHECKED),
         el("ul", {}, ...config.notChecked.map((l) => el("li", {}, l))),
+        el("h3", {}, SCOPE_YOUR_TEXT),
         el("ul", {}, ...SCOPE_SENTENCES.map((l) => el("li", {}, l))),
       ),
     ),
-    el("footer", { class: "site-footer" }, el("p", {}, FOOTER_TEXT), el("ul", {}, ...config.links.map((l) => el("li", {}, el("a", { href: l.href }, l.text))))),
+    el("footer", { class: "site-footer" }, el("div", { class: "frame" }, el("p", {}, FOOTER_TEXT), el("ul", {}, ...config.links.map((l) => el("li", {}, el("a", { href: l.href }, l.text)))))),
   );
 }
 

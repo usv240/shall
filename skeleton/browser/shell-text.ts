@@ -8,6 +8,9 @@ export const CHECK_BUTTON = "Check";
 export const SAMPLE_BUTTON = "Use the sample";
 export const RESULTS_HEADING = "Results";
 export const SCOPE_HEADING = "What this checks and what it does not";
+export const SCOPE_CHECKS = "What it checks";
+export const SCOPE_NOT_CHECKED = "What it does not check";
+export const SCOPE_YOUR_TEXT = "Your text";
 export const SCOPE_SENTENCES = [
   "It reads only the text you paste. It does not read web pages, PDFs or photos in this version.",
   "Your text stays in this page. It is not sent anywhere and not saved.",

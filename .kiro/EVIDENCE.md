@@ -1497,3 +1497,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: A root page that shows the skeleton. `site-build.test.ts` gains "R38.1: ..." to "R38.5: ..." and the changed "R29.1: ...", `shell-config.test.ts` gains "R38.2: ...". Then `featured` in `app-config.ts` and both App_Configs, `root-page.ts`, `scripts/build-site.mjs` and the styles. Done when the touche
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 34f4ce305af06788a0f35d120a71c0886ddedeb7bb88f7f5f524fc96c31e84ee
+
+## 2026-12-03T04:56:37.204Z task_completed
+
+- head: b45a739
+- via: hook
+- task: 15.7
+- title: Finish the frame. `shell-page.test.ts` gains "R39.2: ..." and the changed "R2.4: ..."; `e2e/visual.spec.ts` ("R39.1: ...", "R39.3: ...", "R39.4: ...") and R39.5 in `e2e/pages.spec.ts`. Then the scope structure and the shared frame. Done when the touched files, `npm run typecheck`, `npm run build` an
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 6300e2d3a8c112a33aed97dd429f0aa44a93257445de9f8bd88a6437ee2da8d6

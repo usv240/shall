@@ -47,7 +47,7 @@ body {
 .title-bar {
   background: var(--accent);
   color: #FFFFFF;
-  padding: 1rem 1.5rem;
+  padding: 1rem 0;
 }
 h1 {
   margin: 0;
@@ -67,12 +67,20 @@ h4 {
   font-size: var(--size-h4);
   line-height: 1.5;
 }
+/* R39.1: one frame for the title bar, the main content and the footer. */
 .layout,
-.root {
+.root,
+.frame {
   box-sizing: border-box;
   max-width: 70ch;
   margin: 0 auto;
-  padding: 1rem 1.5rem 3rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+.layout,
+.root {
+  padding-top: 1rem;
+  padding-bottom: 3rem;
 }
 .input-column,
 .results-column,
@@ -231,10 +239,7 @@ a {
   color: var(--focus);
 }
 .site-footer {
-  box-sizing: border-box;
-  max-width: 70ch;
-  margin: 0 auto;
-  padding: 1rem 1.5rem 2rem;
+  padding: 1rem 0 2rem;
   border-top: 1px solid var(--border);
 }
 [hidden] {
@@ -383,14 +388,15 @@ a.open {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }@media (min-width: 1024px) {
-  .root {
+  .layout,
+  .root,
+  .frame {
     max-width: 1400px;
   }
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 2rem;
-    max-width: 1400px;
   }
   .layout {
     grid-template-rows: auto 1fr;

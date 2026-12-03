@@ -46,13 +46,17 @@ describe("The page", () => {
   it("R2.4: the scope section lists packs, citations, Not_Checked_Lines and the 3 sentences", () => {
     const scope = all(page, (n) => n.attrs.class === "scope")[0]!;
     expect(textOf(byTag(scope, "h2")[0]!)).toBe("What this checks and what it does not");
-    const items = byTag(scope, "li").map((li) => (li.children.find((c) => typeof c === "string") as string | undefined) ?? "");
-    const expected = [
-      ...config.packs.flatMap((s) => [s.pack.name, ...s.pack.clauses.filter((c) => c.kind === "law").map((c) => c.citation)]),
-      ...config.notChecked,
-      ...TEXT.SCOPE_SENTENCES,
-    ];
-    expect(items).toEqual(expected);
+    // Changed in revision 3 (R39.2): 3 groups under level 3 headings; a pack's name is a paragraph above its citations.
+    const parts = scope.children.filter((c): c is typeof scope => typeof c !== "string").map((c) => (c.tag === "ul" ? `ul:${byTag(c, "li").map(textOf).join("|")}` : `${c.tag}:${textOf(c)}`));
+    expect(parts).toEqual([
+      "h2:What this checks and what it does not",
+      "h3:What it checks",
+      ...config.packs.flatMap((s) => [`p:${s.pack.name}`, `ul:${s.pack.clauses.filter((c) => c.kind === "law").map((c) => c.citation).join("|")}`]),
+      "h3:What it does not check",
+      `ul:${config.notChecked.join("|")}`,
+      "h3:Your text",
+      `ul:${TEXT.SCOPE_SENTENCES.join("|")}`,
+    ]);
   });
   it("R2.5: buttons and collapsed cards are native keyboard controls with a focus style", () => {
     for (const b of byTag(page, "button")) expect(b.attrs.type).toBe("button");
@@ -210,5 +214,20 @@ describe("The page, revision 3: type", () => {
       const span = r.children[1];
       expect(typeof span !== "string" && span?.attrs.class).toBe("law-words");
     }
+  });
+});
+describe("The page, revision 3: frame", () => {
+  it("R39.2: the Scope_Section holds no list inside a list item", () => {
+    const scope = all(page, (n) => n.attrs.class === "scope")[0]!;
+    for (const li of byTag(scope, "li")) expect(all(li, (n) => n.tag === "ul" || n.tag === "ol")).toHaveLength(0);
+  });
+  it("R39.1: the title bar, the main content and the footer share one frame", () => {
+    const header = byTag(page, "header")[0]!;
+    expect(header.children.map((c) => typeof c !== "string" && c.attrs.class)).toEqual(["frame"]);
+    const footer = byTag(page, "footer")[0]!;
+    expect(footer.children.map((c) => typeof c !== "string" && c.attrs.class)).toEqual(["frame"]);
+    const rule = [...CSS.matchAll(/([^{}]+)\{([^}]*)\}/g)].find((m) => m[1]!.split(",").map((s) => s.trim()).includes(".frame") && m[1]!.includes(".layout"));
+    expect(rule, "one width rule for .layout, .root and .frame").toBeDefined();
+    expect(rule![1]).toContain(".root");
   });
 });

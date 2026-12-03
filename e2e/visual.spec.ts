@@ -1,0 +1,89 @@
+// Spec 03 revision 3, visual checks (Requirement 39, with R35.1 and R37.1). They measure sizes, colours and
+// edges, and attach a screenshot of each state to the run (D26); they do not compare pixels with stored images.
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
+
+const PAGES = ["/", "/funeral/", "/pay-range/"] as const;
+const WIDTHS = [390, 768, 1440] as const;
+const SCHEMES = ["light", "dark"] as const;
+
+/** Left and right edges of an element's content box. */
+async function edges(page: Page, selector: string): Promise<[number, number]> {
+  return page.evaluate((s) => {
+    const el = document.querySelector(s)!;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return [r.left + parseFloat(cs.paddingLeft), r.right - parseFloat(cs.paddingRight)] as [number, number];
+  }, selector);
+}
+
+async function checkState(page: Page, info: TestInfo, name: string): Promise<void> {
+  const scroll = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(scroll[0], `${name}: sideways scroll`).toBeLessThanOrEqual(scroll[1]!);
+  const main = await edges(page, "main");
+  const footer = await edges(page, ".site-footer .frame");
+  const header = await edges(page, ".title-bar .frame");
+  for (const [label, e] of [["footer", footer], ["title bar", header]] as const) {
+    expect(Math.abs(e[0] - main[0]), `${name}: ${label} left edge`).toBeLessThanOrEqual(1);
+    expect(Math.abs(e[1] - main[1]), `${name}: ${label} right edge`).toBeLessThanOrEqual(1);
+  }
+  // Saved under test-results/, which the CI workflow keeps as an artifact (R33.3), and attached to the run.
+  const path = info.outputPath(`${name}.png`);
+  await page.screenshot({ path, fullPage: true });
+  await info.attach(`${name}.png`, { path, contentType: "image/png" });
+}
+
+test.describe("R39: visual checks", () => {
+  for (const path of PAGES) {
+    for (const scheme of SCHEMES) {
+      test(`R39.1 and R39.3: ${path} in the ${scheme} theme at 390, 768 and 1440 px, before and after checking the sample`, async ({ page }, info) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        for (const width of WIDTHS) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(path);
+          const slug = `${path === "/" ? "root" : path.replaceAll("/", "")}-${scheme}-${width}`;
+          await checkState(page, info, `${slug}-before`);
+          if (path === "/") continue;
+          await page.click("#sample");
+          await page.click("#check");
+          await page.waitForSelector("#summary");
+          await checkState(page, info, `${slug}-after`);
+        }
+      });
+    }
+  }
+
+  for (const path of ["/funeral/", "/pay-range/"] as const) {
+    test(`R39.4: ${path} shows the Headline at display size in the possible violation colour, and the law in a serif`, async ({ page }) => {
+      await page.goto(path);
+      await page.click("#sample");
+      await page.click("#check");
+      await page.waitForSelector("#summary");
+      const m = await page.evaluate(() => {
+        const cs = (s: string) => getComputedStyle(document.querySelector(s)!);
+        const probe = document.createElement("span");
+        probe.style.setProperty("color", "var(--pv)");
+        document.body.append(probe);
+        const pv = getComputedStyle(probe).color;
+        probe.remove();
+        document.querySelectorAll("details").forEach((d) => d.setAttribute("open", ""));
+        return {
+          count: parseFloat(cs(".headline-count").fontSize),
+          body: parseFloat(cs("body").fontSize),
+          colour: cs(".headline").color,
+          pv,
+          law: cs('blockquote[data-quote="law"]').fontFamily,
+          required: cs(".law-words").fontFamily,
+          doc: cs('blockquote[data-quote="document"]').fontFamily,
+          docRule: cs('blockquote[data-quote="document"]').borderLeftWidth,
+        };
+      });
+      expect(m.count / m.body).toBeGreaterThanOrEqual(2.5);
+      expect(m.colour).toBe(m.pv);
+      expect(m.law.startsWith("ui-serif")).toBe(true);
+      expect(m.required.startsWith("ui-serif")).toBe(true);
+      expect(m.doc.startsWith("system-ui")).toBe(true);
+      expect(parseFloat(m.docRule)).toBeGreaterThan(0);
+      // The Document_View's place, the Highlights, both links and "Edit the text" are checked by "R36: ..." in pages.spec.ts.
+    });
+  }
+});
