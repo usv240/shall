@@ -1,7 +1,7 @@
 // Every fixed string a person reads in the Shell (spec 03 design, "Fixed Shell text"). Plain words,
 // no accusing words, no dashes, no exclamation marks (Requirement 18).
 import { CHECK_ERROR_TEXT } from "../src/reasons.ts";
-import type { ReviewCode } from "../src/types.ts";
+import type { ReviewCode, Verdict } from "../src/types.ts";
 
 export const PASTE_LABEL = "Paste the text of the document";
 export const CHECK_BUTTON = "Check";
@@ -32,6 +32,8 @@ export const SHOW_FULL_CLAUSE = "Show the full clause";
 export const NO_CHECK_RAN = "No check could run.";
 export const NO_PV_FOUND = "No possible violation found";
 export const CARD_LABEL = "Card";
+/** Revision 4 (D31): the disclosure of a collapsed card. */
+export const CARD_MORE = "Show the details";
 export const QUOTE_LINK = "Show in your document";
 export const DOC_HEADING = "Your document";
 export const DOC_NOTE = "Read-only. Each number leads to its card.";
@@ -74,4 +76,78 @@ export const REASON_LINES: Readonly<Record<ReviewCode, string>> = {
   low_ocr_confidence: "Some words in the scan are hard to read.",
   guidance_only: "Only agency guidance supports this result, and guidance is not law.",
   check_error: CHECK_ERROR_TEXT,
+};
+// ---------- Revision 4: Info_Texts (R41.6). Each is 1 or 2 plain sentences of fewer than 30 words. ----------
+
+export const REASONS_LABEL = "Why a person needs to look";
+
+export interface InfoEntry {
+  /** The words the button explains. Its accessible name is "About " and these words. */
+  readonly term: string;
+  readonly text: string;
+}
+
+export const INFO = {
+  sample: { term: "the sample", text: "A made-up document written for this page, not a real business. Use it to see how a check works." },
+  paste: { term: "pasting text", text: "Copy the words of the document and paste them here. This version reads text only, not files or photos." },
+  check: { term: "Check", text: "Runs every rule on the text in the box. It runs inside this page and sends nothing anywhere." },
+  scope: { term: "this section", text: "What the page looks at, what it leaves out, and what happens to your text." },
+  scope_checks: { term: "what it checks", text: "The laws this page checks, by name and by the part of the law each rule comes from." },
+  scope_not_checked: { term: "what it does not check", text: "Things this page does not look at. A result here says nothing about them." },
+  scope_your_text: { term: "your text", text: "What happens to the text you paste. It stays in this page." },
+  headline: { term: "this count", text: "The number of cards marked possible violation. Each of those cards quotes the law and shows what the result rests on." },
+  summary_rest: { term: "the other counts", text: "How many cards got each other verdict. The cards below follow this order." },
+  results: { term: "the results", text: "One card for each rule. Each card says what the text shows, gives a verdict and quotes the law." },
+  disclaimer: { term: "this notice", text: "The page compares your text with the words of the law. For advice about your own case, ask a lawyer." },
+  pack: { term: "this rule pack", text: "The rules this page takes from one law, with the law's own words. Each card is one rule." },
+  card_number: { term: "card numbers", text: "The same number marks the words in your document that this card quotes." },
+  required: { term: "what the law asks for", text: "The item this rule asks the document to show, in the words of the rule." },
+  from_document: { term: "from the document", text: "Exact words copied from the text you pasted, with nothing changed." },
+  not_found: { term: "not found", text: "An item the rule asks for that the page did not find anywhere in your text." },
+  reasons: { term: "the reasons", text: "Why the page could not decide. Each line names what a person should look at." },
+  law_says: { term: "the law says", text: "The clause copied word for word from a saved copy of the law." },
+  guidance: { term: "agency guidance", text: "What a state agency says about the law. It can explain the law, but it is not law." },
+  citation: { term: "the citation", text: "Where this clause sits in the law, so you can look it up yourself." },
+  retrieved: { term: "the retrieval date", text: "The day the text of the law was copied from its official source." },
+  source: { term: "the source file", text: "The saved copy of the law in this project. You can read it in the public code on GitHub." },
+  document: { term: "your document", text: "Your pasted text, unchanged. Marked words are quoted on the card with the same number." },
+  not_in_doc: { term: "items not in this document", text: "Items a rule asks for that your text does not show. Each number leads to its card." },
+  edit: { term: "Edit the text", text: "Brings back the box with your text in it. The results are cleared, because they would no longer match." },
+  obligation: { term: "the marked words", text: "The words \"shall\" and \"must\" say what a business has to do. Each check tests one such duty." },
+  excerpt: { term: "part of the clause", text: "Only part of a longer clause is shown here. Its words are exact, and the app shows the whole clause." },
+  apps: { term: "one skeleton, two apps", text: "The skeleton is the shared code. Each app adds only its own rules and page settings." },
+  app: { term: "this app", text: "One app built on the skeleton. It checks one kind of document against the laws listed here." },
+  open: { term: "Open", text: "Opens the app in this tab. Then press \"Use the sample\" and \"Check\"." },
+  diagram: { term: "the skeleton", text: "How the code is split. The shared parts are the same files in both apps." },
+  shared_lines: { term: "shared lines", text: "Lines of code that both apps run, counted from the built pages when the site is built." },
+  app_parts: { term: "this app's own code", text: "The code only this app adds to the skeleton: its rule packs and its page settings." },
+  own_lines: { term: "lines of its own", text: "Lines of code only this app has, counted from its built page." },
+  part_extractor: { term: "Extractor", text: "Finds the exact words each rule needs in the text. It uses fixed rules, not a model." },
+  part_engine: { term: "Check engine", text: "Runs each rule on what the extractor found and gives one of 4 verdicts with its proof." },
+  part_shell: { term: "Browser shell", text: "The page itself: the paste box, the cards and the view of your document." },
+  part_packs: { term: "Rule packs", text: "Each law as code: its clauses word for word, the items to find, and one check per item." },
+  part_settings: { term: "Page settings", text: "The app's title, colour, sample document, and the list of what it does not check." },
+  lines: { term: "line counts", text: "Lines of source code in the built page, counted when the site is built." },
+  add_law: { term: "adding a law", text: "How a developer adds a new law. Each step is one file in this project." },
+  pack_spec: { term: "Pack_Spec", text: "A short spec for one law. It lists each clause as one requirement, with its citation and exact text." },
+  ears: { term: "EARS requirement", text: "A plain pattern for a requirement, such as: when this happens, the system shall do that." },
+  extraction_plan: { term: "extraction plan", text: "Says how to find each item in the text, such as an exact sentence or a labelled line." },
+} as const satisfies Record<string, InfoEntry>;
+export type InfoKey = keyof typeof INFO;
+
+/** The Info_Text of each Verdict_Label. Its Info_Term is the label shown. */
+export const VERDICT_INFO: Readonly<Record<Verdict, string>> = {
+  possible_violation: "The text may not meet this rule. It is a reason to look closer, not a finding, and the card shows why.",
+  needs_human_review: "The page cannot decide this rule from the text alone. A person needs to read the card and the document.",
+  pass: "The text shows what this rule asks for. The card shows the words the result rests on.",
+  not_applicable: "The text shows this rule does not apply here. The card says why.",
+};
+
+/** The Info_Text of each Card_Reading. Its Info_Term is the reading shown. */
+export const READING_INFO: Readonly<Record<CardReading, string>> = {
+  Found: "The text shows the item this rule asks for. The card quotes the exact words.",
+  Missing: "The rule asks for an item and the text does not show it. The card names the item.",
+  "Cannot tell": "The page could not decide from the text alone. The card says why, so a person can look.",
+  "Does not apply": "The text shows this rule does not apply to it. The card says why.",
+  "See the clause": "This result has no quoted words. Read the full clause and the text to check it yourself.",
 };

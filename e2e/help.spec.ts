@@ -1,0 +1,131 @@
+// Spec 03 revision 4, browser checks of the Info_Buttons (Requirement 44), the Guide (R42) and the
+// principles of R43. Chromium, one worker, served from dist/ like pages.spec.ts.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const APPS = ["/funeral/", "/pay-range/"] as const;
+const PAGES = ["/", ...APPS] as const;
+type State = "before" | "after";
+const STATES: readonly State[] = ["before", "after"];
+
+async function open(page: Page, path: string, state: State): Promise<void> {
+  await page.goto(path);
+  if (state === "after" && path !== "/") {
+    await page.click("#sample");
+    await page.click("#check");
+    await page.waitForSelector("#summary");
+  }
+}
+const openTips = (page: Page) => page.locator(".info-tip[data-open]");
+/** The text of the one open tip, or null. */
+async function openText(page: Page): Promise<string | null> {
+  const n = await openTips(page).count();
+  expect(n, "at most one Info_Tip is open").toBeLessThanOrEqual(1);
+  return n === 0 ? null : openTips(page).first().textContent();
+}
+
+test.describe("R44: Info_Buttons in the browser", () => {
+  for (const path of PAGES) {
+    for (const state of STATES) {
+      if (path === "/" && state === "after") continue;
+      test(`R44.1: ${path} opens an Info_Tip on hover, focus, Enter and tap, and closes it on Escape, a tap outside and blur (${state})`, async ({ page }) => {
+        await open(page, path, state);
+        const buttons = page.locator(".info-button:visible");
+        expect(await buttons.count()).toBeGreaterThan(3);
+        const a = buttons.nth(0);
+        // The last button, so the open tip of the first does not cover it.
+        const b = buttons.last();
+        const textOf = async (l: typeof a) => (await l.getAttribute("data-info"))!;
+        // Hover opens, leaving closes.
+        await a.hover();
+        expect(await openText(page)).toBe(await textOf(a));
+        await page.mouse.move(1, 1);
+        expect(await openText(page)).toBeNull();
+        // Focus opens; Escape closes and keeps focus.
+        await a.focus();
+        expect(await openText(page)).toBe(await textOf(a));
+        await page.keyboard.press("Escape");
+        expect(await openText(page)).toBeNull();
+        expect(await a.evaluate((e) => e === document.activeElement)).toBe(true);
+        // Enter opens and a second Enter keeps it open; Tab away (blur) closes.
+        await page.keyboard.press("Enter");
+        expect(await openText(page)).toBe(await textOf(a));
+        await page.keyboard.press("Enter");
+        expect(await openText(page)).toBe(await textOf(a));
+        await page.keyboard.press("Tab");
+        expect(await openText(page)).not.toBe(await textOf(a));
+        // A click opens; a second button replaces it, so only one is open; a click outside closes.
+        await a.click();
+        expect(await openText(page)).toBe(await textOf(a));
+        await b.scrollIntoViewIfNeeded();
+        await b.click();
+        expect(await openText(page)).toBe(await textOf(b));
+        await page.mouse.click(2, 2);
+        expect(await openText(page)).toBeNull();
+        // The tip holds the text only while open, and no element has a title attribute.
+        expect(await page.locator(".info-tip:not([data-open])").evaluateAll((ts) => ts.every((t) => t.textContent === ""))).toBe(true);
+        expect(await page.locator("[title]").count()).toBe(0);
+      });
+    }
+  }
+
+  test.describe("tap", () => {
+    test.use({ hasTouch: true });
+    for (const path of PAGES) {
+      test(`R44.1: ${path} opens an Info_Tip on tap and closes it on a tap outside`, async ({ page }) => {
+        await open(page, path, "after");
+        const a = page.locator(".info-button:visible").nth(2);
+        await a.tap();
+        expect(await openText(page)).toBe(await a.getAttribute("data-info"));
+        await page.touchscreen.tap(3, 3);
+        expect(await openText(page)).toBeNull();
+      });
+    }
+  });
+
+  for (const path of PAGES) {
+    for (const width of [320, 1440] as const) {
+      test(`R44.2: ${path} at ${width} px: every Info_Tip starts below its button and stays in the viewport`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        for (const state of STATES) {
+          if (path === "/" && state === "after") continue;
+          await open(page, path, state);
+          await page.locator("details").evaluateAll((ds) => ds.forEach((d) => d.setAttribute("open", "")));
+          const bad = await page.evaluate(() => {
+            const out: string[] = [];
+            const vw = document.documentElement.clientWidth;
+            const buttons = [...document.querySelectorAll<HTMLButtonElement>(".info-button")].filter((b) => b.getClientRects().length > 0);
+            for (const b of buttons) {
+              b.click();
+              const tip = b.nextElementSibling as HTMLElement;
+              const t = tip.getBoundingClientRect();
+              const r = b.getBoundingClientRect();
+              const name = b.getAttribute("aria-label");
+              if (!tip.hasAttribute("data-open")) out.push(`${name}: not open`);
+              if (t.top < r.bottom - 0.5) out.push(`${name}: tip top ${t.top} above button bottom ${r.bottom}`);
+              if (t.left < 0 || t.right > vw + 0.5) out.push(`${name}: tip ${t.left} to ${t.right} outside 0 to ${vw}`);
+              if (document.documentElement.scrollWidth > vw) out.push(`${name}: sideways scroll`);
+            }
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            return { out, count: buttons.length };
+          });
+          expect(bad.count).toBeGreaterThan(3);
+          expect(bad.out).toEqual([]);
+        }
+      });
+    }
+  }
+
+  for (const scheme of ["light", "dark"] as const) {
+    for (const path of PAGES) {
+      test(`R44.4: ${path} has no axe finding with an Info_Tip open in the ${scheme} theme`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await open(page, path, "after");
+        await page.locator(".info-button:visible").nth(1).click();
+        expect(await openText(page)).not.toBeNull();
+        const r = await new AxeBuilder({ page }).analyze();
+        expect(r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+      });
+    }
+  }
+});

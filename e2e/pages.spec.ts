@@ -5,7 +5,8 @@ import { expect, test, type Page } from "@playwright/test";
 const APPS = ["/funeral/", "/pay-range/"] as const;
 const PAGES = ["/", ...APPS] as const;
 const OWN: Record<string, string[]> = {
-  "/": ["/", "/app.css"],
+  // Revision 4 (R31.5, D28): the Root_Page also loads the Help_Script.
+  "/": ["/", "/app.css", "/help.js"],
   "/funeral/": ["/funeral/", "/funeral/app.js", "/funeral/app.css"],
   "/pay-range/": ["/pay-range/", "/pay-range/app.js", "/pay-range/app.css"],
 };
@@ -25,7 +26,8 @@ async function checkSampleByKeyboard(page: Page): Promise<void> {
 /** Tabs through the whole page and returns a label for each element that took focus, failing on any focus with no visible outline. */
 async function tabThrough(page: Page): Promise<string[]> {
   const seen: string[] = [];
-  for (let i = 0; i < 200; i++) {
+  // Revision 4: each card has its own Info_Buttons, so the walk may take up to 1,000 steps.
+  for (let i = 0; i < 1000; i++) {
     await page.keyboard.press("Tab");
     const info = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;

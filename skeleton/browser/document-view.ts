@@ -2,6 +2,7 @@
 // card quotes marked and numbered with its card. Built from the Results_Screen and the Pasted_Text alone.
 import type { ResultsScreen } from "./cards.ts";
 import { CARD_LABEL, DOC_HEADING, DOC_NOTE, EDIT_BUTTON, NOT_IN_DOC } from "./shell-text.ts";
+import { infoFor } from "./info.ts";
 import { el, type ViewChild, type ViewNode } from "./view.ts";
 
 /** One passage a card shows under "From the document": card `card`, its `k`-th passage. */
@@ -56,10 +57,10 @@ export function renderDocument(screen: ResultsScreen, pastedText: string): ViewN
   return el(
     "div",
     { class: "document-view" },
-    el("h2", {}, DOC_HEADING),
+    el("h2", {}, DOC_HEADING, infoFor("document")),
     el("p", { class: "doc-note" }, DOC_NOTE),
-    ...(absent.length > 0 ? [el("div", { class: "not-in-doc" }, el("p", { class: "label" }, NOT_IN_DOC), el("ol", {}, ...absent))] : []),
-    el("div", { class: "buttons" }, el("button", { id: "edit", type: "button" }, EDIT_BUTTON)),
+    ...(absent.length > 0 ? [el("div", { class: "not-in-doc" }, el("p", { class: "label" }, NOT_IN_DOC, infoFor("not_in_doc")), el("ol", {}, ...absent))] : []),
+    el("div", { class: "buttons" }, el("button", { id: "edit", type: "button" }, EDIT_BUTTON), infoFor("edit")),
     el("div", { class: "doc-text" }, ...documentText(pastedText, passageRefs(screen))),
   );
 }

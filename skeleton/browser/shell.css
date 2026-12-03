@@ -114,6 +114,7 @@ textarea {
 }
 .buttons {
   display: flex;
+  align-items: center;
   gap: 1rem;
   margin: 1rem 0;
 }
@@ -417,4 +418,65 @@ a.open {
   .scope {
     grid-column: 1 / -1;
   }
+}
+/* Revision 4 (R41): the Info_Button and its Info_Tip. The "i" is CSS content, so the button adds no text. */
+.info {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.375rem;
+  vertical-align: middle;
+}
+.info-button {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 2px solid var(--focus);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--focus);
+  font-family: var(--font-law);
+  font-size: var(--size-body);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+.info-button::before {
+  content: "i";
+}
+.info-tip {
+  display: none;
+}
+.info-tip[data-open] {
+  display: block;
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 2rem));
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: var(--size-body);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.label-row {
+  display: flex;
+  align-items: center;
+  margin-top: 1rem;
+}
+.label-row label {
+  margin-top: 0;
 }

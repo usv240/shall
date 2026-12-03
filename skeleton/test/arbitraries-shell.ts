@@ -215,6 +215,8 @@ export const arbAppConfig: fc.Arbitrary<AppConfig> = fc
       notChecked: r.notChecked as unknown as AppConfig["notChecked"],
       links: [{ text: "The other app", href: "../other/" }, { text: "All apps", href: "../" }],
       featured: packs.map((s) => ({ clauseId: (s.pack.clauses.find((c) => c.kind === "law") ?? s.pack.clauses[0]!).id })) as unknown as AppConfig["featured"],
+      // Revision 4 (R41.9): one Info_Term, the second word of the sentence.
+      infoTerms: [{ term: r.forWhom.split(" ")[1]!.replace(/\.$/, ""), text: "A word used in this sentence." }],
     }));
   });
 

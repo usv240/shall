@@ -3,6 +3,7 @@
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "esbuild";
 import { buildApp } from "./build-app.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -71,10 +72,29 @@ export async function buildSite(options = {}) {
       };
     }),
   };
+  // D28: the Help_Script of the Root_Page, bundled from skeleton/browser/ only.
+  const helpBuild = await build({
+    absWorkingDir: ROOT,
+    entryPoints: ["skeleton/browser/root-main.ts"],
+    bundle: true,
+    format: "iife",
+    platform: "browser",
+    target: "es2022",
+    outfile: join(outdir, "help.js"),
+    metafile: true,
+    charset: "ascii",
+    legalComments: "none",
+    sourcemap: false,
+    minify: false,
+    logLevel: "silent",
+  });
+  const helpInputs = Object.keys(helpBuild.metafile.inputs).map((k) => k.replaceAll("\\", "/"));
+  const outside = helpInputs.filter((k) => !k.startsWith("skeleton/browser/"));
+  if (outside.length > 0) throw new Error(`the Help_Script reads files outside skeleton/browser/: ${outside.join(", ")}`);
   const { rootPageHtml } = await import(pathToFileURL(join(ROOT, "skeleton", "browser", "root-page.ts")).href);
   copyFileSync(join(ROOT, SHELL_CSS), join(outdir, "app.css"));
   writeFileSync(join(outdir, "index.html"), rootPageHtml(data));
-  return { outdir, apps: built };
+  return { outdir, apps: built, help: { inputs: helpInputs } };
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {

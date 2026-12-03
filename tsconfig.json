@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "include": ["skeleton/src", "skeleton/repo-check", "skeleton/html", "skeleton/browser", "skeleton/test", "server", "scripts", "apps", "vitest.config.ts"],
-  "exclude": ["skeleton/browser/dom.ts", "apps/*/src/main.ts", "skeleton/test/unit/shell-dom.test.ts", "node_modules", "apps/*/dist"]
+  "exclude": ["skeleton/browser/dom.ts", "skeleton/browser/help-dom.ts", "skeleton/browser/root-main.ts", "apps/*/src/main.ts", "skeleton/test/unit/shell-dom.test.ts", "node_modules", "apps/*/dist"]
 }

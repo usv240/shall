@@ -151,3 +151,15 @@ describe("Styles, revision 3: type", () => {
     for (const r of RULES) for (const d of r.decls) if (d.startsWith("font-size")) expect(d, r.sel).toMatch(/^font-size: var\(--size-(body|h4|h3|h2|h1|display)\)$/);
   });
 });
+describe("Styles, revision 4", () => {
+  const decl = (sel: string, prop: string) => RULES.filter((r) => r.media === null && r.sel.split(",").map((s) => s.trim()).includes(sel)).flatMap((r) => r.decls).filter((d) => d.startsWith(`${prop}:`)).map((d) => d.slice(prop.length + 1).trim()).at(-1);
+  it("R41.2: the Info_Button is at least 24 by 24 px, draws its i with CSS, and its tip is hidden until open, below the button", () => {
+    for (const p of ["width", "height", "min-width", "min-height"]) expect(parseFloat(decl(".info-button", p) ?? "0"), p).toBeGreaterThanOrEqual(24);
+    expect(decl(".info-button::before", "content")).toBe('"i"');
+    expect(decl(".info-tip", "display")).toBe("none");
+    expect(decl(".info-tip[data-open]", "display")).toBe("block");
+    expect(decl(".info-tip[data-open]", "position")).toBe("absolute");
+    expect(decl(".info-tip[data-open]", "top")).toMatch(/^calc\(100% \+ /);
+    expect(decl(".info", "position")).toBe("relative");
+  });
+});

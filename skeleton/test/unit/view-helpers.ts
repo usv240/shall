@@ -23,3 +23,21 @@ export function texts(node: ViewChild, ancestors: readonly ViewNode[] = []): { t
   if (typeof node === "string") return [{ text: node, ancestors }];
   return node.children.flatMap((c) => texts(c, [...ancestors, node]));
 }
+// Revision 4: Info_Buttons.
+export const isInfo = (c: ViewChild | undefined): c is ViewNode => typeof c !== "string" && c !== undefined && c.tag === "span" && c.attrs.class === "info";
+/** An Info_Button inside the node, or right after it among its parent's children. */
+export function hasInfoAt(root: ViewNode, target: ViewNode): boolean {
+  if (all(target, isInfo).length > 0) return true;
+  let found = false;
+  walk(root, (n) => {
+    const i = n.children.indexOf(target);
+    if (i >= 0 && isInfo(n.children[i + 1])) found = true;
+  });
+  return found;
+}
+export const infoButtons = (root: ViewNode) => all(root, (n) => n.tag === "button" && (n.attrs.class ?? "").split(" ").includes("info-button"));
+/** The tree without its Info_Buttons and Info_Tips. */
+export function withoutInfo(node: ViewChild): ViewChild {
+  if (typeof node === "string") return node;
+  return { ...node, children: node.children.filter((c) => !isInfo(c)).map(withoutInfo) };
+}

@@ -1556,3 +1556,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - via: manual
 - note: Write-up check, Dec 3, 2026: kiro-cli chat --agent clause-auditor --no-interactive --v3 at efebc37, exit 0, 15 findings, checked from the shell as well. Report saved at docs/agent-runs/write-up-check-2026-12-03.md. Card readings kept (D2). Run by hand from the Kiro CLI.
 - prev: f069be245fb5fb41220aa78dce46a2b98c5f41b2681094b69cd35d9e633bb2ba
+
+## 2026-12-03T06:13:55.569Z task_completed
+
+- head: 8c5b46f
+- via: hook
+- task: 17.1
+- title: Info buttons. Write `skeleton/test/unit/shell-info.test.ts` ("R41.1: ...", "R41.2: ...", "R41.6: ...", "R41.7: ...", "R41.8: ...", "R41.9: ..."), `skeleton/test/property/shell-info.property.test.ts` ("P18: ..."), `skeleton/test/property/toggletip.property.test.ts` ("P19: ..."), `skeleton/test/repo/b
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 56957a30a24a369dff289311ecb4b5fae502b56a365883b1b42c8cdc11567662

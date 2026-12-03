@@ -64,7 +64,9 @@ describe("The page", () => {
     for (const d of byTag(results, "details")) expect(d.children[0]).toMatchObject({ tag: "summary" });
   });
   it("R2.6: buttons, label, headings in order, block quotes and lists", () => {
-    expect(byTag(page, "button").map((b) => b.attrs.id)).toEqual(["sample", "check"]);
+    // Changed in revision 4: every Info_Button is a button too; the action buttons are the ones without the info-button class.
+    expect(byTag(page, "button").filter((b) => b.attrs.class !== "info-button").map((b) => b.attrs.id)).toEqual(["sample", "check"]);
+    expect(byTag(page, "button").filter((b) => b.attrs.class === "info-button").length).toBeGreaterThan(0);
     expect(byTag(page, "label")[0]!.attrs.for).toBe("paste");
     expect(byTag(page, "textarea")[0]!.attrs.id).toBe("paste");
     const levels: number[] = [];
@@ -149,7 +151,8 @@ describe("The page, revision 2", () => {
   it("R27.1: the sample prompt sits above the paste box", () => {
     const prompt = all(page, (n) => n.attrs.class === "sample-prompt")[0]!;
     expect(textOf(prompt).startsWith("No document at hand?")).toBe(true);
-    expect(byTag(prompt, "button").map((b) => [b.attrs.id, textOf(b)])).toEqual([["sample", "Use the sample"]]);
+    // Revision 4: the Info_Button beside it is not an action button.
+    expect(byTag(prompt, "button").filter((b) => b.attrs.class !== "info-button").map((b) => [b.attrs.id, textOf(b)])).toEqual([["sample", "Use the sample"]]);
   });
   it("R27.2: the sample button is a button", () => {
     expect(byId(page, "sample")!.attrs.type).toBe("button");
@@ -201,7 +204,8 @@ describe("The page, revision 3", () => {
     const first = renderResults({ kind: "results", screen }).children[0]!;
     const head = all(first, (n) => n.attrs.class === "headline")[0]!;
     expect(head.attrs["data-tone"]).toBe("possible_violation");
-    expect(head.children.map((c) => (typeof c === "string" ? c : `${c.attrs.class}:${textOf(c)}`))).toEqual(["headline-count:1", "headline-words: possible violation"]);
+    // Revision 4: the Headline ends with its Info_Button.
+    expect(head.children.map((c) => (typeof c === "string" ? c : `${c.attrs.class}:${textOf(c)}`))).toEqual(["headline-count:1", "headline-words: possible violation", "info:"]);
     expect(all(first, (n) => n.attrs.class === "summary-rest")).toHaveLength(0);
   });
 });

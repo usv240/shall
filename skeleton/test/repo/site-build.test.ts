@@ -10,12 +10,18 @@ import { apps, ROOT } from "./shipped-packs.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "shall-site-"));
 const out = join(tmp, "dist");
-const read = (rel: string) => readFileSync(join(out, rel), "utf8");
+const raw = (rel: string) => readFileSync(join(out, rel), "utf8");
+/** Revision 4: the HTML without its Info_Buttons, which hold no text (D27), so the earlier checks read the same words. */
+const INFO_HTML = /<span class="info"><button type="button" class="info-button" aria-label="About [^"]+" data-info="[^"]+"><\/button><span class="info-tip" role="status"><\/span><\/span>/g;
+const read = (rel: string) => raw(rel).replace(INFO_HTML, "");
 
 describe("R29: the site", () => {
   let metas: Record<string, { inputs: string[] }> = {};
+  let help: { inputs: string[] } = { inputs: [] };
   beforeAll(async () => {
-    metas = (await buildSite({ outdir: out })).apps;
+    const built = await buildSite({ outdir: out });
+    metas = built.apps;
+    help = built.help;
   }, 180_000);
   afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
@@ -24,6 +30,7 @@ describe("R29: the site", () => {
     // Changed in revision 3: the level 1 heading is "Shall", and the cards sit under "One skeleton, two apps".
     expect(html).toMatch(/<h1>Shall<\/h1>/);
     expect(html).toMatch(/<h2>One skeleton, two apps<\/h2>/);
+    expect(raw("index.html")).toMatch(/<h2>One skeleton, two apps<span class="info">/);
     expect(apps).toHaveLength(2);
     const cards = [...html.matchAll(/<article class="app-card">([\s\S]*?)<\/article>/g)].map((m) => m[1]!);
     expect(cards).toHaveLength(2);
@@ -35,10 +42,16 @@ describe("R29: the site", () => {
       expect(card).toContain(`href="${slug}/"`);
     }
   });
-  it("R29.3: the root page carries the CSP, loads no script and loads only files in dist", () => {
+  it("R29.3: the root page carries the CSP, loads only the Help_Script and loads only files in dist", () => {
     const html = read("index.html");
     expect(html).toContain(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`);
-    expect(html).not.toMatch(/<script|\sstyle=|https?:|\/\//);
+    // Changed in revision 4 (D28): one script, the Help_Script, from dist/, built from skeleton/browser/ only.
+    expect([...html.matchAll(/<script[^>]*>/g)].map((m) => m[0])).toEqual(['<script src="help.js">']);
+    expect(html.replace('<script src="help.js"></script>', "")).not.toMatch(/<script|\sstyle=|https?:|\/\//);
+    expect(existsSync(join(out, "help.js"))).toBe(true);
+    expect(help.inputs.length).toBeGreaterThan(0);
+    for (const f of help.inputs) expect(f.startsWith("skeleton/browser/"), f).toBe(true);
+    expect(read("help.js")).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|indexedDB|\.cookie\b/);
     for (const m of html.matchAll(/<link [^>]*href="([^"]+)"/g)) expect(existsSync(join(out, m[1]!)), m[1]).toBe(true);
     for (const m of html.matchAll(/<a [^>]*href="([^"]+)"/g)) expect(existsSync(join(out, m[1]!, "index.html")), m[1]).toBe(true);
   });
@@ -111,7 +124,8 @@ describe("R29: the site", () => {
     expect(read("app.css")).toMatch(/--size-display:/);
   });
   it("R29.4: each App is written to dist/<app> with its three files", () => {
-    expect(readdirSync(out).sort()).toEqual(["app.css", "funeral", "index.html", "pay-range"]);
+    // Changed in revision 4 (D28): the Help_Script sits beside the Root_Page.
+    expect(readdirSync(out).sort()).toEqual(["app.css", "funeral", "help.js", "index.html", "pay-range"]);
     for (const app of ["funeral", "pay-range"]) expect(readdirSync(join(out, app)).sort()).toEqual(["app.css", "app.js", "index.html"]);
   });
 });

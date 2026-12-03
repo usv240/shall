@@ -18,6 +18,11 @@ export const config: AppConfig = {
     { text: "Check a funeral home's price list", href: "../funeral/" },
     { text: "Shall: one skeleton, two apps", href: "../" },
   ],
+  // Info_Terms of the sentence above, in the order they appear there (spec 03 R41.9).
+  infoTerms: [
+    { term: "posting", text: "A job ad, such as one on a job board or on an employer's own careers page." },
+    { term: "states its pay", text: "Gives a pay range or pay scale for the job in the posting itself." },
+  ],
   // The Root_Page sets these, word for word from each clause, with "shall" and "must" marked (R38.2).
   featured: [
     { clauseId: "ca-lab-432.3-c3" },

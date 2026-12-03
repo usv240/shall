@@ -20,5 +20,10 @@ export const config: AppConfig = {
     { text: "Shall: one skeleton, two apps", href: "../" },
   ],
   // The Root_Page sets this excerpt, word for word from the clause, with "must" marked (R38.2).
+  // Info_Terms of the sentence above, in the order they appear there (spec 03 R41.9).
+  infoTerms: [
+    { term: "general price list", text: "A funeral home's printed list of the goods and services it sells, with the price of each." },
+    { term: "FTC Funeral Rule", text: "A federal rule, 16 CFR Part 453, about the price information funeral homes give to the people they serve." },
+  ],
   featured: [{ clauseId: "16-cfr-453.3-b-2", excerpt: "funeral providers must place the following disclosure in immediate conjunction with the price range shown for direct cremations" }],
 };

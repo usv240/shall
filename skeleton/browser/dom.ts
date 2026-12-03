@@ -3,6 +3,7 @@
 import type { AppConfig } from "./app-config.ts";
 import { loadShell, localIsoDate, runCheckRun, type ShellState } from "./check-run.ts";
 import { renderDocument } from "./document-view.ts";
+import { bindInfo } from "./help-dom.ts";
 import { renderPage, renderResults } from "./render.ts";
 import { STATUS_CHECKING, STATUS_READY } from "./shell-text.ts";
 import type { ViewChild } from "./view.ts";
@@ -91,6 +92,8 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
   const state = loadShell(config, localIsoDate(new Date()));
   root.replaceChildren(toDom(renderPage(config, state), document) as Node);
   document.documentElement.style.setProperty("--accent", config.accentColour);
+  // R41.3, R41.4: the Info_Buttons of the page, the results and the Document_View.
+  bindInfo(document);
   const get = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const els: ShellElements = {
     paste: get<HTMLTextAreaElement>("paste"),

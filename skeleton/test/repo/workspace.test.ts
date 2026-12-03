@@ -426,7 +426,8 @@ describe03("Workspace: spec 03 configuration", () => {
     const t = JSON.parse(read03("tsconfig.browser.json")) as { extends: string; compilerOptions: { lib: string[] }; include: string[] };
     expect03(t.extends).toBe("./tsconfig.base.json");
     expect03(t.compilerOptions.lib).toContain("DOM");
-    expect03([...t.include].sort()).toEqual(["apps/*/src/main.ts", "e2e", "e2e-live", "playwright.config.ts", "playwright.live.config.ts", "skeleton/browser/dom.ts", "skeleton/test/unit/shell-dom.test.ts"]);
+    // Revision 4 (design, "Help_Script and build"): help-dom.ts and root-main.ts are browser-only too.
+    expect03([...t.include].sort()).toEqual(["apps/*/src/main.ts", "e2e", "e2e-live", "playwright.config.ts", "playwright.live.config.ts", "skeleton/browser/dom.ts", "skeleton/browser/help-dom.ts", "skeleton/browser/root-main.ts", "skeleton/test/unit/shell-dom.test.ts"]);
   });
   it03("Workspace: the typecheck script checks both configurations", () => {
     const pkg = JSON.parse(read03("package.json")) as { scripts: Record<string, string> };

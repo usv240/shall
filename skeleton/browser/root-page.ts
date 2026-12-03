@@ -6,6 +6,7 @@ import {
   PART_ENGINE, PART_EXTRACTOR, PART_PACKS, PART_SETTINGS, PART_SHELL, RETRIEVED_PREFIX, ROOT_APPS_HEADING, ROOT_TITLE,
   SCOPE_HEADING, SCOPE_SENTENCES, SHARED_LABEL,
 } from "./shell-text.ts";
+import { infoFor } from "./info.ts";
 import { el, toHtml, type ViewChild, type ViewNode } from "./view.ts";
 
 export interface RootFeatured {
@@ -52,7 +53,27 @@ export function markObligations(text: string): ViewChild[] {
   return out;
 }
 
-const part = (name: string, lines: number) => el("li", { class: "part" }, el("span", { class: "part-name" }, name), el("span", { class: "part-lines" }, `${fmt(lines)} lines`));
+type PartKey = "part_extractor" | "part_engine" | "part_shell" | "part_packs" | "part_settings";
+const part = (name: string, key: PartKey, lines: number) =>
+  el("li", { class: "part" }, el("span", { class: "part-name" }, name, infoFor(key)), el("span", { class: "part-lines" }, `${fmt(lines)} lines`, infoFor("lines")));
+/** R41.8: the Add-a-law step with an Info_Button after each term it names. */
+const STEP_TERMS = [
+  ["Pack_Spec", "pack_spec"],
+  ["EARS requirement", "ears"],
+  ["extraction plan", "extraction_plan"],
+] as const;
+function step(s: string): ViewNode {
+  const out: ViewChild[] = [];
+  let rest = s;
+  for (const [term, key] of STEP_TERMS) {
+    const at = rest.indexOf(term);
+    if (at < 0) continue;
+    out.push(rest.slice(0, at + term.length), infoFor(key));
+    rest = rest.slice(at + term.length);
+  }
+  if (rest !== "") out.push(rest);
+  return el("li", {}, ...out);
+}
 
 export function renderRootPage(data: RootPageData): ViewNode {
   const shared = data.shared.extractor + data.shared.engine + data.shared.shell;
@@ -75,19 +96,19 @@ export function renderRootPage(data: RootPageData): ViewNode {
                 "div",
                 { class: "hero-item" },
                 el("blockquote", { class: "hero-clause", "data-quote": "law" }, ...markObligations(f.text)),
-                el("p", { class: "citation" }, f.citation),
-                el("p", { class: "meta" }, `${RETRIEVED_PREFIX}${f.retrievalDate}`),
-                ...(f.excerpt ? [el("p", { class: "meta" }, EXCERPT_NOTE)] : []),
+                el("p", { class: "citation" }, f.citation, infoFor("citation")),
+                el("p", { class: "meta" }, `${RETRIEVED_PREFIX}${f.retrievalDate}`, infoFor("retrieved")),
+                ...(f.excerpt ? [el("p", { class: "meta" }, EXCERPT_NOTE, infoFor("excerpt"))] : []),
               ),
             ),
           ),
         ),
-        el("p", { class: "hero-line" }, HERO_LINE),
+        el("p", { class: "hero-line" }, HERO_LINE, infoFor("obligation")),
       ),
       el(
         "section",
         { class: "apps" },
-        el("h2", {}, ROOT_APPS_HEADING),
+        el("h2", {}, ROOT_APPS_HEADING, infoFor("apps")),
         el(
           "div",
           { class: "app-cards" },
@@ -95,10 +116,10 @@ export function renderRootPage(data: RootPageData): ViewNode {
             el(
               "article",
               { class: "app-card" },
-              el("h3", {}, a.title),
+              el("h3", {}, a.title, infoFor("app")),
               el("p", {}, a.forWhom),
-              ...a.packs.flatMap((p) => [el("p", { class: "pack-name" }, p.name), el("ul", {}, ...p.citations.map((c) => el("li", {}, c)))]),
-              el("p", {}, el("a", { class: "open", href: a.href, "aria-label": `${OPEN_LINK} ${a.title}` }, OPEN_LINK)),
+              ...a.packs.flatMap((p) => [el("p", { class: "pack-name" }, p.name, infoFor("pack")), el("ul", {}, ...p.citations.map((c) => el("li", {}, c)))]),
+              el("p", {}, el("a", { class: "open", href: a.href, "aria-label": `${OPEN_LINK} ${a.title}` }, OPEN_LINK), infoFor("open")),
             ),
           ),
         ),
@@ -106,13 +127,13 @@ export function renderRootPage(data: RootPageData): ViewNode {
       el(
         "section",
         { class: "diagram-section" },
-        el("h2", {}, DIAGRAM_HEADING),
+        el("h2", {}, DIAGRAM_HEADING, infoFor("diagram")),
         el("p", {}, DIAGRAM_SENTENCE),
         el(
           "div",
           { class: "diagram" },
-          el("p", { class: "diagram-label" }, `${SHARED_LABEL}: ${fmt(shared)} lines`),
-          el("ul", { class: "diagram-shared" }, part(PART_EXTRACTOR, data.shared.extractor), part(PART_ENGINE, data.shared.engine), part(PART_SHELL, data.shared.shell)),
+          el("p", { class: "diagram-label" }, `${SHARED_LABEL}: ${fmt(shared)} lines`, infoFor("shared_lines")),
+          el("ul", { class: "diagram-shared" }, part(PART_EXTRACTOR, "part_extractor", data.shared.extractor), part(PART_ENGINE, "part_engine", data.shared.engine), part(PART_SHELL, "part_shell", data.shared.shell)),
           el(
             "div",
             { class: "diagram-apps" },
@@ -120,17 +141,17 @@ export function renderRootPage(data: RootPageData): ViewNode {
               el(
                 "div",
                 { class: "part-app" },
-                el("h3", {}, a.title),
-                el("p", { class: "diagram-label" }, `${fmt(a.lines.packs + a.lines.settings)} lines of its own`),
-                el("ul", {}, part(PART_PACKS, a.lines.packs), part(PART_SETTINGS, a.lines.settings)),
+                el("h3", {}, a.title, infoFor("app_parts")),
+                el("p", { class: "diagram-label" }, `${fmt(a.lines.packs + a.lines.settings)} lines of its own`, infoFor("own_lines")),
+                el("ul", {}, part(PART_PACKS, "part_packs", a.lines.packs), part(PART_SETTINGS, "part_settings", a.lines.settings)),
               ),
             ),
           ),
         ),
       ),
-      el("section", { class: "add-law" }, el("h2", {}, ADD_LAW_HEADING), el("ol", {}, ...ADD_LAW_STEPS.map((s) => el("li", {}, s)))),
-      el("section", { class: "scope" }, el("h2", {}, SCOPE_HEADING), el("ul", {}, ...SCOPE_SENTENCES.map((s) => el("li", {}, s)))),
-      el("p", { class: "disclaimer" }, DISCLAIMER),
+      el("section", { class: "add-law" }, el("h2", {}, ADD_LAW_HEADING, infoFor("add_law")), el("ol", {}, ...ADD_LAW_STEPS.map(step))),
+      el("section", { class: "scope" }, el("h2", {}, SCOPE_HEADING, infoFor("scope")), el("ul", {}, ...SCOPE_SENTENCES.map((s) => el("li", {}, s)))),
+      el("p", { class: "disclaimer" }, DISCLAIMER, infoFor("disclaimer")),
     ),
     el("footer", { class: "site-footer" }, el("div", { class: "frame" }, el("p", {}, FOOTER_TEXT))),
   );
@@ -148,6 +169,8 @@ export function rootPageHtml(data: RootPageData): string {
     '<meta name="referrer" content="no-referrer">',
     `<title>${toHtml(ROOT_TITLE)}</title>`,
     '<link rel="stylesheet" href="app.css">',
+    // D28: the Help_Script, without defer, so a closed Guide is hidden before the first paint.
+    '<script src="help.js"></script>',
     "</head>",
     `<body>${toHtml(renderRootPage(data))}</body>`,
     "</html>",
