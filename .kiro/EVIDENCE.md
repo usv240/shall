@@ -1524,3 +1524,19 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Write `skeleton/test/repo/clause-auditor.test.ts` ("R40.1: ...", "R40.2: ...", "R40.3: ..."), then `.kiro/agents/clause-auditor.json` in the Kiro CLI format, checked with `kiro-cli agent validate`. Done when the test's R40.1 and R40.2 pass and `kiro-cli agent validate` accepts the file.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: fbd5ee1a63ec8a16859abb5e4cac149cf6965fe16831d1661dd0e385e0e01db8
+
+## 2026-12-03T05:06:27.673Z note
+
+- head: 69c776e
+- via: manual
+- note: Clause auditor run, Dec 2, 2026: kiro-cli chat --agent clause-auditor --no-interactive --v3 at 69c776e, exit 0, 2 findings. Report saved at docs/agent-runs/clause-auditor-2026-12-02.md. Run by hand from the Kiro CLI.
+- prev: 24085917fefebca670f7310c7ad95163239395448c28604c491e61de6f4fd771
+
+## 2026-12-03T05:07:31.920Z task_completed
+
+- head: 69c776e
+- via: hook
+- task: 16.2
+- title: Run it once with `kiro-cli chat --agent clause-auditor --no-interactive`, save the report to `docs/agent-runs/clause-auditor-2026-12-02.md`, log it with `node scripts/evidence.mjs note --via manual`, and fix each finding or record why not, here. Done when R40.3 passes, every finding has a line here,
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 329cced31a9d398bcc714bbda24c45997b33dc8f6038b5b69c351699937d842f

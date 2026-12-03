@@ -127,7 +127,7 @@ The built apps hold no third-party code: the build refuses any bundled file unde
 
 ### Legal sources
 
-Every file was retrieved on 2026-11-15. Statutes, regulations and enacted local laws are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)); federal works are also public domain under 17 U.S.C. 105. Agency guidance is a government agency's publication, quoted with attribution; it names no licence. `docs/sources.md` gives the method and SHA-256 of each file.
+Every file was retrieved on 2026-11-15. Statutes, regulations and enacted local laws are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)); federal works are also public domain under 17 U.S.C. 105. Agency guidance is a government agency's publication, quoted with attribution; it names no licence. These 2 legal citations explain the copyright status of the sources; they are not clauses Shall checks or shows, so they have no file in `docs/sources/`. `docs/sources.md` gives the method and SHA-256 of each file.
 
 | File | URL | Retrieved | Status |
 |---|---|---|---|
