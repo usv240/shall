@@ -162,3 +162,103 @@ test.describe("R44.3: the Guide in the browser", () => {
     });
   }
 });
+test.describe("R43: principles in the browser", () => {
+  for (const path of PAGES) {
+    test(`R43.2: ${path} has targets of at least 24 by 24 px`, async ({ page }) => {
+      for (const state of STATES) {
+        if (path === "/" && state === "after") continue;
+        await open(page, path, state);
+        await page.locator("details").evaluateAll((ds) => ds.forEach((d) => d.setAttribute("open", "")));
+        const small = await page.evaluate(() => {
+          // WCAG 2.5.8 leaves out a link inside a sentence or a block of text: one whose parent has text of its own.
+          const inSentence = (e: Element) => e.tagName === "A" && (e.classList.contains("doc-ref") || [...(e.parentElement?.childNodes ?? [])].some((n) => n.nodeType === Node.TEXT_NODE && /\S/.test(n.textContent ?? "")));
+          return [...document.querySelectorAll("button, summary, a")]
+            .filter((e) => e.getClientRects().length > 0 && !inSentence(e))
+            .map((e) => ({ e, r: e.getBoundingClientRect() }))
+            .filter(({ r }) => r.width < 23.5 || r.height < 23.5)
+            .map(({ e, r }) => `${e.tagName.toLowerCase()} "${(e.textContent ?? "").trim().slice(0, 30) || e.getAttribute("aria-label")}": ${r.width.toFixed(1)} by ${r.height.toFixed(1)}`);
+        });
+        expect(small, state).toEqual([]);
+      }
+    });
+
+    test(`R43.3: ${path} keeps every focused element in view and uncovered`, async ({ page }) => {
+      for (const state of STATES) {
+        if (path === "/" && state === "after") continue;
+        await open(page, path, state);
+        // The pointer rests where no Info_Button is, so no hover tip is open during the walk.
+        await page.mouse.move(0, 0);
+        await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+        const seen = new Set<number>();
+        const bad: string[] = [];
+        for (let i = 0; i < 1000; i++) {
+          await page.keyboard.press("Tab");
+          const r = await page.evaluate(() => {
+            const el = document.activeElement as HTMLElement | null;
+            if (el === null || el === document.body) return null;
+            const b = el.getBoundingClientRect();
+            // WCAG 2.4.11 (minimum): some of the element is in the viewport, and the middle of that part is not covered.
+            const left = Math.max(b.left, 0);
+            const right = Math.min(b.right, document.documentElement.clientWidth);
+            const topEdge = Math.max(b.top, 0);
+            const bottom = Math.min(b.bottom, window.innerHeight);
+            const inView = right > left && bottom > topEdge;
+            const top = inView ? document.elementFromPoint((left + right) / 2, (topEdge + bottom) / 2) : null;
+            const label = `${el.tagName.toLowerCase()}#${el.id}:${el.getAttribute("aria-label") ?? (el.textContent ?? "").trim().slice(0, 30)}`;
+            const uncovered = top !== null && (top === el || el.contains(top));
+            return { label, index: [...document.querySelectorAll("*")].indexOf(el), ok: inView && uncovered, why: `${inView ? "" : "out of view "}${uncovered ? "" : `covered by ${top?.tagName.toLowerCase()}.${top?.className}`}` };
+          });
+          if (r === null) break;
+          if (seen.has(r.index)) break;
+          seen.add(r.index);
+          if (!r.ok) bad.push(`${r.label}: ${r.why}`);
+          // A closed disclosure hides its controls, so the walk opens it as a keyboard user would.
+          if (r.label.startsWith("summary")) {
+            const closed = await page.evaluate(() => !(document.activeElement?.parentElement as HTMLDetailsElement).open);
+            if (closed) await page.keyboard.press("Enter");
+          }
+        }
+        expect(seen.size, state).toBeGreaterThan(5);
+        expect(bad, state).toEqual([]);
+      }
+    });
+
+    test(`R43.4: ${path} does not scroll sideways at 320 px, also with an Info_Tip open`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      for (const state of STATES) {
+        if (path === "/" && state === "after") continue;
+        await open(page, path, state);
+        expect(await sideways(), state).toBeLessThanOrEqual(0);
+        for (const b of [page.locator(".info-button:visible").first(), page.locator(".info-button:visible").last()]) {
+          await b.scrollIntoViewIfNeeded();
+          await b.click();
+          expect(await openTips(page).count()).toBe(1);
+          expect(await sideways(), `${state}, ${await b.getAttribute("aria-label")}`).toBeLessThanOrEqual(0);
+        }
+      }
+    });
+
+    test(`R43.5: ${path} shows at most one primary action`, async ({ page }) => {
+      const primary = () =>
+        page.evaluate(() => {
+          const probe = document.createElement("span");
+          probe.style.setProperty("background-color", "var(--accent)");
+          document.body.append(probe);
+          const accent = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return [...document.querySelectorAll("button, a")].filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).backgroundColor === accent).map((e) => e.id || (e.textContent ?? "").trim());
+        });
+      await page.goto(path);
+      if (path === "/") {
+        expect((await primary()).length).toBeLessThanOrEqual(1);
+        return;
+      }
+      expect(await primary()).toEqual(["check"]);
+      await page.click("#sample");
+      await page.click("#check");
+      await page.waitForSelector("#summary");
+      expect((await primary()).length).toBeLessThanOrEqual(1);
+    });
+  }
+});

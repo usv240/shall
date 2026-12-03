@@ -1574,3 +1574,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Guide. `shell-info.test.ts` gains "R42.1: ...", `shell-source-words.test.ts` gains "R42.5: ..." in place of the storage part of "R8.4: ...", the changed "R2.1: ..." in `shell-page.test.ts`, and `e2e/help.spec.ts` gains "R44.3: ...". Then the Guide in `render.ts` and `root-page.ts`, `bindGuide` and `
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 315f51ba804e24b8f9f64c22f817004291c421af59dce337442cd9102671e2dc
+
+## 2026-12-03T06:29:43.718Z task_completed
+
+- head: 0baeb52
+- via: hook
+- task: 17.3
+- title: Principles. `e2e/help.spec.ts` gains "R43.2: ...", "R43.3: ...", "R43.4: ..." and "R43.5: ...", `e2e/visual.spec.ts` adds 320 px, and `skeleton/test/repo/judge-audit.test.ts` gains "R43.1: ...". Then fix what they find. Done when the touched files and `npm run test:browser` pass.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: afe3cefaaef50f3735214de490b08558720e808a42d383fad165945e1b7976a0

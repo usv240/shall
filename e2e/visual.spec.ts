@@ -3,7 +3,8 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 const PAGES = ["/", "/funeral/", "/pay-range/"] as const;
-const WIDTHS = [390, 768, 1440] as const;
+// Revision 4 (R39.3, R43.4): also 320 px, the WCAG 2.2 reflow width.
+const WIDTHS = [320, 390, 768, 1440] as const;
 const SCHEMES = ["light", "dark"] as const;
 
 /** Left and right edges of an element's content box. */
@@ -35,7 +36,7 @@ async function checkState(page: Page, info: TestInfo, name: string): Promise<voi
 test.describe("R39: visual checks", () => {
   for (const path of PAGES) {
     for (const scheme of SCHEMES) {
-      test(`R39.1 and R39.3: ${path} in the ${scheme} theme at 390, 768 and 1440 px, before and after checking the sample`, async ({ page }, info) => {
+      test(`R39.1 and R39.3: ${path} in the ${scheme} theme at 320, 390, 768 and 1440 px, before and after checking the sample`, async ({ page }, info) => {
         await page.emulateMedia({ colorScheme: scheme });
         for (const width of WIDTHS) {
           await page.setViewportSize({ width, height: 900 });

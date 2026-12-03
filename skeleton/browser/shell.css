@@ -503,3 +503,10 @@ a.open {
 .guide-closed .guide {
   display: none;
 }
+/* Revision 4 (R43.2): a link on its own line is at least 24 px tall (WCAG 2.2, 2.5.8). */
+.site-footer a,
+.quote-link a,
+.not-in-doc a {
+  display: inline-block;
+  min-height: 24px;
+}
