@@ -38,19 +38,21 @@ function parse(css: string): Rule[] {
 }
 const RULES = parse(CSS);
 const DARK = "@media (prefers-color-scheme: dark)";
+/** Revision 3: the type scale and font stacks are custom properties too; colour tests read only the colours. */
+const colours = (media: string | null) => Object.fromEntries(Object.entries(vars(media)).filter(([, v]) => /^#[0-9A-Fa-f]{6}$/.test(v)));
 const vars = (media: string | null) =>
   Object.fromEntries(RULES.filter((r) => r.media === media && r.sel === ":root").flatMap((r) => r.decls).filter((d) => d.startsWith("--")).map((d) => d.split(/:\s*/) as [string, string]));
 
 describe("Styles", () => {
   it("R2.7: body text is 16px or more with line height 1.5 or more", () => {
     const body = RULES.find((r) => r.sel === "body" && r.media === null)!;
-    expect(body.decls).toContain("font-size: 1rem");
+    expect(body.decls).toContain("font-size: var(--size-body)");
+    expect(vars(null)["--size-body"]).toBe("1rem");
     expect(body.decls).toContain("line-height: 1.5");
     for (const r of RULES) {
       for (const d of r.decls) {
-        const fs = /^font-size:\s*([0-9.]+)(rem|em|px)$/.exec(d);
-        if (fs) expect(fs[2] === "px" ? Number(fs[1]) >= 16 : Number(fs[1]) >= 1, `${r.sel} ${d}`).toBe(true);
-        else if (d.startsWith("font-size")) throw new Error(`font-size in an unknown unit: ${d}`);
+        // Revision 3 (R37.4): a font-size is a custom property of the type scale, resolved here.
+        if (d.startsWith("font-size")) expect(remOf(d.slice(d.indexOf(":") + 1)), `${r.sel} ${d}`).toBeGreaterThanOrEqual(1);
         const lh = /^line-height:\s*([0-9.]+)$/.exec(d);
         if (lh) expect(Number(lh[1]), `${r.sel} ${d}`).toBeGreaterThanOrEqual(1.5);
         else if (d.startsWith("line-height")) throw new Error(`line-height not unitless: ${d}`);
@@ -58,7 +60,7 @@ describe("Styles", () => {
     }
   });
   it("R2.9: every colour of the light set meets 4.5 to 1 with its background", () => {
-    const light = vars(null);
+    const light = colours(null);
     expect(light["--bg"]).toBe("#FFFFFF");
     for (const [k, v] of Object.entries(light)) if (k !== "--bg" && k !== "--accent" && k !== "--mark-bg") expect(contrastRatio(v, light["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
     // Revision 3: --mark-bg is a background; the text on it must reach 4.5 to 1.
@@ -80,12 +82,12 @@ describe("Styles", () => {
     expect(RULES.filter((r) => r.media !== null && r.media !== DARK).every((r) => /min-width:\s*1024px/.test(r.media!))).toBe(true);
   });
   it("R28.1: the dark set sets every colour of the light set", () => {
-    const light = Object.keys(vars(null)).filter((k) => k !== "--accent").sort();
-    expect(Object.keys(vars(DARK)).sort()).toEqual(light);
+    const light = Object.keys(colours(null)).filter((k) => k !== "--accent").sort();
+    expect(Object.keys(colours(DARK)).sort()).toEqual(light);
     expect(RULES.find((r) => r.sel === ":root" && r.media === null)!.decls).toContain("color-scheme: light dark");
   });
   it("R28.2: every colour of the dark set meets 4.5 to 1 with its background", () => {
-    const dark = vars(DARK);
+    const dark = colours(DARK);
     expect(contrastRatio(dark["--bg"]!, "#000000")).toBeLessThan(2);
     for (const [k, v] of Object.entries(dark)) if (k !== "--bg" && k !== "--mark-bg") expect(contrastRatio(v, dark["--bg"]!), k).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(dark["--fg"]!, dark["--mark-bg"]!)).toBeGreaterThanOrEqual(4.5);
@@ -103,7 +105,7 @@ describe("Styles", () => {
 
 // Revision 3.
 /** A font-size value in rem, with a custom property of :root resolved. */
-function remOf(value: string): number {
+export function remOf(value: string): number {
   const v = /^var\((--[a-z0-9-]+)\)$/.exec(value.trim());
   const raw = v ? vars(null)[v[1]!] ?? "" : value.trim();
   const m = /^([0-9.]+)(rem|px)$/.exec(raw);
@@ -119,5 +121,31 @@ describe("Styles, revision 3", () => {
     const count = remOf(declOf(".headline-count", "font-size") ?? "");
     const body = remOf(declOf("body", "font-size") ?? "");
     expect(count / body).toBeGreaterThanOrEqual(2.5);
+  });
+});
+const LAW_SERIF = /^var\(--font-law\)$/;
+describe("Styles, revision 3: type", () => {
+  it("R37.1: Law_Words use the serif stack, everything else the sans stack", () => {
+    const root = vars(null);
+    expect(root["--font-ui"]).toBe('system-ui, -apple-system, "Segoe UI", Roboto, sans-serif');
+    expect(root["--font-law"]).toMatch(/^ui-serif, Georgia, .*serif$/);
+    expect(declOf("body", "font-family")).toBe("var(--font-ui)");
+    for (const sel of ['blockquote[data-quote="law"]', 'blockquote[data-quote="guidance"]', ".law-words", ".hero-clause"]) expect(declOf(sel, "font-family") ?? "", sel).toMatch(LAW_SERIF);
+    expect(declOf('blockquote[data-quote="document"]', "font-family")).toBe("var(--font-ui)");
+    const families = RULES.flatMap((r) => r.decls.filter((d) => d.startsWith("font-family:")).map((d) => d.slice(12).trim()));
+    for (const f of families) expect(["var(--font-ui)", "var(--font-law)"], f).toContain(f);
+  });
+  it("R37.2: the styles load no font", () => {
+    expect(CSS).not.toMatch(/@font-face|url\(/i);
+  });
+  it("R37.3: quotes from the document keep their left rule", () => {
+    expect(declOf('blockquote[data-quote="document"]', "border-left")).toBe("4px solid var(--border)");
+  });
+  it("R37.4: every font-size is one step of one type scale defined once in :root", () => {
+    const root = RULES.filter((r) => r.sel === ":root");
+    const scale = root.flatMap((r) => r.decls).filter((d) => d.startsWith("--size-"));
+    expect(scale.map((d) => d.split(":")[0]).sort()).toEqual(["--size-body", "--size-display", "--size-h1", "--size-h2", "--size-h3", "--size-h4"]);
+    expect(root.filter((r) => r.media !== null).flatMap((r) => r.decls).some((d) => d.startsWith("--size-"))).toBe(false);
+    for (const r of RULES) for (const d of r.decls) if (d.startsWith("font-size")) expect(d, r.sel).toMatch(/^font-size: var\(--size-(body|h4|h3|h2|h1|display)\)$/);
   });
 });

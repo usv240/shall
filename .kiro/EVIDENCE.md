@@ -1479,3 +1479,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: The document beside its verdicts. `skeleton/test/property/shell-document-view.property.test.ts` ("P17: ..."), `skeleton/test/unit/shell-document.test.ts` ("R36.1: ..." to "R36.8: ..."), `shell-dom.test.ts` gains the edit, mode and jump handlers, and the touched revision 2 tests (R2.1, R23.1, R25.1)
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 877b74097400499e470cb44e1c184cad8b187ffa5e2c93995bf2a74397750169
+
+## 2026-12-03T04:47:41.899Z task_completed
+
+- head: 75aa09d
+- via: hook
+- task: 15.5
+- title: Type with intent. `shell-css.test.ts` gains "R37.1: ..." to "R37.4: ..." and R2.7 resolves the scale. Then the type scale and the 2 stacks in `shell.css`. Done when `shell-css.test.ts`, `npm run typecheck` and `npm run build` pass.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: e3143441b39dbe95057388413c50099828ad2d2ca0a8157f1c6658de725c2b10

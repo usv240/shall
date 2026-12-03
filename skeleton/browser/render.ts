@@ -65,7 +65,7 @@ function cardBody(c: VerdictCardView): ViewChild[] {
   const passages = c.evidence.filter((e): e is Extract<EvidenceView, { kind: "passage" }> => e.kind === "passage");
   const absences = c.evidence.filter((e): e is Extract<EvidenceView, { kind: "absent" }> => e.kind === "absent");
   return [
-    el("p", { class: "required" }, `${REQUIRED_PREFIX}${c.required}`),
+    el("p", { class: "required" }, REQUIRED_PREFIX, el("span", { class: "law-words" }, c.required)),
     el("p", { class: "reason" }, c.reason),
     // R35.4: an absence that repeats the Required_Item is stated by the reading and the line above.
     ...absences.filter((e) => e.description !== c.required).map((e) => el("p", { class: "absent" }, `${NOT_FOUND} ${e.description}`)),

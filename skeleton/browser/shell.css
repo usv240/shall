@@ -13,6 +13,14 @@
   --na: #595959;
   --focus: #005FCC;
   --mark-bg: #FFF0B3;
+  --size-body: 1rem;
+  --size-h4: 1.125rem;
+  --size-h3: 1.25rem;
+  --size-h2: 1.5rem;
+  --size-h1: 2rem;
+  --size-display: 3rem;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-law: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -32,8 +40,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 1rem;
+  font-family: var(--font-ui);
+  font-size: var(--size-body);
   line-height: 1.5;
 }
 .title-bar {
@@ -43,20 +51,20 @@ body {
 }
 h1 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: var(--size-h1);
   line-height: 1.5;
 }
 h2 {
-  font-size: 1.375rem;
+  font-size: var(--size-h2);
   line-height: 1.5;
 }
 h3 {
-  font-size: 1.25rem;
+  font-size: var(--size-h3);
   line-height: 1.5;
 }
 h4 {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--size-h4);
   line-height: 1.5;
 }
 .layout,
@@ -89,7 +97,7 @@ textarea {
   box-sizing: border-box;
   width: 100%;
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--size-body);
   line-height: 1.5;
   color: var(--fg);
   background: var(--bg);
@@ -104,7 +112,7 @@ textarea {
 button {
   box-sizing: border-box;
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--size-body);
   line-height: 1.5;
   padding: 0.5rem 1.25rem;
   border: 2px solid var(--border);
@@ -131,7 +139,16 @@ button[disabled] {
 blockquote {
   margin: 0.5rem 0;
   padding-left: 1rem;
+}
+blockquote[data-quote="document"] {
+  font-family: var(--font-ui);
   border-left: 4px solid var(--border);
+}
+blockquote[data-quote="law"],
+blockquote[data-quote="guidance"],
+.law-words,
+.hero-clause {
+  font-family: var(--font-law);
 }
 .card,
 .app-card {
@@ -188,7 +205,7 @@ summary {
 }
 .headline {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--size-h2);
   font-weight: 600;
   line-height: 1.5;
 }
@@ -199,7 +216,7 @@ summary {
   color: var(--pass);
 }
 .headline-count {
-  font-size: 3rem;
+  font-size: var(--size-display);
   font-weight: 700;
   line-height: 1.5;
 }

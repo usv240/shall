@@ -201,3 +201,14 @@ describe("The page, revision 3", () => {
     expect(all(first, (n) => n.attrs.class === "summary-rest")).toHaveLength(0);
   });
 });
+describe("The page, revision 3: type", () => {
+  it("R37.1: the Required_Item sits in a law-words span after the fixed prefix", () => {
+    const req = all(funeralLike, (n) => n.attrs.class === "required");
+    expect(req.length).toBeGreaterThan(0);
+    for (const r of req) {
+      expect(r.children[0]).toBe("What the law asks for: ");
+      const span = r.children[1];
+      expect(typeof span !== "string" && span?.attrs.class).toBe("law-words");
+    }
+  });
+});
