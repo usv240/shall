@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
-import { browserBuild, buildApp, buildTheme } from "./build-app.mjs";
+import { browserBuild, buildApp, buildTheme, shellCss } from "./build-app.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const APPS = ["funeral", "pay-range"];
@@ -65,9 +65,14 @@ export async function buildSite(options = {}) {
     shared: parts.shared,
     apps: APPS.map((app) => {
       const c = configs[app];
+      // Revision 5 (R54.1): the Panel comes from the App_Config.
       return {
-        title: c.title,
-        forWhom: c.forWhom,
+        slug: app,
+        document: c.rootPanel.document,
+        heading: c.rootPanel.heading,
+        moment: c.rootPanel.moment,
+        action: c.rootPanel.action,
+        ...(c.fact === undefined ? {} : { fact: c.fact }),
         href: `${app}/`,
         packs: c.packs.map(({ pack }) => ({ name: pack.name, citations: pack.clauses.filter((x) => x.kind === "law").map((x) => x.citation) })),
         featured: c.featured.map((f, i) => {
@@ -87,7 +92,9 @@ export async function buildSite(options = {}) {
   // R47.3: the Theme_Script of the Root_Page.
   const themeInputs = await buildTheme(join(outdir, "theme.js"));
   const { rootPageHtml } = await import(pathToFileURL(join(ROOT, "skeleton", "browser", "root-page.ts")).href);
-  copyFileSync(join(ROOT, SHELL_CSS), join(outdir, "app.css"));
+  // R54.3: the Root_Page's own styles end with the Panel accents, read from each App_Config, so no skeleton code names an App.
+  const accents = APPS.map((app) => `.panel[data-app="${app}"] { --panel: ${configs[app].accentColour}; }`).join("\n");
+  writeFileSync(join(outdir, "app.css"), `${await shellCss()}/* Generated from the App_Configs */\n${accents}\n`);
   writeFileSync(join(outdir, "index.html"), rootPageHtml(data));
   return { outdir, apps: built, help: { inputs: helpInputs }, theme: { inputs: themeInputs } };
 }

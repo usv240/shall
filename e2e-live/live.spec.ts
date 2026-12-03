@@ -22,7 +22,8 @@ for (const p of PAGES) {
     const res = await page.goto(p.path);
     expect(res?.status()).toBe(200);
     if (p.summary === null) {
-      await expect(page.locator("h1")).toHaveText("Shall");
+      // Revision 5 (R54.1): the front door heading and the 2 Panel action links.
+      await expect(page.locator("h1")).toHaveText("Hold a document up to the law");
       await expect(page.locator('a[href="funeral/"]')).toHaveCount(1);
       await expect(page.locator('a[href="pay-range/"]')).toHaveCount(1);
     } else {

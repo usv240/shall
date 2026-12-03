@@ -1268,7 +1268,7 @@ fact?: { text: string; source: string; sourceHref: string };
 pasteLabel: string; pasteHint: string; samplePrompt: string; checkLabel: string;
 nextSteps: readonly { checkId: string; text: string; quote: string }[];
 feature: { kind: "print"; label: string } | { kind: "lead"; heading: string; info: string; checkIds: readonly [string, ...string[]] };
-rootPanel: { heading: string; moment: string; action: string };
+rootPanel: { document: string; heading: string; moment: string; action: string };   // document: "a <document>" for ROOT_LEAD (R1.6)
 ```
 
 The Lead's Info_Text is `feature.info` in the App_Config, because it names the App's document (D37, R1.6); P18 counts it as an App text, like the Info_Terms.

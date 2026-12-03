@@ -238,7 +238,7 @@ export const arbAppConfig: fc.Arbitrary<AppConfig> = fc
       checkLabel: r.checkLabel,
       nextSteps: [],
       feature: r.lead ? { kind: "lead" as const, heading: "What it says", info: "The words the first check rests on.", checkIds: [packs[0]!.pack.checks![0]!.id] as unknown as readonly [string, ...string[]] } : { kind: "print" as const, label: "Print the results" },
-      rootPanel: { heading: r.title, moment: `You ${r.moment.charAt(0).toLowerCase()}${r.moment.slice(1)}`, action: "Check a document" },
+      rootPanel: { document: "a document", heading: r.title, moment: `You ${r.moment.charAt(0).toLowerCase()}${r.moment.slice(1)}`, action: "Check a document" },
     }));
   });
 

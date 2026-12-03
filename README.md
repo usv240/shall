@@ -14,7 +14,7 @@ There is no login and nothing to install.
 - Funeral app, for a funeral home's general price list: https://usv240.github.io/shall/funeral/
 - Pay-range app, for a job posting: https://usv240.github.io/shall/pay-range/
 
-On either app, press "Use the sample", then press "Check". The sample is a made-up document, not a real business. You can also paste your own text.
+On either app, press "Use the sample", then the check button ("Check the price list" on the funeral app, "Check the posting" on the pay-range app). The sample is a made-up document, not a real business. You can also paste your own text.
 
 New to the page? A short "New here?" guide above the main button gives 3 steps, and you can close it. Every term, label, verdict, figure and heading has a small "i" button next to it. Hover over it, tab to it or tap it for a plain explanation of one or two sentences. Escape or a tap elsewhere closes it. Every page opens in light colours. "Night reading" in the header switches to darker colours for the rest of the tab.
 
@@ -25,7 +25,7 @@ Each card gives one of 4 verdicts:
 - pass: the document shows what the clause asks for. The card quotes the words it found.
 - not applicable: the document shows the clause does not apply, for example the job is in another state.
 
-After "Check", your text appears read-only beside the cards. Each quoted passage is marked with its card's number. "Edit the text" brings the box back.
+After the check, your text appears read-only beside the cards. Each quoted passage is marked with its card's number. "Edit the text" brings the box back.
 
 Nothing you paste leaves the page. The pages make no network request, store nothing you type and use no cookies. The only things kept are 2 flags in the tab's session storage: one says you closed the "New here?" guide, and one says you turned on "Night reading". They hold no text and are gone when you close the tab. A Content-Security-Policy in each page blocks any connection.
 
@@ -35,7 +35,7 @@ Nothing you paste leaves the page. The pages make no network request, store noth
 
 - `skeleton/src/` holds the rule-pack format, the pack validator and the Check_Engine of spec 01, the normalization and Quote search of spec 02, and the deterministic extractor of spec 03. The extractor takes from the pasted text only what the text proves: a required statement found word for word, a labelled line such as a location, or a pay range read with its exact numbers. When it cannot decide, the field is unsure. It never calls a model.
 - Each check returns one of 4 verdicts: pass, possible violation, needs human review, or not applicable. A possible violation always carries the clause text, its citation, and either a passage that appears in the document or a plain statement that a required item is absent. Anything less becomes needs human review.
-- `skeleton/browser/` is the shared page: a paste box, a Check button, a "Use the sample" button, one card per check, and the read-only view of your text with each quoted passage marked. Each card says "Found", "Missing", "Cannot tell" or "Does not apply", names the verdict, quotes the clause, and shows its citation, source file and retrieval date.
+- `skeleton/browser/` is the shared page: a paste box, a check button that each app names in its own words, a "Use the sample" button, one card per check, and the read-only view of your text with each quoted passage marked. Each card says "Found", "Missing", "Cannot tell" or "Does not apply", names the verdict, quotes the clause, and shows its citation, source file and retrieval date.
 
 ## The two apps
 
@@ -57,7 +57,7 @@ Clause text comes only from the saved sources in `docs/sources/`, listed with th
 
 ## Try it
 
-Live site: https://usv240.github.io/shall/. The root page links to both apps: https://usv240.github.io/shall/funeral/ and https://usv240.github.io/shall/pay-range/.
+Live site: https://usv240.github.io/shall/. The root page, "Hold a document up to the law", links to both apps: https://usv240.github.io/shall/funeral/ and https://usv240.github.io/shall/pay-range/.
 
 Source: https://github.com/usv240/shall
 
@@ -79,7 +79,7 @@ npm run test:browser
 
 `npm run build:funeral` and `npm run build:pay-range` build one app into `apps/<app>/dist`. `npm run build:site` builds the root page and both apps into `dist/`, which the GitHub Pages workflow publishes. `npm run build` runs all three.
 
-Open the apps from the GitHub Pages address or from a local server, not from disk. `npm run serve` serves `dist/` at http://127.0.0.1:4173/ on your own computer only. Open that address, choose an app, press "Use the sample", then "Check".
+Open the apps from the GitHub Pages address or from a local server, not from disk. `npm run serve` serves `dist/` at http://127.0.0.1:4173/ on your own computer only. Open that address, choose an app, press "Use the sample", then the check button.
 
 `npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and night colour sets, reduced motion, page widths of 320, 390, 768 and 1440 pixels, and that no page asks for any file but its own. They also check every "i" button (hover, focus, Enter, tap, Escape and a tap outside), the "New here?" guide, targets of at least 24 by 24 pixels, that a focused element is never hidden, and one primary action per screen. `.kiro/specs/03-checks-on-pasted-text/design.md` has a table of each usability and accessibility principle applied and the test that checks it. The first time, run `npx playwright install chromium`.
 
@@ -166,7 +166,7 @@ Every file was retrieved on 2026-11-15. Statutes, regulations and enacted local 
 
 ### Fonts and assets
 
-None. The pages use the fonts already on your computer (a system sans and a system serif), and hold no images, icons or font files. The diagram on the root page is drawn with HTML and CSS.
+None. The pages use the fonts already on your computer (a system sans and a system serif), and hold no images, icons or font files. The skeleton drawing on the root page is HTML and CSS.
 
 ## How Kiro built this
 

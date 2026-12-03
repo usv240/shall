@@ -3,7 +3,7 @@ import type { AppConfig } from "./app-config.ts";
 import { requiredItem, type ClauseView, type EvidenceView, type FeatureView, type NextStepView, type VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  CARD_LABEL, CARD_MORE, EXCERPT_NOTE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, REQUIRED_PREFIX,
+  CARD_LABEL, CARD_MORE, EXCERPT_NOTE, KIROWEEN_LINE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, REQUIRED_PREFIX,
   REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SCOPE_CHECKS, WORDMARK, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
 import { featuredOf, renderFeatured } from "./featured.ts";
@@ -94,7 +94,7 @@ export function renderPage(config: AppConfig, state: ShellState, options: { read
         el("ul", {}, ...SCOPE_SENTENCES.map((l) => el("li", {}, l))),
       ),
     ),
-    el("footer", { class: "site-footer" }, el("div", { class: "frame" }, el("p", {}, FOOTER_TEXT), el("ul", {}, ...config.links.map((l) => el("li", {}, el("a", { href: l.href }, l.text)))))),
+    el("footer", { class: "site-footer" }, el("div", { class: "frame" }, el("p", {}, FOOTER_TEXT), el("ul", {}, ...config.links.map((l) => el("li", {}, el("a", { href: l.href }, l.text)))), el("p", {}, KIROWEEN_LINE))),
   );
 }
 

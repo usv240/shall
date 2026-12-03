@@ -46,6 +46,7 @@ export const config: AppConfig = {
     checkIds: ["wa-pay-range", "pay-scale-in-posting"],
   },
   rootPanel: {
+    document: "a job posting",
     heading: "Job postings",
     moment: "A posting for a job you want does not say what it pays. You have to decide whether to apply anyway.",
     action: "Check a job posting",

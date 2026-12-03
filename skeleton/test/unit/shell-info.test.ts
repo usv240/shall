@@ -40,9 +40,14 @@ function screens(c: AppConfig) {
 }
 
 const rootData: RootPageData = {
+  // Changed in revision 5 (R54.1): each App has a Panel.
   apps: apps.map((a, i) => ({
-    title: a.title,
-    forWhom: a.forWhom,
+    slug: `app-${i}`,
+    document: a.rootPanel.document,
+    heading: a.rootPanel.heading,
+    moment: a.rootPanel.moment,
+    action: a.rootPanel.action,
+    ...(a.fact === undefined ? {} : { fact: a.fact }),
     href: `app-${i}/`,
     packs: a.packs.map(({ pack }) => ({ name: pack.name, citations: pack.clauses.filter((c) => c.kind === "law").map((c) => c.citation) })),
     featured: [{ text: "A provider shall give the list.", citation: "Test 1(a)", retrievalDate: "2026-11-15", excerpt: true }],
@@ -140,10 +145,11 @@ describe("Info buttons, revision 4", () => {
     }
   });
 
+  // Changed in revision 5 (R54.2): the Panel action links take the place of the "Open" links.
   it("R41.8: every place on the Root_Page holds an Info_Button", () => {
     const root = renderRootPage(rootData);
     const cls = (k: string) => all(root, (n) => (n.attrs.class ?? "").split(" ").includes(k));
-    const places = [...byTag(root, "h2"), ...byTag(root, "h3"), ...cls("citation"), ...cls("meta"), ...cls("hero-line"), ...cls("pack-name"), ...cls("part-name"), ...cls("part-lines"), ...cls("diagram-label"), ...cls("disclaimer"), ...cls("open")];
+    const places = [...byTag(root, "h2"), ...byTag(root, "h3"), ...cls("citation"), ...cls("meta"), ...cls("hero-line"), ...cls("pack-name"), ...cls("part-name"), ...cls("part-lines"), ...cls("diagram-label"), ...cls("disclaimer"), ...cls("action")];
     expect(places.length).toBeGreaterThan(15);
     for (const p of places) expect(hasInfoAt(root, p), `${p.tag}.${p.attrs.class}: ${textOf(p)}`).toBe(true);
     const steps = byTag(all(root, (n) => n.attrs.class === "add-law")[0]!, "li");

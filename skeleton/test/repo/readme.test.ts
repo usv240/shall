@@ -55,7 +55,7 @@ describe("The root README, revision 3", () => {
   it("R34.1: Judges: try it is the first section and gives the addresses, the steps, the verdicts and the privacy line", () => {
     expect(README.match(/^## .+$/m)?.[0]).toBe("## Judges: try it");
     const s = section("Judges: try it");
-    for (const x of ["https://usv240.github.io/shall/", "https://usv240.github.io/shall/funeral/", "https://usv240.github.io/shall/pay-range/", "no login", '"Use the sample"', '"Check"', "possible violation", "needs human review", "pass", "not applicable", "Nothing you paste leaves the page"]) expect(s, x).toContain(x);
+    for (const x of ["https://usv240.github.io/shall/", "https://usv240.github.io/shall/funeral/", "https://usv240.github.io/shall/pay-range/", "no login", '"Use the sample"', '"Check the price list"', '"Check the posting"', "possible violation", "needs human review", "pass", "not applicable", "Nothing you paste leaves the page"]) expect(s, x).toContain(x);
   });
   it("R34.2: the third-party section lists every package, every source file, fonts and assets, and when the code was written", () => {
     const s = section("Third-party material and pre-existing work");

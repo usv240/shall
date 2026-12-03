@@ -1743,3 +1743,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Primary action (R53). Tests: `shell-page.test.ts`, `shell-css.test.ts`, the R43.5 check, and the browser sizes and status checks. Then the form styles and the quiet status.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: bcb429005a3156516b1abb5587a1645fc8d67b35675a7f1385ed180028f043ee
+
+## 2026-12-03T08:25:28.790Z task_completed
+
+- head: 6478a27
+- via: hook
+- task: 18.8
+- title: Root_Page and Skeleton_Plate (R54, R55). Tests: `site-build.test.ts`, `shell-info.test.ts` (the changed R41.8), `shell-css.test.ts` (no 1 px border outside the 2 places, the plate tokens) and `visual.spec.ts`; the opt-in live check names the new heading and buttons. Then `root-page.ts`, `build-site.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: da2349c32cd65fd1ebccd5cc8bcffda4ad1e5ec2025b802974a73500cbd33ea1

@@ -44,6 +44,7 @@ export const config: AppConfig = {
   checkLabel: "Check the price list",
   feature: { kind: "print", label: "Print for your meeting" },
   rootPanel: {
+    document: "a funeral home's price list",
     heading: "Funeral price lists",
     moment: "The day after a parent died, a funeral home hands you a price list. You are too tired to know what it must say.",
     action: "Check a price list",

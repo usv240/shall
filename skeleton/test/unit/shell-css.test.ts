@@ -101,7 +101,8 @@ describe("Styles", () => {
   it("R28.3: no colour is written outside the 2 colour sets, except white text on the accent", () => {
     for (const r of RULES) {
       // Changed in revision 5: the night set is a colour set too.
-      if (r.sel === ":root" || r.sel === NIGHT) continue;
+      // Revision 5 (R54.4): the Skeleton_Plate keeps its own set, the same in both themes.
+      if (r.sel === ":root" || r.sel === NIGHT || r.sel === ".diagram") continue;
       const onAccent = r.decls.includes("background: var(--accent)");
       for (const d of r.decls) for (const hex of d.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []) expect(onAccent && d === "color: #FFFFFF", `${r.sel} ${d}`).toBe(true);
       // Revision 3: only the value is read, so a property name such as white-space is not taken for a colour.
@@ -233,5 +234,42 @@ describe("Styles, revision 5: one clear primary action", () => {
     expect(d("#status[data-quiet]", "clip-path")).toBe("inset(50%)");
     expect(d("#status[data-quiet]", "width")).toBe("1px");
     expect(d("#status", "display") ?? "block").not.toBe("none");
+  });
+});
+
+describe("Styles, revision 5: surfaces and the plate", () => {
+  const d = (sel: string, prop: string) => RULES.filter((r) => r.media === null && r.sel.split(",").map((s) => s.trim()).includes(sel)).flatMap((r) => r.decls).filter((x) => x.startsWith(`${prop}:`)).map((x) => x.slice(prop.length + 1).trim()).at(-1);
+  it("R55.1: no 1 px border outside the paste box and the highlight numbers", () => {
+    const ones = RULES.filter((r) => r.decls.some((x) => /^border[a-z-]*:.*\b1px\b/.test(x))).map((r) => r.sel);
+    expect(ones.sort()).toEqual([".doc-ref", "textarea"]);
+    expect(d(".site-footer", "background")).toBe("var(--surface)");
+    expect(d(".site-footer", "border-top")).toBeUndefined();
+    expect(d(".doc-text", "background")).toBe("var(--surface)");
+    expect(d(".guide", "background")).toBe("var(--surface)");
+    expect(CSS).not.toMatch(/\.app-card/);
+  });
+  it("R55.2: cards have a 4 px verdict rule and the possible violation tint", () => {
+    expect(d(".card", "border")).toBe("0");
+    expect(d(".card", "border-left")).toBe("4px solid var(--border)");
+    expect(d(".card", "padding")).toBe("1rem 1.25rem");
+    for (const [v, c] of [["possible_violation", "--pv"], ["needs_human_review", "--nhr"], ["pass", "--pass"], ["not_applicable", "--na"]] as const) {
+      expect(d(`.card[data-verdict="${v}"]`, "border-left-color"), v).toBe(`var(${c})`);
+      expect(d(`.card[data-verdict="${v}"] .verdict`, "color"), v).toBe(`var(${c})`);
+    }
+    expect(d('.card[data-verdict="possible_violation"]', "background")).toBe("var(--pv-tint)");
+  });
+  it("R54.4: the plate colours meet 4.5 to 1 against the plate and the vertebrae", () => {
+    const plate = Object.fromEntries(RULES.filter((r) => r.media === null && r.sel === ".diagram").flatMap((r) => r.decls).filter((x) => x.startsWith("--")).map((x) => x.split(/:\s*/) as [string, string]));
+    expect(plate).toMatchObject({ "--plate": "#13202B", "--vertebra": "#233645", "--bone": "#E9E4D8", "--bone-muted": "#A9B4BF" });
+    const r = (a: string, b: string) => Math.round(contrastRatio(a, b) * 100) / 100;
+    expect(r(plate["--bone"]!, plate["--plate"]!)).toBeCloseTo(13.04, 1);
+    expect(r(plate["--bone"]!, plate["--vertebra"]!)).toBeCloseTo(9.82, 1);
+    expect(r(plate["--bone-muted"]!, plate["--plate"]!)).toBeCloseTo(7.85, 1);
+    expect(r(plate["--bone-muted"]!, plate["--vertebra"]!)).toBeCloseTo(5.92, 1);
+    expect(d(".diagram", "background")).toBe("var(--plate)");
+    expect(d(".diagram", "color")).toBe("var(--bone)");
+    expect(d(".vertebra", "background")).toBe("var(--vertebra)");
+    // The plate's own set is the same in both themes: the night set does not touch it.
+    expect(Object.keys(vars(NIGHT)).filter((k) => k in plate)).toEqual([]);
   });
 });

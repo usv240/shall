@@ -1,9 +1,9 @@
 // Builds one App into a static folder with esbuild (spec 03 design, "Static build"; Requirement 20).
 // Usage: node scripts/build-app.mjs funeral|pay-range
-import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const APPS = new Set(["funeral", "pay-range"]);
@@ -23,7 +23,7 @@ export async function buildApp(app, options = {}) {
   const bad = inputs.filter((k) => !allowed(app, k));
   if (bad.length > 0) throw new Error(`the ${app} bundle reads files outside its allowed folders: ${bad.join(", ")}`);
   await buildTheme(join(outdir, "theme.js"));
-  copyFileSync(join(ROOT, "skeleton/browser/shell.css"), join(outdir, "app.css"));
+  writeFileSync(join(outdir, "app.css"), await shellCss());
   copyFileSync(join(ROOT, "apps", app, "index.html"), join(outdir, "index.html"));
   return { files: ["index.html", "app.js", "app.css", "theme.js"], inputs };
 }
@@ -67,4 +67,11 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
       process.exitCode = 1;
     },
   );
+}
+
+/** Spec 03 revision 5, decision recorded in tasks.md (task 18.8): the shared styles with their white space and
+ * comments removed, as the scripts are. Selectors, properties and values stay as written. */
+export async function shellCss() {
+  const source = readFileSync(join(ROOT, "skeleton/browser/shell.css"), "utf8");
+  return (await transform(source, { loader: "css", minifyWhitespace: true, charset: "ascii", legalComments: "none", logLevel: "silent" })).code;
 }

@@ -3,8 +3,9 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ADD_LAW_STEPS, DISCLAIMER, HERO_LINE, SCOPE_SENTENCES } from "../../browser/shell-text.ts";
+import { ADD_LAW_STEPS, DIAGRAM_HEADING, DISCLAIMER, HERO_LINE, KIROWEEN_LINE, ROOT_DOC_TITLE, ROOT_HEADLINE, ROOT_LEAD, SCOPE_SENTENCES } from "../../browser/shell-text.ts";
 import { buildSite } from "../../../scripts/build-site.mjs";
+import { shellCss } from "../../../scripts/build-app.mjs";
 import { toHtml } from "../../browser/view.ts";
 import { apps, ROOT } from "./shipped-packs.ts";
 
@@ -29,19 +30,19 @@ describe("R29: the site", () => {
 
   it("R29.1: the root page shows one skeleton, two apps, with a card and a link per App", () => {
     const html = read("index.html");
-    // Changed in revision 3: the level 1 heading is "Shall", and the cards sit under "One skeleton, two apps".
-    expect(html).toMatch(/<h1>Shall<\/h1>/);
+    // Changed in revision 3: the cards sit under "One skeleton, two apps". Changed in revision 5 (R54.1): the level 1
+    // heading is "Hold a document up to the law", and each App has a Panel with its own heading, moment and action link.
+    expect(html).toMatch(/<h1>Hold a document up to the law<\/h1>/);
     expect(html).toMatch(/<h2>One skeleton, two apps<\/h2>/);
     expect(raw("index.html")).toMatch(/<h2>One skeleton, two apps<span class="info">/);
     expect(apps).toHaveLength(2);
-    const cards = [...html.matchAll(/<article class="app-card">([\s\S]*?)<\/article>/g)].map((m) => m[1]!);
-    expect(cards).toHaveLength(2);
-    for (const [i, slug] of [[0, "funeral"], [1, "pay-range"]] as const) {
+    const panels = [...html.matchAll(/<article class="panel" data-app="([a-z-]+)">([\s\S]*?)<\/article>/g)].map((m) => [m[1]!, m[2]!] as const);
+    expect(panels.map((p) => p[0])).toEqual(["funeral", "pay-range"]);
+    for (const [slug, panel] of panels) {
       const a = apps.find((x) => x.packs[0].pack.id === (slug === "funeral" ? "ftc-funeral-rule" : "ca-lab-432-3"))!;
-      const card = cards[i]!;
-      expect(card).toContain(toHtml(a.title));
-      expect(card).toContain(toHtml(a.forWhom));
-      expect(card).toContain(`href="${slug}/"`);
+      expect(panel).toContain(`<h3>${toHtml(a.rootPanel.heading)}</h3>`);
+      expect(panel).toContain(`<p class="moment">${toHtml(a.rootPanel.moment)}</p>`);
+      expect(panel).toContain(`<a class="action" href="${slug}/">${toHtml(a.rootPanel.action)}</a>`);
     }
   });
   it("R29.3: the root page carries the CSP, loads only the Help_Script and loads only files in dist", () => {
@@ -50,7 +51,10 @@ describe("R29: the site", () => {
     // Changed in revision 4 (D28): one script, the Help_Script, from dist/, built from skeleton/browser/ only.
     // Changed in revision 5 (R47.3): the Theme_Script comes first.
     expect([...html.matchAll(/<script[^>]*>/g)].map((m) => m[0])).toEqual(['<script src="theme.js">', '<script src="help.js">']);
-    expect(html.replace('<script src="theme.js"></script>', "").replace('<script src="help.js"></script>', "")).not.toMatch(/<script|\sstyle=|https?:|\/\//);
+    // Changed in revision 5 (R48.1): the only address to another site is the Fact's source, a plain link that makes no request.
+    const facts = apps.flatMap((a) => (a.fact === undefined ? [] : [a.fact.sourceHref]));
+    const withoutFacts = facts.reduce((h, f) => h.replaceAll(`<a href="${toHtml(f)}" rel="noreferrer">`, "<a>"), html);
+    expect(withoutFacts.replace('<script src="theme.js"></script>', "").replace('<script src="help.js"></script>', "")).not.toMatch(/<script|\sstyle=|https?:|\/\//);
     expect(existsSync(join(out, "theme.js"))).toBe(true);
     for (const f of theme.inputs) expect(f.startsWith("skeleton/browser/"), f).toBe(true);
     expect(read("theme.js")).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|indexedDB|\.cookie\b/);
@@ -59,17 +63,11 @@ describe("R29: the site", () => {
     for (const f of help.inputs) expect(f.startsWith("skeleton/browser/"), f).toBe(true);
     expect(read("help.js")).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|indexedDB|\.cookie\b/);
     for (const m of html.matchAll(/<link [^>]*href="([^"]+)"/g)) expect(existsSync(join(out, m[1]!)), m[1]).toBe(true);
-    for (const m of html.matchAll(/<a [^>]*href="([^"]+)"/g)) expect(existsSync(join(out, m[1]!, "index.html")), m[1]).toBe(true);
+    for (const m of html.matchAll(/<a [^>]*href="([^"]+)"/g)) if (!m[1]!.startsWith("https://")) expect(existsSync(join(out, m[1]!, "index.html")), m[1]).toBe(true);
   });
   it("R38.1: the root page shows its parts in order", () => {
+    // Changed in revision 5: the order is that of R54.1, which "R54.1: ..." checks; here the clauses and packs of each App.
     const html = read("index.html");
-    const at = (s: string) => {
-      const i = html.indexOf(s);
-      expect(i, s).toBeGreaterThan(-1);
-      return i;
-    };
-    const order = [at("<h1>Shall</h1>"), at('class="hero"'), at(toHtml(HERO_LINE)), at("<h2>One skeleton, two apps</h2>"), at("<h2>One skeleton</h2>"), at("<h2>Add a law in four steps</h2>"), at(toHtml(SCOPE_SENTENCES[0])), at(toHtml(DISCLAIMER))];
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html.split(toHtml(DISCLAIMER)).length - 1).toBe(1);
     expect(HERO_LINE).toBe("Each clause says what a business shall do. Shall checks whether the document does.");
     // Each App's Featured_Clauses, with shall and must marked, the citation and the retrieval date.
@@ -87,8 +85,8 @@ describe("R29: the site", () => {
       }
     }
     expect(html).toContain("Text retrieved 2026-11-15");
-    const cards = [...html.matchAll(/<article class="app-card">([\s\S]*?)<\/article>/g)].map((m) => m[1]!);
-    for (const card of cards) expect(card).toMatch(/<a class="open" href="[a-z-]+\/" aria-label="Open [^"]+">Open<\/a>/);
+    // Changed in revision 5 (R54.2): no "Open" link.
+    expect(html).not.toMatch(/>Open</);
   });
   it("R38.3: the diagram shows each Skeleton_Part with its line count from the bundled files", () => {
     const html = read("index.html");
@@ -123,11 +121,83 @@ describe("R29: the site", () => {
     const html = read("index.html");
     for (const s of ADD_LAW_STEPS) expect(html).toContain(`<li>${toHtml(s)}</li>`);
   });
-  it("R38.5: the root page loads the shared styles with the colour sets and the type scale", () => {
+  it("R38.5: the root page loads the shared styles with the colour sets and the type scale", async () => {
     const html = read("index.html");
     expect(html).toContain('<link rel="stylesheet" href="app.css">');
-    expect(read("app.css")).toBe(readFileSync(join(ROOT, "skeleton/browser/shell.css"), "utf8"));
+    // Changed in revision 5 (R54.3): the Root_Page's own copy ends with the block generated from the App_Configs.
+    // Revision 5 (task 18.8): every page loads the shared styles with white space and comments removed.
+    const css = await shellCss();
+    expect(read("app.css").startsWith(css)).toBe(true);
+    for (const app of ["funeral", "pay-range"]) expect(read(`${app}/app.css`)).toBe(css);
+    expect(css).toContain("--size-display:");
     expect(read("app.css")).toMatch(/--size-display:/);
+  });
+  const LEAD = "Paste a funeral home's price list or a job posting. Shall reads it against named clauses of the law, quotes the words each result rests on, and keeps your text in this page.";
+  it("R54.1: the root page shows its parts in order", () => {
+    const html = read("index.html");
+    const at = (s: string, from = 0) => {
+      const i = html.indexOf(s, from);
+      expect(i, s).toBeGreaterThan(-1);
+      return i;
+    };
+    const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+    expect(header).toMatch(/^<header class="band" data-voice="ui"><div class="frame"><div class="band-top"><span class="wordmark">Shall<\/span><button id="theme-toggle"/);
+    const order = [
+      at('<span class="wordmark">Shall</span>'), at('id="theme-toggle"'), at(`<h1>${ROOT_HEADLINE}</h1>`), at(`<p class="moment">${toHtml(LEAD)}</p>`),
+      at('<main class="root">'), at('id="guide"'), at("<h2>One skeleton, two apps</h2>"), at('<article class="panel" data-app="funeral">'), at('<article class="panel" data-app="pay-range">'),
+      at(toHtml(HERO_LINE)), at(`<h2>${DIAGRAM_HEADING}</h2>`), at("<h2>Add a law in four steps</h2>"), at(toHtml(SCOPE_SENTENCES[0])), at(toHtml(DISCLAIMER)), at("<footer"),
+    ];
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(ROOT_HEADLINE).toBe("Hold a document up to the law");
+    // The lead sentence as approved, built from ROOT_LEAD and each App's rootPanel.document (R1.6 keeps App words out of the skeleton).
+    expect(ROOT_LEAD.replace("<documents>", apps.map((a) => a.rootPanel.document).join(" or "))).toBe(LEAD);
+    // Inside each Panel: heading, moment, fact (funeral), action link, clauses, packs.
+    for (const m of html.matchAll(/<article class="panel" data-app="([a-z-]+)">([\s\S]*?)<\/article>/g)) {
+      const a = apps.find((x) => x.packs[0].pack.id === (m[1] === "funeral" ? "ftc-funeral-rule" : "ca-lab-432-3"))!;
+      const p = m[2]!;
+      const pos = [p.indexOf("<h3>"), p.indexOf('<p class="moment">'), ...(a.fact === undefined ? [] : [p.indexOf('<p class="fact">')]), p.indexOf('<a class="action"'), p.indexOf("<blockquote"), p.indexOf('<p class="pack-name">')];
+      for (const x of pos) expect(x, m[1]).toBeGreaterThan(-1);
+      expect([...pos].sort((x, y) => x - y)).toEqual(pos);
+      if (a.fact !== undefined) expect(p).toContain(`${toHtml(a.fact.text)} Source: <a href="${toHtml(a.fact.sourceHref)}" rel="noreferrer">${toHtml(a.fact.source)}</a>`);
+      else expect(p).not.toContain('class="fact"');
+    }
+  });
+  it("R54.2: the root page title and the panel action links", () => {
+    expect(raw("index.html")).toContain(`<title>${toHtml(ROOT_DOC_TITLE)}</title>`);
+    expect(ROOT_DOC_TITLE).toBe("Shall: hold a document up to the law");
+    // Each action link is followed by its Info_Button (R41.8).
+    expect([...raw("index.html").matchAll(/<a class="action" href="[a-z-]+\/">[^<]+<\/a><span class="info">/g)]).toHaveLength(2);
+  });
+  it("R54.3: the panel accents are generated from the App_Configs", () => {
+    const css = read("app.css");
+    const block = css.slice(css.indexOf("/* Generated from the App_Configs */"));
+    expect(css.indexOf("/* Generated from the App_Configs */")).toBeGreaterThan(0);
+    const accent = (id: string) => apps.find((x) => x.packs[0].pack.id === id)!.accentColour;
+    expect(block).toContain(`.panel[data-app="funeral"] { --panel: ${accent("ftc-funeral-rule")}; }`);
+    expect(block).toContain(`.panel[data-app="pay-range"] { --panel: ${accent("ca-lab-432-3")}; }`);
+    expect(accent("ftc-funeral-rule")).toBe("#3B5B7A");
+    expect(accent("ca-lab-432-3")).toBe("#2F5D50");
+    // No skeleton code names an App: the block exists only in the built copy.
+    expect(readFileSync(join(ROOT, "skeleton/browser/shell.css"), "utf8")).not.toMatch(/data-app="/);
+  });
+  it("R54.4: the skeleton plate has a spine of 3 parts and 2 limbs with the line counts", () => {
+    const html = read("index.html");
+    const plate = html.slice(html.indexOf('<div class="diagram">'), html.indexOf('<section class="add-law">'));
+    const parts = [...plate.matchAll(/<(div) class="(limb|spine)"( data-side="(left|right)")?>/g)].map((m) => `${m[2]}${m[4] ? `:${m[4]}` : ""}`);
+    expect(parts).toEqual(["limb:left", "spine", "limb:right"]);
+    const spine = plate.slice(plate.indexOf('<div class="spine">'), plate.indexOf('<div class="limb" data-side="right">'));
+    expect([...spine.matchAll(/<li class="part vertebra">/g)]).toHaveLength(3);
+    for (const n of ["Extractor", "Check engine", "Browser shell"]) expect(spine).toContain(`<span class="part-name">${n}</span>`);
+    for (const side of ["left", "right"]) {
+      const limb = plate.slice(plate.indexOf(`<div class="limb" data-side="${side}">`));
+      expect(limb).toMatch(/^<div class="limb" data-side="(left|right)"><h3>[^<]+<\/h3><p class="diagram-label">[\d,]+ lines of its own<\/p><ul><li class="part"><span class="part-name">Rule packs<\/span>/);
+    }
+  });
+  it("R54.5: the footer names Kiroween", () => {
+    const html = read("index.html");
+    const footer = html.slice(html.indexOf("<footer"));
+    expect(footer).toContain(`<p>${toHtml(KIROWEEN_LINE)}</p>`);
+    expect(KIROWEEN_LINE).toBe("Made for Kiroween 2026, in the Skeleton Crew category.");
   });
   it("R29.4: each App is written to dist/<app> with its three files", () => {
     // Changed in revision 4 (D28): the Help_Script sits beside the Root_Page.

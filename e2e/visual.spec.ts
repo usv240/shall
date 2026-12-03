@@ -90,3 +90,11 @@ test.describe("R39: visual checks", () => {
     });
   }
 });
+
+test("R54: the panel action links are in the first screen at 1440 px", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const links = await page.locator("a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom));
+  expect(links).toHaveLength(2);
+  for (const b of links) expect(b).toBeLessThanOrEqual(900);
+});

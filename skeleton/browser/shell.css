@@ -56,7 +56,7 @@ body {
 .band {
   background: var(--accent);
   color: var(--band-fg);
-  padding: 1rem 0 2rem;
+  padding: 0.75rem 0 1.25rem;
 }
 h1 {
   margin: 0;
@@ -189,29 +189,34 @@ blockquote[data-quote="law-excerpt"],
 .hero-clause {
   font-family: var(--font-law);
 }
-.card,
-.app-card {
-  border: 2px solid var(--border);
-  padding: 1rem;
+/* Revision 5 (R55.2): a card has no box, only a 4 px rule in its verdict colour. */
+.card {
+  border: 0;
+  border-left: 4px solid var(--border);
+  padding: 1rem 1.25rem;
   margin: 1rem 0;
 }
 .card[data-verdict="possible_violation"] {
-  border-color: var(--pv);
+  border-left-color: var(--pv);
+  background: var(--pv-tint);
 }
 .card[data-verdict="possible_violation"] .verdict {
   color: var(--pv);
 }
 .card[data-verdict="needs_human_review"] {
-  border-color: var(--nhr);
+  border-left-color: var(--nhr);
 }
 .card[data-verdict="needs_human_review"] .verdict {
   color: var(--nhr);
 }
 .card[data-verdict="pass"] {
-  border-color: var(--pass);
+  border-left-color: var(--pass);
 }
 .card[data-verdict="pass"] .verdict {
   color: var(--pass);
+}
+.card[data-verdict="not_applicable"] {
+  border-left-color: var(--na);
 }
 .card[data-verdict="not_applicable"] .verdict {
   color: var(--na);
@@ -271,7 +276,7 @@ a {
 }
 .site-footer {
   padding: 1rem 0 2rem;
-  border-top: 1px solid var(--border);
+  background: var(--surface);
 }
 [hidden] {
   display: none;
@@ -299,7 +304,7 @@ a {
 .doc-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  border: 1px solid var(--border);
+  background: var(--surface);
   padding: 0.75rem;
 }
 mark {
@@ -314,28 +319,23 @@ mark {
   font-weight: 700;
   line-height: 1.5;
   text-decoration: none;
-}.hero {
-  padding: 1rem 0 0.5rem;
-}
-.hero-clauses {
-  display: grid;
-  gap: 1.5rem;
-}
-.hero-item {
-  min-width: 0;
-}
-.hero-clause {
-  margin: 0;
-  padding-left: 0;
-  font-size: var(--size-h3);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
+}/* Revision 5 (R54): the Root_Page. Each Panel is in its App's accent, set by the block the Site_Build appends. */
 mark.obligation {
   background: var(--mark-bg);
   color: var(--fg);
   font-weight: 700;
   padding: 0 0.125rem;
+}
+.hero-item {
+  min-width: 0;
+  margin-top: 1rem;
+}
+.hero-clause {
+  margin: 0;
+  padding-left: 0;
+  font-size: var(--size-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .hero-line {
   margin: 2rem 0 1rem;
@@ -343,31 +343,57 @@ mark.obligation {
   font-weight: 600;
   line-height: 1.5;
 }
-.app-cards {
+.panels {
   display: grid;
   gap: 1rem;
 }
-.app-card {
-  margin: 0;
+.panel {
   min-width: 0;
+  padding: 1rem 1.25rem;
+  background: var(--panel);
+  color: var(--band-fg);
 }
-.app-card h3 {
+.panel h3 {
   margin-top: 0;
+}
+.panel a,
+.panel .meta {
+  color: var(--band-fg);
+}
+.panel :focus-visible {
+  outline-color: var(--band-focus);
+}
+.panel .moment {
+  font-size: var(--size-h4);
+}
+a.action {
+  display: inline-block;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0.5rem 1.25rem;
+  background: var(--band-fg);
+  color: var(--panel);
+  font-weight: 600;
+  text-decoration: none;
 }
 .pack-name {
   margin-bottom: 0;
   font-weight: 600;
 }
-a.open {
-  display: inline-block;
-  padding: 0.5rem 1.25rem;
-  border: 2px solid var(--focus);
-  font-weight: 600;
-  text-decoration: none;
-}
+/* R54.4, D40: the Skeleton_Plate. Its own colours, the same in both themes. */
 .diagram {
-  border: 2px solid var(--border);
-  padding: 1rem;
+  --plate: #13202B;
+  --vertebra: #233645;
+  --bone: #E9E4D8;
+  --bone-muted: #A9B4BF;
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--plate);
+  color: var(--bone);
+}
+.diagram h3 {
+  margin: 0 0 0.25rem;
 }
 .diagram-label {
   margin: 0 0 0.5rem;
@@ -385,41 +411,68 @@ a.open {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem;
-  border: 1px solid var(--border);
   padding: 0.5rem 0.75rem;
+  background: var(--plate);
+}
+.vertebra {
+  background: var(--vertebra);
+  border-radius: 1rem;
 }
 .part-name {
   font-weight: 600;
 }
 .part-lines {
-  color: var(--muted);
+  color: var(--bone-muted);
 }
-.diagram-apps {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 4px solid var(--border);
-}
-.part-app {
+.spine,
+.limb {
   min-width: 0;
-  border-left: 4px solid var(--border);
+}
+/* Below 768 px: the spine first, then the 2 limbs. */
+.spine {
+  order: -1;
+}
+.limb {
+  border-left: 4px solid var(--bone);
   padding-left: 0.75rem;
 }
-.part-app h3 {
-  margin: 0 0 0.25rem;
-}
 @media (min-width: 768px) {
-  .hero-clauses,
-  .app-cards,
-  .diagram-apps {
+  .panels {
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   }
-  .diagram-shared {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .diagram {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .limb {
+    position: relative;
+    border-left: 0;
+    padding: 0.75rem;
+    border-top: 4px solid var(--bone);
+  }
+  .limb[data-side="left"]::after,
+  .limb[data-side="right"]::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    width: 1rem;
+    height: 4px;
+    background: var(--bone);
+  }
+  .limb[data-side="left"]::after {
+    right: -1rem;
+  }
+  .limb[data-side="right"]::before {
+    left: -1rem;
+  }
+  .spine {
+    order: 0;
+    border-left: 4px solid var(--bone);
+    border-right: 4px solid var(--bone);
+    padding: 0 0.75rem;
   }
 }@media (min-width: 1024px) {
-  .band[data-voice="ui"] .band-body {
+  .band[data-voice="ui"] .band-body:has(> .band-clauses) {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: 2rem;
@@ -521,7 +574,7 @@ a.open {
   box-sizing: border-box;
   margin: 1rem 0;
   padding: 0 1rem 0.5rem;
-  border: 2px solid var(--border);
+  background: var(--surface);
 }
 .guide h2 {
   margin: 0.5rem 0 0;
@@ -582,7 +635,7 @@ a.home {
   text-decoration: none;
 }
 .band h1 {
-  margin: 1rem 0 0.5rem;
+  margin: 0.5rem 0 0.25rem;
   font-size: var(--size-band-h1);
   line-height: 1.5;
 }

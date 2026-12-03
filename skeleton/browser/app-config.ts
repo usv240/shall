@@ -72,6 +72,8 @@ export type AppFeature =
   | { readonly kind: "print"; readonly label: string }
   | { readonly kind: "lead"; readonly heading: string; readonly info: string; readonly checkIds: readonly [string, ...string[]] };
 export interface RootPanel {
+  /** The App's document as the Root_Page's lead sentence names it, such as "a <document>" (R54.1, R1.6). */
+  readonly document: string;
   readonly heading: string;
   readonly moment: string;
   readonly action: string;
@@ -220,7 +222,7 @@ function checkAppWords(config: AppConfig): ConfigProblem[] {
   const stated = [...config.forWhom.matchAll(/\b(\d+) clauses?\b/gu)].map((m) => Number(m[1]));
   if (stated.length !== 1 || stated[0] !== n || !config.forWhom.includes(n === 1 ? "1 clause" : `${n} clauses`)) out.push({ code: "clause_count_mismatch" });
   const p = config.rootPanel;
-  if (blank(p.heading) || blank(p.moment) || blank(p.action)) out.push({ code: "blank_root_panel" });
+  if (blank(p.document) || blank(p.heading) || blank(p.moment) || blank(p.action)) out.push({ code: "blank_root_panel" });
   else if (tooLong(p.moment)) out.push({ code: "moment_too_long" });
   return out;
 }
@@ -232,7 +234,7 @@ export function appWords(c: AppConfig): string[] {
     c.title, c.forWhom, ...c.notChecked, ...c.moment, c.pasteLabel, c.pasteHint, c.samplePrompt, c.checkLabel,
     ...(c.fact === undefined ? [] : [c.fact.text, c.fact.source]),
     ...(ft.kind === "print" ? [ft.label] : [ft.heading, ft.info]),
-    c.rootPanel.heading, c.rootPanel.moment, c.rootPanel.action,
+    c.rootPanel.document, c.rootPanel.heading, c.rootPanel.moment, c.rootPanel.action,
     ...c.nextSteps.map((s) => s.text),
     ...c.infoTerms.map((t) => t.text),
   ];

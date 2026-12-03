@@ -40,12 +40,11 @@ export const DOC_NOTE = "Read-only. Each number leads to its card.";
 export const NOT_IN_DOC = "Not in this document:";
 export const EDIT_BUTTON = "Edit the text";
 export const FOOTER_TEXT = "Built on the Shall skeleton. Both apps share it.";
-export const ROOT_TITLE = "Shall";
 export const HERO_LINE = "Each clause says what a business shall do. Shall checks whether the document does.";
 export const EXCERPT_NOTE = "Part of the clause, word for word.";
 export const ROOT_APPS_HEADING = "One skeleton, two apps";
-export const OPEN_LINK = "Open";
-export const DIAGRAM_HEADING = "One skeleton";
+/** Changed in revision 5 (R54.4). */
+export const DIAGRAM_HEADING = "The skeleton both apps share";
 export const DIAGRAM_SENTENCE = "Both apps run on the same shared code. Each app adds only its rule packs and its page settings. The numbers are lines of code in each app's built page.";
 export const SHARED_LABEL = "Shared by both apps";
 export const PART_EXTRACTOR = "Extractor";
@@ -126,8 +125,8 @@ export const ROOT_INFO = {
   obligation: { term: "the marked words", text: "The words \"shall\" and \"must\" say what a business has to do. Each check tests one such duty." },
   apps: { term: "one skeleton, two apps", text: "The skeleton is the shared code. Each app adds only its own rules and page settings." },
   app: { term: "this app", text: "One app built on the skeleton. It checks one kind of document against the laws listed here." },
-  open: { term: "Open", text: "Opens the app in this tab. Then press \"Use the sample\" and \"Check\"." },
-  diagram: { term: "the skeleton", text: "How the code is split. The shared parts are the same files in both apps." },
+  open: { term: "this app's page", text: "Opens the app in this tab. Then press \"Use the sample\" and the check button." },
+  diagram: { term: "the skeleton", text: "The code both apps run. Each app adds only its rule packs and its page settings." },
   shared_lines: { term: "shared lines", text: "Lines of code that both apps run, counted from the built pages when the site is built." },
   app_parts: { term: "this app's own code", text: "The code only this app adds to the skeleton: its rule packs and its page settings." },
   own_lines: { term: "lines of its own", text: "Lines of code only this app has, counted from its built page." },
@@ -174,7 +173,7 @@ export const GUIDE_STEPS = [
 /** The 3 steps of the Root_Page. */
 export const ROOT_GUIDE_STEPS = [
   "What this site does: it checks a document a business gave you against the exact words of a consumer law.",
-  "What to press: \"Open\" on one of the 2 apps below, then \"Use the sample\" and \"Check\".",
+  "What to press: the button on one of the 2 apps below, then \"Use the sample\" and the check button.",
   "How to read the result: each card gives a verdict and the reason for it. Press \"i\" next to any word to learn more.",
 ] as const;
 
@@ -201,3 +200,11 @@ export const NEXT_STEP_LABEL = "What you can do";
 
 // ---------- Revision 5 (R49.4): the Lead. ----------
 export const NO_PAY_FOUND = "No pay range found in the text.";
+
+// ---------- Revision 5 (R54): the Root_Page as the front door. ----------
+export const ROOT_DOC_TITLE = "Shall: hold a document up to the law";
+export const ROOT_HEADLINE = "Hold a document up to the law";
+/** The Root_Page fills in <documents> from each App_Config's rootPanel.document, joined by " or ", because no App
+ * word may sit in skeleton/browser/ (R1.6). The result is the approved sentence. */
+export const ROOT_LEAD = "Paste <documents>. Shall reads it against named clauses of the law, quotes the words each result rests on, and keeps your text in this page.";
+export const KIROWEEN_LINE = "Made for Kiroween 2026, in the Skeleton Crew category.";
