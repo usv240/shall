@@ -333,7 +333,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Result: Dec 3, 2026, CI_Workflow run https://github.com/usv240/shall/actions/runs/47053865182 on 12fcdf8 is green: `npm run typecheck`, `npx vitest --run` (114 files, 1246 tests), `npm run test:browser` (63 of 63) and `npm run build`. Pages run https://github.com/usv240/shall/actions/runs/47053865167 on the same commit passed. The CI runs of 17.2 and 17.3 were green; the one of 17.1 was red on "R31.6: ... at 390 px", fixed in 17.2. Ticked by hand from the Kiro CLI; the PostTaskExec hook command was run by hand after ticking.
   - _Requirements: R2.1, R2.6, R8.4, R29.3, R31.5, R39.3, R41.1 to R46.2. Properties: P18, P19._
 
-- [ ] 18. People and judges (revision 5)
+- [x] 18. People and judges (revision 5)
   - Approved in advance Dec 3, 2026 by the user, as spec 03 revision 5, task 18, on the conditions in `requirements.md` (revision 5). Builds Requirements 47 to 56, the changed R1.1, R1.4, R2.1, R2.10, R8.4, R24.1, R24.2, R27.1, R27.2, R28.1, R29.1, R29.3, R29.4, R31.5, R36.6, R38.1, R38.3, R39.1, R41.8, R42.1, R42.5 and R46.1, and properties P20 to P22 (design, "Revision 5: design for people and judges"). Run from the Kiro CLI, as tasks 15 to 17 were: each hook command is run by hand at the moment the hook would fire, and the notes say so. Locally each subtask runs only the test files it touches, with `--no-file-parallelism --maxWorkers=1`, plus `npm run typecheck`, `npm run build` and the browser checks it touches; the full suite runs in the CI_Workflow. Each subtask writes its tests first, records the failing run, then builds until they pass, and is committed and pushed on its own.
   - [x] 18.1 Light first and Night reading (R47). Tests: `shell-css.test.ts` (the Night_Set under `[data-theme="night"]`, no `prefers-color-scheme` query, the `color-scheme` values, the new contrast pairs), `shell-source-words.test.ts` (storage only in `prefs.ts`, only the 2 keys), `shell-page.test.ts` (the toggle on App pages), `site-build.test.ts` (the toggle and `theme.js` on the Root_Page), `byte-budget.test.ts` (`theme.js`), and `e2e/theme.spec.ts`; the "dark" runs of `visual.spec.ts`, `pages.spec.ts` and `help.spec.ts` set night through the Theme_Flag. Then `prefs.ts`, `theme-boot.ts`, `bindTheme`, the builds, the 2 `index.html` files, the tokens and `.kiro/steering/design-system.md`.
     - Failing run: Dec 3, 2026, 7 Vitest files run: 15 failing tests, 75 passing. `shell-css.test.ts` 4 (R28.1 and R28.2 find no night set, R47.5 twice: a `prefers-color-scheme` query and no new tokens), `shell-source-words.test.ts` 2 (R8.4 and R42.5: no `prefs.ts`), `shell-page.test.ts` 2 (R47.2 and R2.6: no Theme_Toggle), `site-build.test.ts` 3 (R29.3, R29.4 and R47.2: no `theme.js`), `app-build.test.ts` 2 (R20.3 and R20.6: no `theme.js`), `byte-budget.test.ts` 1 (no `theme.js`), `workspace.test.ts` 1 (the 2 new browser-only files). `npx playwright test e2e/theme.spec.ts`, with the site built before any change: 10 of 10 failing (no toggle; the dark system setting gave the dark set). One run each.
@@ -389,8 +389,16 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - Found by the first browser run: axe "color-contrast (serious)" on every element of the results in "R31.3: ...", because axe read the colours while the 200ms entry was still running at partial opacity. The page is right once the entry ends, and the entry never blocks focus or reading. The axe, position and screenshot checks after a Check_Run (`pages.spec.ts` R31.3, `help.spec.ts`, `features.spec.ts`, `visual.spec.ts`) now wait until `document.getAnimations()` are all finished before they measure.
     - Test changes: the CSS parser of `shell-css.test.ts` reads `@keyframes` blocks as it reads `@media` blocks; "R2.10: ..." now checks the rules of R56.1 instead of "no motion at all" (the changed R2.10), and the principles table is unchanged because it does not name R2.10.
     - Hook commands run by hand from the Kiro CLI: the PostTaskExec command after ticking this box.
-  - [ ] 18.10 Look, measure, record. Rebuild, save screenshots of the Root_Page and both Apps at 320, 390, 768 and 1440 px, light and night, before and after checking the sample, under `test-results/`, and look at every one. Run axe as the conditions say. Fix what is found, record the sizes in "Build record", and record the CI_Workflow and Pages runs.
+  - [x] 18.10 Look, measure, record. Rebuild, save screenshots of the Root_Page and both Apps at 320, 390, 768 and 1440 px, light and night, before and after checking the sample, under `test-results/`, and look at every one. Run axe as the conditions say. Fix what is found, record the sizes in "Build record", and record the CI_Workflow and Pages runs.
+    - Screenshots: Dec 3, 2026, `npx playwright test e2e/visual.spec.ts` saved 40 full-page screenshots under `test-results/` (the Root_Page and both Apps at 320, 390, 768 and 1440 px, light and night, before and, for the Apps, after "Use the sample" and the check button); the CI_Workflow keeps them as an artifact. Looked at by eye, among them the funeral App before checking at 1440 px light, the pay-range App after checking at 1440 px light, the funeral App after checking at 390 px night and the Root_Page at 1440 px light. Each first screen names the page and shows the person's moment in the band; the funeral band is in the serif with the FTC figure and its source, the pay-range band in the sans with its clauses in a second column, so the 2 Apps read as 2 products; before Check the right column holds the Checklist, so there is no empty half screen at 1440 px; nothing overlaps; the night set is in place on every page at `DOMContentLoaded` ("R47.3: ..."), so there is no light flash between pages.
+    - Fixed in this round, found by looking: the Root_Page Panel action links sat below the first screen at 1440 by 900 px (bottom at 1,013 px). The band's padding and heading margin are smaller, and a `ui` band uses 2 columns only when it holds clauses, so the Root_Page heading fits on one line; the links now end inside the first screen ("R54: ...", task 18.8).
+    - axe: no violation of any impact on every page before and after checking the sample, in both colour sets ("R31.3: ..."), with an Info_Tip open ("R44.4: ..."), with the Guide closed ("R44.3: ...") and with the print styles emulated ("R49.3: ..."), in the run of 18.9.
+    - Sizes: recorded under "Build record", revision 5. Every R46 budget holds; `dist/` is 235,213 bytes.
+    - Copy scan: no U+2013, U+2014 or U+2212 in the 59 files added or changed since the revision 5 spec commit (228769a), without the evidence log.
+    - Hook commands run by hand from the Kiro CLI: the PostTaskExec command after ticking this box. A first `node scripts/evidence.mjs note --via manual` was run without `--text` and logged an empty note; the next note says so.
   - Done when every subtask above is ticked and a CI_Workflow run and a Pages run on the last commit are green; their addresses go here, then the opt-in live check is run against https://usv240.github.io/shall/ and recorded.
+  - Result: Dec 3, 2026, CI_Workflow run https://github.com/usv240/shall/actions/runs/47067270301 on 5b66595 (task 18.9, the last code commit) is green: `npm run typecheck`, `npx vitest --run`, `npm run test:browser` and `npm run build`. Pages run https://github.com/usv240/shall/actions/runs/47067270461 on the same commit passed, so the live site runs revision 5. The CI and Pages runs of 18.1, 18.4 (fix), 18.6, 18.7 and 18.8 were green. Red runs, each fixed in a later subtask: 18.2 (https://github.com/usv240/shall/actions/runs/47061652190) and 18.3 (https://github.com/usv240/shall/actions/runs/47062688838) on the principles table title, fixed in 70c674c; 18.5 (https://github.com/usv240/shall/actions/runs/47063897364) on "R3.7: ..." in `shell-run.test.ts`, fixed in 18.6. Their Pages runs stopped at the same tests, so the live site never served a red build.
+  - Live check (Dec 3, 2026, `npm run test:live`, opt-in) against https://usv240.github.io/shall/ at 5b66595: 3 of 3 pass. The Root_Page has the heading "Hold a document up to the law" and both Panel action links; the funeral App checks the sample and shows "1 possible violation" over "3 pass"; the pay-range App shows "1 possible violation" over "1 pass, 1 not applicable"; no console error, and every request went to https://usv240.github.io. Logged with `node scripts/evidence.mjs note --via manual`. Ticked by hand from the Kiro CLI; the PostTaskExec hook command was run by hand after ticking.
   - _Requirements: R1.1, R1.4, R2.1, R2.10, R8.4, R24.1, R24.2, R27.1, R27.2, R28.1, R29.1, R29.3, R29.4, R31.5, R36.6, R38.1, R38.3, R39.1, R41.8, R42.1, R42.5, R46.1, R47.1 to R56.6. Properties: P20, P21, P22._
 ## Build record
 
@@ -427,6 +435,19 @@ Revision 4, Dec 3, 2026, esbuild 0.28.2, `npm run build`. Sizes in bytes of `dis
 
 `byte-budget.test.ts` measures the exact sizes on every run. No font, image or icon file was added.
 
+Revision 5, Dec 3, 2026, esbuild 0.28.2, `npm run build`, after task 18.9. Sizes in bytes of `dist/`, against the budgets of R46. The scripts and the styles are written with `minifyWhitespace` from task 18.2 (scripts) and 18.8 (styles), as recorded there; no budget was raised.
+
+| File | After task 17 | After task 18 | Budget |
+|---|---|---|---|
+| `index.html` (Root_Page) | about 17,200 | 18,057 | 20,000 |
+| `help.js` (Help_Script) | about 4,800 | 4,795 | 8,000 |
+| `theme.js` (each of 3) | none | 234 | 1,000 |
+| `app.css` (Root_Page, with the generated Panel block) | about 9,200 | 12,034 | 14,000 |
+| `app.css` (each App) | about 9,200 | 11,897 | 14,000 |
+| `funeral/app.js` | about 97,300 | 87,662 | 100,000 |
+| `pay-range/app.js` | about 97,400 | 86,741 | 100,000 |
+| `funeral/index.html`, `pay-range/index.html` | 678 and 684 | 711 and 717 | 1,000 |
+| Total of `dist/` | | 235,213 | 260,000 |
 ### Traceability, revision 4
 
 | Criterion or property | Test file | Test title |
@@ -459,6 +480,15 @@ Revision 4, Dec 3, 2026, esbuild 0.28.2, `npm run build`. Sizes in bytes of `dis
 | R46.1, R46.2 | `skeleton/test/repo/byte-budget.test.ts` | R46.1: the built site keeps every byte budget |
 | P18 | `skeleton/test/property/shell-info.property.test.ts` | P18: info buttons add help and no words |
 | P19 | `skeleton/test/property/toggletip.property.test.ts` | P19: the toggletip follows its rules |
+### Traceability, revision 5
+
+Each criterion of Requirements 47 to 56, each changed criterion of revision 5 and properties P20 to P22 map to the test files and titles in the table "Tests (revision 5)" at the end of `design.md`; every title there was checked against the test files on Dec 3, 2026. The properties:
+
+| Property | Test file | Test title |
+|---|---|---|
+| P20 | `skeleton/test/property/shell-next-step.property.test.ts` | P20: next steps quote the law |
+| P21 | `skeleton/test/property/shell-section-order.property.test.ts` | P21: most serious first |
+| P22 | `skeleton/test/property/shell-checklist.property.test.ts` | P22: the checklist becomes the results |
 ## Final checks
 
 Dec 2, 2026. `npx vitest --run --maxWorkers=1`: 98 files, 1158 tests, all passing. This run also covers tasks 11 and 12. `npm run typecheck` passes (both configurations). `npm run check:repo` passes (3 tests). `node scripts/evidence.mjs verify`: ""evidence log ok: 154 entries"".

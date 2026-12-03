@@ -1761,3 +1761,34 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Motion (R56, the changed R2.10). Tests: `shell-css.test.ts`, `shell-dom.test.ts` (`data-landed`), and `pages.spec.ts` with reduced motion. Then the motion styles, `data-instant` and `data-landed`.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: f0dad9dcc6becac0a1bd7476b736124d0733578dda1ed4d22db34a6ae6825db9
+
+## 2026-12-03T08:34:14.622Z note
+
+- head: 5b66595
+- via: manual
+- prev: 6ffae9b220bc37f72ae6b8703445a3066244876a1483c8cfd30d912c311e3812
+
+## 2026-12-03T08:34:26.600Z note
+
+- head: 5b66595
+- via: manual
+- note: Spec 03 task 18.10: opt-in live check npm run test:live against https://usv240.github.io/shall/ at 5b66595, 3 of 3 pass. The empty note just before this one was logged by mistake without --text.
+- prev: cfcb7c3e99b6cb0b1a4941bf98eb797817b6acd7becee1144f9f8b6e1e6bf906
+
+## 2026-12-03T08:34:47.345Z task_completed
+
+- head: 5b66595
+- via: hook
+- task: 18
+- title: People and judges (revision 5)
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: c51bb2480d0b62a86b68dc7d37abb09398d0f8f5b500ccd421af4e8189edb5b4
+
+## 2026-12-03T08:34:47.351Z task_completed
+
+- head: 5b66595
+- via: hook
+- task: 18.10
+- title: Look, measure, record. Rebuild, save screenshots of the Root_Page and both Apps at 320, 390, 768 and 1440 px, light and night, before and after checking the sample, under `test-results/`, and look at every one. Run axe as the conditions say. Fix what is found, record the sizes in "Build record", and
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: b373df67d66a6ee227a72e21936e7a617012fdb9996426417e6311f440cf732f
