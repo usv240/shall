@@ -157,3 +157,44 @@ describe("The page, revision 2", () => {
     expect(typeof first !== "string" && first.attrs).toMatchObject({ id: "summary", tabindex: "-1" });
   });
 });
+
+// Revision 3.
+import { buildResultsScreen } from "../../browser/cards.ts";
+import { VERDICT_LINE } from "../../src/reasons.ts";
+import type { CheckId, CheckResult, ClauseId, FieldId, RulePack } from "../../src/types.ts";
+
+const P35 = "One line\nAnother line";
+const pack35 = {
+  id: "p35", name: "Pack", jurisdiction: "Place",
+  fields: [
+    { id: "f", type: "text", description: "The statement", absenceSearchTerms: ["x"] },
+    { id: "g", type: "text", description: "Another item", absenceSearchTerms: ["y"] },
+  ],
+  checks: [{ id: "c-a", reads: ["f"], scopeFields: [] }, { id: "c-b", reads: ["f"], scopeFields: [] }],
+} as unknown as RulePack;
+const clause35 = { id: "c1" as ClauseId, kind: "law" as const, citation: "Cite 1", quotedText: "Clause text.", retrievalDate: "2026-11-15" as IsoDate, sourcePath: "docs/sources/x.txt", sourceUrl: "https://example.test" };
+const pv35 = (checkId: string, field: string, fieldDescription: string): CheckResult => ({
+  checkId: checkId as CheckId, verdict: "possible_violation", verdictLine: VERDICT_LINE.possible_violation, proposed: "possible_violation", reasons: [], clauses: [clause35], guidance: [],
+  evidence: [{ type: "absence", field: field as FieldId, fieldDescription }], confirmations: [], reason: "Reason.",
+});
+
+describe("The page, revision 3", () => {
+  it("R35.4: a card drops the Not found line when it repeats What the law asks for, and keeps it otherwise", () => {
+    const screen = buildResultsScreen([{ pack: pack35, run: { ok: true, report: { packId: "p35", packVersion: "1", origin: "pasted_text", mode: "person", results: [pv35("c-a", "f", "The statement"), pv35("c-b", "g", "Another item")] } } }], P35);
+    const tree = renderResults({ kind: "results", screen });
+    const cards = all(tree, (n) => n.attrs.class === "card");
+    expect(cards).toHaveLength(2);
+    expect(all(cards[0]!, (n) => n.attrs.class === "absent")).toHaveLength(0);
+    expect(all(cards[0]!, (n) => n.attrs.class === "required").map(textOf)).toEqual(["What the law asks for: The statement"]);
+    expect(all(cards[1]!, (n) => n.attrs.class === "absent").map(textOf)).toEqual(["Not found in the document: Another item"]);
+    expect(screen.sections[0]!.cards[0]!.evidence).toEqual([{ kind: "absent", description: "The statement" }]);
+  });
+  it("R35.1: the count sits in its own span, and the Headline carries its tone", () => {
+    const screen = buildResultsScreen([{ pack: pack35, run: { ok: true, report: { packId: "p35", packVersion: "1", origin: "pasted_text", mode: "person", results: [pv35("c-a", "f", "The statement")] } } }], P35);
+    const first = renderResults({ kind: "results", screen }).children[0]!;
+    const head = all(first, (n) => n.attrs.class === "headline")[0]!;
+    expect(head.attrs["data-tone"]).toBe("possible_violation");
+    expect(head.children.map((c) => (typeof c === "string" ? c : `${c.attrs.class}:${textOf(c)}`))).toEqual(["headline-count:1", "headline-words: possible violation"]);
+    expect(all(first, (n) => n.attrs.class === "summary-rest")).toHaveLength(0);
+  });
+});

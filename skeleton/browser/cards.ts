@@ -2,7 +2,7 @@
 import type { RunResult } from "../src/engine.ts";
 import { VERDICT_LINE } from "../src/reasons.ts";
 import type { CheckDecl, CheckResult, Clause, ReviewReason, RulePack, Verdict } from "../src/types.ts";
-import { DISCLAIMER, NO_CHECK_RAN, PACK_INPUT_ERROR, REASON_LINES, RETRIEVED_PREFIX, SOURCE_PREFIX, type CardReading } from "./shell-text.ts";
+import { DISCLAIMER, NO_CHECK_RAN, NO_PV_FOUND, PACK_INPUT_ERROR, REASON_LINES, RETRIEVED_PREFIX, SOURCE_PREFIX, type CardReading } from "./shell-text.ts";
 
 export interface ClauseView {
   readonly quotedText: string;
@@ -37,9 +37,19 @@ export interface PackSection {
   readonly cards: readonly VerdictCardView[];
 }
 
+/** The Headline (R35.1, R35.2). `count` is set only when the tone is possible_violation. */
+export interface Headline {
+  readonly tone: "possible_violation" | "pass" | "none";
+  readonly count: number | null;
+  readonly text: string;
+}
+
 export interface ResultsScreen {
   /** The Summary_Line (R24.1). */
   readonly summary: string;
+  readonly headline: Headline;
+  /** The line under the Headline (R35.3), or null when no other Verdict has a card. */
+  readonly rest: string | null;
   readonly disclaimer: string;
   readonly sections: readonly PackSection[];
 }
@@ -106,9 +116,20 @@ export function summaryLine(cards: readonly { readonly verdict: Verdict }[]): st
   return parts.length === 0 ? NO_CHECK_RAN : parts.join(", ");
 }
 
+/** R35.1 to R35.3. */
+export function headlineOf(cards: readonly { readonly verdict: Verdict }[]): { headline: Headline; rest: string | null } {
+  const pv = cards.filter((c) => c.verdict === "possible_violation").length;
+  const others = cards.filter((c) => c.verdict !== "possible_violation");
+  const rest = others.length === 0 ? null : summaryLine(others);
+  if (pv > 0) return { headline: { tone: "possible_violation", count: pv, text: `${pv} ${VERDICT_LINE.possible_violation.toLowerCase()}` }, rest };
+  if (cards.length > 0) return { headline: { tone: "pass", count: null, text: NO_PV_FOUND }, rest };
+  return { headline: { tone: "none", count: null, text: NO_CHECK_RAN }, rest: null };
+}
+
 export function buildResultsScreen(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string): ResultsScreen {
   const built = buildSections(sections, pastedText);
-  return { summary: summaryLine(built.flatMap((s) => s.cards)), disclaimer: DISCLAIMER, sections: built };
+  const cards = built.flatMap((s) => s.cards);
+  return { summary: summaryLine(cards), ...headlineOf(cards), disclaimer: DISCLAIMER, sections: built };
 }
 
 function buildSections(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string): PackSection[] {

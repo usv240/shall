@@ -1443,3 +1443,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: README. `skeleton/test/repo/readme.test.ts` gains "R34.1: ..." to "R34.4: ..."; then the 3 README sections. Done when `readme.test.ts` passes.
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: fb2aa7eef610e1fbd129cc2474a483bce6555b4d782b9c55ce399679bff72c0d
+
+## 2026-12-03T01:13:38.381Z property_failure
+
+- head: 54d335d
+- via: reporter
+- test: P16: the Headline counts the possible violation cards, and the line under it counts the others
+- file: skeleton/test/property/shell-headline.property.test.ts
+- seed: -1010733894
+- prev: b4aba408c68b4892319f2feb2ae538d3c24ef027ac71d6bcecd78521f6016bf6
+
+## 2026-12-03T01:14:06.026Z property_failure
+
+- head: 54d335d
+- via: reporter
+- test: P16: the Headline counts the possible violation cards, and the line under it counts the others
+- file: skeleton/test/property/shell-headline.property.test.ts
+- seed: 684480290
+- prev: bddbf14cf556d12e558f62403c32dd7452570ae60eb752900dcb6c3a05205a29
+
+## 2026-12-03T01:16:02.773Z task_completed
+
+- head: 54d335d
+- via: hook
+- task: 15.3
+- title: Results at a glance. `skeleton/test/property/shell-headline.property.test.ts` ("P16: ..."), `shell-cards.test.ts` gains "R35.1: ..." to "R35.3: ...", `shell-page.test.ts` gains "R35.4: ...", and P14 reads the new container. Then `headline` and `rest` in `cards.ts`, the render and the styles. Done wh
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: bd9a953a7dc39133188db0f114453d9bd0360fe5a1bdca0e190513021006e58f

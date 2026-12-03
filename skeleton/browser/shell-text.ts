@@ -27,6 +27,7 @@ export const SAMPLE_PROMPT = "No document at hand?";
 export const REQUIRED_PREFIX = "What the law asks for: ";
 export const SHOW_FULL_CLAUSE = "Show the full clause";
 export const NO_CHECK_RAN = "No check could run.";
+export const NO_PV_FOUND = "No possible violation found";
 export const FOOTER_TEXT = "Built on the Shall skeleton. Both apps share it.";
 export const ROOT_TITLE = "One skeleton, two apps";
 export const ROOT_SENTENCE = "One shared engine reads the text you paste, runs each clause of a law as a check, and quotes the words each result rests on, and each app adds only its rule packs and its page settings.";

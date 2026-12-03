@@ -5,7 +5,6 @@ import { loadShell, runCheckRun } from "../../browser/check-run.ts";
 import { renderResults } from "../../browser/render.ts";
 import type { IsoDate } from "../../src/types.ts";
 import { arbAppOrLoaded, arbAppText } from "../arbitraries-shell.ts";
-import { textOf } from "../unit/view-helpers.ts";
 
 const ORDER = [["possible_violation", "possible violation"], ["needs_human_review", "needs human review"], ["pass", "pass"], ["not_applicable", "not applicable"]] as const;
 
@@ -22,7 +21,7 @@ describe("P14", () => {
         expect(out.screen.summary).toBe(expected);
         const first = renderResults(out).children[0]!;
         expect(typeof first !== "string" && first.attrs.id).toBe("summary");
-        expect(textOf(first)).toBe(expected);
+        // Revision 3 (R35): the container shows the Headline and the line under it; P16 checks their text.
       }),
     );
   });

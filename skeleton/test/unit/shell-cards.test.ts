@@ -134,3 +134,21 @@ describe("Verdict_Cards, revision 2", () => {
     expect(buildResultsScreen([{ pack, run: { ok: false, errors: [{ code: "field_status_missing", message: "x" }] } }], PASTE).summary).toBe("No check could run.");
   });
 });
+
+describe("Verdict_Cards, revision 3", () => {
+  const screen = (...rs: CheckResult[]) => buildResultsScreen([{ pack, run: run(...rs) }], PASTE);
+  it("R35.1: with a possible violation the Headline is its count and the words possible violation", () => {
+    expect(screen(PASS, PV, { ...PV, checkId: "y" as CheckId }).headline).toEqual({ tone: "possible_violation", count: 2, text: "2 possible violation" });
+    expect(screen(PV).headline).toEqual({ tone: "possible_violation", count: 1, text: "1 possible violation" });
+  });
+  it("R35.2: with cards and no possible violation the Headline is No possible violation found, and with no card No check could run.", () => {
+    expect(screen(PASS, NHR).headline).toEqual({ tone: "pass", count: null, text: "No possible violation found" });
+    expect(buildResultsScreen([{ pack, run: { ok: false, errors: [{ code: "field_status_missing", message: "x" }] } }], PASTE).headline).toEqual({ tone: "none", count: null, text: "No check could run." });
+  });
+  it("R35.3: the line under the Headline lists the other verdicts in the order of D5, and is absent when there are none", () => {
+    expect(screen(PASS, NA, PV, NHR, { ...PASS, checkId: "x" as CheckId }).rest).toBe("1 needs human review, 2 pass, 1 not applicable");
+    expect(screen(PV).rest).toBeNull();
+    expect(screen(PASS).rest).toBe("1 pass");
+    for (const s of [TEXT.NO_PV_FOUND, TEXT.NO_CHECK_RAN]) expect(containsForbiddenWord(s)).toBe(false);
+  });
+});

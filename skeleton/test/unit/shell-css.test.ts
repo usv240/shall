@@ -96,3 +96,24 @@ describe("Styles", () => {
     }
   });
 });
+
+// Revision 3.
+/** A font-size value in rem, with a custom property of :root resolved. */
+function remOf(value: string): number {
+  const v = /^var\((--[a-z0-9-]+)\)$/.exec(value.trim());
+  const raw = v ? vars(null)[v[1]!] ?? "" : value.trim();
+  const m = /^([0-9.]+)(rem|px)$/.exec(raw);
+  if (!m) throw new Error(`font-size not in rem or px: ${value}`);
+  return m[2] === "px" ? Number(m[1]) / 16 : Number(m[1]);
+}
+const declOf = (sel: string, prop: string) => RULES.filter((r) => r.media === null && r.sel.split(",").map((s) => s.trim()).includes(sel)).flatMap((r) => r.decls).filter((d) => d.startsWith(`${prop}:`)).map((d) => d.slice(prop.length + 1).trim()).at(-1);
+
+describe("Styles, revision 3", () => {
+  it("R35.1: the count is at display size in the possible violation colour, and the pass Headline is in the pass colour", () => {
+    expect(declOf('.headline[data-tone="possible_violation"]', "color")).toBe("var(--pv)");
+    expect(declOf('.headline[data-tone="pass"]', "color")).toBe("var(--pass)");
+    const count = remOf(declOf(".headline-count", "font-size") ?? "");
+    const body = remOf(declOf("body", "font-size") ?? "");
+    expect(count / body).toBeGreaterThanOrEqual(2.5);
+  });
+});

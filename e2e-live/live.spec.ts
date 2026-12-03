@@ -6,8 +6,8 @@ import { expect, test } from "@playwright/test";
 const ORIGIN = "https://usv240.github.io";
 const PAGES = [
   { path: "", summary: null },
-  { path: "funeral/", summary: "1 possible violation, 3 pass" },
-  { path: "pay-range/", summary: "1 possible violation, 1 pass, 1 not applicable" },
+  { path: "funeral/", summary: ["1 possible violation", "3 pass"] },
+  { path: "pay-range/", summary: ["1 possible violation", "1 pass, 1 not applicable"] },
 ] as const;
 
 for (const p of PAGES) {
@@ -28,7 +28,8 @@ for (const p of PAGES) {
     } else {
       await page.click("#sample");
       await page.click("#check");
-      await expect(page.locator("#summary")).toHaveText(p.summary);
+      await expect(page.locator("#summary .headline")).toHaveText(p.summary[0]!);
+      await expect(page.locator("#summary .summary-rest")).toHaveText(p.summary[1]!);
       await expect(page.locator("#summary")).toBeFocused();
     }
     await page.waitForTimeout(500);

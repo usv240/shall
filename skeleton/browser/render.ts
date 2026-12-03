@@ -61,7 +61,8 @@ function cardBody(c: VerdictCardView): ViewChild[] {
   return [
     el("p", { class: "required" }, `${REQUIRED_PREFIX}${c.required}`),
     el("p", { class: "reason" }, c.reason),
-    ...absences.map((e) => el("p", { class: "absent" }, `${NOT_FOUND} ${e.description}`)),
+    // R35.4: an absence that repeats the Required_Item is stated by the reading and the line above.
+    ...absences.filter((e) => e.description !== c.required).map((e) => el("p", { class: "absent" }, `${NOT_FOUND} ${e.description}`)),
     ...(passages.length > 0 ? [el("div", { class: "from-document" }, el("p", { class: "label" }, FROM_DOCUMENT), ...passages.map((e) => el("blockquote", { "data-quote": "document" }, e.text)))] : []),
     ...(c.reviewLines.length > 0 ? [el("ul", { class: "reasons" }, ...c.reviewLines.map((l) => el("li", {}, l)))] : []),
     el(
@@ -93,7 +94,18 @@ export function renderResults(outcome: CheckOutcome): ViewNode {
   return el(
     "div",
     {},
-    el("p", { id: "summary", class: "summary", tabindex: "-1" }, s.summary),
+    el(
+      "div",
+      { id: "summary", class: "summary", tabindex: "-1" },
+      el(
+        "p",
+        { class: "headline", "data-tone": s.headline.tone },
+        ...(s.headline.count === null
+          ? [s.headline.text]
+          : [el("span", { class: "headline-count" }, String(s.headline.count)), el("span", { class: "headline-words" }, s.headline.text.slice(String(s.headline.count).length))]),
+      ),
+      ...(s.rest === null ? [] : [el("p", { class: "summary-rest" }, s.rest)]),
+    ),
     el("h2", {}, RESULTS_HEADING),
     el("p", { class: "disclaimer" }, s.disclaimer),
     ...s.sections.map((p) =>
