@@ -46,11 +46,11 @@ describe("App_Config of the Apps", () => {
   });
 });
 describe("App_Config of the pay-range App", () => {
-  it("R1.5: the pay-range App lists the California pack, then the Washington pack", async () => {
+  it("R1.5: the pay-range App lists the California pack, then the Washington pack, then (spec 07 R4.1) the New York pack", async () => {
     const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
     const payRange = apps.find((a) => a.packs.some((s) => s.pack.id === "ca-lab-432-3"));
     expect(payRange).toBeDefined();
-    expect(payRange!.packs.map((s) => s.pack.id)).toEqual(["ca-lab-432-3", "wa-rcw-49-58-110"]);
+    expect(payRange!.packs.map((s) => s.pack.id)).toEqual(["ca-lab-432-3", "wa-rcw-49-58-110", "ny-lab-194-b"]);
     expect(checkAppConfig(payRange!)).toEqual([]);
   });
 });
@@ -184,7 +184,7 @@ describe("App_Config, revision 5: the clause count", () => {
     const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
     const by = (id: string) => apps.find((a) => a.packs[0].pack.id === id)!;
     expect(by("ftc-funeral-rule").forWhom).toContain("4 clauses");
-    expect(by("ca-lab-432-3").forWhom).toContain("5 clauses");
+    expect(by("ca-lab-432-3").forWhom).toContain("7 clauses"); // spec 07 R4.4: 5, plus 2 New York clauses
     for (const a of apps) expect(codes(a)).toEqual([]);
   });
 });
@@ -202,7 +202,8 @@ describe("App_Config, revision 5: next steps", () => {
     }
     const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
     for (const a of apps) {
-      expect(a.nextSteps.length, a.title).toBe(3);
+      // Spec 07 R4.4: the pay-range App gains a next step for the New York check.
+      expect(a.nextSteps.length, a.title).toBe(a.packs.some((s) => s.pack.id === "ny-lab-194-b") ? 4 : 3);
       expect(codes(a)).toEqual([]);
     }
   });

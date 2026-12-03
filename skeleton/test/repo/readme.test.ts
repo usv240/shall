@@ -9,7 +9,7 @@ const README = existsSync(ROOT + "README.md") ? readFileSync(ROOT + "README.md",
 describe("The root README", () => {
   it("R21.1: the README names Shall, the skeleton, both Apps, their packs and citations", () => {
     for (const s of ["# Shall", "skeleton/", "apps/funeral", "apps/pay-range", "Check_Engine", "pass", "possible violation", "needs human review", "not applicable"]) expect(README, s).toContain(s);
-    expect(shipped.length).toBe(3);
+    expect(shipped.length).toBe(4); // spec 07 R4.1 adds the New York pack
     for (const { pack } of shipped) {
       expect(README, pack.name).toContain(pack.name);
       for (const c of pack.clauses.filter((x) => x.kind === "law")) expect(README, c.citation).toContain(c.citation);

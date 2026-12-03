@@ -7,7 +7,7 @@ const ORIGIN = "https://usv240.github.io";
 const PAGES = [
   { path: "", summary: null },
   { path: "funeral/", summary: ["1 possible violation", "3 pass"] },
-  { path: "pay-range/", summary: ["1 possible violation", "1 pass, 1 not applicable"] },
+  { path: "pay-range/", summary: ["1 possible violation", "1 needs human review, 1 pass, 1 not applicable"] },
 ] as const;
 
 for (const p of PAGES) {

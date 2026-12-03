@@ -48,10 +48,11 @@ Each app is one configuration, its rule packs and one constructed sample documen
 - 16 CFR 453.3(a)(2)(ii), the embalming statement;
 - 16 CFR 453.3(b)(2), the alternative container statement.
 
-`apps/pay-range` checks a job posting against 2 packs:
+`apps/pay-range` checks a job posting against 3 packs:
 
 - "California pay scale in job postings": Cal. Lab. Code 432.3(c)(3) and Cal. Lab. Code 432.3(m)(1), with 2 passages of the Labor Commissioner's FAQ quoted as guidance, not law;
-- "Washington wage or salary range in job postings": RCW 49.58.110(1)(a)(i), RCW 49.58.110(1)(a)(ii) and RCW 49.58.110(3).
+- "Washington wage or salary range in job postings": RCW 49.58.110(1)(a)(i), RCW 49.58.110(1)(a)(ii) and RCW 49.58.110(3);
+- "New York compensation disclosure in job advertisements": N.Y. Lab. Law 194-b(1)(a)(i) and N.Y. Lab. Law 194-b(6)(b)(i). It was added on Dec 3, 2026 with the `add-a-law` Kiro power (see "How Kiro built this"). It never says not applicable, because the law also covers a job outside New York that reports to a site in New York, and employment agents of any size.
 
 Clause text comes only from the saved sources in `docs/sources/`, listed with their SHA-256 in `docs/sources.md`.
 
@@ -103,7 +104,7 @@ These are planned and not in this version:
 - the server and any network request from the apps;
 - deeds, the pre-filled requests and complaints;
 - scope questions, which would let you confirm facts such as headcount;
-- the New York State pack, and New York City and Colorado.
+- the New York State job description and commission statement (194-b(1)(a)(ii) and 194-b(1)(b)), and New York City and Colorado.
 
 ## Third-party material and pre-existing work
 

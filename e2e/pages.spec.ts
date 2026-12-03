@@ -272,7 +272,8 @@ test.describe("R52: results in order of importance", () => {
     await page.waitForSelector("#summary");
     const heads = await page.locator("#results section.pack h3").allTextContents();
     expect(heads[0]).toMatch(/^Washington/);
-    expect(heads[1]).toMatch(/^California/);
+    // Spec 07 R4.4: the New York section (needs human review) comes before California (not applicable).
+    expect(heads.slice(1)).toEqual([expect.stringMatching(/^New York/), expect.stringMatching(/^California/)]);
     const first = page.locator("#results section.pack").first();
     await expect(first.locator(".card").first()).toHaveAttribute("id", "card-1");
     await expect(first.locator(".card").first()).toHaveAttribute("data-verdict", "possible_violation");

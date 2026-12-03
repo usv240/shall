@@ -4,7 +4,7 @@ Spec: 07-full-kiro-toolbox
 
 Approved in advance Dec 3, 2026 by the user, on these conditions: no verdict, score, reason text or legal wording changes in the app; the existing byte budgets are kept; axe stays at zero violations; the live static pages make no new network request; synthetic data only in the repository. The project brief for this round adds: the "add-a-law" power, used once to add a third law as a new pack inside one of the 2 Apps; the skeleton's own stdio MCP server; an "opposing-counsel" agent; a Stop hook on clause-auditor; and no AWS call from the Apps.
 
-How the conditions are read here (D1): the verdicts, reasons and wording of the 3 existing packs (16 CFR 453, Cal. Lab. Code 432.3, RCW 49.58.110) do not change, and both Sample_Documents give the same cards as before. The new pack adds its own cards, with its own reasons, on the pay-range page. A fix found by opposing-counsel may only move a wrong verdict toward "needs human review", never away from it, and is recorded under Requirement 5.
+How the conditions are read here (D1): the verdicts, reasons and wording of the 3 existing packs (16 CFR 453, Cal. Lab. Code 432.3, RCW 49.58.110) do not change, and both Sample_Documents give the same cards from those packs as before. The new pack adds its own card, with its own reason, on the pay-range page: on the pay-range Sample_Document (a job in Seattle) it is 1 needs human review card, so that page's line under the headline becomes "1 needs human review, 1 pass, 1 not applicable". A fix found by opposing-counsel may only move a wrong verdict toward "needs human review", never away from it, and is recorded under Requirement 5.
 
 ## Introduction
 

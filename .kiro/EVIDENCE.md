@@ -1873,3 +1873,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Write the Power until the tests pass.
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: 53f46535da9da8e84aef430881a6aaa42dddf6c62650ecd1a8dd21c5caaaa39c
+
+## 2026-12-03T16:45:00.260Z property_failure
+
+- head: 583d712
+- via: reporter
+- test: P5 (toolbox): never not applicable, and possible violation only for a New York location, 4 or more employees and no pay
+- file: apps/pay-range/test/ny-lab-194-b.test.ts
+- seed: -1174251607
+- prev: b8fa6b53f6ec3ab3b231101604c1b3020f22bcd6a6986cd241476456bf1e3486
+
+## 2026-12-03T16:52:55.269Z task_completed
+
+- head: 583d712
+- via: hook
+- task: 4.3
+- title: Install it with `kiro-cli powers install ./powers/add-a-law` and use it once from a Kiro CLI run to add New York Labor Law 194-b to `apps/pay-range`; save the transcript.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: a525c08ac191d3488928d57dc7110b8b6c11db9da4972beb32513cd7922010ef
+
+## 2026-12-03T16:52:55.277Z task_completed
+
+- head: 583d712
+- via: hook
+- task: 4.4
+- title: Review the run's pack against D5 and the design table; fix what differs, with failing tests first; update the pay-range App's law list and Scope_List, the repository tests that count packs, and the browser checks.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 993cdeb3d2417d4683212bdd22c9065b7bafcbd57e81a076d667f302e7a5efab

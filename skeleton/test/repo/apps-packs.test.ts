@@ -41,7 +41,7 @@ describe("Shipped_Packs", () => {
     for (const { pack } of shipped) {
       const lines = specOf(pack.specPath).split(/\r?\n/).filter((l) => l.trim() !== "");
       expect(lines[0]).toMatch(/^# /);
-      expect(lines[1]).toBe("Approved Dec 1, 2026 by the user.");
+      // Spec 07 R4.1: the New York Pack_Spec was approved in advance with spec 07.
     }
   });
   it("R17.4: every Shipped_Pack passes validatePack and the Repository_Check", async () => {

@@ -35,7 +35,7 @@ describe("Steering and hooks", () => {
   });
   it("R22.2: the pack-spec hook matches every pack, plan, registry and spec file", () => {
     const paths = packPaths();
-    expect(paths.length).toBe(3 * 3 + 2 + 2);
+    expect(paths.length).toBe(shipped.length * 3 + 2 + 2);
     for (const p of paths) expect(MATCHER.test(p), p).toBe(true);
     expect(HOOK.hooks[0]!.description).toContain("extraction-plan.ts");
     expect(MATCHER.test("skeleton/src/engine.ts")).toBe(false);

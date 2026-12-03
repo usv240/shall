@@ -56,7 +56,7 @@ describe("The pay-range sample", () => {
     const a = appBy("ca-lab-432-3");
     expect(a).toBeDefined();
     const cards = cardsFor(a!, a!.sampleDocument);
-    expect(Object.fromEntries(cards.map((c) => [c.checkId, c.reading]))).toEqual({ "pay-scale-in-posting": "Does not apply", "wa-pay-range": "Found", "wa-benefits": "Missing" });
+    expect(Object.fromEntries(cards.map((c) => [c.checkId, c.reading]))).toEqual({ "pay-scale-in-posting": "Does not apply", "wa-pay-range": "Found", "wa-benefits": "Missing", "ny-compensation": "Cannot tell" }); // spec 07 R4.2: the New York card
     const pay = cards.find((c) => c.checkId === "wa-pay-range")!;
     expect(pay.evidence).toEqual([{ kind: "passage", text: "$78,000 - $96,000 per year", start: expect.any(Number), end: expect.any(Number) }]);
   });
