@@ -1506,3 +1506,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Finish the frame. `shell-page.test.ts` gains "R39.2: ..." and the changed "R2.4: ..."; `e2e/visual.spec.ts` ("R39.1: ...", "R39.3: ...", "R39.4: ...") and R39.5 in `e2e/pages.spec.ts`. Then the scope structure and the shared frame. Done when the touched files, `npm run typecheck`, `npm run build` an
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 6300e2d3a8c112a33aed97dd429f0aa44a93257445de9f8bd88a6437ee2da8d6
+
+## 2026-12-03T04:58:33.652Z task_completed
+
+- head: 1f251da
+- via: hook
+- task: 15
+- title: Judges, glance and frame (revision 3)
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: e855d5a133c4de1da3f7d640f8c927f4a87cc0bb2ad56a216827066d13defad8

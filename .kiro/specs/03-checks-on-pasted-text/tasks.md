@@ -252,7 +252,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - GitHub Pages (Dec 2, 2026): run https://github.com/usv240/shall/actions/runs/46929161808. Attempt 1: the build job passed on GitHub (`npm ci`, typecheck, `npx vitest --run` with 104 files passing, `npm run build:site`), and the deploy job failed with "Failed to create deployment (status: 404)", because the repository's Pages site did not exist yet (`gh api repos/usv240/shall/pages` answered 404). Pages was turned on with `gh api -X POST repos/usv240/shall/pages -f build_type=workflow`, which sets the source to GitHub Actions, as the user had meant to. Attempt 2 (`gh run rerun --failed`): build and deploy both passed.
   - Live check (Dec 2, 2026, `npm run test:live`, opt-in, Chromium, `e2e-live/live.spec.ts` with `playwright.live.config.ts`): 3 of 3 pass. https://usv240.github.io/shall/ loads with the heading "One skeleton, two apps" and links to both Apps. https://usv240.github.io/shall/funeral/ checks the sample and shows "1 possible violation, 3 pass", with focus on the summary line. https://usv240.github.io/shall/pay-range/ checks the sample and shows "1 possible violation, 1 pass, 1 not applicable". No page logged a console error, and every request went to https://usv240.github.io. The live test titles start with "live:", and the suite is outside `test:browser`, so it runs only on demand.  - _Requirements: R2.1, R4.2, R20.6, R21.2, R23.1 to R32.2. Properties: P13, P14, P15._
 
-- [-] 15. Judges, glance and frame (revision 3)
+- [x] 15. Judges, glance and frame (revision 3)
   - Approved in advance Dec 2, 2026 by the user, on the conditions in `requirements.md` (revision 3). Builds Requirements 33 to 39, the changed R2.4, R4.5, R24.1 and R29.1, and properties P16 and P17 (design, "Revision 3: judges, glance and frame"). Run from the Kiro CLI: IDE hooks do not fire there, so each hook command is run by hand at the moment the hook would fire, and the notes say so. Locally each subtask runs only the test files it touches, with `--no-file-parallelism --maxWorkers=1`, plus `npm run typecheck` and the build; the full suite runs in the CI_Workflow. Each subtask writes its tests first, records the failing run, then builds until they pass, and is committed and pushed on its own.
   - [x] 15.1 CI. Write `skeleton/test/repo/ci-workflow.test.ts` ("R33.1: ...", "R33.2: ...", "R33.3: ...", "R33.4: ..."), then `.github/workflows/ci.yml`. Done when the test file passes and `pages.yml` is unchanged.
     - Failing run: Dec 2, 2026, 3 failing tests in `ci-workflow.test.ts` (R33.1 to R33.3: no `ci.yml`); R33.4 passes, as it should, because it pins the SHA-256 of `pages.yml` recorded before this task. `npm run typecheck`: 0 errors. One run.
@@ -283,6 +283,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - Result: Dec 2, 2026, `shell-page.test.ts`, `shell-css.test.ts`, `site-build.test.ts` and P7 pass (42 tests), `npm run typecheck` and `npm run build` pass, and `npm run test:browser` passes (28 of 28). `e2e/visual.spec.ts` checks the Root_Page and each App at 390, 768 and 1440 px in both themes, before and after checking the sample: no sideways scroll, and the footer and title bar edges within 1 px of the main content; it saves 30 full-page screenshots under `test-results/`, which the CI_Workflow keeps. R39.4: the count is 3 times the body size in the possible violation colour, law quotes and the Required_Item are in `ui-serif`, document quotes in `system-ui` with their left rule; the Document_View, Highlights, links and "Edit the text" are covered by "R36: ..." in `pages.spec.ts`. axe finds no violation of any impact on any page, before and after the check, with every disclosure open, in both themes. The scope list now has 3 level 3 headings, each over one flat list.
     - PostTaskExec hook command run by hand from the Kiro CLI after ticking.
   - Done when every subtask above is ticked and a CI_Workflow run on the last commit is green; its address goes here.
+  - Result: Dec 2, 2026, CI_Workflow run https://github.com/usv240/shall/actions/runs/47038942539 on 1f251da is green: `npm run typecheck`, `npx vitest --run` (108 files, 1228 tests), `npm run test:browser` (28 of 28) and `npm run build`. Pages run https://github.com/usv240/shall/actions/runs/47038942378 on the same commit passed. The earlier CI runs of 15.1 to 15.6 were green too. Ticked by hand from the Kiro CLI; the PostTaskExec hook command was run by hand after ticking.
   - _Requirements: R2.4, R4.5, R24.1, R29.1, R33.1 to R39.5. Properties: P16, P17._
 
 - [ ] 16. Clause auditor agent
@@ -512,6 +513,34 @@ Every criterion R1.1 to R22.4 (139) and every property P1 to P12 maps to at leas
 | P14 | `skeleton/test/property/shell-summary.property.test.ts`: P14: the Summary_Line counts each verdict's cards, in the order of D5 |
 | P15 | `skeleton/test/property/normalize-fast-path.property.test.ts`: P15: normalizeMapped and normalizeMappedFull give the same text and the same offsets |
 
+### Traceability, revision 3
+
+| Criterion | Test file | Test title |
+|---|---|---|
+| R2.4 (changed) | `skeleton/test/unit/shell-page.test.ts` | R2.4: the scope section lists packs, citations, Not_Checked_Lines and the 3 sentences |
+| R4.5 (changed) | `skeleton/test/unit/shell-page.test.ts` | R35.4: a card drops the Not found line when it repeats What the law asks for, and keeps it otherwise |
+| R24.1 (changed) | `skeleton/test/property/shell-summary.property.test.ts` | P14: the Summary_Line counts each verdict's cards, in the order of D5 |
+| R29.1 (changed) | `skeleton/test/repo/site-build.test.ts` | R29.1: the root page shows one skeleton, two apps, with a card and a link per App |
+| R33.1 to R33.4 | `skeleton/test/repo/ci-workflow.test.ts` | R33.1: ... to R33.4: ... |
+| R34.1 to R34.4 | `skeleton/test/repo/readme.test.ts` | R34.1: ... to R34.4: ... |
+| R35.1 | `skeleton/test/unit/shell-cards.test.ts`, `shell-page.test.ts`, `shell-css.test.ts`, `e2e/visual.spec.ts` | R35.1: ...; R39.4: ... |
+| R35.2, R35.3 | `skeleton/test/unit/shell-cards.test.ts` | R35.2: ..., R35.3: ... |
+| R35.4 | `skeleton/test/unit/shell-page.test.ts` | R35.4: a card drops the Not found line when it repeats What the law asks for, and keeps it otherwise |
+| R36.1 to R36.8 | `skeleton/test/unit/shell-document.test.ts` | R36.1: ... to R36.8: ... |
+| R36.1, R36.6 (events) | `skeleton/test/unit/shell-dom.test.ts` | R36.1: ..., R36.6: ... |
+| R36.3, R36.4, R36.6, R36.7 (browser) | `e2e/pages.spec.ts` | R36: <app> shows the document beside its verdicts, with links both ways and Edit the text; R31.6: ... |
+| R37.1 to R37.4 | `skeleton/test/unit/shell-css.test.ts` | R37.1: ... to R37.4: ... (R37.1 also in `shell-page.test.ts` and `e2e/visual.spec.ts`) |
+| R38.1, R38.3, R38.4, R38.5 | `skeleton/test/repo/site-build.test.ts` | R38.1: ..., R38.3: ..., R38.4: ..., R38.5: ... (widths in `e2e/visual.spec.ts`) |
+| R38.2 | `skeleton/test/unit/shell-config.test.ts` | R38.2: ... (2 tests) |
+| R39.1, R39.3 | `e2e/visual.spec.ts` | R39.1 and R39.3: <page> in the <theme> theme at 390, 768 and 1440 px, before and after checking the sample |
+| R39.1 (structure), R39.2 | `skeleton/test/unit/shell-page.test.ts` | R39.1: ..., R39.2: ... |
+| R39.4 | `e2e/visual.spec.ts`, `e2e/pages.spec.ts` | R39.4: ...; R36: ... |
+| R39.5 | `e2e/pages.spec.ts` | R31.3: <page> has no axe finding in the <theme> theme, also with the Document_View shown |
+
+| Property | Test |
+|---|---|
+| P16 | `skeleton/test/property/shell-headline.property.test.ts`: P16: the Headline counts the possible violation cards, and the line under it counts the others |
+| P17 | `skeleton/test/property/shell-document-view.property.test.ts`: P17: the Document_View text equals the paste, each passage has one numbered link at its start, and only quoted words are highlighted |
 ## Coverage plan
 
 Every criterion R1.1 to R22.4 (139 criteria: R1 has 6, R2 10, R3 8, R4 9, R5 7, R6 3, R7 3, R8 5, R9 10, R10 5, R11 5, R12 6, R13 3, R14 10, R15 12, R16 9, R17 6, R18 3, R19 4, R20 7, R21 4, R22 4) and every property P1 to P12 is named by at least one task. Task 13 replaces this plan with the test-level traceability table.
