@@ -20,7 +20,7 @@ New to the page? A short "New here?" guide above the main button gives 3 steps, 
 
 Each card gives one of 4 verdicts:
 
-- possible violation: the document lacks something the clause asks for. The card quotes the clause and says what is missing.
+- possible violation: the document lacks something the clause asks for. The card quotes the clause, says what is missing and, under "What you can do", gives a step you can take yourself.
 - needs human review: the text does not settle it, for example the scope or a price is unclear. The card says why.
 - pass: the document shows what the clause asks for. The card quotes the words it found.
 - not applicable: the document shows the clause does not apply, for example the job is in another state.
@@ -131,7 +131,7 @@ The built apps hold no third-party code: the build refuses any bundled file unde
 
 ### Legal sources
 
-Every file was retrieved on 2026-11-15. Statutes, regulations and enacted local laws are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)); federal works are also public domain under 17 U.S.C. 105. Agency guidance is a government agency's publication, quoted with attribution; it names no licence. These 2 legal citations explain the copyright status of the sources; they are not clauses Shall checks or shows, so they have no file in `docs/sources/`. `docs/sources.md` gives the method and SHA-256 of each file. The California and New York State legislature sites show a browser check before the page, so an automated link checker gets a 403 from them; the addresses open in a normal browser.
+Every file was retrieved on 2026-11-15. Statutes, regulations and enacted local laws are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)); federal works are also public domain under 17 U.S.C. 105. Agency guidance is a government agency's publication, quoted with attribution; it names no licence. These 2 legal citations explain the copyright status of the sources; they are not clauses Shall checks or shows, so they have no file in `docs/sources/`. `docs/sources.md` gives the method and SHA-256 of each file. The California and New York State legislature sites show a browser check before the page, so an automated link checker gets a 403 from them; the addresses open in a normal browser. The eCFR address answers 406 to a client that sends no `Accept-Encoding` header; a browser, or curl with `Accept-Encoding: gzip, deflate`, gets the file.
 
 | File | URL | Retrieved | Status |
 |---|---|---|---|
@@ -178,12 +178,12 @@ Everything Kiro did is in `.kiro/`:
 - `.kiro/agents/`: the clause-auditor custom agent, which checks clause text, verdict names and citations; its report is in `docs/agent-runs/`.
 - `.kiro/EVIDENCE.md`: the append-only, hash-chained log of finished tasks and failing property runs, written only by `scripts/evidence.mjs`.
 
-Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 and 16 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026, in commits 85b0e11 to efebc37. The wrap-up checks of Dec 3, 2026 and spec 03 task 17 (revision 4: the "i" buttons, the guide, the principle checks and the judge audit, commits 8c5b46f to 0d84ce3) were also run from the Kiro CLI, as was the final freeze pass of Dec 3, 2026.
+Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 and 16 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026, in commits 85b0e11 to efebc37. The wrap-up checks of Dec 3, 2026 and spec 03 task 17 (revision 4: the "i" buttons, the guide, the principle checks and the judge audit, commits 8c5b46f to 0d84ce3) were also run from the Kiro CLI, as were spec 03 task 18 (revision 5: light first with "Night reading", the checklist, the next steps, the results order and the print button, commits 228769a to 405b4d2) and the freeze passes of Dec 3, 2026.
 
 Hooks in the Kiro CLI runs:
 
 - Fired on its own: `evidence-guard` (PreToolUse). On Dec 3 it blocked 2 shell commands of the agent that named the evidence log, and 1 more in the final freeze pass.
-- Run by hand: `evidence-task-completed` (PostTaskExec). The Kiro CLI has no spec task runner, so after each box was ticked its command, `node scripts/evidence.mjs tasks --via hook`, was run by hand. The 16 task entries from 15.1 to 17 say `via: hook` for that reason, and each task note says the command was run by hand.
+- Run by hand: `evidence-task-completed` (PostTaskExec). The Kiro CLI has no spec task runner, so after each box was ticked its command, `node scripts/evidence.mjs tasks --via hook`, was run by hand. The 27 task entries from 15.1 to 18 say `via: hook` for that reason, and each task note says the command was run by hand.
 - Run by hand: `pack-spec-check-on-save` and `repo-check-on-source-save` (PostFileSave). They showed no sign of running when a matched file was saved, so `npm run check:pack-spec` and `npm run check:repo` were run by hand. The CI workflow runs both with the full suite on every push.
 
 The clause-auditor agent, `.kiro/agents/clause-auditor.json`, is read only. It was run with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; without `--v3` the CLI does not load it. Its reports:
@@ -193,7 +193,7 @@ The clause-auditor agent, `.kiro/agents/clause-auditor.json`, is read only. It w
 - `docs/agent-runs/clause-auditor-2026-12-03.md`: the clause audit run again, with a fourth check over every "i" text and the guide.
 - `docs/agent-runs/judge-audit-2026-12-03.md`: a score of the live site, this README and `.kiro/` against the 5 judging criteria and the submission rules, with what was fixed and what was not.
 
-Property-based testing: every correctness property in the specs is a fast-check property, run against generated rule packs and documents and against every shipped pack. Spec 03 alone has 19 (P1 to P19). When a property fails, the Vitest reporter logs it to the evidence log by itself, so the failures that shaped the code are on record.
+Property-based testing: every correctness property in the specs is a fast-check property, run against generated rule packs and documents and against every shipped pack. Spec 03 alone has 22 (P1 to P22). When a property fails, the Vitest reporter logs it to the evidence log by itself, so the failures that shaped the code are on record.
 
 ## Licence
 
