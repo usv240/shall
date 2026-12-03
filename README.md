@@ -83,6 +83,8 @@ Open the apps from the GitHub Pages address or from a local server, not from dis
 
 `npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and dark themes, reduced motion, page widths of 320, 390, 768 and 1440 pixels, and that no page asks for any file but its own. They also check every "i" button (hover, focus, Enter, tap, Escape and a tap outside), the "New here?" guide, targets of at least 24 by 24 pixels, that a focused element is never hidden, and one primary action per screen. `.kiro/specs/03-checks-on-pasted-text/design.md` has a table of each usability and accessibility principle applied and the test that checks it. The first time, run `npx playwright install chromium`.
 
+`npm run test:live` is opt-in. It loads the published site at https://usv240.github.io/shall/ in Chromium, checks the sample on both apps and fails on any console error or any request to another origin. It sends nothing.
+
 The GitHub Actions workflow `.github/workflows/ci.yml` runs the type check, every test, the browser checks and the build on every push.
 
 ## Add a law
@@ -129,7 +131,7 @@ The built apps hold no third-party code: the build refuses any bundled file unde
 
 ### Legal sources
 
-Every file was retrieved on 2026-11-15. Statutes, regulations and enacted local laws are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)); federal works are also public domain under 17 U.S.C. 105. Agency guidance is a government agency's publication, quoted with attribution; it names no licence. These 2 legal citations explain the copyright status of the sources; they are not clauses Shall checks or shows, so they have no file in `docs/sources/`. `docs/sources.md` gives the method and SHA-256 of each file.
+Every file was retrieved on 2026-11-15. Statutes, regulations and enacted local laws are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)); federal works are also public domain under 17 U.S.C. 105. Agency guidance is a government agency's publication, quoted with attribution; it names no licence. These 2 legal citations explain the copyright status of the sources; they are not clauses Shall checks or shows, so they have no file in `docs/sources/`. `docs/sources.md` gives the method and SHA-256 of each file. The California and New York State legislature sites show a browser check before the page, so an automated link checker gets a 403 from them; the addresses open in a normal browser.
 
 | File | URL | Retrieved | Status |
 |---|---|---|---|
@@ -176,12 +178,12 @@ Everything Kiro did is in `.kiro/`:
 - `.kiro/agents/`: the clause-auditor custom agent, which checks clause text, verdict names and citations; its report is in `docs/agent-runs/`.
 - `.kiro/EVIDENCE.md`: the append-only, hash-chained log of finished tasks and failing property runs, written only by `scripts/evidence.mjs`.
 
-Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 and 16 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026, in commits 85b0e11 to efebc37. The wrap-up checks of Dec 3, 2026 and spec 03 task 17 (revision 4: the "i" buttons, the guide, the principle checks and the judge audit) were also run from the Kiro CLI.
+Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 and 16 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026, in commits 85b0e11 to efebc37. The wrap-up checks of Dec 3, 2026 and spec 03 task 17 (revision 4: the "i" buttons, the guide, the principle checks and the judge audit, commits 8c5b46f to 0d84ce3) were also run from the Kiro CLI, as was the final freeze pass of Dec 3, 2026.
 
 Hooks in the Kiro CLI runs:
 
-- Fired on its own: `evidence-guard` (PreToolUse). On Dec 3 it blocked 2 shell commands of the agent that named the evidence log.
-- Run by hand: `evidence-task-completed` (PostTaskExec). The Kiro CLI has no spec task runner, so after each box was ticked its command, `node scripts/evidence.mjs tasks --via hook`, was run by hand. The 11 task entries from 15.1 to 16 say `via: hook` for that reason, and each task note says the command was run by hand.
+- Fired on its own: `evidence-guard` (PreToolUse). On Dec 3 it blocked 2 shell commands of the agent that named the evidence log, and 1 more in the final freeze pass.
+- Run by hand: `evidence-task-completed` (PostTaskExec). The Kiro CLI has no spec task runner, so after each box was ticked its command, `node scripts/evidence.mjs tasks --via hook`, was run by hand. The 16 task entries from 15.1 to 17 say `via: hook` for that reason, and each task note says the command was run by hand.
 - Run by hand: `pack-spec-check-on-save` and `repo-check-on-source-save` (PostFileSave). They showed no sign of running when a matched file was saved, so `npm run check:pack-spec` and `npm run check:repo` were run by hand. The CI workflow runs both with the full suite on every push.
 
 The clause-auditor agent, `.kiro/agents/clause-auditor.json`, is read only. It was run with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; without `--v3` the CLI does not load it. Its reports:
