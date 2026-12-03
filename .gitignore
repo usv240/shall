@@ -37,6 +37,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
+# Field study raw downloads, deleted after each run (docs/field-study.md)
+.field-study/
+
 # Never ignore .kiro or anything inside it. Keep these lines last.
 !.kiro/
 !.kiro/**

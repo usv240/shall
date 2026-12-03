@@ -2,7 +2,7 @@
 
 Every rule text in this repo comes from the source below, fetched on the stated date. None of it was written from memory. Each `.txt` file in `docs/sources/` starts with a header that gives its URL, retrieval date, method and any changes made to whitespace. Guidance files also start with `Kind: GUIDANCE`.
 
-All retrievals: November 15, 2026.
+All retrievals: November 15, 2026, except California Business and Professions Code 7685, retrieved December 3, 2026.
 
 ## Kinds
 
@@ -28,6 +28,7 @@ All retrievals: November 15, 2026.
 | California Labor Code 432.3 (as amended by SB 642, effective Jan 1, 2026) | law | `sources/ca-lab-432.3_2026-11-15.txt` | https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3 | Kiro web_fetch tool. curl and Invoke-WebRequest got HTTP 403. No raw HTML saved. |
 | New York Labor Law 194-b (revision of 2023-09-22) | law | `sources/ny-lab-194-b_2026-11-15.txt` | https://www.nysenate.gov/legislation/laws/LAB/194-B | Kiro web_fetch tool. curl got a JavaScript shell page. No raw HTML saved. |
 | Washington RCW 49.58.110 (history: 2025 c 383 s 1; 2022 c 242 s 1; 2019 c 345 s 3) | law | `sources/wa-rcw-49.58.110_2026-11-15.html` (raw), `.txt` (derived) | https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110 | curl. HTTP 200. |
+| California Business and Professions Code 7685 (amended by Stats. 2016, Ch. 86) | law | `sources/ca-bpc-7685_2026-12-03.html` (raw), `.txt` (derived) | https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7685 | curl.exe with a browser User-Agent, Dec 3, 2026. HTTP 200. Not a clause of any pack: subdivision (b)(1) defines the frame of the funeral field study (`docs/field-study.md`). |
 | New York City Local Law 59 of 2022, restating Admin. Code 8-107(32) | law, out of scope | `sources/nyc-local-law-59-2022_2026-11-15.pdf` (raw), `.txt` (derived) | https://nyc.gov/assets/cchr/downloads/pdf/amendments/Local-Law-59.pdf | curl. HTTP 200, `application/pdf`. |
 | Colorado Session Laws 2023, ch. 347 (SB 23-105), amending C.R.S. 8-5-201 | law, out of scope | `sources/co-session-law-2023-ch347-sb23-105_2026-11-15.pdf` (raw), `.txt` (derived) | https://leg.colorado.gov/laws/session-laws/SB23-105/347/download | curl. HTTP 200, `application/pdf`. |
 | Colorado Session Laws 2019, ch. 247 (SB 19-085), Equal Pay for Equal Work Act | law, out of scope | `sources/co-session-law-2019-ch247-sb19-085_2026-11-15.pdf` (raw), `.txt` (derived) | https://leg.colorado.gov/laws/session-laws/SB19-085/247/download | curl. HTTP 200, `application/pdf`. |
@@ -72,6 +73,8 @@ Seen but not saved: L&I policy ES.E.1 (https://lni.wa.gov/workers-rights/_docs/e
 ```sha256
 52bee28207bdf41da8610a75c00c06af5dfc7376fcf929cf6e4252add942babd  docs/sources/16-cfr-453_2026-11-15.txt
 87b8a00150c0b96a0a54d0e30962c6056b88c536464843f18cec7a4d0f6490e3  docs/sources/16-cfr-453_2026-11-15.xml
+ef1e8de29994cd52f6f437641ca312e19d0cedadec0a64d55dca6b38d2175239  docs/sources/ca-bpc-7685_2026-12-03.html
+4d66d7cd07a091a67535cdc4b2311236987ef1026f350e0b2dea97e677af11c7  docs/sources/ca-bpc-7685_2026-12-03.txt
 3f58c726ece92ae007930082577dadd2d01d1ed0d6cbceabdd977182d1b0986e  docs/sources/ca-lab-432.3_2026-11-15.txt
 b3e5b5c4a45ab4ef179449f292db5bd1466c83edbfbb3f1cc7e1df7154c1ce74  docs/sources/co-session-law-2019-ch247-sb19-085_2026-11-15.pdf
 fd9efa49aeac4503b0cf006aadcca4e16784ae6a4822fcd18aebad913242bcfe  docs/sources/co-session-law-2019-ch247-sb19-085_2026-11-15.txt
@@ -107,6 +110,11 @@ Figures the pages show, with their source. They are not clauses, so no file is s
 | Figure | Source | URL | Retrieved |
 |---|---|---|---|
 | FTC staff called 278 randomly selected funeral providers from February 2023 through December 2023; staff could not get price information after business hours from 73 of them (26%); at least 33% gave package pricing for at least one service without itemized price information for that service. | FTC press release on the staff report on the undercover Funeral Rule phone sweep, Nov 20, 2024 | https://www.ftc.gov/news-events/news/press-releases/2024/11/ftc-staff-issues-report-undercover-funeral-rule-phone-sweep | December 3, 2026, with the Kiro web_fetch tool. `docs/brief.md` gives the same source with "250+" providers; the press release gives 278, which the funeral App shows. |
+| "A total of 221 funeral providers (79.5% of all funeral providers called) did not tell the caller about at least one additional fee until the caller asked about the fee in question or whether there are additional fees generally." Staff called 278 randomly selected funeral providers, February to December 2023. | FTC staff report "Calling for Information About Funeral Pricing", Nov 20, 2024, p. 20 (the 278 on p. 1) | https://www.ftc.gov/system/files/ftc_gov/pdf/staff-report_-calling-for-funeral-services.pdf | December 3, 2026, with Playwright Chromium; the PDF was read, not saved here. |
+| "Number of deaths: 3,072,666" in the United States in 2024. | CDC National Center for Health Statistics, FastStats "Deaths and Mortality", last reviewed Sep 29, 2026 | https://www.cdc.gov/nchs/fastats/deaths.htm | December 3, 2026, with Playwright Chromium. |
+| Annual hires, total nonfarm, 2025: 62,972 thousand in the United States and 1,223 thousand in Washington (Table 13). | BLS State Job Openings and Labor Turnover, Annual 2025, released July 22, 2026 | https://www.bls.gov/news.release/jltst.t13.htm | December 3, 2026, with Playwright Chromium. |
+| The field study figures. | Measured by this project's own code on public documents, Dec 3, 2026 | https://github.com/usv240/shall/blob/main/docs/field-study.md | December 3, 2026. |
+
 ## Other URLs
 
 - Apache License 2.0 text for `LICENSE`: https://www.apache.org/licenses/LICENSE-2.0.txt
