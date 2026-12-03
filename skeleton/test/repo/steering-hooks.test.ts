@@ -47,6 +47,16 @@ describe("Steering and hooks", () => {
       expect(MATCHER.test(`/home/x/repo/${p}`), p).toBe(true);
     }
   });
+  it("spec 07 R9.2: each steering file uses the inclusion mode the spec 07 design gives it", () => {
+    const want: Record<string, string> = { "product.md": "always", "legal.md": "always", "copy.md": "always", "testing.md": "always", "design-system.md": "fileMatch", "aws.md": "fileMatch", "adversarial-documents.md": "manual" };
+    const files = globSync(".kiro/steering/*.md", { cwd: ROOT }).map((p) => p.replaceAll("\\", "/").split("/").pop()!).sort();
+    expect(files).toEqual(Object.keys(want).sort());
+    const design = read(".kiro/specs/07-full-kiro-toolbox/design.md");
+    for (const [f, mode] of Object.entries(want)) {
+      expect(read(`.kiro/steering/${f}`), f).toMatch(new RegExp(`^---\\r?\\ninclusion: ${mode}\\r?\\n`));
+      expect(design, f).toMatch(new RegExp(`\\| \`${f.replace(".", "\\.")}\` \\| ${mode} `));
+    }
+  });
   it("R22.4: product.md starts with the Shipped for Dec 4 block", () => {
     const text = read(".kiro/steering/product.md");
     const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trimStart();

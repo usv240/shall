@@ -64,8 +64,11 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - [ ] 6.2 Fix what it finds in the README, or record why not.
   - _Requirements: R8._
 
-- [ ] 7. Specs, steering and properties used in full
-  - [ ] 7.1 Write `skeleton/test/repo/properties-covered.test.ts` and fill any gap it finds; add the steering mode test.
+- [-] 7. Specs, steering and properties used in full
+  - [x] 7.1 Write `skeleton/test/repo/properties-covered.test.ts` and fill any gap it finds; add the steering mode test.
+    - Result: Dec 3, 2026. The test maps each spec's properties to their files (IDs repeat across specs) and checks each design's declared IDs, a titled test and a fast-check call; a property of a deferred task must have an open box. Spec 02 has 12 properties in deferred tasks 14 to 34 (P3, P4, P7, P9, P10, P11, P13, P14, P16, P18, P19, P20), listed with their tasks.
+    - Gap found: spec 03 P5 had only an example test (today's date). Its failing run: 1 failing test ("uses fast-check"). Filled with `skeleton/test/property/shipped-packs-valid.property.test.ts`, which checks every Shipped_Pack on every date from its latest retrieval date to 2036. Both files pass (9 tests).
+    - The steering mode test in `skeleton/test/repo/steering-hooks.test.ts` checks each file's `inclusion:` against the design table; the file passes (5 tests).
   - [ ] 7.2 Check every hook against the Hook_Log and the evidence log; remove or explain any hook with no run.
   - _Requirements: R7.3, R9.1, R9.2._
 
