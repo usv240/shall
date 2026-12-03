@@ -27,6 +27,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - A first run in the same hour also ran 1 read-only shell command although the prompt said not to; its capture went through a PowerShell pipe that changed the encoding, so it was run again and only the second run is recorded.
   - [x] 2.4 Write `e2e/mcp-parity.spec.ts` and run it.
     - Result: Dec 3, 2026, `npx playwright test e2e/mcp-parity.spec.ts` after `npm run build:site`: 2 of 2 pass. Each test starts the MCP_Server as a child process, calls `check_document` on the text the page's "Use the sample" puts in the box, then checks the sample on the page and compares the headline, the line under it, each card's `data-verdict` and each verdict tag. Written after the server, so there was no failing run; it guards against the page and the server drifting apart.
+  - CI: green on the task's last commit, https://github.com/usv240/shall/actions/runs/47152627810.
   - _Requirements: R2.1 to R2.9. Properties: P1, P2, P3._
 
 - [ ] 3. Hook runs logged, the clause check and the clause-auditor Stop hook
@@ -37,6 +38,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - [x] 3.3 Run clause-auditor with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; save its report; check the Hook_Log line.
     - Run: Dec 3, 2026, Run_Record `docs/agent-runs/clause-auditor-2026-12-03-toolbox.md` (62 tool calls). The Stop hook ran on its own when the agent stopped: `docs/agent-runs/hook-runs.tsv` has "clause-auditor Stop exit=0" at 16:55:53Z. A first run was stopped by hand after a few seconds, before it read anything, because the New York pack was still being written.
     - Findings: 2. Finding 1 (the card readings "Cannot tell" and "Does not apply" beside the verdict names) is spec 03 D2, kept as before and answered the same way in `docs/agent-runs/clause-auditor-2026-12-02.md`. Finding 2 (2 New York section numbers in the README "Deferred" list with no clause) is fixed: the README now names the saved source and says they are not clauses of any pack yet.
+  - CI: green, https://github.com/usv240/shall/actions/runs/47153289896 (tasks 3.1 and 3.2) and https://github.com/usv240/shall/actions/runs/47158447809 (task 3.3).
   - _Requirements: R6, R7. Properties: P4._
 
 - [ ] 4. The add-a-law power and the New York pack
@@ -53,6 +55,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - Failing run: Dec 3, 2026, after registration and before the App_Config change, `npx vitest --run apps/pay-range/test skeleton/test/repo skeleton/test/unit/shell-config.test.ts`: 9 failing tests in 7 files, and the site build refused the pay-range App_Config ("featured_count, clause_count_mismatch").
     - Changes: `apps/pay-range/src/config.ts` (7 clauses, New York State named, a featured New York excerpt, a next step quoting 194-b(1)(a)(i), the New York check in the pay lead, and a Scope_List line for the job description and commission statement); the pack-count tests; the pay-range sample now also gives the New York card "Cannot tell" (needs human review, because Seattle is outside New York and the law covers jobs that report to New York); `e2e-live/live.spec.ts` expects "1 needs human review, 1 pass, 1 not applicable"; `e2e/pages.spec.ts` R52.2 expects the New York section between Washington and California (sections follow the most serious card); README and `product.md`.
     - Result: the 26 files pass (321 tests), `npm run typecheck` passes, `npm run test:browser` passes after the R52.2 change (95 of 96 before it, then R52 3 of 3), with axe and the byte budgets unchanged in their tests.
+  - CI: the commit of tasks 4.3 and 4.4 failed 1 test (R49.4 in `skeleton/test/unit/shell-page.test.ts`, which expected no pay lead in Oregon); fixed in the next commit, green: https://github.com/usv240/shall/actions/runs/47156937711.
   - _Requirements: R3, R4. Properties: P5._
 
 - [x] 5. opposing-counsel
@@ -65,6 +68,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - Fixed: D3, D16, D23 (design, "Limits found by opposing-counsel"). Every move is toward needs human review, with reasons that already existed. Both samples give the same cards. The D16 terms made `skeleton/test/repo/check-budget.test.ts` build its budget Document 1 character short; its loop condition was fixed.
     - Recorded: D1, D4, D6, D7, D9, D10, D11, D12, D24, D26, D27, in the design's limits table (which the SessionStart hook now gives the agent) and as 4 new "It does not check" lines, 2 per App.
     - Result: `apps`, `skeleton/test/repo`, `scripts/test` and the shell config and page files pass (433 tests); the extractor, shell and MCP property files pass; `npm run test:browser` 96 of 96; `dist/` is 243,656 bytes.
+  - CI: green, https://github.com/usv240/shall/actions/runs/47158447809.
   - _Requirements: R5, R9.2, R9.3._
 
 - [x] 6. A second Kiro surface
@@ -72,6 +76,7 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
     - Result: Dec 3, 2026. `--repo` needs a connected source provider, which this account does not have (exact message in the Run_Record). 4 cloud sessions ran without `--repo`. The sandbox could not clone the public repository or load the live pages: its GitHub gateway answered "not found" and its proxy answered "CONNECT tunnel failed, response 403" for github.io, raw.githubusercontent.com, codeload.github.com and registry.npmjs.org. A fifth session reviewed the exact text of "Judges: try it" as a judge, with 23 points. Run_Record: `docs/agent-runs/cloud-judge-2026-12-03.md`. Kiro Web and Kiro Crew were not used, so the write-up does not claim them.
   - [x] 6.2 Fix what it finds in the README, or record why not.
     - Result: the README section now has numbered steps and the other fixes the Run_Record lists; the points not changed are listed there with the reason. `skeleton/test/repo/readme.test.ts` passes (9 tests). The narrow-screen sentence was checked in Chromium at 390 px first: the document view starts below the first card, so the README says "below them".
+  - CI: the task's commit ran before the R49.4 fix and failed that 1 test; the next commit is green: https://github.com/usv240/shall/actions/runs/47156937711.
   - _Requirements: R8._
 
 - [-] 7. Specs, steering and properties used in full
@@ -82,9 +87,12 @@ Requirement and property IDs (R<n>.<m>, P1 to P5, D1 to D9) refer to `requiremen
   - [x] 7.2 Check every hook against the Hook_Log and the evidence log; remove or explain any hook with no run.
     - Result: Dec 3, 2026. Every hook has a run on record, and none was removed. In `docs/agent-runs/hook-runs.tsv`: `pack-spec-check-on-save` (PostFileSave, 4 runs, on files saved by Kiro's own write tools), `repo-check-on-source-save` (PostFileSave, 1 run, when Kiro saved `docs/sources.md` with a real change: the scope row for New York State), `evidence-guard` (PreToolUse, 1 block logged since the wrapper; earlier blocks are in the README), `evidence-task-completed` (PostTaskExec, 1 run, from the spec task tools of `kiro-cli chat --mode spec`, Run_Record `docs/agent-runs/spec-task-runner-2026-12-03.md`), the opposing-counsel SessionStart hook and the clause-auditor Stop hook (1 run each).
     - Correction: earlier README text and task notes said the Kiro CLI has no spec task runner. `--mode spec` has one, and PostTaskExec fires from it. PostFileSave fires for Kiro's file write tools and not for files a shell command writes, which explains why the earlier runs saw no sign of it.
+  - CI: green, https://github.com/usv240/shall/actions/runs/47159541452.
   - _Requirements: R7.3, R9.1, R9.2._
 
 - [ ] 8. The write-up
-  - [ ] 8.1 README "How Kiro built this" and the submission write-up "How Kiro was used", one paragraph per feature, the "Unexpected uses" paragraph, the AWS paragraph and "Needs confirmation".
+  - [-] 8.1 README "How Kiro built this" and the submission write-up "How Kiro was used", one paragraph per feature, the "Unexpected uses" paragraph, the AWS paragraph and "Needs confirmation".
+    - Result: Dec 3, 2026. README "How Kiro built this" has one paragraph per feature with its file path and Run_Record, the AWS paragraph and the corrected hook account; `skeleton/test/repo/readme.test.ts` and `toolbox-records.test.ts` pass. The submission write-up (outside the repository, not committed) has one section per feature, "Unexpected uses", the AWS section, 4 new "Needs confirmation" items and 3 new notes for the Kiro team.
   - [ ] 8.2 Green CI and Pages, and the live check.
+    - Result: Dec 3, 2026, at ae72a98: CI https://github.com/usv240/shall/actions/runs/47159541452 and Pages https://github.com/usv240/shall/actions/runs/47159541202 green. `npm run test:live`: 3 of 3 pass; the pay-range page shows "1 possible violation" over "1 needs human review, 1 pass, 1 not applicable", with no console error and no request to another origin.
   - _Requirements: R10._
