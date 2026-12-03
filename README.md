@@ -182,7 +182,7 @@ Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2
 
 Hooks in the Kiro CLI runs:
 
-- Fired on its own: `evidence-guard` (PreToolUse). On Dec 3 it blocked 2 shell commands of the agent that named the evidence log, and 1 more in the final freeze pass.
+- Fired on its own: `evidence-guard` (PreToolUse). On Dec 3 it blocked 2 shell commands of the agent that named the evidence log, and 1 more in each of the 2 freeze passes.
 - Run by hand: `evidence-task-completed` (PostTaskExec). The Kiro CLI has no spec task runner, so after each box was ticked its command, `node scripts/evidence.mjs tasks --via hook`, was run by hand. The 27 task entries from 15.1 to 18 say `via: hook` for that reason, and each task note says the command was run by hand.
 - Run by hand: `pack-spec-check-on-save` and `repo-check-on-source-save` (PostFileSave). They showed no sign of running when a matched file was saved, so `npm run check:pack-spec` and `npm run check:repo` were run by hand. The CI workflow runs both with the full suite on every push.
 
