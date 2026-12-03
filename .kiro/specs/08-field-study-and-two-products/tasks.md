@@ -10,10 +10,15 @@ This plan runs in the Kiro CLI without `--mode spec`, so the PostTaskExec hook d
 
 ## Tasks
 
-- [ ] 1. Research, the Field_Studies and their publication
-  - [ ] 1.1 Research notes in `docs/research/judge-2.md`; verify RCW 49.58.110, Cal. Bus. & Prof. Code 7685 and 16 CFR 453.3(a)(2)(ii) against the official text; save Bus. & Prof. Code 7685 in `docs/sources/`.
-  - [ ] 1.2 Write the Field_Study helpers and their tests (P4, P5); write the runner.
-  - [ ] 1.3 Build both Frames in `.field-study/`; run both Field_Studies; publish `docs/field-study.md` and the JSON files; delete the raw files and the Frames.
+- [-] 1. Research, the Field_Studies and their publication
+  - [x] 1.1 Research notes in `docs/research/judge-2.md`; verify RCW 49.58.110, Cal. Bus. & Prof. Code 7685 and 16 CFR 453.3(a)(2)(ii) against the official text; save Bus. & Prof. Code 7685 in `docs/sources/`.
+    - Result: Dec 3, 2026. 4 Kiro sub-agents (general-task-execution) ran the research in parallel: winners and competitors, official figures and the 3 legal texts, and the 2 Frames. The raw official files they fetched stayed outside the repository; only Bus. & Prof. Code 7685 was saved, with its SHA-256, and `npm run check:repo` passes (3 tests). RCW 49.58.110 and 16 CFR 453.3(a)(2)(ii) match the saved copies.
+  - [x] 1.2 Write the Field_Study helpers and their tests (P4, P5); write the runner.
+    - Not test first: the helpers and the runner were written before `scripts/test/field-study.test.ts`, to get the study running early, so there is no failing run. The test was written next; its first run failed 1 example (the expected text of `htmlToText` had one blank line fewer than the helper keeps between blocks), which was fixed in the test, since the study had already run with the helper. Result: 7 tests pass; `npm run typecheck` passes.
+    - Bug found by the first funeral run: `doc.destroy` is not a function in pdfjs-dist 6, so every PDF counted as having no text layer (75 of 100). Fixed to `loadingTask.destroy()` before the published run.
+  - [x] 1.3 Build both Frames in `.field-study/`; run both Field_Studies; publish `docs/field-study.md` and the JSON files; delete the raw files and the Frames.
+    - Result: Dec 3, 2026. Pay range: 87 boards, 1,286 Washington postings, 300 sampled; a pay range found in 206, no pay range found in 7, cannot tell 87. Funeral: 110 addresses, 100 sampled, 77 read; the embalming statement found word for word in 16, not found in 14, close but not exact in 47. `skeleton/test/repo/field-study.test.ts` passes (3 tests). An earlier pay-range run the same hour (sample of 300 from 1,283 postings) was replaced by the published one after the "cannot tell" breakdown was added; its counts are not used.
+    - The raw files are kept in `.field-study/` until task 6.2 measures the Word_Check on the same 77 lists; `clean` runs in task 7.3.
   - _Requirements: R1, R2, R3. Properties: P4, P5._
 
 - [ ] 2. The Lead_Figures

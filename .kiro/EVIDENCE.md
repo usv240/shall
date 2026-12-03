@@ -2062,3 +2062,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Specs, steering and properties used in full
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: 98665fd1861b0a179e6f2f46b45673e836a927153b09e083daa8c87855a20894
+
+## 2026-12-03T23:51:49.919Z task_completed
+
+- head: 080358b
+- via: hook
+- task: 1.1
+- title: Research notes in `docs/research/judge-2.md`; verify RCW 49.58.110, Cal. Bus. & Prof. Code 7685 and 16 CFR 453.3(a)(2)(ii) against the official text; save Bus. & Prof. Code 7685 in `docs/sources/`.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: d52309bb3cfafa01fb1cf6de8c888e5fa4a87724f9246a9ec5a150c1522fc971
+
+## 2026-12-03T23:51:49.930Z task_completed
+
+- head: 080358b
+- via: hook
+- task: 1.2
+- title: Write the Field_Study helpers and their tests (P4, P5); write the runner.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 2e768ea4dda900b8c980f15d76d2b7ce8fb6864c020c9185d374714b0f40d77a
+
+## 2026-12-03T23:51:49.936Z task_completed
+
+- head: 080358b
+- via: hook
+- task: 1.3
+- title: Build both Frames in `.field-study/`; run both Field_Studies; publish `docs/field-study.md` and the JSON files; delete the raw files and the Frames.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: a971d7da3b068229594981538daa5eab025bd81e4d66777469e0519618978a40

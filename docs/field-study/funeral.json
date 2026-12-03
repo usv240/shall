@@ -1,0 +1,44 @@
+{
+  "study": "funeral",
+  "date": "2026-12-03",
+  "law": "16 CFR 453.3(a)(2)(ii)",
+  "seed": 20261203,
+  "max_documents": 100,
+  "requests": 149,
+  "candidates": 110,
+  "sample": 100,
+  "fetch_outcome": {
+    "read": 77,
+    "robots_disallow": 0,
+    "robots_unavailable": 2,
+    "no_answer": 17,
+    "no_text_layer": 4,
+    "no_text": 0,
+    "total": 100
+  },
+  "read_by_kind": {
+    "pdf": 71,
+    "html": 6,
+    "total": 77
+  },
+  "embalming_statement_field": {
+    "found": 16,
+    "absent": 14,
+    "unsure": 47,
+    "not_read": 23,
+    "total": 100
+  },
+  "embalming_verdict_of_read": {
+    "pass": 10,
+    "possible_violation": 3,
+    "needs_human_review": 64,
+    "not_applicable": 0,
+    "total": 77
+  },
+  "caption_field_of_read": {
+    "found": 75,
+    "absent": 1,
+    "unsure": 1,
+    "total": 77
+  }
+}

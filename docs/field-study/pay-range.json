@@ -1,0 +1,66 @@
+{
+  "study": "pay-range",
+  "date": "2026-12-03",
+  "law": "RCW 49.58.110(1)(a)(i)",
+  "seed": 20261203,
+  "max_postings": 300,
+  "max_per_employer": 10,
+  "requests": 89,
+  "boards": {
+    "listed": 87,
+    "answered": 83,
+    "no_answer": 4,
+    "robots_disallow": 0,
+    "with_washington_posting": 79
+  },
+  "washington_postings_found": 1286,
+  "employers_in_sample": 76,
+  "sample": 300,
+  "pay_range_field": {
+    "found": 206,
+    "absent": 7,
+    "unsure": 87,
+    "total": 300
+  },
+  "unsure_by_pattern": {
+    "more_than_one_range": 46,
+    "shorthand_amount": 6,
+    "one_range_other_form": 0,
+    "dollar_amount_no_range": 31,
+    "other": 4,
+    "total": 87
+  },
+  "pay_range_field_by_platform": {
+    "greenhouse": {
+      "found": 149,
+      "absent": 7,
+      "unsure": 58,
+      "total": 214
+    },
+    "lever": {
+      "found": 57,
+      "absent": 0,
+      "unsure": 29,
+      "total": 86
+    }
+  },
+  "wa_pay_range_verdict": {
+    "pass": 0,
+    "possible_violation": 0,
+    "needs_human_review": 300,
+    "not_applicable": 0,
+    "total": 300
+  },
+  "wa_benefits_verdict": {
+    "pass": 0,
+    "possible_violation": 0,
+    "needs_human_review": 300,
+    "not_applicable": 0,
+    "total": 300
+  },
+  "employer_size_in_text": {
+    "shown": 0,
+    "not_shown": 300,
+    "total": 300
+  }
+}
