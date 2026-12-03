@@ -6,6 +6,8 @@ Revision 2: Approved Dec 2, 2026 by the user. See "Revision 2: design review fix
 
 Revision 3: Approved in advance Dec 2, 2026 by the user, on the conditions recorded in `requirements.md` (no verdict name, verdict rule, pack clause or `legal.md` wording changes; no network request and the same Content-Security-Policy; zero axe violations). See "Revision 3: judges, glance and frame" at the end of this file. Where it differs from an earlier section, it wins.
 
+Revision 4: Approved in advance Dec 3, 2026 by the user, on the conditions recorded in `requirements.md` (no verdict name, verdict rule, score, review reason or `legal.md` wording changes; byte budgets kept; zero axe violations; no new network request). See "Revision 4: first-time visitors and judges" at the end of this file. Where it differs from an earlier section, it wins.
+
 Requirement, decision and property IDs (R<n>.<m>, D1 to D14, P1 to P12) refer to `requirements.md` in this folder. "Spec 01 R<n>.<m>" and "spec 02 R<n>.<m>" refer to those specs.
 
 This file holds no literal U+2013 EN DASH, U+2014 EM DASH or U+2212 MINUS SIGN character and no exclamation mark. Prose writes each dash by name in brackets, such as "[EN DASH]". Code builds them with escapes, such as `\u2013` in a regex. A "-" in this file is always U+002D HYPHEN-MINUS.
@@ -1140,3 +1142,88 @@ The App Scope_Section becomes: `h2`, `h3 "What it checks"` + per pack `p.pack-na
 
 - **P16** (`shell-headline.property.test.ts`): R35.1 to R35.3, on `arbAppOrLoaded` and `arbAppText`.
 - **P17** (`shell-document-view.property.test.ts`): R36.1, R36.3, R36.5, reading the ViewNode tree of `renderDocument`.
+
+## Revision 4: first-time visitors and judges
+
+Approved in advance Dec 3, 2026 by the user. Requirements 41 to 46, properties P18 and P19, decisions D27 to D33. Nothing here changes a verdict name, a verdict rule, a score, a review reason, a pack clause, the engine, the extractor or the Content-Security-Policy.
+
+### Info_Button (R41, D27, D31, D33)
+
+`skeleton/browser/info.ts` holds the one builder and the toggletip state:
+
+```ts
+export function info(term: string, text: string): ViewNode;      // span.info > button.info-button + span.info-tip
+export function infoFor(key: InfoKey): ViewNode;                 // info(INFO[key].term, INFO[key].text)
+export function withTerms(text: string, terms: readonly InfoTerm[]): ViewChild[]; // text with info() after the first place of each term
+export type TipEvent = { kind: "hover" | "leave" | "focus" | "blur" | "press"; tip: number } | { kind: "escape" | "outside" };
+export interface TipState { readonly open: number | null; readonly pressed: boolean }
+export function nextTip(s: TipState, e: TipEvent): TipState;
+```
+
+The tree of one Info_Button:
+
+```
+span.info
+  button.info-button[type=button][aria-label="About <term>"][data-info=<text>]     (no children; the "i" is CSS content)
+  span.info-tip[role=status]                                                       (empty until open)
+```
+
+`nextTip` (P19): `hover` and `focus` open their tip and keep `pressed` only when that tip was already open; `press` opens its tip with `pressed` set; `blur` closes its own tip; `leave` closes its own tip unless `pressed`; `escape` and `outside` close all.
+
+Texts. `shell-text.ts` gains `INFO: Record<InfoKey, { term: string; text: string }>` for every Shell and Root_Page place, `VERDICT_INFO: Record<Verdict, string>` and `READING_INFO: Record<CardReading, string>`. The Info_Term of a verdict or a reading is the words shown. `AppConfig` gains `infoTerms: readonly InfoTerm[]`, `InfoTerm = { term: string; text: string }`; `checkAppConfig` adds `info_term_blank`, `info_term_not_in_sentence` and `info_text_rules` (R41.9), with the rules of R41.6 in one function, `infoTextProblem`, which the tests also use.
+
+Places (R41.7, R41.8). Inside the element it explains, after its words, for headings, the Headline, the line under it, the Disclaimer_Line, `.verdict`, `.card-number`, `h4` (the reading), `.label`, `.citation`, the `.meta` lines, `.pack-name`, `.part-name`, `.part-lines`, `.diagram-label` and the `summary` of a collapsed card (D31). After the element, inside its wrapper, for controls: the Sample_Button and the Check_Button (inside `.sample-prompt` and `.buttons`), "Edit the text", each "Open" link, and the Paste_Box label, which moves into `div.label-row` so that the label's name stays "Paste the text of the document". The list of Reason_Lines gets `p.label` "Why a person needs to look" above it, with its Info_Button. No other text changes.
+
+Behaviour. `skeleton/browser/help-dom.ts` (browser only) binds one set of listeners on the document: `pointerover` and `pointerout` with `pointerType` "mouse" give `hover` and `leave` (the tip is inside `span.info`, so moving onto the tip keeps it open, WCAG 1.4.13); `focusin` and `focusout` on a button give `focus` and `blur`; `click` on a button gives `press` and calls `preventDefault`, so a button in a `summary` does not toggle its card; `keydown` Escape gives `escape`; `pointerdown` outside every `span.info` gives `outside`. After each event it renders the state: the open tip gets the `data-info` text as its text and the attribute `data-open`; a closed tip is emptied. The open tip is placed with `left: 0`, then shifted so that its box stays 8 px inside `document.documentElement.clientWidth` (CSSOM, allowed by `style-src 'self'`).
+
+Styles. `.info` is `position: relative; display: inline-block`. `.info-button` is 24 by 24 px, round, with a 2 px `var(--focus)` border, `var(--bg)` fill and `content: "i"` in `var(--focus)`, so its non-text contrast is the focus colour's. `.info-tip` is hidden; `.info-tip[data-open]` is `position: absolute; top: calc(100% + 0.25rem); left: 0; z-index: 10`, at most `min(20rem, calc(100vw - 2rem))` wide, in `--font-ui` at `--size-body`, with `var(--bg)`, `var(--fg)` and a 2 px `var(--border)`. No new colour.
+
+### Guide (R42, D29, D30)
+
+Shell text: `GUIDE_HEADING` "New here?", `GUIDE_STEPS` (App) and `ROOT_GUIDE_STEPS` (Root_Page), 3 each; `GUIDE_CLOSE` "Close the guide"; `GUIDE_CLOSED` "The guide is closed. It stays closed until you close this tab."
+
+```
+section#guide.guide[aria-labelledby=guide-heading][data-closed-text=<GUIDE_CLOSED>]
+  h2#guide-heading "New here?" + info
+  ol.guide-steps > li > span.step-name {name} + " " + {words}      (3 items)
+  div.buttons > button#guide-close[type=button] "Close the guide"
+```
+
+`renderPage(config, state, { guide })` puts it in `.input-column` after the App_Config sentence; `renderRootPage` puts it first in `main`. `help-dom.ts` exports `guideClosed()` and `bindGuide(root)`. On "Close the guide": write the flag (in `try`, D29, R42.4), set `style.minHeight` to the guide's current height, replace its children with `p#guide-status[role=status][tabindex=-1]` holding `data-closed-text`, and focus it with `preventScroll`. `mountShell` passes `guide` as true unless `guideClosed()` is true. The Root_Page loads the Help_Script in `head` without `defer`: it adds `guide-closed` to `html` at once when the flag is set (CSS `.guide-closed .guide { display: none }`), so the Guide is hidden before the first paint, and binds the toggletips and the Guide on `DOMContentLoaded`.
+
+### Help_Script and build (D28, R46)
+
+`skeleton/browser/root-main.ts` imports only `help-dom.ts` and `info.ts`. `scripts/build-site.mjs` bundles it with the App options into `dist/help.js` and refuses any input outside `skeleton/browser/`. `rootPageHtml` adds `<script src="help.js"></script>`. `tsconfig.json` excludes, and `tsconfig.browser.json` includes, `skeleton/browser/help-dom.ts` and `skeleton/browser/root-main.ts`. `skeleton/test/repo/byte-budget.test.ts` builds the site into a temporary folder and checks R46.1.
+
+### Principles and their tests (R43)
+
+| Principle | Where the page meets it | Test |
+|---|---|---|
+| Nielsen 1, visibility of system status | The live region says "Checking", then "Results are ready"; focus moves to the Headline; the Guide says it is closed and for how long. | `skeleton/test/unit/shell-dom.test.ts` "R2.8: the live region says Checking, then Results are ready"; `e2e/help.spec.ts` "R44.3: ${path} closes the Guide with nothing moving, and keeps it closed in the tab" |
+| Nielsen 2, match with the real world | Plain card readings ("Found", "Missing", "Cannot tell", "Does not apply"); every Info_Text is short, plain and free of accusing words. | `skeleton/test/unit/shell-info.test.ts` "R41.6: every Info_Text is 1 or 2 sentences of fewer than 30 words and passes the copy checks"; `skeleton/test/property/shell-copy.property.test.ts` "P7: no accusing word, dash, emoji or exclamation mark in Shell copy" |
+| Nielsen 6, recognition rather than recall | An Info_Button next to every term on every card (D33); numbered links from each card to its words and back. | `skeleton/test/property/shell-info.property.test.ts` "P18: info buttons add help and no words"; `e2e/pages.spec.ts` "R36: ${path} shows the document beside its verdicts, with links both ways and Edit the text" |
+| Nielsen 5, error prevention | "Use the sample" works with no document at hand; an empty box runs no check; the Check_Button is off when the rules cannot load. | `skeleton/test/unit/shell-run.test.ts` "R3.4: a paste of only whitespace shows the empty message and runs no Check"; `skeleton/test/unit/shell-page.test.ts` "R3.2: on load_failed the Check_Button is disabled and the status line holds the load message" |
+| Nielsen 9, help users recognise, diagnose and recover from errors | Each message says what happened and what to do; "Edit the text" keeps the text. | `skeleton/test/unit/shell-run.test.ts` "R3.5: a paste over the limit shows the document_too_long message"; `skeleton/test/unit/shell-dom.test.ts` "R36.6: Edit the text brings back the paste box with the text kept, clears the results, and moves focus to it" |
+| Nielsen 10, help and documentation in context | The Guide above the Main_Action and the Info_Buttons next to each term. | `skeleton/test/unit/shell-info.test.ts` "R41.7: every place on the App page and the results holds an Info_Button"; `skeleton/test/unit/shell-info.test.ts` "R42.1: the Guide sits above the main action, with a heading, 3 steps and a close button" |
+| WCAG 2.2, 2.5.8 target size (minimum) | Buttons, summaries, links outside sentences and Info_Buttons are 24 by 24 px or more. | `e2e/help.spec.ts` "R43.2: ${path} has targets of at least 24 by 24 px" |
+| WCAG 2.2, 2.4.11 focus not obscured (minimum) | Nothing is fixed or sticky; an Info_Tip opens below its button and closes on blur. | `e2e/help.spec.ts` "R43.3: ${path} keeps every focused element in view and uncovered" |
+| WCAG 2.2, 1.4.3 and 1.4.11 contrast | 2 colour sets, each colour 4.5 to 1 or more against its background; the Info_Button uses the focus colour. | `skeleton/test/unit/shell-css.test.ts` "R2.9: every colour of the light set meets 4.5 to 1 with its background"; `skeleton/test/unit/shell-css.test.ts` "R28.2: every colour of the dark set meets 4.5 to 1 with its background" |
+| WCAG 2.2, 1.4.10 reflow | One column below 1024 px; Info_Tips are kept inside the viewport. | `e2e/help.spec.ts` "R43.4: ${path} does not scroll sideways at 320 px, also with an Info_Tip open" |
+| WCAG 2.2, 1.4.13 content on hover or focus | An Info_Tip can be closed with Escape, can be hovered, and stays until the pointer or focus leaves. | `skeleton/test/property/toggletip.property.test.ts` "P19: the toggletip follows its rules"; `e2e/help.spec.ts` "R44.1: ${path} opens an Info_Tip on hover, focus, Enter and tap, and closes it on Escape, a tap outside and blur" |
+| One primary action per screen | Only the Check_Button is filled with the Accent_Colour. | `e2e/help.spec.ts` "R43.5: ${path} shows at most one primary action"; `skeleton/test/unit/shell-page.test.ts` "R1.4: the accent is used only by the title bar and the Check_Button" |
+| Plain-language results first, details on demand | The Headline comes first; each card leads with its reading; the clause sits in a closed "Show the full clause". | `skeleton/test/unit/shell-page.test.ts` "R24.1: the results start with the Summary_Line, which can take focus"; `skeleton/test/unit/shell-page.test.ts` "R26.3: the clause sits in a collapsed Show the full clause disclosure" |
+
+`skeleton/test/repo/judge-audit.test.ts` reads this table and fails if a named title is not in its file (R43.1).
+
+### Browser checks (R43, R44)
+
+`e2e/help.spec.ts` runs on the Root_Page and each App, before and after checking the sample. A tap is `page.touchscreen.tap` in a context with `hasTouch`. "R43.3" walks the Tab order and tests `document.elementFromPoint` at each element's centre. "R43.5" counts visible buttons and links whose computed background colour is the Accent_Colour. `e2e/pages.spec.ts` lets the keyboard walk take up to 1,000 steps, because each card now has its own Info_Buttons, and lists `/help.js` as a Root_Page file. `e2e/visual.spec.ts` adds 320 px.
+
+### Judge audit (R45)
+
+The audit reads `C:/Hackathons/Kiroween 2026/Rules.md` (read only), the live site, the README and `.kiro/`. The Clause_Auditor runs with `kiro-cli chat --agent clause-auditor --no-interactive --v3`, with a prompt file that adds the Info_Texts, the Guide and the App Info_Terms to its usual 3 checks.
+
+### Properties added
+
+- **P18** (`shell-info.property.test.ts`): R41.1, R41.2, R41.6, R41.7, on `arbAppOrLoaded` and `arbAppText`.
+- **P19** (`toggletip.property.test.ts`): R41.3, R41.4, on generated event sequences over 1 to 5 tips.

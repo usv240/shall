@@ -8,6 +8,8 @@ Revision 2: Approved Dec 2, 2026 by the user, after the user's design review. It
 
 Revision 3: Approved in advance Dec 2, 2026 by the user, on these conditions: no verdict name, verdict rule, pack clause or `legal.md` wording changes; the Apps still make no network request and the Content-Security-Policy stays; the axe checks stay at zero violations. It adds Requirements 33 to 40 and properties P16 and P17, and changes R2.4, R4.5, R24.1 and R29.1 as noted under each. D21 to D26 record the decisions. Built as task 15 (and task 16 for Requirement 40).
 
+Revision 4: Approved in advance Dec 3, 2026 by the user, on these conditions: no verdict name, verdict rule, score, review reason or `legal.md` wording changes; the byte budgets are kept; the axe checks stay at zero violations; no new network request. It adds Requirements 41 to 46 and properties P18 and P19, and changes R2.1, R2.6, R8.4, R29.3, R31.5 and R39.3 as noted under each. D27 to D33 record the decisions. Built as task 17. Goal: a judge who has never heard of this project understands every part of each page without leaving it.
+
 ## Introduction
 
 This spec ships the first working version of both apps for Dec 4, 2026. A person pastes the text of a document into a page in their browser. The page runs spec 01's Check_Engine on that text with the app's Rule_Packs and shows one card per Check: what the text shows, what the law says, and the exact words that support the result. Nothing leaves the page and nothing is stored.
@@ -78,6 +80,13 @@ The rules in `.kiro/steering/legal.md`, `copy.md`, `testing.md`, `product.md` an
 - **Featured_Clause**: the one law Clause per Shipped_Pack that an App_Config names for the Root_Page, with an optional Verbatim excerpt of its Quoted_Text.
 - **Skeleton_Part**: one group of bundled files on the Root_Page diagram: the Extractor, the Check engine and the Browser shell, shared by both Apps, and each App's Rule packs and Page settings.
 - **CI_Workflow**: `.github/workflows/ci.yml`.
+- **Info_Button**: the small "i" button next to a term, label, verdict name, figure, badge, section heading or control (revision 4, R41).
+- **Info_Term**: the words an Info_Button explains. Its accessible name is "About " followed by the Info_Term.
+- **Info_Text**: the plain explanation an Info_Button shows, kept in `skeleton/browser/shell-text.ts` or in an App_Config.
+- **Info_Tip**: the element right after an Info_Button that shows its Info_Text while open.
+- **Guide**: the "New here?" strip of 3 steps above the main action (revision 4, R42).
+- **Main_Action**: the Sample_Button on an App page, and the App cards on the Root_Page.
+- **Help_Script**: `dist/help.js`, the bundle of `skeleton/browser/root-main.ts` that the Root_Page loads (D28).
 - **Clause_Auditor**: the Kiro CLI custom agent at `.kiro/agents/clause-auditor.json`.
 
 ## Decisions
@@ -123,6 +132,14 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 - **D25. Shall or must.** The Washington clauses this version checks say "must", not "shall", so the Root_Page marks both words. Its sentence says what a business "shall" do, which covers both.
 - **D26. Visual checks measure, not compare pixels.** The browser checks measure sizes, colours, positions and edges, and attach a screenshot of each state to the run, rather than compare pixels with stored images, because fonts differ between Windows and the Linux CI runner.
 
+- **D27. The Info_Text lives in an attribute (Dec 3, 2026).** An Info_Button carries its Info_Text in `data-info`, and the Shell writes it into the Info_Tip only while the tip is open, as the toggletip pattern does. So the buttons add no text to a heading's name, to a label or to the "From the document" and "The law says" blocks, and P13 and the earlier text checks still read the same words.
+- **D28. The Root_Page loads one script of its own.** The toggletip and the Guide need script, and the Content-Security-Policy refuses inline script. So the Root_Page loads the Help_Script from its own folder, as it loads `app.css`. It is built from `skeleton/browser/` only, makes no Network_Or_Storage_Call other than the Guide flag of D29, and the Content-Security-Policy does not change. The condition "no new network request" is read as: no request for anything outside the site's own files, and no `fetch`, `XMLHttpRequest`, beacon or socket.
+- **D29. The Guide flag.** "Stays closed for the session" is kept in `sessionStorage` under the key `shall.guide` with the value `closed`. It is the only storage the Shell uses. It holds no pasted text, Field or Report, and the browser drops it when the tab closes.
+- **D30. Nothing moves when the Guide closes.** On close, the Guide keeps its height and shows one status line in place of the steps. Later page loads in the same tab show no Guide.
+- **D31. Info inside a summary.** On a collapsed card, the Info_Buttons of the Card_Reading and the Verdict_Label sit inside its `summary`, next to the words they explain. A press on one opens its Info_Tip and does not open or close the card.
+- **D32. Byte budgets.** No budget was written down before this revision; the "Build record" in `tasks.md` gave the sizes. Revision 4 writes the budgets of R46 and a test keeps them.
+- **D33. Every repeated term gets its own button.** Each card has its own Info_Buttons, so a person never has to find the first card to learn what a word means.
+
 ## Requirements
 
 ### Requirement 1: App configuration
@@ -144,12 +161,12 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 
 #### Acceptance Criteria
 
-1. THE Shell SHALL show, in this order: the App_Config title as the page's only level 1 heading, the App_Config sentence, the line "No document at hand?" with the Sample_Button, the Paste_Box with the visible label "Paste the text of the document", the Check_Button, the live region, the Results_Screen area, the Scope_Section, and the footer of R29.2. (Changed in revision 2: the Sample_Button moved above the Paste_Box, R27.)
+1. THE Shell SHALL show, in this order: the App_Config title as the page's only level 1 heading, the App_Config sentence, the line "No document at hand?" with the Sample_Button, the Paste_Box with the visible label "Paste the text of the document", the Check_Button, the live region, the Results_Screen area, the Scope_Section, and the footer of R29.2. (Changed in revision 2: the Sample_Button moved above the Paste_Box, R27.) (Changed in revision 4: the Guide of R42 sits between the App_Config sentence and the line "No document at hand?".)
 2. WHEN the person presses the Sample_Button, THE Shell SHALL replace the Paste_Box content with the App's Sample_Document and SHALL move focus to the Check_Button.
 3. WHEN the Paste_Box content changes after a Check_Run, THE Shell SHALL remove the Results_Screen of that Check_Run.
 4. THE Scope_Section SHALL list, for each Shipped_Pack in App_Config order, the pack's name and the Citation of each of its law Clauses, then each Not_Checked_Line, then these 3 fixed sentences: "It reads only the text you paste. It does not read web pages, PDFs or photos in this version.", "Your text stays in this page. It is not sent anywhere and not saved." and "It does not contact the business or any agency." (Changed in revision 3, R39.2: the 3 groups sit under their own level 3 headings, "What it checks", "What it does not check" and "Your text", each a list of one level, and a pack's name is a paragraph above the list of its Citations.)
 5. THE Shell SHALL make the Check_Button, the Sample_Button and every collapsed card usable with a keyboard alone, with a visible focus indicator.
-6. THE Shell SHALL use HTML `button` elements for both buttons, a `label` element for the Paste_Box, headings in order with no level skipped, `blockquote` for quoted law and quoted document text, and lists for lists.
+6. THE Shell SHALL use HTML `button` elements for both buttons, a `label` element for the Paste_Box, headings in order with no level skipped, `blockquote` for quoted law and quoted document text, and lists for lists. (Changed in revision 4: the action buttons are the Guide close button, the Sample_Button and the Check_Button; every Info_Button is a `button` too.)
 7. THE Shell SHALL show body text at 16 CSS pixels or larger, with a line height of 1.5 or more.
 8. WHEN a Check_Run starts, THE Shell SHALL put the text "Checking" in a live region, and WHEN the Results_Screen is shown, THE Shell SHALL replace it with "Results are ready", so that screen readers announce both.
 9. THE Shell SHALL meet WCAG 2.2 level AA colour contrast for every text and verdict colour it uses, and SHALL show every Verdict as text, so that colour is never the only signal.
@@ -241,7 +258,7 @@ These record the choices made for this spec. The design cites them as D1 to D14.
 1. WHILE a Check_Run is in progress, THE Shell SHALL make no Network_Or_Storage_Call.
 2. THE built `index.html` of each App SHALL carry a Content-Security-Policy that sets `connect-src 'none'`, `form-action 'none'`, `base-uri 'none'` and `object-src 'none'`, and allows scripts and styles only from the App's own build output.
 3. THE built output of each App SHALL load no script, style, font or image from outside its own `dist` folder.
-4. THE Shell SHALL keep the Pasted_Text, the Extraction_Results and the Reports only in page memory, and SHALL write none of them to the address bar, a cookie or any browser storage.
+4. THE Shell SHALL keep the Pasted_Text, the Extraction_Results and the Reports only in page memory, and SHALL write none of them to the address bar, a cookie or any browser storage. (Changed in revision 4, D29: the only storage the Shell uses is the Guide flag of R42.3, in `skeleton/browser/help-dom.ts`.)
 5. THE Shell SHALL log nothing to the browser console about the Pasted_Text, Fields, Evidence_Passages or Reports.
 
 ### Requirement 9: The deterministic extractor
@@ -510,7 +527,7 @@ Approved Dec 2, 2026 by the user.
 
 1. THE Site_Build SHALL write a Root_Page with one card per App with the App's title, its one sentence on who it is for, and a link to the App. (Changed in revision 3: the level 1 heading is "Shall" and the page follows R38.1; the cards sit under the level 2 heading "One skeleton, two apps".)
 2. THE Shell SHALL end each App page with a footer that names the Shall skeleton and links to the other App and to the Root_Page, using links the App_Config lists.
-3. THE Root_Page SHALL carry the Content-Security-Policy of R8.2, SHALL load no script, and SHALL load only files inside `dist/`.
+3. THE Root_Page SHALL carry the Content-Security-Policy of R8.2, SHALL load no script, and SHALL load only files inside `dist/`. (Changed in revision 4, D28: it loads one script, the Help_Script, from `dist/`.)
 4. THE Site_Build SHALL write each App to `dist/<app>/` with the same three files as its Build_Script.
 
 ### Requirement 30: GitHub Pages
@@ -537,7 +554,7 @@ Approved Dec 2, 2026 by the user.
 2. THE browser checks SHALL reach, with the Tab key alone, the Sample_Button, the Paste_Box, the Check_Button, every disclosure summary and every link of each App, and every link of the Root_Page, each with a visible focus outline.
 3. THE browser checks SHALL find no axe finding of impact serious or critical on each App before and after checking the sample, and on the Root_Page, in the light and the dark colour sets.
 4. WHERE reduced motion is asked for, THE browser checks SHALL find no running animation and no transition on each App after checking the sample.
-5. THE browser checks SHALL record every request a page makes and SHALL fail on any request for a file other than the page's own files.
+5. THE browser checks SHALL record every request a page makes and SHALL fail on any request for a file other than the page's own files. (Changed in revision 4: the Root_Page's own files are `index.html`, `app.css` and the Help_Script.)
 6. THE browser checks SHALL test R25.1 to R25.3 at 1440 and 390 CSS pixels wide.
 
 ### Requirement 32: Mapped normalization fast path
@@ -644,7 +661,7 @@ Approved in advance Dec 2, 2026 by the user (revision 3).
 
 1. THE footer's content SHALL start and end at the same left and right edges as the main content of its page, at 390, 768 and 1440 CSS pixels wide, within 1 pixel.
 2. THE Scope_Section SHALL hold no list inside a list item.
-3. THE browser checks SHALL check the Root_Page and each App at 390, 768 and 1440 CSS pixels wide, in the light and the dark colour set, before and after checking the sample: no sideways scroll, criterion 1, and a screenshot attached to the run.
+3. THE browser checks SHALL check the Root_Page and each App at 390, 768 and 1440 CSS pixels wide (changed in revision 4: and at 320, R43.4), in the light and the dark colour set, before and after checking the sample: no sideways scroll, criterion 1, and a screenshot attached to the run.
 4. THE browser checks SHALL check, after checking the sample: the Headline's size and colour (R35.1); the Document_View's place (R36.7); one Highlight per passage with the card's number (R36.3); both links of R36.4 by keyboard; the serif Law_Words and the sans document quotes (R37.1); and "Edit the text" (R36.6).
 5. THE axe checks of R31.3 SHALL also run on the Document_View, and SHALL find no violation of any impact on any page.
 
@@ -660,6 +677,88 @@ Approved in advance Dec 2, 2026 by the user (revision 3).
 2. THE Clause_Auditor's prompt SHALL ask it to check that every pack requirement quotes its Clause Verbatim from `docs/sources/`, that every verdict string in the Apps and the Shell matches `legal.md`, and that every Citation the UI shows resolves to a file in `docs/sources/`, and to write a report; its tools SHALL let it read files and not write them.
 3. THE report of one run SHALL be saved at `docs/agent-runs/clause-auditor-2026-12-02.md` and logged with `scripts/evidence.mjs`.
 4. EACH finding of the report SHALL be fixed or have its reason recorded in `tasks.md`.
+
+### Requirement 41: Info buttons
+
+**User Story:** As a judge or a first-time visitor, I want a small "i" next to every word I might not know, so that I can understand each part of the page without leaving it.
+
+Approved in advance Dec 3, 2026 by the user (revision 4).
+
+#### Acceptance Criteria
+
+1. THE Shell SHALL build every Info_Button and its Info_Tip with one function in `skeleton/browser/info.ts`, and the App pages, the Results_Screen, the Document_View and the Root_Page SHALL use only that function for them.
+2. AN Info_Button SHALL be an HTML `button` of type `button` with the accessible name "About " followed by its Info_Term, its Info_Text in `data-info`, no text of its own, no `title` attribute, and a size of at least 24 by 24 CSS pixels; IT SHALL be followed by its Info_Tip, an empty element with `role="status"`. No element the Shell or the Root_Page renders SHALL carry a `title` attribute.
+3. WHEN the pointer rests on an Info_Button or its Info_Tip, WHEN the Info_Button takes keyboard focus, or WHEN it is pressed by click, tap, Enter or Space, THE Shell SHALL show its Info_Text in its Info_Tip. A press SHALL never close an open Info_Tip.
+4. WHEN Escape is pressed, WHEN the person taps or clicks outside every Info_Button and Info_Tip, or WHEN focus leaves the Info_Button, THE Shell SHALL close the open Info_Tip. WHEN the pointer leaves an Info_Tip that a press did not open, THE Shell SHALL close it. At most one Info_Tip SHALL be open at a time.
+5. AN open Info_Tip SHALL start below the bottom of its Info_Button, so that it covers neither the button nor the words before it, and SHALL stay inside the viewport from left to right at every width from 320 CSS pixels.
+6. EACH Info_Text SHALL be plain words in 1 or 2 sentences of fewer than 30 words in all, SHALL pass the checks of P7, and SHALL be kept in `skeleton/browser/shell-text.ts` or, for an App's own terms, in its App_Config.
+7. THE Shell SHALL show an Info_Button next to: each Info_Term of the App_Config in the App_Config sentence; the Sample_Button, the Paste_Box label and the Check_Button; every level 2 and level 3 heading; the Headline, the line under it, the Results heading and the Disclaimer_Line; each Pack_Section heading; on every Verdict_Card, its Card_Number, its Card_Reading, its Verdict_Label, "What the law asks for: ", "From the document", "Not found in the document:", its list of Reason_Lines, "The law says", "Agency guidance, not law", and each Citation, "Text retrieved " line and "Source file: " line; in the Document_View, "Not in this document:" and "Edit the text".
+8. THE Root_Page SHALL show an Info_Button next to: every level 2 and level 3 heading; each Featured_Clause's Citation, its "Text retrieved " line and its excerpt note; the line that explains the marked words; each pack name; each Skeleton_Part name and each line count; each "Open" link; the terms "Pack_Spec", "EARS requirement" and "extraction plan" in the four steps; and the Disclaimer_Line.
+9. THE App_Config SHALL hold a list of Info_Terms, each with its Info_Text; IF a term is blank or does not appear in the App_Config sentence, or its Info_Text breaks criterion 6, THEN `checkAppConfig` SHALL report it and the Site_Build SHALL fail.
+
+### Requirement 42: The "New here?" guide
+
+**User Story:** As a first-time visitor, I want three short steps above the main button, so that I know what the page does, what to press and how to read the result.
+
+Approved in advance Dec 3, 2026 by the user (revision 4).
+
+#### Acceptance Criteria
+
+1. THE App page SHALL show the Guide between the App_Config sentence and the line "No document at hand?", and THE Root_Page SHALL show it first in its main content, above the Main_Action. The Guide SHALL hold the level 2 heading "New here?", an ordered list of exactly 3 steps (what the page does, what to press, how to read the result), and the button "Close the guide".
+2. WHEN "Close the guide" is pressed, THE Shell SHALL put in place of the steps the line "The guide is closed. It stays closed until you close this tab." in an element with `role="status"`, SHALL keep the Guide's height, and SHALL move focus to that line, so that no other element of the page moves.
+3. WHEN "Close the guide" is pressed, THE Shell SHALL keep the Guide flag of D29; WHILE it is set, THE App pages and THE Root_Page SHALL show no Guide on a later load in that tab, and the Root_Page SHALL hide it before the first paint.
+4. IF the browser refuses the storage, THEN THE Guide SHALL still close on that page.
+5. THE test suite SHALL fail if any Shell or App source names browser storage outside `skeleton/browser/help-dom.ts`, or if that file uses it for anything but reading and writing the Guide flag.
+
+### Requirement 43: Established principles, checked
+
+**User Story:** As a judge, I want the page to follow known usability and accessibility rules, each tied to a test, so that the design is checked and not claimed.
+
+Approved in advance Dec 3, 2026 by the user (revision 4).
+
+#### Acceptance Criteria
+
+1. THE design SHALL hold one table that lists each principle applied (Nielsen's heuristics of visibility of system status, match with the real world, recognition rather than recall, error prevention, error recovery and help in context; WCAG 2.2 AA target size, focus not obscured, contrast and reflow; one primary action per screen; plain-language results first with details on demand), where the page meets it, and the title of the test that checks it; THE test suite SHALL fail if a test title the table names is not in a test file.
+2. THE browser checks SHALL fail if any button, `summary` or link that is not inside a sentence is smaller than 24 by 24 CSS pixels, on every page before and after checking the sample (WCAG 2.2, 2.5.8).
+3. THE browser checks SHALL fail if, for any element that takes focus by the Tab key on every page before and after checking the sample, the element lies outside the viewport or the topmost element at its centre is neither it nor inside it (WCAG 2.2, 2.4.11).
+4. THE browser checks SHALL fail if any page scrolls sideways at 320 CSS pixels wide, before and after checking the sample and with an Info_Tip open (WCAG 2.2, 1.4.10).
+5. THE browser checks SHALL fail unless each App page in its paste state shows exactly one control filled with the Accent_Colour, the Check_Button, and every other state and the Root_Page show at most one.
+
+### Requirement 44: Info buttons in the browser
+
+**User Story:** As the entrant, I want the info buttons checked in a real browser, so that hover, focus, Enter, tap, Escape and the tap outside are known to work.
+
+Approved in advance Dec 3, 2026 by the user (revision 4).
+
+#### Acceptance Criteria
+
+1. THE browser checks SHALL check on each page, before and after checking the sample: hover, focus, Enter and tap each open an Info_Tip with its Info_Text; Escape and a tap outside each close it; focus moving away closes it; at most one is open.
+2. THE browser checks SHALL check R41.5 for every Info_Button of each page at 320 and 1440 CSS pixels wide.
+3. THE browser checks SHALL check R42.2 and R42.3 on each page: the Main_Action does not move when the Guide closes, focus is on the status line, and after a reload in the same tab no Guide is shown, while a new tab shows it.
+4. THE axe checks of R31.3 SHALL also run with an Info_Tip open and with the Guide closed, and SHALL find no violation of any impact.
+
+### Requirement 45: Judge audit
+
+**User Story:** As the entrant, I want an audit of the live site, the README and `.kiro/` against the judging criteria and the submission rules, so that I know where points could be lost.
+
+Approved in advance Dec 3, 2026 by the user (revision 4).
+
+#### Acceptance Criteria
+
+1. THE repository SHALL hold `docs/agent-runs/judge-audit-2026-12-03.md`, which scores each of the 5 judging criteria of the hackathon rules (Potential Impact, Technological Implementation, Design, Innovation, Presentation) out of 5 with its reason, lists every submission requirement with its state, lists every place a judge could take points off, and says what was fixed and what was not, with the reason.
+2. THE Clause_Auditor SHALL be run once more over the revision 4 copy with `--v3`, its report saved at `docs/agent-runs/clause-auditor-2026-12-03.md` and logged with `scripts/evidence.mjs`, and each finding fixed or its reason recorded in `tasks.md`.
+3. THE test suite SHALL fail if either file is missing, or if the audit lacks a score out of 5 for any of the 5 criteria.
+
+### Requirement 46: Byte budgets
+
+**User Story:** As a person on a slow connection, I want the pages to stay small, so that they load fast.
+
+Approved in advance Dec 3, 2026 by the user (revision 4, D32).
+
+#### Acceptance Criteria
+
+1. THE Site_Build output SHALL keep these budgets, in bytes: each App's `index.html` at most 1,000, each App's `app.js` at most 100,000, every `app.css` at most 14,000, the Root_Page's `index.html` at most 20,000, the Help_Script at most 8,000, and all of `dist/` at most 260,000.
+2. THE test suite SHALL fail if any budget of criterion 1 is passed.
 
 ## Correctness Properties
 
@@ -683,5 +782,7 @@ Each property holds for every App, every Shipped_Pack and every Pasted_Text the 
 - **P15. Fast path changes nothing.** For every generated text of R32.2, `normalizeMapped` and `normalizeMappedFull` give deeply equal results. (R32.2) Revision 2.
 - **P16. Headline counts.** For every App and accepted Pasted_Text, the Headline and the line under it follow R35.1 to R35.3 from the cards shown: the Headline counts the Possible_Violation cards, the line under it equals the Summary_Line of R24.1 without its possible violation part, and the line is absent when that part is all of it. (R35.1 to R35.3) Revision 3.
 - **P17. Highlights point at the quoted words.** For every App and accepted Pasted_Text, the Document_View's text, without the Card_Number links, equals the Pasted_Text; every passage a card shows under "From the document" has exactly one Card_Number link with that card's number, placed at the passage's start offset, and every character of the Pasted_Text between the passage's offsets sits inside a Highlight; every highlighted character lies inside such a passage; and every absent item of the list of R36.5 is the description of an Absence_Statement of the card with that number. (R36.1, R36.3, R36.5) Revision 3.
+- **P18. Info buttons add help and no words.** For every App and accepted Pasted_Text, in the page, the Results_Screen and the Document_View: every Info_Button follows R41.2 with an Info_Text that the content files hold; every place R41.7 lists holds an Info_Button; no element has a `title` attribute; and removing every Info_Button and Info_Tip leaves the same text, so the buttons add no words to any heading, label, quote or line. (R41.1, R41.2, R41.6, R41.7) Revision 4.
+- **P19. The toggletip follows its rules.** For every sequence of hover, leave, focus, blur, press, Escape and outside tap events over any number of Info_Buttons, the toggletip state after each event follows R41.3 and R41.4: at most one Info_Tip is open; hover, focus and press open their tip; a press never closes it; Escape and an outside tap close every tip; blur closes its tip; a leave closes its tip only when no press opened it. (R41.3, R41.4) Revision 4.
 
 Requirements without a property are covered by example tests: R1.1 to R1.6, R2.1 to R2.10, R3.1 to R3.7, R4.1, R4.2, R4.5 to R4.8, R6.2, R6.3, R7.2, R7.3, R8.2, R8.3, R8.5, R9.2, R9.10, R10.1, R10.2, R10.4, R10.5, R11.1 to R11.5, R12.1 to R12.6, R13.1, R13.2, R14.1 to R14.10, R15.1 to R15.12, R16.1 to R16.9, R17.1 to R17.3, R17.5, R17.6, R18.3, R19.1 to R19.4, R20.1 to R20.7, R21.1 to R21.4, R22.1 to R22.4. Each pack's example tests use a document that gives each Verdict its Checks can return, as `testing.md` requires.
