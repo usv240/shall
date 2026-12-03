@@ -480,3 +480,26 @@ a.open {
 .label-row label {
   margin-top: 0;
 }
+/* Revision 4 (R42): the Guide. It keeps its height when closed (D30); a closed Guide is hidden on later loads. */
+.guide {
+  box-sizing: border-box;
+  margin: 1rem 0;
+  padding: 0 1rem 0.5rem;
+  border: 2px solid var(--border);
+}
+.guide h2 {
+  margin: 0.5rem 0 0;
+}
+.guide-steps {
+  margin: 0.5rem 0 0;
+  padding-left: 1.5rem;
+}
+.step-name {
+  font-weight: 600;
+}
+#guide-status {
+  margin: 0.75rem 0;
+}
+.guide-closed .guide {
+  display: none;
+}

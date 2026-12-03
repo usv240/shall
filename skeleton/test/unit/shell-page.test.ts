@@ -30,6 +30,7 @@ describe("The page", () => {
     walk(page, (n) => {
       if (n.tag === "h1") order.push("title");
       if (n.tag === "p" && textOf(n) === config.forWhom) order.push("sentence");
+      if (n.attrs.id === "guide") order.push("guide");
       if (n.attrs.class === "sample-prompt") order.push("prompt");
       if (n.attrs.id === "sample") order.push("sample");
       if (n.tag === "textarea") order.push("paste");
@@ -39,7 +40,8 @@ describe("The page", () => {
       if (n.attrs.class === "scope") order.push("scope");
       if (n.tag === "footer") order.push("footer");
     });
-    expect(order).toEqual(["title", "sentence", "prompt", "sample", "paste", "check", "status", "results", "scope", "footer"]);
+    // Changed in revision 4: the Guide sits between the sentence and the sample prompt.
+    expect(order).toEqual(["title", "sentence", "guide", "prompt", "sample", "paste", "check", "status", "results", "scope", "footer"]);
     expect(byTag(page, "h1").map(textOf)).toEqual([config.title]);
     expect(textOf(byTag(page, "label")[0]!)).toBe("Paste the text of the document");
   });
@@ -65,7 +67,7 @@ describe("The page", () => {
   });
   it("R2.6: buttons, label, headings in order, block quotes and lists", () => {
     // Changed in revision 4: every Info_Button is a button too; the action buttons are the ones without the info-button class.
-    expect(byTag(page, "button").filter((b) => b.attrs.class !== "info-button").map((b) => b.attrs.id)).toEqual(["sample", "check"]);
+    expect(byTag(page, "button").filter((b) => b.attrs.class !== "info-button").map((b) => b.attrs.id)).toEqual(["guide-close", "sample", "check"]);
     expect(byTag(page, "button").filter((b) => b.attrs.class === "info-button").length).toBeGreaterThan(0);
     expect(byTag(page, "label")[0]!.attrs.for).toBe("paste");
     expect(byTag(page, "textarea")[0]!.attrs.id).toBe("paste");

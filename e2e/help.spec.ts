@@ -129,3 +129,36 @@ test.describe("R44: Info_Buttons in the browser", () => {
     }
   }
 });
+
+test.describe("R44.3: the Guide in the browser", () => {
+  for (const path of PAGES) {
+    test(`R44.3: ${path} closes the Guide with nothing moving, and keeps it closed in the tab`, async ({ page, context }) => {
+      await page.goto(path);
+      await expect(page.locator("#guide")).toBeVisible();
+      const main = path === "/" ? ".apps" : "#sample";
+      const where = () => page.locator(main).first().evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect);
+      const before = await where();
+      await page.click("#guide-close");
+      const after = await where();
+      expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(after.left - before.left)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe("guide-status");
+      await expect(page.locator("#guide-status")).toHaveText("The guide is closed. It stays closed until you close this tab.");
+      await expect(page.locator("#guide-status")).toHaveAttribute("role", "status");
+      // A later load in the same tab shows no Guide, on this page and the others.
+      for (const p of PAGES) {
+        await page.goto(p);
+        await expect(page.locator("#guide")).toBeHidden();
+      }
+      // axe with the Guide closed (R44.4).
+      await page.goto(path);
+      const r = await new AxeBuilder({ page }).analyze();
+      expect(r.violations.map((v) => `${v.id} (${v.impact})`)).toEqual([]);
+      // A new tab has its own session storage, so it shows the Guide.
+      const other = await context.newPage();
+      await other.goto(path);
+      await expect(other.locator("#guide")).toBeVisible();
+      await other.close();
+    });
+  }
+});

@@ -1,6 +1,6 @@
 // The DOM binding of the Info_Buttons (spec 03 revision 4, R41.3 to R41.5, design "Info_Button"). Browser only.
 // One set of listeners on the document drives the pure state of toggletip.ts. It never parses HTML and never
-// touches the network, the console, cookies or the address bar.
+// touches the network, the console, cookies or the address bar. Its one use of browser storage is the Guide flag.
 import { CLOSED_TIP, nextTip, type TipEvent, type TipState } from "./toggletip.ts";
 
 /** The space an open Info_Tip keeps from each side of the viewport, in CSS pixels (R41.5). */
@@ -87,5 +87,34 @@ export function bindInfo(doc: Document): void {
   // A press on the tip's own text keeps focus on the button, so the tip stays open to be read.
   doc.addEventListener("mousedown", (e) => {
     if (e.target instanceof Element && e.target.closest(".info-tip") !== null) e.preventDefault();
+  });
+}
+
+
+// ---------- The Guide (R42, D29, D30). The only browser storage the Shell uses: one flag, no text. ----------
+const GUIDE_KEY = "shall.guide";
+const GUIDE_CLOSED = "closed";
+
+/** True once the Guide was closed in this tab. False when the browser refuses the storage. */
+export function guideClosed(): boolean {
+  try { return window.sessionStorage.getItem(GUIDE_KEY) === GUIDE_CLOSED; } catch { return false; }
+}
+
+/** On "Close the guide": keep the flag, keep the Guide's height, show one status line and move focus to it. */
+export function bindGuide(doc: Document): void {
+  doc.addEventListener("click", (e) => {
+    const t = e.target instanceof Element ? e.target.closest("#guide-close") : null;
+    const guide = t === null ? null : doc.getElementById("guide");
+    if (guide === null) return;
+    try { window.sessionStorage.setItem(GUIDE_KEY, GUIDE_CLOSED); } catch { /* R42.4: the Guide still closes on this page. */ }
+    guide.style.minHeight = `${guide.getBoundingClientRect().height}px`;
+    const line = doc.createElement("p");
+    line.id = "guide-status";
+    line.setAttribute("role", "status");
+    line.setAttribute("tabindex", "-1");
+    line.textContent = guide.getAttribute("data-closed-text") ?? "";
+    guide.removeAttribute("aria-labelledby");
+    guide.replaceChildren(line);
+    line.focus({ preventScroll: true });
   });
 }

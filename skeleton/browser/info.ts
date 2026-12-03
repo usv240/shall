@@ -2,7 +2,7 @@
 // text of its own (its "i" is CSS content) and carries its Info_Text in data-info; help-dom.ts writes that text
 // into the Info_Tip only while the tip is open. So a button adds no words to the heading, label or line it sits in.
 import type { Verdict } from "../src/types.ts";
-import { INFO, READING_INFO, VERDICT_INFO, type CardReading, type InfoKey } from "./shell-text.ts";
+import { INFO, READING_INFO, ROOT_INFO, VERDICT_INFO, type CardReading, type InfoKey, type RootInfoKey } from "./shell-text.ts";
 import { el, type ViewChild, type ViewNode } from "./view.ts";
 
 /** An App's own term in its App_Config sentence, with its Info_Text (R41.9). */
@@ -22,6 +22,7 @@ export function info(term: string, text: string): ViewNode {
 }
 
 export const infoFor = (key: InfoKey): ViewNode => info(INFO[key].term, INFO[key].text);
+export const rootInfoFor = (key: RootInfoKey): ViewNode => info(ROOT_INFO[key].term, ROOT_INFO[key].text);
 export const verdictInfo = (v: Verdict, label: string): ViewNode => info(label, VERDICT_INFO[v]);
 export const readingInfo = (r: CardReading): ViewNode => info(r, READING_INFO[r]);
 

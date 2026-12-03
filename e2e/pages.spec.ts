@@ -157,11 +157,13 @@ test.describe("R31: browser checks", () => {
             clientWidth: document.documentElement.clientWidth,
             doc: r("#document").toJSON() as DOMRect,
             results: r("#results").toJSON() as DOMRect,
-            summaryInView: s.top >= 0 && s.top < window.innerHeight,
+            // Revision 4: up to 1 px above the top, because scrolling rounds to whole pixels and the Info_Buttons give lines fractional heights.
+            summaryInView: s.top >= -1 && s.top < window.innerHeight,
+            summaryTop: s.top,
           };
         });
         expect(m.scrollWidth).toBeLessThanOrEqual(m.clientWidth);
-        expect(m.summaryInView).toBe(true);
+        expect(m.summaryInView, `summary top ${m.summaryTop}`).toBe(true);
         // R25.1, R25.2 and R36.7: the Document_View is left of the results when wide, and follows them when narrow.
         expect(m.doc.height).toBeGreaterThan(0);
         if (width >= 1024) expect(m.results.left).toBeGreaterThanOrEqual(m.doc.left + m.doc.width - 1);

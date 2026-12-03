@@ -1565,3 +1565,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Info buttons. Write `skeleton/test/unit/shell-info.test.ts` ("R41.1: ...", "R41.2: ...", "R41.6: ...", "R41.7: ...", "R41.8: ...", "R41.9: ..."), `skeleton/test/property/shell-info.property.test.ts` ("P18: ..."), `skeleton/test/property/toggletip.property.test.ts` ("P19: ..."), `skeleton/test/repo/b
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 56957a30a24a369dff289311ecb4b5fae502b56a365883b1b42c8cdc11567662
+
+## 2026-12-03T06:25:53.935Z task_completed
+
+- head: 8cd4103
+- via: hook
+- task: 17.2
+- title: Guide. `shell-info.test.ts` gains "R42.1: ...", `shell-source-words.test.ts` gains "R42.5: ..." in place of the storage part of "R8.4: ...", the changed "R2.1: ..." in `shell-page.test.ts`, and `e2e/help.spec.ts` gains "R44.3: ...". Then the Guide in `render.ts` and `root-page.ts`, `bindGuide` and `
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 315f51ba804e24b8f9f64c22f817004291c421af59dce337442cd9102671e2dc

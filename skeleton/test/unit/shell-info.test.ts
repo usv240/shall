@@ -20,7 +20,7 @@ import { info } from "../../browser/info.ts";
 import { renderPage, renderResults } from "../../browser/render.ts";
 import { renderRootPage, type RootPageData } from "../../browser/root-page.ts";
 import * as TEXT from "../../browser/shell-text.ts";
-import { el } from "../../browser/view.ts";
+import { el, type ViewNode } from "../../browser/view.ts";
 import type { IsoDate } from "../../src/types.ts";
 import { loadApps } from "../apps.ts";
 import { arbAppConfig } from "../arbitraries-shell.ts";
@@ -86,13 +86,14 @@ describe("Info buttons, revision 4", () => {
   it("R41.6: every Info_Text is 1 or 2 sentences of fewer than 30 words and passes the copy checks", () => {
     const texts = [
       ...Object.values(TEXT.INFO).map((x) => x.text),
+      ...Object.values(TEXT.ROOT_INFO).map((x) => x.text),
       ...Object.values(TEXT.VERDICT_INFO),
       ...Object.values(TEXT.READING_INFO),
       ...apps.flatMap((a) => a.infoTerms.map((t) => t.text)),
     ];
     expect(texts.length).toBeGreaterThan(40);
     for (const t of texts) expect(infoTextProblem(t), t).toBeNull();
-    for (const x of Object.values(TEXT.INFO)) expect(x.term.trim().length, x.text).toBeGreaterThan(0);
+    for (const x of [...Object.values(TEXT.INFO), ...Object.values(TEXT.ROOT_INFO)]) expect(x.term.trim().length, x.text).toBeGreaterThan(0);
     // The rule itself.
     expect(infoTextProblem("One. Two. Three.")).not.toBeNull();
     expect(infoTextProblem(Array.from({ length: 30 }, () => "word").join(" ") + ".")).not.toBeNull();
@@ -159,5 +160,38 @@ describe("Info buttons, revision 4", () => {
     expect(codes([{ term: "zebra crossing", text: "A plain line." }])).toContain("info_term_not_in_sentence");
     expect(codes([{ term: base.infoTerms[0]!.term, text: "This is illegal." }])).toContain("info_text_rules");
     for (const a of apps) expect(a.infoTerms.length, a.title).toBeGreaterThan(0);
+  });
+});
+
+describe("The Guide, revision 4", () => {
+  it("R42.1: the Guide sits above the main action, with a heading, 3 steps and a close button", () => {
+    const check = (tree: ViewNode, steps: readonly string[]) => {
+      const g = byId(tree, "guide")!;
+      expect(g.tag).toBe("section");
+      expect(byTag(g, "h2").map(textOf)).toEqual(["New here?"]);
+      expect(hasInfoAt(g, byTag(g, "h2")[0]!)).toBe(true);
+      expect(byTag(g, "ol")).toHaveLength(1);
+      expect(byTag(byTag(g, "ol")[0]!, "li").map(textOf)).toEqual([...steps]);
+      expect(byId(g, "guide-close")).toMatchObject({ tag: "button", attrs: { type: "button" }, children: ["Close the guide"] });
+      expect(g.attrs["data-closed-text"]).toBe("The guide is closed. It stays closed until you close this tab.");
+    };
+    expect(TEXT.GUIDE_STEPS).toHaveLength(3);
+    expect(TEXT.ROOT_GUIDE_STEPS).toHaveLength(3);
+    for (const s of [...TEXT.GUIDE_STEPS, ...TEXT.ROOT_GUIDE_STEPS]) expect(infoTextProblem(s), s).toBeNull();
+    for (const c of [...apps, generated]) {
+      const page = renderPage(c, loadShell(c, "2026-12-03" as IsoDate));
+      check(page, TEXT.GUIDE_STEPS);
+      // Between the App_Config sentence and the sample prompt, inside the input column.
+      const col = all(page, (n) => n.attrs.class === "input-column")[0]!;
+      const kids = col.children.filter((x): x is ViewNode => typeof x !== "string");
+      expect(kids.map((k) => k.attrs.class ?? k.attrs.id)).toEqual(["for-whom", "guide", "paste-area", "status"]);
+      // Without the Guide (closed in this tab, R42.3), nothing else changes.
+      const closed = renderPage(c, loadShell(c, "2026-12-03" as IsoDate), { guide: false });
+      expect(byId(closed, "guide")).toBeUndefined();
+    }
+    const root = renderRootPage(rootData);
+    check(root, TEXT.ROOT_GUIDE_STEPS);
+    const main = byTag(root, "main")[0]!;
+    expect((main.children[0] as ViewNode).attrs.id).toBe("guide");
   });
 });

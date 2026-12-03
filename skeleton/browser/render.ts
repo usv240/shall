@@ -3,13 +3,15 @@ import type { AppConfig } from "./app-config.ts";
 import type { ClauseView, EvidenceView, VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  CARD_LABEL, CARD_MORE, CHECK_BUTTON, FOOTER_TEXT, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PASTE_LABEL, REQUIRED_PREFIX,
+  CARD_LABEL, CARD_MORE, CHECK_BUTTON, FOOTER_TEXT, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PASTE_LABEL, REQUIRED_PREFIX,
   REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_PROMPT, SCOPE_CHECKS, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
+import { renderGuide } from "./guide.ts";
 import { infoFor, readingInfo, verdictInfo, withTerms } from "./info.ts";
 import { el, type ViewChild, type ViewNode } from "./view.ts";
 
-export function renderPage(config: AppConfig, state: ShellState): ViewNode {
+/** `guide` is false once the Guide was closed in this tab (R42.3). */
+export function renderPage(config: AppConfig, state: ShellState, options: { readonly guide: boolean } = { guide: true }): ViewNode {
   const failed = state.kind === "load_failed";
   const packList = config.packs.flatMap(({ pack }) => [
     el("p", { class: "pack-name" }, pack.name, infoFor("pack")),
@@ -27,6 +29,8 @@ export function renderPage(config: AppConfig, state: ShellState): ViewNode {
         { class: "input-column" },
         // R41.7: the App's own terms carry their Info_Buttons.
         el("p", { class: "for-whom" }, ...withTerms(config.forWhom, config.infoTerms)),
+        // R42.1: the Guide sits above the main action.
+        ...(options.guide ? [renderGuide(GUIDE_STEPS)] : []),
         // R36.1: this area is hidden while the Document_View is shown.
         el(
           "div",

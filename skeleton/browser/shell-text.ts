@@ -88,6 +88,7 @@ export interface InfoEntry {
 }
 
 export const INFO = {
+  guide: { term: "this guide", text: "3 short steps for a first visit. Close it when you no longer need it." },
   sample: { term: "the sample", text: "A made-up document written for this page, not a real business. Use it to see how a check works." },
   paste: { term: "pasting text", text: "Copy the words of the document and paste them here. This version reads text only, not files or photos." },
   check: { term: "Check", text: "Runs every rule on the text in the box. It runs inside this page and sends nothing anywhere." },
@@ -113,6 +114,11 @@ export const INFO = {
   document: { term: "your document", text: "Your pasted text, unchanged. Marked words are quoted on the card with the same number." },
   not_in_doc: { term: "items not in this document", text: "Items a rule asks for that your text does not show. Each number leads to its card." },
   edit: { term: "Edit the text", text: "Brings back the box with your text in it. The results are cleared, because they would no longer match." },
+} as const satisfies Record<string, InfoEntry>;
+export type InfoKey = keyof typeof INFO;
+
+/** The Root_Page's own Info_Texts, apart so that the App bundles leave them out (R46). */
+export const ROOT_INFO = {
   obligation: { term: "the marked words", text: "The words \"shall\" and \"must\" say what a business has to do. Each check tests one such duty." },
   excerpt: { term: "part of the clause", text: "Only part of a longer clause is shown here. Its words are exact, and the app shows the whole clause." },
   apps: { term: "one skeleton, two apps", text: "The skeleton is the shared code. Each app adds only its own rules and page settings." },
@@ -133,7 +139,7 @@ export const INFO = {
   ears: { term: "EARS requirement", text: "A plain pattern for a requirement, such as: when this happens, the system shall do that." },
   extraction_plan: { term: "extraction plan", text: "Says how to find each item in the text, such as an exact sentence or a labelled line." },
 } as const satisfies Record<string, InfoEntry>;
-export type InfoKey = keyof typeof INFO;
+export type RootInfoKey = keyof typeof ROOT_INFO;
 
 /** The Info_Text of each Verdict_Label. Its Info_Term is the label shown. */
 export const VERDICT_INFO: Readonly<Record<Verdict, string>> = {
@@ -151,3 +157,20 @@ export const READING_INFO: Readonly<Record<CardReading, string>> = {
   "Does not apply": "The text shows this rule does not apply to it. The card says why.",
   "See the clause": "This result has no quoted words. Read the full clause and the text to check it yourself.",
 };
+
+// ---------- Revision 4: the Guide (R42). ----------
+export const GUIDE_HEADING = "New here?";
+export const GUIDE_CLOSE = "Close the guide";
+export const GUIDE_CLOSED = "The guide is closed. It stays closed until you close this tab.";
+/** The 3 steps of an App page: what it does, what to press, how to read the result. */
+export const GUIDE_STEPS = [
+  "What this page does: it reads the text of a document and checks it against the exact words of a law.",
+  "What to press: \"Use the sample\", then \"Check\". You can also paste your own text first.",
+  "How to read the result: each card gives a verdict and its proof. Press \"i\" next to any word to learn more.",
+] as const;
+/** The 3 steps of the Root_Page. */
+export const ROOT_GUIDE_STEPS = [
+  "What this site does: it checks a document a business gave you against the exact words of a consumer law.",
+  "What to press: \"Open\" on one of the 2 apps below, then \"Use the sample\" and \"Check\".",
+  "How to read the result: each card gives a verdict and its proof. Press \"i\" next to any word to learn more.",
+] as const;
