@@ -59,9 +59,11 @@ describe("Check_Run", () => {
     const out = runCheckRun(ready, "Some text", { runPack: spy });
     expect(out.kind).toBe("results");
     if (out.kind !== "results") return;
-    expect(out.screen.sections[0]).toMatchObject({ error: PACK_INPUT_ERROR, cards: [] });
-    expect(out.screen.sections[1]!.error).toBeNull();
-    expect(out.screen.sections[1]!.cards.length).toBeGreaterThan(0);
+    // Changed in revision 5 (R52.2): a section with an error comes last.
+    expect(out.screen.sections.map((s) => s.packId)).toEqual([config.packs[1]!.pack.id, first]);
+    expect(out.screen.sections[1]).toMatchObject({ error: PACK_INPUT_ERROR, cards: [] });
+    expect(out.screen.sections[0]!.error).toBeNull();
+    expect(out.screen.sections[0]!.cards.length).toBeGreaterThan(0);
   });
   it("R3.8: the same paste gives the same screen", () => {
     expect(runCheckRun(ready, config.sampleDocument)).toEqual(runCheckRun(ready, String(config.sampleDocument)));

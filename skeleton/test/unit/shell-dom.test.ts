@@ -2,7 +2,7 @@
 import fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadShell } from "../../browser/check-run.ts";
-import { onCheck, onEdit, onInput, onSample, revealSummary, toDom, type DomLike, type ShellElements } from "../../browser/dom.ts";
+import { onCheck, onEdit, onInput, onPrint, onSample, revealSummary, toDom, type DomLike, type ShellElements } from "../../browser/dom.ts";
 import { STATUS_CHECKING, STATUS_READY } from "../../browser/shell-text.ts";
 import type { IsoDate } from "../../src/types.ts";
 import { arbAppConfig } from "../arbitraries-shell.ts";
@@ -161,5 +161,24 @@ describe("The DOM binding, revision 5: focus", () => {
     calls.length = 0;
     revealSummary(summary, false);
     expect(calls).toEqual(["scroll start", "focus no-scroll"]);
+  });
+});
+
+describe("The DOM binding, revision 5: print", () => {
+  it("R49.3: print opens every details, prints and closes them again", () => {
+    const d = [{ open: false }, { open: true }, { open: false }];
+    const events: string[] = [];
+    let after: (() => void) | undefined;
+    const win = {
+      print: () => void events.push(`print ${d.map((x) => x.open).join(",")}`),
+      addEventListener: (type: string, f: () => void) => {
+        events.push(`listen ${type}`);
+        after = f;
+      },
+    };
+    onPrint({ querySelectorAll: (s: string) => (events.push(`query ${s}`), d) }, win);
+    expect(events).toEqual(["query #results details, #document details", "listen afterprint", "print true,true,true"]);
+    after!();
+    expect(d.map((x) => x.open)).toEqual([false, true, false]);
   });
 });

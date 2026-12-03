@@ -82,6 +82,16 @@ export function revealSummary(summary: { focus(o?: FocusOptions): void; scrollIn
   if (!wide) summary.scrollIntoView({ block: "start" });
   summary.focus({ preventScroll: true });
 }
+/** R49.3: open every closed disclosure of the results and the Document_View, print, and close them again after. */
+export function onPrint(
+  root: { querySelectorAll(selector: string): Iterable<{ open: boolean }> },
+  win: { print(): void; addEventListener(type: "afterprint", f: () => void, options?: { once: boolean }): void },
+): void {
+  const opened = [...root.querySelectorAll("#results details, #document details")].filter((d) => !d.open);
+  for (const d of opened) d.open = true;
+  win.addEventListener("afterprint", () => { for (const d of opened) d.open = false; }, { once: true });
+  win.print();
+}
 /** R36.6: back to the paste box with the text kept; the results no longer match an edited text (D24). */
 export function onEdit(els: ShellElements): void {
   clear(els);
@@ -131,6 +141,10 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
   root.addEventListener("click", (ev) => {
     const t = ev.target instanceof Element ? ev.target : null;
     if (t === null) return;
+    if (t.closest("#print") !== null) {
+      onPrint(root as unknown as Parameters<typeof onPrint>[0], window);
+      return;
+    }
     if (t.closest("#edit") !== null) {
       onEdit(els);
       return;

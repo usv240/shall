@@ -622,3 +622,59 @@ a.home {
 .summary {
   scroll-margin-top: 1rem;
 }
+/* Revision 5 (R49.3, R49.4): the App_Features. */
+.feature {
+  margin: 1rem 0;
+}
+button.secondary {
+  min-height: 44px;
+}
+.lead-label {
+  margin: 0;
+  font-weight: 600;
+}
+.lead blockquote[data-quote="document"] {
+  font-size: var(--size-h2);
+  font-weight: 600;
+}
+.lead-link a {
+  display: inline-block;
+  min-height: 24px;
+}
+.lead-line {
+  font-size: var(--size-h4);
+}
+@media print {
+  html[data-theme="night"] {
+    color-scheme: light;
+    --bg: #FFFFFF;
+    --fg: #1F1F1F;
+    --muted: #595959;
+    --border: #595959;
+    --pv: #8A5300;
+    --nhr: #44546A;
+    --pass: #2E6B30;
+    --na: #595959;
+    --focus: #005FCC;
+    --mark-bg: #FFF0B3;
+    --surface: #F3F4F6;
+    --pv-tint: #FDF3E1;
+  }
+  .band {
+    background: none;
+    color: var(--fg);
+  }
+  .band a {
+    color: var(--fg);
+  }
+  .theme-toggle,
+  a.home,
+  #guide,
+  .info,
+  button,
+  .site-footer ul,
+  .quote-link,
+  .lead-link {
+    display: none;
+  }
+}

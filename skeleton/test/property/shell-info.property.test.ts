@@ -25,7 +25,8 @@ describe("P18", () => {
         const results = renderResults(out);
         const doc = out.kind === "results" ? renderDocument(out.screen, text) : el("div", {});
         const page = renderPage(c, state);
-        const own = new Set([...SHELL_TEXTS, ...c.infoTerms.map((t) => t.text)]);
+        // Revision 5 (D37): the Lead's Info_Text is an App text too.
+        const own = new Set([...SHELL_TEXTS, ...c.infoTerms.map((t) => t.text), ...(c.feature.kind === "lead" ? [c.feature.info] : [])]);
         for (const tree of [page, results, doc]) {
           walk(tree, (n) => expect(n.attrs.title).toBeUndefined());
           for (const b of infoButtons(tree)) {

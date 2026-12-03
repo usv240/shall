@@ -1,6 +1,6 @@
 // The page and the Results_Screen as ViewNodes (spec 03 design, "View and rendering", and revision 2).
 import type { AppConfig } from "./app-config.ts";
-import { requiredItem, type ClauseView, type EvidenceView, type NextStepView, type VerdictCardView } from "./cards.ts";
+import { requiredItem, type ClauseView, type EvidenceView, type FeatureView, type NextStepView, type VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
   CARD_LABEL, CARD_MORE, EXCERPT_NOTE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, REQUIRED_PREFIX,
@@ -191,6 +191,15 @@ export function renderChecklist(config: AppConfig): ViewNode {
   );
 }
 
+/** R49.3, R49.4: the App_Feature after the Summary_Line. */
+function renderFeature(f: FeatureView): ViewNode {
+  if (f.kind === "print") return el("div", { class: "feature" }, el("button", { id: "print", class: "secondary", type: "button" }, f.label));
+  const words =
+    f.lead.kind === "quote"
+      ? [el("blockquote", { "data-quote": "document" }, f.lead.text), el("p", { class: "lead-link" }, el("a", { id: "lead-quote", href: `#doc-${f.lead.card}-1`, "data-jump": "" }, QUOTE_LINK))]
+      : [el("p", { class: "lead-line" }, f.lead.text)];
+  return el("div", { class: "feature" }, el("div", { class: "lead" }, el("p", { class: "lead-label" }, f.heading, info(f.heading, f.info)), ...words));
+}
 /** The content of section#results. */
 export function renderResults(outcome: CheckOutcome): ViewNode {
   if (outcome.kind === "message") return el("div", {}, el("p", { class: "message" }, outcome.text));
@@ -213,6 +222,7 @@ export function renderResults(outcome: CheckOutcome): ViewNode {
       ),
       ...(s.rest === null ? [] : [el("p", { class: "summary-rest" }, s.rest, infoFor("summary_rest"))]),
     ),
+    ...(s.feature === null ? [] : [renderFeature(s.feature)]),
     el("p", { class: "disclaimer" }, s.disclaimer, infoFor("disclaimer")),
     ...s.sections.map((p) =>
       el("section", { class: "pack" }, el("h3", {}, p.heading, infoFor("pack")), packScope(p.lawClauses), ...(p.error === null ? p.cards.map(renderCard) : [el("p", { class: "message" }, p.error)])),

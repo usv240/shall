@@ -34,7 +34,7 @@ export function loadShell(config: AppConfig, today: IsoDate): ShellState {
     if (!v.ok) return { kind: "load_failed" };
     packs.push({ pack: v.pack, plan: s.plan });
   }
-  return { kind: "ready", packs, extras: { nextSteps: config.nextSteps } };
+  return { kind: "ready", packs, extras: { nextSteps: config.nextSteps, feature: config.feature } };
 }
 
 export interface CheckRunDeps {

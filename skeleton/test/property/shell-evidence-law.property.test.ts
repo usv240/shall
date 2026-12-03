@@ -28,6 +28,12 @@ describe("P13", () => {
           if (q === "law-excerpt") return;
           const box = up.at(-1)!;
           const block = q === "document" ? box : up.at(-2)!;
+          // Revision 5 (R49.4): the Lead quotes the document too, under its own label.
+          if (q === "document" && box.attrs.class === "lead") {
+            expect(box.children.some((k) => typeof k !== "string" && k.attrs.class === "lead-label")).toBe(true);
+            expect(text.includes(textOf(n))).toBe(true);
+            return;
+          }
           if (q === "document") {
             expect(box.attrs.class).toBe("from-document");
             expect(textOf(box.children[0]!)).toBe("From the document");

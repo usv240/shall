@@ -8,7 +8,7 @@ import * as TEXT from "../../browser/shell-text.ts";
 import { el, toHtml } from "../../browser/view.ts";
 import type { IsoDate } from "../../src/types.ts";
 import { arbAppConfig } from "../arbitraries-shell.ts";
-import { all, byId, byTag, hasInfoAt, textOf, walk } from "./view-helpers.ts";
+import { all, byId, byTag, hasInfoAt, infoButtons, textOf, walk } from "./view-helpers.ts";
 
 const config = fc.sample(arbAppConfig.filter((c) => c.packs.length === 2), { numRuns: 1, seed: 5 })[0]!;
 const state = loadShell(config, "2026-12-01" as IsoDate);
@@ -118,7 +118,8 @@ const insideClass = (root: ViewNode, cls: string, pred: (n: ViewNode) => boolean
 
 describe("The page, revision 2", () => {
   it("R23.1: words from the document sit only in a From the document block", () => {
-    const qs = insideClass(funeralLike, "from-document", (n) => n.tag === "blockquote" && n.attrs["data-quote"] === "document");
+    // Revision 5 (R49.4): the Lead quotes the document under its own label, which "R49.4: ..." checks.
+    const qs = insideClass(funeralLike, "from-document", (n) => n.tag === "blockquote" && n.attrs["data-quote"] === "document").filter((q) => !insideClass(funeralLike, "lead", (n) => n === q.n)[0]?.ok);
     expect(qs.length).toBeGreaterThan(0);
     for (const q of qs) expect(q.ok).toBe(true);
     for (const b of all(funeralLike, (n) => n.attrs.class === "from-document")) {
@@ -404,5 +405,55 @@ describe("The page, revision 5: results order", () => {
       const parts = head!.children.filter((x): x is ViewNode => typeof x !== "string");
       expect(parts.map((p) => `${p.tag}.${p.attrs.class ?? ""}`)).toEqual(["h4.", "span.verdict verdict-tag"]);
     }
+  });
+});
+
+describe("The page, revision 5: App_Features", () => {
+  const appsP = loadApps5(fileURLToPath5(new URL("../../../", import.meta.url)));
+  const feature = (tree: ViewNode) => all(tree, (n) => n.attrs.class === "feature");
+  it("R49.3: the print feature is a secondary button after the Headline", async () => {
+    const funeral = (await appsP).find((a) => a.feature.kind === "print")!;
+    const tree = renderResults(runCheckRun(loadShell(funeral, "2026-12-03" as IsoDate), funeral.sampleDocument));
+    const f = feature(tree);
+    expect(f).toHaveLength(1);
+    const kids = tree.children.filter((c): c is ViewNode => typeof c !== "string");
+    expect(kids.indexOf(f[0]!)).toBe(kids.findIndex((k) => k.attrs.id === "summary") + 1);
+    expect(byTag(f[0]!, "button")).toEqual([el("button", { id: "print", class: "secondary", type: "button" }, funeral.feature.kind === "print" ? funeral.feature.label : "")]);
+    expect(all(tree, (n) => n.attrs.class === "lead")).toHaveLength(0);
+  });
+  it("R49.4: the lead quotes a pass card, says no pay range found, gives the review reason, or is absent", async () => {
+    const pay = (await appsP).find((a) => a.feature.kind === "lead")!;
+    if (pay.feature.kind !== "lead") throw new Error("no lead");
+    const state5 = loadShell(pay, "2026-12-03" as IsoDate);
+    const run5 = (text: string) => {
+      const out = runCheckRun(state5, text);
+      return { out, tree: renderResults(out) };
+    };
+    const lead = (tree: ViewNode) => all(tree, (n) => n.attrs.class === "lead");
+    // A pass card: its first passage, with its link to the Highlight.
+    const a = run5(pay.sampleDocument);
+    const l = lead(a.tree)[0]!;
+    expect(textOf(all(l, (n) => n.attrs.class === "lead-label")[0]!)).toBe(pay.feature.heading);
+    expect(infoButtons(l)[0]!.attrs["data-info"]).toBe(pay.feature.info);
+    const q = byTag(l, "blockquote")[0]!;
+    expect(q.attrs["data-quote"]).toBe("document");
+    expect(textOf(q)).toBe("$78,000 - $96,000 per year");
+    const wa = a.out.kind === "results" ? a.out.screen.sections.flatMap((s) => s.cards).find((c) => c.checkId === "wa-pay-range")! : undefined;
+    expect(byTag(l, "a")).toEqual([el("a", { id: "lead-quote", href: `#doc-${wa!.number}-1`, "data-jump": "" }, TEXT.QUOTE_LINK)]);
+    // A possible violation: the line "No pay range found in the text."
+    const b = run5(pay.sampleDocument.replace("Pay range: $78,000 - $96,000 per year", ""));
+    expect(textOf(all(lead(b.tree)[0]!, (n) => n.attrs.class === "lead-line")[0]!)).toBe(TEXT.NO_PAY_FOUND);
+    expect(TEXT.NO_PAY_FOUND).toBe("No pay range found in the text.");
+    // Needs human review: that card's reason.
+    const c = run5(pay.sampleDocument.replace("$78,000 - $96,000", "$78k - $96k"));
+    const nhr = c.out.kind === "results" ? c.out.screen.sections.flatMap((s) => s.cards).find((x) => x.checkId === "wa-pay-range")! : undefined;
+    expect(nhr!.verdict).toBe("needs_human_review");
+    expect(textOf(all(lead(c.tree)[0]!, (n) => n.attrs.class === "lead-line")[0]!)).toBe(nhr!.reason);
+    // Every listed card not applicable: no Lead.
+    const d = run5(pay.sampleDocument.replace("Seattle, Washington", "Portland, Oregon"));
+    const listed = d.out.kind === "results" ? d.out.screen.sections.flatMap((s) => s.cards).filter((x) => pay.feature.kind === "lead" && pay.feature.checkIds.includes(x.checkId)) : [];
+    expect(listed.map((x) => x.verdict)).toEqual(["not_applicable", "not_applicable"]);
+    expect(lead(d.tree)).toHaveLength(0);
+    expect(feature(d.tree)).toHaveLength(0);
   });
 });

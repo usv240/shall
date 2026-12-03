@@ -198,3 +198,6 @@ export const PACK_SCOPE_LINK = "What is not checked";
 
 // ---------- Revision 5 (R51): next steps. ----------
 export const NEXT_STEP_LABEL = "What you can do";
+
+// ---------- Revision 5 (R49.4): the Lead. ----------
+export const NO_PAY_FOUND = "No pay range found in the text.";

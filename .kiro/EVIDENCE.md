@@ -1725,3 +1725,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Results order (R52, P21). Tests: `shell-cards.test.ts`, `skeleton/test/property/shell-section-order.property.test.ts`, the changed R24.1 and R24.2 tests, and `pages.spec.ts` (the Washington section first with card 1; at 1440 px `scrollY` stays 0 and focus is on the Summary_Line; at 390 px the Summar
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: 56613d72cd16fdafb8051bb29002db1465329a18a08a037fdb5d10d6878b1d25
+
+## 2026-12-03T08:13:19.078Z task_completed
+
+- head: e712666
+- via: hook
+- task: 18.6
+- title: App_Features (R49.3, R49.4). Tests: `shell-page.test.ts`, `shell-dom.test.ts` (print opens and restores `details`, with `window.print` stubbed) and `e2e/features.spec.ts`. Then the print button and styles, and the Lead.
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: 0b2962b9c740ca44f66e4eaa610a47b7c0d879af4968fff3f88bbfe9d9a0b8fb

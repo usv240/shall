@@ -2,8 +2,8 @@
 import type { RunResult } from "../src/engine.ts";
 import { VERDICT_LINE } from "../src/reasons.ts";
 import type { CheckDecl, CheckResult, Clause, ReviewReason, RulePack, Verdict } from "../src/types.ts";
-import type { NextStep } from "./app-config.ts";
-import { DISCLAIMER, NO_CHECK_RAN, NO_PV_FOUND, PACK_INPUT_ERROR, REASON_LINES, RETRIEVED_PREFIX, SOURCE_PREFIX, type CardReading } from "./shell-text.ts";
+import type { AppFeature, NextStep } from "./app-config.ts";
+import { DISCLAIMER, NO_CHECK_RAN, NO_PAY_FOUND, NO_PV_FOUND, PACK_INPUT_ERROR, REASON_LINES, RETRIEVED_PREFIX, SOURCE_PREFIX, type CardReading } from "./shell-text.ts";
 
 export interface ClauseView {
   readonly quotedText: string;
@@ -64,6 +64,8 @@ export interface ResultsScreen {
   readonly headline: Headline;
   /** The line under the Headline (R35.3), or null when no other Verdict has a card. */
   readonly rest: string | null;
+  /** The App_Feature, or null (R49.3, R49.4). */
+  readonly feature: FeatureView | null;
   readonly disclaimer: string;
   readonly sections: readonly PackSection[];
 }
@@ -148,6 +150,35 @@ export function headlineOf(cards: readonly { readonly verdict: Verdict }[]): { h
 /** What an App adds to its Results_Screen (revision 5). */
 export interface ScreenExtras {
   readonly nextSteps?: readonly NextStep[];
+  readonly feature?: AppFeature;
+}
+
+/** The Lead's words (R49.4): the first passage of a pass card, or one line. */
+export type LeadView = { readonly kind: "quote"; readonly text: string; readonly card: number } | { readonly kind: "line"; readonly text: string };
+
+/** The App_Feature as the Results_Screen shows it (R49.3, R49.4). */
+export type FeatureView =
+  | { readonly kind: "print"; readonly label: string }
+  | { readonly kind: "lead"; readonly heading: string; readonly info: string; readonly lead: LeadView };
+
+/** R49.4: the first listed Check whose card is not not applicable gives the Lead. */
+export function leadOf(cards: readonly VerdictCardView[], checkIds: readonly string[]): LeadView | null {
+  for (const id of checkIds) {
+    const c = cards.find((x) => x.checkId === id);
+    if (c === undefined || c.verdict === "not_applicable") continue;
+    const first = c.evidence.find((e) => e.kind === "passage");
+    if (c.verdict === "pass" && first !== undefined && first.kind === "passage") return { kind: "quote", text: first.text, card: c.number };
+    if (c.verdict === "possible_violation") return { kind: "line", text: NO_PAY_FOUND };
+    return { kind: "line", text: c.reason };
+  }
+  return null;
+}
+
+function featureOf(f: AppFeature | undefined, cards: readonly VerdictCardView[]): FeatureView | null {
+  if (f === undefined) return null;
+  if (f.kind === "print") return { kind: "print", label: f.label };
+  const lead = leadOf(cards, f.checkIds);
+  return lead === null ? null : { kind: "lead", heading: f.heading, info: f.info, lead };
 }
 
 export function buildResultsScreen(sections: readonly { readonly pack: RulePack; readonly run: RunResult }[], pastedText: string, extras: ScreenExtras = {}): ResultsScreen {
@@ -157,7 +188,7 @@ export function buildResultsScreen(sections: readonly { readonly pack: RulePack;
   const built = buildSections(sections, pastedText, extras.nextSteps ?? [])
     .sort((a, b) => sectionRank(a) - sectionRank(b)).map((s) => ({ ...s, cards: s.cards.map((c) => ({ ...c, number: ++n })) }));
   const cards = built.flatMap((s) => s.cards);
-  return { summary: summaryLine(cards), ...headlineOf(cards), disclaimer: DISCLAIMER, sections: built };
+  return { summary: summaryLine(cards), ...headlineOf(cards), feature: featureOf(extras.feature, cards), disclaimer: DISCLAIMER, sections: built };
 }
 
 /** The D5 rank of the most serious Verdict of a section; 4 for a section with an error or no card. */
