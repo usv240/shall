@@ -178,30 +178,35 @@ None. The pages use the fonts already on your computer (a system sans and a syst
 
 ## How Kiro built this
 
-Everything Kiro did is in `.kiro/`:
+Everything Kiro did is in `.kiro/`, `powers/` and `docs/agent-runs/`:
 
-- `.kiro/specs/`: one folder per spec, each with requirements in EARS form, a design and a task list; each rule pack has its own Pack_Spec.
+- `.kiro/specs/`: one folder per spec, each with requirements in EARS form, a design and a task list; each rule pack has its own Pack_Spec. Spec 07, `07-full-kiro-toolbox`, covers the work below.
 - `.kiro/hooks/`: the hooks that guard the evidence log, log finished tasks and run the pack-to-spec and source checks on save.
-- `.kiro/steering/`: the product, legal, copy, testing, design and AWS rules every change follows.
-- `.kiro/agents/`: the clause-auditor custom agent, which checks clause text, verdict names and citations; its report is in `docs/agent-runs/`.
+- `.kiro/steering/`: the product, legal, copy, testing, design, AWS and adversarial-documents rules.
+- `.kiro/agents/`: the clause-auditor and opposing-counsel custom agents, each with an agent hook.
 - `.kiro/EVIDENCE.md`: the append-only, hash-chained log of finished tasks and failing property runs, written only by `scripts/evidence.mjs`.
 
-Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 and 16 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026, in commits 85b0e11 to efebc37. The wrap-up checks of Dec 3, 2026 and spec 03 task 17 (revision 4: the "i" buttons, the guide, the principle checks and the judge audit, commits 8c5b46f to 0d84ce3) were also run from the Kiro CLI, as were spec 03 task 18 (revision 5: light first with "Night reading", the checklist, the next steps, the results order and the print button, commits 228769a to 405b4d2) and the freeze passes of Dec 3, 2026.
+Each Kiro CLI run below was saved with `kiro-cli chat --output-format stream-json` and turned into a Markdown record by `scripts/acp-log.mjs`, so each record shows every tool call Kiro made.
 
-Hooks in the Kiro CLI runs:
+**Kiro IDE and Kiro CLI.** Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 to 18, the freeze passes and spec 07 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026. Spec 07's design records the CLI's help and the Kiro doc pages it was built from.
 
-- Fired on its own: `evidence-guard` (PreToolUse). On Dec 3 it blocked 2 shell commands of the agent that named the evidence log, and 1 more in each of the 2 freeze passes.
-- Run by hand: `evidence-task-completed` (PostTaskExec). The Kiro CLI has no spec task runner, so after each box was ticked its command, `node scripts/evidence.mjs tasks --via hook`, was run by hand. The 27 task entries from 15.1 to 18 say `via: hook` for that reason, and each task note says the command was run by hand.
-- Run by hand: `pack-spec-check-on-save` and `repo-check-on-source-save` (PostFileSave). They showed no sign of running when a matched file was saved, so `npm run check:pack-spec` and `npm run check:repo` were run by hand. The CI workflow runs both with the full suite on every push.
+**MCP.** `skeleton/mcp/server.ts` is the skeleton's own stdio MCP server, with the tools `list_packs`, `check_document` and `quote_clause`. It runs the same Check_Engine as the pages and returns the page's own result object. It opens no connection and writes no file. `.kiro/settings/mcp.json` configures it as `shall`. Record: `docs/agent-runs/mcp-calls-2026-12-03.md`, where Kiro checks both samples from chat and quotes the clauses. `e2e/mcp-parity.spec.ts` checks that the page shows the same verdicts as the server for the same text, and spec 07's property P1 checks it for generated texts. The server reads the packs when it starts, so a pack added later needs a restart.
 
-The clause-auditor agent, `.kiro/agents/clause-auditor.json`, is read only. It was run with `kiro-cli chat --agent clause-auditor --no-interactive --v3`; without `--v3` the CLI does not load it. Its reports:
+**Kiro power.** `powers/add-a-law/` packages "Add a law" as a power in the Agent Plugins format: `plugin.json`, a skill with the 7 steps, steering on legal honesty for packs, and `mcp.json` that starts the `shall` server. It was installed with `kiro-cli powers install ./powers/add-a-law` and used once to add New York Labor Law 194-b to the pay-range app. Record: `docs/agent-runs/add-a-law-power-2026-12-03.md`. No published power was installed: the apps make no network request, so none of the listed AWS powers had a job here.
 
-- `docs/agent-runs/clause-auditor-2026-12-02.md`: the clause audit of the 3 Pack_Specs, verdict names and citations, with 2 findings and what was done about each.
-- `docs/agent-runs/write-up-check-2026-12-03.md`: a check of the Devpost write-up's claims and numbers against this repository.
-- `docs/agent-runs/clause-auditor-2026-12-03.md`: the clause audit run again, with a fourth check over every "i" text and the guide.
-- `docs/agent-runs/judge-audit-2026-12-03.md`: a score of the live site, this README and `.kiro/` against the 5 judging criteria and the submission rules, with what was fixed and what was not.
+**Custom agents and agent hooks.** Both agents are read only. `clause-auditor` checks clause text, verdict names and citations, and its Stop hook runs `scripts/clause-check.mjs`, the Repository_Check, when it stops. `opposing-counsel` writes synthetic documents meant to fool the checker and runs them through `check_document`; its SessionStart hook gives it the limits already recorded. Records: `docs/agent-runs/clause-auditor-2026-12-03-toolbox.md` and `docs/agent-runs/opposing-counsel-2026-12-03.md`, and the earlier clause, write-up and judge audits in the same folder. Opposing-counsel found 15 wrong verdicts in 29 documents. 3 were fixed, each test first and each toward needs human review. 11 are recorded as limits in spec 07's design and in each app's "It does not check" list.
 
-Property-based testing: every correctness property in the specs is a fast-check property, run against generated rule packs and documents and against every shipped pack. Spec 03 alone has 22 (P1 to P22). When a property fails, the Vitest reporter logs it to the evidence log by itself, so the failures that shaped the code are on record.
+**Hooks.** Every hook command runs through `scripts/hook-log.mjs`, which appends one line of names, times and an exit code to `docs/agent-runs/hook-runs.tsv`. In the spec 07 runs every hook fired on its own: `pack-spec-check-on-save` and `repo-check-on-source-save` (PostFileSave) when Kiro saved a pack or `docs/sources.md` with its write tools, `evidence-guard` (PreToolUse) when it blocked an agent command that named the evidence log, `evidence-task-completed` (PostTaskExec) from the spec task tools of `kiro-cli chat --mode spec` (record: `docs/agent-runs/spec-task-runner-2026-12-03.md`), and the 2 agent hooks. Earlier runs said the CLI has no spec task runner and ran the PostTaskExec command by hand. That was wrong for `--mode spec`, and those task notes say "run by hand".
+
+**Specs.** One clause of law is one EARS requirement, quoted word for word and tagged `[clause:<id>]`, and a check fails if a pack and its Pack_Spec cite different clauses. Every task is test first, with the failing run recorded under it.
+
+**Steering.** 4 files are always included (product, legal, copy, testing). 2 load on a file match (design-system for page files, aws for infrastructure files). `adversarial-documents.md` is manual: only opposing-counsel loads it, so the list of ways to fool the checker never steers the session that writes the checker. Spec 07's design says why for each.
+
+**Property-based testing.** Every correctness property in every spec is a fast-check property. `skeleton/test/repo/properties-covered.test.ts` maps each spec's properties to their test files and fails if one is missing. It found that spec 03 P5 had only an example test, which now has a property over every date. 12 properties of spec 02 belong to deferred tasks and are listed with them. When a property fails, the Vitest reporter logs it to the evidence log by itself.
+
+**Kiro cloud sessions.** `kiro-cli chat --cloud --repo` needs a connected GitHub account, which this account does not have. 4 cloud sessions without `--repo` ran, but the sandbox could reach neither GitHub nor the live site. A fifth reviewed the exact text of "Judges: try it" as a first-time judge, and its points were fixed in this README. Record: `docs/agent-runs/cloud-judge-2026-12-03.md`. Kiro Web and Kiro Crew were not used.
+
+**AWS.** The apps make no network request, and the Content-Security-Policy blocks every connection, so no AWS service is called. That is a deliberate choice: nothing a person pastes leaves the page.
 
 ## Licence
 

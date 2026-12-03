@@ -5,7 +5,7 @@ Spec 07 task 4.3, Dec 3, 2026. The add-a-law power was installed with `kiro-cli 
 - Command: `kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools --output-format stream-json <prompt>`
 - Engine: v3; session sess_84cef8f1-459a-4534-98a8-ae8051091e0a; status success, stop reason end_turn
 - Turn time: 150 s; usage: 4.30 credits
-- Tool calls: 23. Inputs are cut at 400 and outputs at 900 characters. The raw JSON Lines were not kept.
+- Tool calls: 23. Inputs are cut at 400 and outputs at 900 characters. An en or em dash in a tool output is written [EN DASH] or [EM DASH]. The raw JSON Lines were not kept.
 
 ## Tool calls
 

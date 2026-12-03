@@ -7,3 +7,5 @@
 2026-12-03T17:00:35.067Z	pack-spec-check-on-save	PostFileSave	exit=0	1452ms
 2026-12-03T17:06:25.098Z	repo-check-on-source-save	PostFileSave	exit=0	2277ms
 2026-12-03T17:07:45.269Z	evidence-task-completed	PostTaskExec	exit=0	406ms
+2026-12-03T17:09:58.807Z	evidence-guard	PreToolUse	exit=2	0ms
+2026-12-03T17:11:33.695Z	evidence-task-completed	PostTaskExecByHand	exit=0	415ms

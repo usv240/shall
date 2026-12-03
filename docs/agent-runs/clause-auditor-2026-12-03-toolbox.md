@@ -5,7 +5,7 @@ Spec 07 task 3.3, Dec 3, 2026. The agent is read only. When it stopped, its Stop
 - Command: `kiro-cli chat --agent clause-auditor --v3 --no-interactive --trust-workspace --output-format stream-json <prompt>`
 - Engine: v3; session sess_fb36beb6-0c44-49a5-b3d8-5ea9274f2ee1; status success, stop reason end_turn
 - Turn time: 137 s; usage: 5.04 credits
-- Tool calls: 62. Inputs are cut at 400 and outputs at 900 characters. The raw JSON Lines were not kept.
+- Tool calls: 62. Inputs are cut at 400 and outputs at 900 characters. An en or em dash in a tool output is written [EN DASH] or [EM DASH]. The raw JSON Lines were not kept.
 
 ## Tool calls
 
@@ -275,7 +275,7 @@ Raw file: 16-cfr-453_2026-11-15.xml (sha256 87b8a00150c0b96a0a54d0e30962c6056b88
 Notes: Text below is the character data of the HEAD, P, HED, PSPACE, FP and CITA elements of the raw XML, in document order. No words were changed. The raw XML is the authoritative copy.
 ------------------------------------------------------------------------
 
-PART 453—FUNERAL INDUSTRY PRACTICES
+PART 453[EM DASH]FUNERAL INDUSTRY PRACTICES
 
 Authority:
 
@@ -330,7 +330,7 @@ Raw file: wa-rcw-49.58.110_2026-11-15.html (sha256 5bde8eda715f2d72ff9ba8e682e71
 Notes: Official RCW as published by the Washington State Legislature. Text includes the section's history line and Notes, and ends before the site footer.
 ------------------------------------------------------------------------
 
-Disclosure of wage or salary range by employer—When required—Violations—Remedies.
+Disclosure of wage or salary range by employer[EM DASH]When required[EM DASH]Violations[EM DASH]Remedies.
 
 (1) Required disclosures in postings.
 
@@ -434,7 +434,7 @@ Output:
         "kind": "builtin",
         "toolName": "code"
       },
-      "description": "Code intelligence with tree-sitter and LSP for semantic code analysis and navigation. Language auto-detected from file extension.\n\nSymbol: Any named element in code — function names, class names, variable names, constants, type names, interfaces, enums.\n\nTREE-SITTER OPERATIONS:\n• search_symbols — Find symbol definitions by name across workspace. Fuzzy by default.\n• lookup_symbols — Batch lookup specific symbols (max 10) with optional source code.\n• get_document_symbols — List all symbols in a file.\n• generate_codebase_overview — Directory tree with file counts, LOC, and symbol summary.\n• search_codebase_map — Focused directory exploration with symbol hints.\n• pattern_search — AST structural search using patterns w [cut, 6458 characters in all]
+      "description": "Code intelligence with tree-sitter and LSP for semantic code analysis and navigation. Language auto-detected from file extension.\n\nSymbol: Any named element in code [EM DASH] function names, class names, variable names, constants, type names, interfaces, enums.\n\nTREE-SITTER OPERATIONS:\n• search_symbols [EM DASH] Find symbol definitions by name across workspace. Fuzzy by default.\n• lookup_symbols [EM DASH] Batch lookup specific symbols (max 10) with optional source code.\n• get_document_symbols [EM DASH] List all symbols in a file.\n• generate_codebase_overview [EM DASH] Directory tree with file counts, LOC, and symbol summary.\n• search_codebase_map [EM DASH] Focused directory exploration with symbol hints.\n• pattern_search [EM DASH] AST structural search using patterns w [cut, 6458 characters in all]
 ```
 
 ### 17. Code Intelligence (completed)
@@ -449,25 +449,25 @@ Output:
 
 ```
 22 files
-apps\funeral\test\ftc-funeral-rule.test.ts — F:run
+apps\funeral\test\ftc-funeral-rule.test.ts [EM DASH] F:run
 apps\funeral\src\sample.ts
 apps\funeral\src\main.ts
 apps\funeral\src\config.ts
 apps\pay-range\test\ny-lab-194-b.test.ts
 apps\pay-range\test\ca-lab-432-3.test.ts
-apps\pay-range\test\pack-run.ts — F:runner
+apps\pay-range\test\pack-run.ts [EM DASH] F:runner
 apps\pay-range\test\wa-rcw-49-58-110.test.ts
 apps\funeral\packs\index.ts
 apps\pay-range\src\sample.ts
 apps\pay-range\src\main.ts
 apps\pay-range\src\config.ts
 apps\pay-range\packs\index.ts
-apps\pay-range\packs\scope.ts — I:Scope, F:scopeRows
-apps\pay-range\packs\ca-lab-432-3\index.ts — F:payScaleInPosting
-apps\pay-range\packs\wa-rcw-49-58-110\index.ts — F:payCheck, F:benefitsCheck
+apps\pay-range\packs\scope.ts [EM DASH] I:Scope, F:scopeRows
+apps\pay-range\packs\ca-lab-432-3\index.ts [EM DASH] F:payScaleInPosting
+apps\pay-range\packs\wa-rcw-49-58-110\index.ts [EM DASH] F:payCheck, F:benefitsCheck
 apps\pay-range\packs\wa-rcw-49-58-110\extraction-plan.ts
 apps\pay-range\packs\ca-lab-432-3\extraction-plan.ts
-apps\funeral\packs\ftc-funeral-rule\index.ts — F:review, F:captionCheck, F:chooseOnlyCheck, F:statementNextToPrice
+apps\funeral\packs\ftc-funeral-rule\index.ts [EM DASH] F:review, F:captionCheck, F:chooseOnlyCheck, F:statementNextToPrice
 apps\funeral\packs\ftc-funer [cut, 1056 characters in all]
 ```
 
@@ -483,16 +483,16 @@ Output:
 
 ```
 19 files
-skeleton\browser\view.ts — T:ViewTag, I:ViewNode, T:ViewChild, F:el, F:toHtml
-skeleton\browser\toggletip.ts — T:TipEvent, I:TipState, F:nextTip, F:instantOpen
+skeleton\browser\view.ts [EM DASH] T:ViewTag, I:ViewNode, T:ViewChild, F:el, F:toHtml
+skeleton\browser\toggletip.ts [EM DASH] T:TipEvent, I:TipState, F:nextTip, F:instantOpen
 skeleton\browser\theme-boot.ts
-skeleton\browser\shrink-photo.ts — I:DecodedImage, I:ImageCodec, F:shrinkPhoto, F:preparePhotos
-skeleton\browser\shell-text.ts — T:CardReading, I:InfoEntry, T:InfoKey, T:RootInfoKey
-skeleton\browser\root-page.ts — T:RootFeatured, I:RootPageApp, I:RootPageData, T:PartKey, F:step, F:panel, F:limb, F:renderRootPage, F:rootPageHtml
+skeleton\browser\shrink-photo.ts [EM DASH] I:DecodedImage, I:ImageCodec, F:shrinkPhoto, F:preparePhotos
+skeleton\browser\shell-text.ts [EM DASH] T:CardReading, I:InfoEntry, T:InfoKey, T:RootInfoKey
+skeleton\browser\root-page.ts [EM DASH] T:RootFeatured, I:RootPageApp, I:RootPageData, T:PartKey, F:step, F:panel, F:limb, F:renderRootPage, F:rootPageHtml
 skeleton\browser\root-main.ts
-skeleton\browser\render.ts — F:guideSteps, F:renderBand, F:renderPage, F:clauseBlock, F:cardBody, F:nextStep, F:quoteLink, F:renderCard, F:packScope, F:renderChecklist
-skeleton\browser\prefs.ts — F:readGuideClosed, F:writeGuideClosed, F:readTheme, F:writeTheme
-skeleton\browser\info.ts — I:InfoTerm, F:info, F:withTerms
+skeleton\browser\render.ts [EM DASH] F:guideSteps, F:renderBand, F:renderPage, F:clauseBlock, F:cardBody, F:nextStep, F:quoteLink, F:renderCard, F:packScope, F:renderChecklist
+skeleton\browser\prefs.ts [EM DASH] F:readGuideClosed, F:writeGuideClosed, F:readTheme, F:writeTheme
+skeleton\browser\info.ts [EM DASH] I:InfoTerm, F:info, F:withTerms
 skeleton\browser\inde [cut, 1898 characters in all]
 ```
 
@@ -509,7 +509,7 @@ Output:
 ```
 2 files
 powers\add-a-law\skills\add-a-law\scripts\source-hash.d.mts
-powers\add-a-law\skills\add-a-law\scripts\source-hash.mjs — F:headerProblems, F:sumLine
+powers\add-a-law\skills\add-a-law\scripts\source-hash.mjs [EM DASH] F:headerProblems, F:sumLine
 ```
 
 ### 20. Read File (completed)

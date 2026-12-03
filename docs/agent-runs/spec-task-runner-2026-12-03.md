@@ -5,7 +5,7 @@ Spec 07 task 7.2, Dec 3, 2026. Earlier runs of this project said the Kiro CLI ha
 - Command: `kiro-cli chat --v3 --mode spec --no-interactive --trust-workspace --trust-all-tools --output-format stream-json <prompt>`
 - Engine: v3; session sess_454a6952-a27d-43ea-9bb5-0ee6fdbcbd40; status success, stop reason end_turn
 - Turn time: 11 s; usage: 0.71 credits
-- Tool calls: 11. Inputs are cut at 400 and outputs at 900 characters. The raw JSON Lines were not kept.
+- Tool calls: 11. Inputs are cut at 400 and outputs at 900 characters. An en or em dash in a tool output is written [EN DASH] or [EM DASH]. The raw JSON Lines were not kept.
 
 ## Tool calls
 

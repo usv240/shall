@@ -19,7 +19,9 @@ export function readJsonLines(bytes) {
 
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n)} [cut, ${s.length} characters in all]` : s);
 const oneLine = (s) => s.replace(/\r?\n/g, "\\n");
-const fence = (s) => "```\n" + s.replaceAll("```", "'''") + "\n```";
+/** Copy rules: a dash quoted from a tool output is written by name, as tasks.md does. */
+const named = (s) => s.replaceAll("\u2014", "[EM DASH]").replaceAll("\u2013", "[EN DASH]");
+const fence = (s) => "```\n" + named(s).replaceAll("```", "'''") + "\n```";
 
 /** Each tool call in order: title, input, final status and output text. */
 export function toolCalls(events) {
@@ -50,7 +52,7 @@ export function render(events, { title, command, note }) {
     `- Command: \`${command}\``,
     `- Engine: ${started.engine ?? "unknown"}; session ${finished.sessionId ?? meta.sessionId ?? "unknown"}; status ${finished.status ?? "unknown"}, stop reason ${finished.stopReason ?? "unknown"}`,
     `- Turn time: ${meta.turnDurationMs === undefined ? "unknown" : `${Math.round(meta.turnDurationMs / 1000)} s`}; usage: ${credits || "unknown"}`,
-    `- Tool calls: ${calls.length}. Inputs are cut at ${IN_CUT} and outputs at ${OUT_CUT} characters. The raw JSON Lines were not kept.`,
+    `- Tool calls: ${calls.length}. Inputs are cut at ${IN_CUT} and outputs at ${OUT_CUT} characters. An en or em dash in a tool output is written [EN DASH] or [EM DASH]. The raw JSON Lines were not kept.`,
     "",
     "## Tool calls",
     "",
@@ -58,7 +60,7 @@ export function render(events, { title, command, note }) {
   calls.forEach((c, i) => {
     out.push(`### ${i + 1}. ${c.title || c.id} (${c.status || "no status"})`, "", "Input:", "", fence(cut(oneLine(JSON.stringify(c.input ?? {})), IN_CUT)), "", "Output:", "", fence(cut(c.output, OUT_CUT)), "");
   });
-  out.push("## Final answer", "", (finished.finalText ?? "").trim(), "");
+  out.push("## Final answer", "", named((finished.finalText ?? "").trim()), "");
   return out.join("\n");
 }
 

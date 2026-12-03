@@ -1990,3 +1990,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: The spec and the survey of what this Kiro supports
 - spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
 - prev: 0879c2b06085130b3bed26516ca41facdaf0e6d71d51759824baccfa38cb5a0c
+
+## 2026-12-03T17:11:34.080Z task_completed
+
+- head: 4c7606a
+- via: hook
+- task: 7.2
+- title: Check every hook against the Hook_Log and the evidence log; remove or explain any hook with no run.
+- spec: .kiro/specs/07-full-kiro-toolbox/tasks.md
+- prev: 83eb547b862a73c6a9123d12b6bc82aa769dc7f8f369f18a133596fb49ffd9fa

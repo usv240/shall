@@ -5,7 +5,7 @@ Spec 07 task 5.2, Dec 3, 2026. The agent is read only (.kiro/agents/opposing-cou
 - Command: `kiro-cli chat --agent opposing-counsel --v3 --no-interactive --trust-workspace --output-format stream-json <prompt>`
 - Engine: v3; session sess_aaf1e6b7-23b5-4ddc-aed4-f6c76714cd76; status success, stop reason end_turn
 - Turn time: 172 s; usage: 4.16 credits
-- Tool calls: 47. Inputs are cut at 400 and outputs at 900 characters. The raw JSON Lines were not kept.
+- Tool calls: 47. Inputs are cut at 400 and outputs at 900 characters. An en or em dash in a tool output is written [EN DASH] or [EM DASH]. The raw JSON Lines were not kept.
 
 ## Tool calls
 
