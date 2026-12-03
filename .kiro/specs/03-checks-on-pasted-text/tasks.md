@@ -300,7 +300,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
   - Result: Dec 2, 2026, CI_Workflow run https://github.com/usv240/shall/actions/runs/47040277057 on c0b4fbf is green: type check, `npx vitest --run` (109 files, 1231 tests), `npm run test:browser` (28 of 28) and the build. Pages run https://github.com/usv240/shall/actions/runs/47040277065 on the same commit passed. The CI run of 69c776e (https://github.com/usv240/shall/actions/runs/47039474235) failed only on R40.3, which waited for the report of 16.2. Ticked by hand from the Kiro CLI; the PostTaskExec hook command was run by hand after ticking.
   - _Requirements: R40.1 to R40.4. Properties: none._
 
-- [ ] 17. First-time visitors and judges (revision 4)
+- [x] 17. First-time visitors and judges (revision 4)
   - Approved in advance Dec 3, 2026 by the user, on the conditions in `requirements.md` (revision 4). Builds Requirements 41 to 46, the changed R2.1, R2.6, R8.4, R29.3, R31.5 and R39.3, and properties P18 and P19 (design, "Revision 4: first-time visitors and judges"). Run from the Kiro CLI, as tasks 15 and 16 were: each hook command is run by hand at the moment the hook would fire, and the notes say so. Locally each subtask runs only the test files it touches, with `--no-file-parallelism --maxWorkers=1`, plus `npm run typecheck`, the build and the browser checks it touches; the full suite runs in the CI_Workflow. Each subtask writes its tests first, records the failing run, then builds until they pass, and is committed and pushed on its own.
   - [x] 17.1 Info buttons. Write `skeleton/test/unit/shell-info.test.ts` ("R41.1: ...", "R41.2: ...", "R41.6: ...", "R41.7: ...", "R41.8: ...", "R41.9: ..."), `skeleton/test/property/shell-info.property.test.ts` ("P18: ..."), `skeleton/test/property/toggletip.property.test.ts` ("P19: ..."), `skeleton/test/repo/byte-budget.test.ts` ("R46.1: ..."), the changed "R29.3: ..." in `site-build.test.ts`, the changed "R2.6: ..." in `shell-page.test.ts`, the CSS check in `shell-css.test.ts`, and `e2e/help.spec.ts` ("R44.1: ...", "R44.2: ...", "R44.4: ..."), with `/help.js` in R31.5 and the longer walk of R31.2. Then `info.ts`, the texts, `infoTerms` in both App_Configs, the render, Document_View and Root_Page places, the styles, `help-dom.ts`, `root-main.ts`, the Help_Script build and the tsconfig entries. Done when the touched files, `npm run typecheck`, `npm run build` and `npm run test:browser` pass.
     - Failing run: Dec 3, 2026, 7 Vitest files run: 4 failing tests in 4 files (`byte-budget.test.ts` R46.1, no `help.js`; `site-build.test.ts` the changed R29.3, no script; `shell-css.test.ts` R41.2, no Info_Button rules; `shell-page.test.ts` the changed R2.6, no Info_Button) and 3 files that fail to load (`shell-info.test.ts` and `toggletip.property.test.ts`, no `info.ts` and no `toggletip.ts`; `shell-info.property.test.ts`, no `INFO`). 39 tests pass. `npm run typecheck`: 27 errors, all from the missing modules and names. `npx playwright test e2e/help.spec.ts` with an 8 s test timeout: 20 of 20 failing. A first browser run with the 60 s timeout ran past the 10 minute command limit and was stopped; while finding it, a Playwright `test-server` process started from the Kiroween folder (not by this run, probably the IDE's Playwright extension) was stopped by mistake. One run each.
@@ -330,6 +330,7 @@ Q1 to Q7 in `design.md` each have a default, and the tasks below build the defau
     - Result: Dec 3, 2026, `judge-audit.test.ts` (R43.1, R45.3), `readme.test.ts`, `clause-auditor.test.ts`, `steering-hooks.test.ts`, `shell-info.test.ts`, P7 and P18 pass (27 tests), `npm run typecheck`, `npm run build`, `byte-budget.test.ts` and `site-build.test.ts` pass, and `npx playwright test` passes 63 of 63.
     - Hook commands run by hand from the Kiro CLI: `npm run check:pack-spec` is not needed (no matched file saved); the PostTaskExec command after ticking this box.
   - Done when every subtask above is ticked and a CI_Workflow run and a Pages run on the last commit are green; their addresses go here.
+  - Result: Dec 3, 2026, CI_Workflow run https://github.com/usv240/shall/actions/runs/47053865182 on 12fcdf8 is green: `npm run typecheck`, `npx vitest --run` (114 files, 1246 tests), `npm run test:browser` (63 of 63) and `npm run build`. Pages run https://github.com/usv240/shall/actions/runs/47053865167 on the same commit passed. The CI runs of 17.2 and 17.3 were green; the one of 17.1 was red on "R31.6: ... at 390 px", fixed in 17.2. Ticked by hand from the Kiro CLI; the PostTaskExec hook command was run by hand after ticking.
   - _Requirements: R2.1, R2.6, R8.4, R29.3, R31.5, R39.3, R41.1 to R46.2. Properties: P18, P19._
 
 ## Build record
@@ -354,6 +355,51 @@ Revision 3, Dec 2, 2026, esbuild 0.28.2, `npm run build:site`. Sizes in bytes of
 | Total of `dist/` | 169,934 | 198,165 |
 
 No font, image or other new file type was added.
+Revision 4, Dec 3, 2026, esbuild 0.28.2, `npm run build`. Sizes in bytes of `dist/` at 12fcdf8, against the budgets of R46:
+
+| File | Before task 17 | After task 17 | Budget |
+|---|---|---|---|
+| `index.html` (Root_Page) | 5,482 | about 17,200 | 20,000 |
+| `help.js` (Help_Script) | none | about 4,800 | 8,000 |
+| `app.css` (each of 3 copies) | 7,356 | about 9,200 | 14,000 |
+| `funeral/app.js` | 84,544 | about 97,300 | 100,000 |
+| `pay-range/app.js` | 84,709 | about 97,400 | 100,000 |
+| each App `index.html` | 678 and 684 | 678 and 684 | 1,000 |
+
+`byte-budget.test.ts` measures the exact sizes on every run. No font, image or icon file was added.
+
+### Traceability, revision 4
+
+| Criterion or property | Test file | Test title |
+|---|---|---|
+| R2.1 (changed) | `skeleton/test/unit/shell-page.test.ts` | R2.1: the page shows its parts in order |
+| R2.6 (changed) | `skeleton/test/unit/shell-page.test.ts` | R2.6: buttons, label, headings in order, block quotes and lists |
+| R8.4 (changed) | `skeleton/test/unit/shell-source-words.test.ts` | R8.4: no Shell or App source touches storage, cookies, location or history |
+| R29.3 (changed) | `skeleton/test/repo/site-build.test.ts` | R29.3: the root page carries the CSP, loads only the Help_Script and loads only files in dist |
+| R31.5 (changed) | `e2e/pages.spec.ts` | R31.5: ${path} requests only its own files |
+| R39.3 (changed) | `e2e/visual.spec.ts` | R39.1 and R39.3: ${path} in the ${scheme} theme at 320, 390, 768 and 1440 px, before and after checking the sample |
+| R41.1 | `skeleton/test/unit/shell-info.test.ts` | R41.1: every Info_Button comes from info() in skeleton/browser/info.ts |
+| R41.2 | `skeleton/test/unit/shell-info.test.ts`, `skeleton/test/unit/shell-css.test.ts` | R41.2: an Info_Button is a button with an About name, its text in data-info, no text and no title, followed by an empty status tip; R41.2: the Info_Button is at least 24 by 24 px, draws its i with CSS, and its tip is hidden until open, below the button |
+| R41.3, R41.4 | `skeleton/test/property/toggletip.property.test.ts`, `e2e/help.spec.ts` | P19: the toggletip follows its rules; R44.1: ${path} opens an Info_Tip on hover, focus, Enter and tap, and closes it on Escape, a tap outside and blur |
+| R41.5 | `e2e/help.spec.ts` | R44.2: ${path} at ${width} px: every Info_Tip starts below its button and stays in the viewport |
+| R41.6 | `skeleton/test/unit/shell-info.test.ts` | R41.6: every Info_Text is 1 or 2 sentences of fewer than 30 words and passes the copy checks |
+| R41.7 | `skeleton/test/unit/shell-info.test.ts` | R41.7: every place on the App page and the results holds an Info_Button |
+| R41.8 | `skeleton/test/unit/shell-info.test.ts` | R41.8: every place on the Root_Page holds an Info_Button |
+| R41.9 | `skeleton/test/unit/shell-info.test.ts` | R41.9: checkAppConfig reports a blank Info_Term, one not in the sentence, and a bad Info_Text |
+| R42.1 | `skeleton/test/unit/shell-info.test.ts` | R42.1: the Guide sits above the main action, with a heading, 3 steps and a close button |
+| R42.2, R42.3 | `e2e/help.spec.ts` | R44.3: ${path} closes the Guide with nothing moving, and keeps it closed in the tab |
+| R42.4, R42.5 | `skeleton/test/unit/shell-source-words.test.ts` | R42.5: only help-dom.ts names browser storage, and only to read and write the Guide flag |
+| R43.1 | `skeleton/test/repo/judge-audit.test.ts` | R43.1: every test the principles table names exists |
+| R43.2 | `e2e/help.spec.ts` | R43.2: ${path} has targets of at least 24 by 24 px |
+| R43.3 | `e2e/help.spec.ts` | R43.3: ${path} keeps every focused element in view and uncovered |
+| R43.4 | `e2e/help.spec.ts` | R43.4: ${path} does not scroll sideways at 320 px, also with an Info_Tip open |
+| R43.5 | `e2e/help.spec.ts` | R43.5: ${path} shows at most one primary action |
+| R44.1 to R44.3 | `e2e/help.spec.ts` | the R44.1, R44.2 and R44.3 checks above |
+| R44.4 | `e2e/help.spec.ts` | R44.4: ${path} has no axe finding with an Info_Tip open in the ${scheme} theme (and the axe run inside R44.3, with the Guide closed) |
+| R45.1 to R45.3 | `skeleton/test/repo/judge-audit.test.ts` | R45.3: the judge audit scores all 5 criteria and the clause audit of Dec 3 is saved |
+| R46.1, R46.2 | `skeleton/test/repo/byte-budget.test.ts` | R46.1: the built site keeps every byte budget |
+| P18 | `skeleton/test/property/shell-info.property.test.ts` | P18: info buttons add help and no words |
+| P19 | `skeleton/test/property/toggletip.property.test.ts` | P19: the toggletip follows its rules |
 ## Final checks
 
 Dec 2, 2026. `npx vitest --run --maxWorkers=1`: 98 files, 1158 tests, all passing. This run also covers tasks 11 and 12. `npm run typecheck` passes (both configurations). `npm run check:repo` passes (3 tests). `node scripts/evidence.mjs verify`: ""evidence log ok: 154 entries"".

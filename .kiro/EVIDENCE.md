@@ -1599,3 +1599,12 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Judge audit. `judge-audit.test.ts` gains "R45.3: ...". Run the Clause_Auditor with `--v3` over the revision 4 copy, save its report to `docs/agent-runs/clause-auditor-2026-12-03.md` and log it with `node scripts/evidence.mjs note --via manual`. Read `C:/Hackathons/Kiroween 2026/Rules.md` (read only)
 - spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
 - prev: bf54f7255cc4a64ea774a65b1764536c5853868e5949b37aecc8def22a1d6c13
+
+## 2026-12-03T07:06:15.381Z task_completed
+
+- head: 12fcdf8
+- via: hook
+- task: 17
+- title: First-time visitors and judges (revision 4)
+- spec: .kiro/specs/03-checks-on-pasted-text/tasks.md
+- prev: fd49d3ace3b24f96b5ae252bd94c33b7c2669a6ca1645d5bd70c9a66d358f6ab
