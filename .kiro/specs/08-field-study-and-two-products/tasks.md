@@ -63,9 +63,11 @@ This plan runs in the Kiro CLI without `--mode spec`, so the PostTaskExec hook d
   - CI: green on the commit of tasks 2 to 7.2, https://github.com/usv240/shall/actions/runs/47295925559, and Pages https://github.com/usv240/shall/actions/runs/47295926066. `npm run test:live`: 3 of 3 after its root page check was updated for the 2 action links per App.
   - _Requirements: R12, R13, R14. Properties: P3._
 
-- [ ] 7. Motion, the browser checks and the write-up
+- [x] 7. Motion, the browser checks and the write-up
   - [x] 7.1 Press scale, ease-out curves, the shorter landing, no motion on keys.
   - [x] 7.2 Browser checks at 390, 768 and 1440 px in both colour sets, with axe.
     - Result: Dec 3, 2026, `npx playwright test` on the touched specs: e2e/spec08.spec.ts 11 of 11, pages, features, visual, help and theme 89 of 89 after their updates, mcp-parity 2 of 2. axe found a contrast failure in the print view in night colours (the App_Theme's night set reached the print) and on the Root_Sequence mid-animation; the night sets now apply on screen only, and the checks wait for the animations to end. The screenshots are attached to each run; the suite measures, it keeps no pixel baselines.
-  - [ ] 7.3 README, demo script and write-up synced with the live site; green CI and Pages.
+  - [x] 7.3 README, demo script and write-up synced with the live site; green CI and Pages.
+    - Result: Dec 4, 2026. README opens with the FTC figure and gives both field study results with cannot tell beside them; the demo script (v4) and the write-up, outside the repository, use the root page's line counts at 81d781d (5,237 shared, 541 and 627 of each app's own), the CI test counts at b0506c9 (138 files, 1,412 tests, 107 browser checks) and the evidence log count (261 entries, verified). `node scripts/field-study.mjs clean` deleted `.field-study/`, frames and raw files, on Dec 4. The CI run on 81d781d failed 1 browser check (axe read the root page while its sequence was still fading in); the checks now wait for the animations to end, green: https://github.com/usv240/shall/actions/runs/47297714400, Pages https://github.com/usv240/shall/actions/runs/47297714465.
+    - Hooks: the evidence guard blocked 2 shell commands of this session that named the evidence log (`docs/agent-runs/hook-runs.tsv`). The PostTaskExec command was run by hand after each ticked box, as the overview says.
   - _Requirements: R15, R16._

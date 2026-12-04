@@ -2323,3 +2323,21 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: The idea in one moment, the Word_Check and the Negative_Control
 - spec: .kiro/specs/08-field-study-and-two-products/tasks.md
 - prev: 39f8bc3be2dcfd43bc5e02150b9802e6e44b2775c52880a1b665cbd471ea27b1
+
+## 2026-12-04T08:33:09.862Z task_completed
+
+- head: b0506c9
+- via: hook
+- task: 7
+- title: Motion, the browser checks and the write-up
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: eb33b0c3a064d95af4ca6f1a826f87176f527e169a0f2c6326ec989e5dafdf18
+
+## 2026-12-04T08:33:09.869Z task_completed
+
+- head: b0506c9
+- via: hook
+- task: 7.3
+- title: README, demo script and write-up synced with the live site; green CI and Pages.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: c6b86a412c93680d1adfdf73c60f286769be362069cdf65760589752dea7bef6

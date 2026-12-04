@@ -17,3 +17,4 @@
 2026-12-03T17:16:25.070Z	evidence-task-completed	PostTaskExec	exit=0	592ms
 2026-12-03T18:20:01.457Z	pack-spec-check-on-save	PostFileSave	exit=0	1679ms
 2026-12-03T23:51:36.541Z	evidence-guard	PreToolUse	exit=2	0ms
+2026-12-04T08:31:42.715Z	evidence-guard	PreToolUse	exit=2	0ms
