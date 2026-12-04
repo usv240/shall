@@ -36,12 +36,12 @@ body {
 .band .figure {
   font-weight: 600;
 }
+/* Spec 09 (judge round 3): section headings in sentence case, set in the law serif, with no letter spacing. */
 .checklist h2,
 .results-column > div > h2,
 .pack h3,
 .module h3 {
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
+  font-family: var(--font-law);
 }
 /* The checklist is a price list: each item, a dotted leader, then its state where a price would be. */
 .checklist-items {

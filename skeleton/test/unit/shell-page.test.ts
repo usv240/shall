@@ -48,7 +48,8 @@ describe("The page", () => {
   });
   it("R2.4: the scope section lists packs, citations, Not_Checked_Lines and the 3 sentences", () => {
     const section = all(page, (n) => n.attrs.class === "scope")[0]!;
-    expect(textOf(byTag(section, "h2")[0]!)).toBe("What this checks and what it does not");
+    // Changed in spec 09 R6.3: forward words.
+    expect(textOf(byTag(section, "h2")[0]!)).toBe("Scope");
     // Spec 08 R8.4: the block sits in a disclosure, open before a Check_Run.
     const scope = byId(section, "scope-details")!;
     expect(scope.tag).toBe("details");
@@ -56,11 +57,11 @@ describe("The page", () => {
     // Changed in revision 3 (R39.2): 3 groups under level 3 headings; a pack's name is a paragraph above its citations.
     const parts = scope.children.filter((c): c is typeof scope => typeof c !== "string").map((c) => (c.tag === "ul" ? `ul:${byTag(c, "li").map(textOf).join("|")}` : `${c.tag}:${textOf(c)}`));
     expect(parts).toEqual([
-      "summary:What this checks and what it does not",
-      "h2:What this checks and what it does not",
+      "summary:Scope of this check",
+      "h2:Scope",
       "h3:What it checks",
       ...config.packs.flatMap((s) => [`p:${s.pack.name}`, `ul:${s.pack.clauses.filter((c) => c.kind === "law").map((c) => c.citation).join("|")}`]),
-      "h3:What it does not check",
+      "h3:Outside this check",
       `ul:${config.notChecked.join("|")}`,
       "h3:Your text",
       `ul:${TEXT.SCOPE_SENTENCES.join("|")}`,
@@ -364,8 +365,8 @@ describe("The page, revision 5: checklist and scope", () => {
       const n = pack.clauses.filter((x) => x.kind === "law").length;
       const line = all(s, (x) => x.attrs.class === "pack-scope")[0]!;
       expect(s.children.indexOf(line)).toBe(s.children.indexOf(byTag(s, "h3")[0]!) + 1);
-      expect(textOf(line)).toBe(`${n === 1 ? "This checks 1 clause of this law, not all of it." : `This checks ${n} clauses of this law, not all of it.`} What is not checked`);
-      expect(byTag(line, "a")).toEqual([el("a", { href: "#scope", "data-jump": "" }, "What is not checked")]);
+      expect(textOf(line)).toBe(`${n === 1 ? "This checks 1 clause of this law." : `This checks ${n} clauses of this law.`} Other parts of the law`);
+      expect(byTag(line, "a")).toEqual([el("a", { href: "#scope", "data-jump": "" }, "Other parts of the law")]);
     }
   });
 });

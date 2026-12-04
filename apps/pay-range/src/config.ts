@@ -14,12 +14,12 @@ export const config: AppConfig = {
   accentColour: "#2F5D50",
   sampleDocument,
   notChecked: [
-    "It does not check New York City or Colorado law.",
-    "It does not check the job description or the commission statement that New York State law also asks for.",
-    "It does not check whether the pay range is a good faith estimate.",
-    "It does not check whether a single fixed pay amount meets the Washington rule. A person needs to look at that.",
-    "It reads pay only as a range of amounts with a $ sign. It does not read pay written in words. It does not decide whether a range is the pay of this job, but when other words nearby suggest it may not be, the card asks you to look.",
-    "It reads the employer's size only from a labelled line, such as \"Company size: 250 employees\".",
+    "New York City and Colorado law.",
+    "The job description and the commission statement that New York State law also asks for.",
+    "Whether the pay range is a good faith estimate.",
+    "Whether a single fixed pay amount meets the Washington rule. A person looks at that.",
+    "Pay written in words. Shall reads pay as a range of amounts with a $ sign. When other words nearby suggest a range may be other pay, the card goes to a person.",
+    "The employer's size, unless the posting gives it on a labelled line, such as \"Company size: 250 employees\".",
   ],
   links: [
     { text: "Check a funeral home's price list", href: "../funeral/" },

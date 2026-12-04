@@ -10,7 +10,7 @@ function curl(base: string, key: string): string {
     `curl -s -X POST ${base}/v1/check \\`,
     `  -H "x-api-key: ${key}" \\`,
     `  -H "content-type: application/json" \\`,
-    `  -d '{"app": "funeral", "text": "General Price List\\nThese prices are effective as of January 1, 2026."}'`,
+    `  -d '${JSON.stringify({ app: "funeral", text: "General Price List\nThese prices are effective as of January 1, 2026." })}'`,
   ].join("\n");
 }
 

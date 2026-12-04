@@ -144,7 +144,7 @@ function opening(data: RootPageData): ViewNode {
   const leadPart: ViewChild[] = [
     ...(personal === undefined
       ? []
-      : [el("div", { class: "personal" }, el("p", { class: "personal-line" }, personal.text), el("p", { class: "figure-source" }, `${LEAD_SOURCE} `, el("a", { href: personal.sourceHref, rel: "noreferrer" }, personal.source), "."))]),
+      : [el("div", { class: "personal" }, el("p", { class: "personal-line" }, personal.text), el("p", { class: "figure-source" }, `${LEAD_SOURCE} `, el("a", { href: personal.sourceHref, rel: "noreferrer" }, personal.source)))]),
     ...(f === undefined
       ? []
       : [
@@ -153,7 +153,7 @@ function opening(data: RootPageData): ViewNode {
             { class: "lead-figure root-figure" },
             el("p", { class: "figure" }, f.figure),
             el("p", { class: "figure-text" }, f.text),
-            el("p", { class: "figure-source" }, `${LEAD_SOURCE} `, el("a", { href: f.sourceHref, rel: "noreferrer" }, f.source), `, ${f.date}.`),
+            el("p", { class: "figure-source" }, `${LEAD_SOURCE} `, el("a", { href: f.sourceHref, rel: "noreferrer" }, `${f.source}, ${f.date}`)),
             el("p", { class: "figure-beside" }, f.beside),
           ),
         ]),
@@ -166,7 +166,7 @@ function opening(data: RootPageData): ViewNode {
             "section",
             { class: "measured", "aria-labelledby": "measured-heading" },
             el("h2", { id: "measured-heading" }, MEASURED_HEADING),
-            ...leads.map((l) => el("p", { class: "measured-line" }, el("span", { class: "measured-number" }, l.figure), ` ${l.text} `, el("a", { href: l.sourceHref, rel: "noreferrer" }, `${l.source}, ${l.date}`), ".")),
+            ...leads.map((l) => el("p", { class: "measured-line" }, el("span", { class: "measured-number" }, l.figure), ` ${l.text} `, el("a", { href: l.sourceHref, rel: "noreferrer" }, `${l.source}, ${l.date}`))),
           ),
         ]),
     ...(scale.length === 0 ? [] : [el("section", { class: "scale", "aria-labelledby": "scale-heading" }, el("h2", { id: "scale-heading" }, SCALE_HEADING), ...scale.map((s) => factLine(s, "scale-line")))]),

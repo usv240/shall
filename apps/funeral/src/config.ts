@@ -18,12 +18,12 @@ export const config: AppConfig = {
   accentColour: "#3B5B7A",
   sampleDocument,
   notChecked: [
-    "It does not check whether prices are fair or correct.",
-    "It does not check the casket price list, the outer burial container price list or the statement of goods and services selected.",
-    "It does not check the other items a general price list must show, such as each itemized price.",
-    "It does not check state funeral law.",
-    "It does not decide where each statement sits on the list, such as next to the embalming price, or whether other words on the list contradict it. When it sees a sign of either, the card asks you to look.",
-    "It does not decide that the caption is the heading of the list, or that the list of containers is filled in. When it sees a sign of either, the card asks you to look. It reads a price only when it has a $ sign.",
+    "Whether prices are fair or correct.",
+    "The casket price list, the outer burial container price list and the statement of goods and services selected.",
+    "The other items a general price list must show, such as each itemized price.",
+    "State funeral law.",
+    "Where each statement sits on the list, and whether other words on the list contradict it. When Shall sees a sign of either, the card goes to a person.",
+    "Whether the caption is the heading of the list, and whether the list of containers is filled in. When Shall sees a sign of either, the card goes to a person. Shall reads a price when it has a $ sign."
   ],
   links: [
     { text: "Check a job posting for pay information", href: "../pay-range/" },
@@ -85,7 +85,7 @@ export const config: AppConfig = {
     figure: {
       figure: "221 of 278",
       text: "funeral homes that FTC staff called in 2023 did not tell the caller about at least one extra fee until the caller asked.",
-      beside: "A family often does not know what to ask. Shall reads the price list you were given against the exact words of the law and shows what it does not say.",
+      beside: "A family often does not know what to ask. Shall reads the price list you were given against the exact words of the law and shows what is missing.",
       source: "FTC staff report \"Calling for Information About Funeral Pricing\", p. 20",
       sourceHref: FTC_REPORT,
       date: "Nov 20, 2024",

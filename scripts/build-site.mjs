@@ -107,12 +107,17 @@ export async function buildSite(options = {}) {
   writeFileSync(join(outdir, "index.html"), rootPageHtml(data));
   // Spec 09 R4: the Key_Page, with the API address from api/endpoint.json.
   const endpoint = JSON.parse(readFileSync(join(ROOT, "api", "endpoint.json"), "utf8"));
-  const { apiPageHtml } = await import(pathToFileURL(join(ROOT, "api", "page", "api-page.ts")).href);
+  const { apiPageHtml, EXAMPLE_TEXT } = await import(pathToFileURL(join(ROOT, "api", "page", "api-page.ts")).href);
+  // The sample answer on the Key_Page is the engine's own answer to the curl example, so it cannot drift.
+  const { loadShell, runCheckRun } = await import(pathToFileURL(join(ROOT, "skeleton", "browser", "check-run.ts")).href);
+  const answer = runCheckRun(loadShell(configs.funeral, new Date().toISOString().slice(0, 10)), EXAMPLE_TEXT);
+  const firstCard = answer.screen.sections[0].cards[0];
+  const sampleAnswer = JSON.stringify({ app: "funeral", outcome: { screen: { summary: answer.screen.summary, sections: [{ cards: [{ number: firstCard.number, verdict: firstCard.verdict, required: firstCard.required, reason: firstCard.reason, clauses: [{ citation: firstCard.clauses[0].citation, retrieved: firstCard.clauses[0].retrieved }] }] }] } } }, null, 2);
   mkdirSync(join(outdir, "api"), { recursive: true });
   const keyBuild = await build(browserBuild("api/page/api-main.ts", join(outdir, "api", "key.js")));
   const keyOutside = Object.keys(keyBuild.metafile.inputs).map((k) => k.replaceAll("\\", "/")).filter((k) => !k.startsWith("skeleton/browser/") && !k.startsWith("api/page/"));
   if (keyOutside.length > 0) throw new Error(`the Key_Page script reads files outside skeleton/browser/ and api/page/: ${keyOutside.join(", ")}`);
-  writeFileSync(join(outdir, "api", "index.html"), apiPageHtml({ baseUrl: endpoint.baseUrl, apps: APPS, repo: "https://github.com/usv240/shall" }));
+  writeFileSync(join(outdir, "api", "index.html"), apiPageHtml({ baseUrl: endpoint.baseUrl, apps: APPS, repo: "https://github.com/usv240/shall", sampleAnswer }));
   return { outdir, apps: built, help: { inputs: helpInputs }, theme: { inputs: themeInputs } };
 }
 

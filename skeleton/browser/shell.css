@@ -903,7 +903,8 @@ button.secondary {
   max-width: 44rem;
 }
 /* A source link wraps inside its own box, so a focused link is never covered by its paragraph (R43.3). */
-.measured-line a {
+.measured-line a,
+.figure-source a {
   display: inline-block;
   max-width: 100%;
 }
@@ -913,7 +914,7 @@ button.secondary {
 }
 .band-words h1 {
   margin-top: 1.5rem;
-  font-size: var(--size-h2);
+  font-size: var(--size-h1);
 }
 .root-actions .api-link {
   align-self: center;
@@ -1226,5 +1227,30 @@ mark.differs {
   }
   .opening .personal {
     margin-bottom: 1rem;
+  }
+}
+
+/* Spec 09 (judge round 3): on a wide screen the App's band is shorter, so
+   the paste box starts on the first screen. Links get an underline offset from the palette. */
+@media (min-width: 1024px) {
+  .band .moment {
+    font-size: var(--size-h3);
+  }
+  .band .lead-figure .figure-text {
+    font-size: var(--size-h3);
+  }
+}
+a {
+  text-underline-offset: 0.18em;
+}/* Spec 09 (judge round 3): the Key_Page uses both halves of a wide screen. */
+@media (min-width: 1024px) {
+  .api-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .api-columns .disclaimer {
+    grid-column: 1 / -1;
   }
 }

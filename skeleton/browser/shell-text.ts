@@ -7,14 +7,14 @@ export const PASTE_LABEL = "Paste the text of the document";
 export const CHECK_BUTTON = "Check";
 export const SAMPLE_BUTTON = "Use the sample";
 export const RESULTS_HEADING = "Results";
-export const SCOPE_HEADING = "What this checks and what it does not";
+export const SCOPE_HEADING = "Scope";
 export const SCOPE_CHECKS = "What it checks";
-export const SCOPE_NOT_CHECKED = "What it does not check";
+export const SCOPE_NOT_CHECKED = "Outside this check";
 export const SCOPE_YOUR_TEXT = "Your text";
 export const SCOPE_SENTENCES = [
-  "It reads only the text you paste. It does not read web pages, PDFs or photos in this version.",
+  "It reads the text you paste. Web pages, PDFs and photos come next.",
   "Your text stays in this page. It is not sent anywhere and not saved.",
-  "It does not contact the business or any agency.",
+  "You decide what to send, and to whom. Shall contacts no one for you.",
 ] as const;
 export const DISCLAIMER = "This is information, not legal advice.";
 export const STATUS_CHECKING = "Checking";
@@ -95,7 +95,7 @@ export const INFO = {
   check: { term: "Check", text: "Runs every rule on the text in the box. It runs inside this page and sends nothing anywhere." },
   scope: { term: "this section", text: "What the page looks at, what it leaves out, and what happens to your text." },
   scope_checks: { term: "what it checks", text: "The laws this page checks, by name and by the part of the law each rule comes from." },
-  scope_not_checked: { term: "what it does not check", text: "Things this page does not look at. A result here says nothing about them." },
+  scope_not_checked: { term: "outside this check", text: "Parts of the law this page leaves to you. A result here says nothing about them." },
   scope_your_text: { term: "your text", text: "What happens to the text you paste. It stays in this page." },
   headline: { term: "this count", text: "The number of cards marked possible violation. Each of those cards quotes the law and shows what the result rests on." },
   summary_rest: { term: "the other counts", text: "How many cards got each other verdict. The cards below follow this order." },
@@ -137,7 +137,7 @@ export const ROOT_INFO = {
   part_engine: { term: "Check engine", text: "Runs each rule on what the extractor found and gives one of 4 verdicts with its proof." },
   part_shell: { term: "Browser shell", text: "The page itself: the paste box, the cards and the view of your document." },
   part_packs: { term: "Rule packs", text: "Each law as code: its clauses word for word, the items to find, and one check per item." },
-  part_settings: { term: "Page settings", text: "The app's title, colour, sample document, and the list of what it does not check." },
+  part_settings: { term: "Page settings", text: "The app's title, colour, sample document, and the list of what sits outside its check." },
   lines: { term: "line counts", text: "Lines of source code in the built page, counted when the site is built." },
   add_law: { term: "adding a law", text: "How a developer adds a new law. Each step is one file in this project." },
   pack_spec: { term: "Pack_Spec", text: "A short spec for one law. It lists each clause as one requirement, with its citation and exact text." },
@@ -195,9 +195,9 @@ export const CHECKLIST_PENDING = "Not checked yet";
 /** The Shell fills in <checkLabel>. */
 export const CHECKLIST_NOTE = "Press \"<checkLabel>\" to check your document against each line.";
 /** The Shell fills in <n>; for 1 it says "1 clause". */
-export const PACK_SCOPE = "This checks <n> clauses of this law, not all of it.";
-export const PACK_SCOPE_ONE = "This checks 1 clause of this law, not all of it.";
-export const PACK_SCOPE_LINK = "What is not checked";
+export const PACK_SCOPE = "This checks <n> clauses of this law.";
+export const PACK_SCOPE_ONE = "This checks 1 clause of this law.";
+export const PACK_SCOPE_LINK = "Other parts of the law";
 
 // ---------- Revision 5 (R51): next steps. ----------
 export const NEXT_STEP_LABEL = "What you can do";
@@ -236,7 +236,7 @@ export const LEAD_METHOD = "How this was counted";
 export const LEAD_SOURCE = "Source:";
 
 // ---------- Spec 08 R8.4: the scope block after a Check_Run. ----------
-export const SCOPE_SUMMARY = "What this checks and what it does not";
+export const SCOPE_SUMMARY = "Scope of this check";
 
 // ---------- Spec 08 R11: copying and the pay bar. ----------
 export const COPIED = "The questions are copied. You can paste them into your own message.";
@@ -250,7 +250,7 @@ export const SEQUENCE_HEADING = "How a law becomes a check";
 export const SEQUENCE_STEPS = ["The law says", "The Kiro requirement says", "The rule pack says", "The card says"] as const;
 export const SEQUENCE_NOTE = "Each line above is read from its file in this project when the site is built. The card comes from this short synthetic example:";
 export const SEQUENCE_REPLAY = "Show it again";
-export const CONTROL_HEADING = "What it refuses to say";
+export const CONTROL_HEADING = "Every result carries its proof";
 /** The Shell fills in <documents>, <packs>, <unsupported>, <forbidden> and <reworded>. */
 export const CONTROL_TEXT = "On <documents> synthetic documents generated for the <packs> rule packs, the check engine gave <unsupported> possible violations without the clause, its citation and the evidence, used a forbidden word <forbidden> times, and gave <reworded> possible violations for a statement that was only reworded.";
 export const CONTROL_RERUN = "Run it yourself: npm run negative-control";

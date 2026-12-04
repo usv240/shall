@@ -36,7 +36,7 @@ describe("API docs", () => {
   });
 
   it("R4.1, R4.3: the Key_Page has the button, says the apps make no request, and gives the disclaimer once", () => {
-    const html = apiPageHtml({ baseUrl: endpoint.baseUrl, apps: ["funeral", "pay-range"], repo: "https://github.com/usv240/shall" });
+    const html = apiPageHtml({ baseUrl: endpoint.baseUrl, apps: ["funeral", "pay-range"], repo: "https://github.com/usv240/shall", sampleAnswer: "{}" });
     expect(html).toContain('id="get-key"');
     expect(html).toContain("The 2 apps on this site make no network request.");
     expect(html.split("This is information, not legal advice.")).toHaveLength(2);

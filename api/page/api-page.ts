@@ -13,7 +13,12 @@ export interface ApiPageData {
   /** The App names the Check_API accepts. */
   readonly apps: readonly string[];
   readonly repo: string;
+  /** The real answer of the engine to EXAMPLE_TEXT, cut to the summary and the first card, as JSON. */
+  readonly sampleAnswer: string;
 }
+
+/** The document of the curl example. */
+export const EXAMPLE_TEXT = "General Price List\nThese prices are effective as of January 1, 2026.";
 
 export const API_PAGE_TITLE = "Use Shall from your own code";
 export const KEY_BUTTON = "Get an API key";
@@ -31,7 +36,7 @@ export function curlExample(baseUrl: string, key: string): string {
     `curl -s -X POST ${baseUrl}/v1/check \\`,
     `  -H "x-api-key: ${key}" \\`,
     `  -H "content-type: application/json" \\`,
-    `  -d '{"app": "funeral", "text": "General Price List\\nThese prices are effective as of January 1, 2026."}'`,
+    `  -d '${JSON.stringify({ app: "funeral", text: EXAMPLE_TEXT })}'`,
   ].join("\n");
 }
 
@@ -64,7 +69,7 @@ export function renderApiPage(d: ApiPageData): ViewNode {
     ),
     el(
       "main",
-      { class: "root api-page" },
+      { class: "root api-page api-columns" },
       el(
         "section",
         { class: "key-panel", "aria-labelledby": "key-heading" },
@@ -90,6 +95,8 @@ export function renderApiPage(d: ApiPageData): ViewNode {
         el("h2", { id: "docs-heading" }, "The request and the answer"),
         el("p", {}, "POST ", el("code", {}, "/v1/check"), " with ", el("code", {}, '{"app", "pack", "text"}'), ". ", el("code", {}, "app"), ` is one of ${d.apps.join(" or ")}. `, el("code", {}, "pack"), " is optional and runs one rule pack. The answer has ", el("code", {}, "outcome.screen.summary"), " and one card per check, each with its verdict, reason, evidence and clauses."),
         el("pre", { class: "curl" }, el("code", {}, curlExample(d.baseUrl, "YOUR_KEY"))),
+        el("p", { class: "key-label" }, "The answer to this example, cut to the summary and the first card:"),
+        el("pre", { class: "curl" }, el("code", {}, d.sampleAnswer)),
         el("p", {}, "The full description is the OpenAPI 3.1 file ", el("a", { href: `${d.repo}/blob/main/api/openapi.json`, rel: "noreferrer" }, "api/openapi.json"), ", and the code is in ", el("a", { href: `${d.repo}/tree/main/api`, rel: "noreferrer" }, "api/"), "."),
       ),
       el("p", { class: "disclaimer" }, DISCLAIMER),
