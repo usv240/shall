@@ -10,6 +10,8 @@ const STATES: readonly State[] = ["before", "after"];
 
 async function open(page: Page, path: string, state: State): Promise<void> {
   await page.goto(path);
+  // Spec 08 R12.3: the Root_Sequence plays once on load; the checks measure colours after it.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
   if (state === "after" && path !== "/") {
     await page.click("#sample");
     await page.click("#check");
@@ -156,6 +158,7 @@ test.describe("R44.3: the Guide in the browser", () => {
       }
       // axe with the Guide closed (R44.4).
       await page.goto(path);
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
       const r = await new AxeBuilder({ page }).analyze();
       expect(r.violations.map((v) => `${v.id} (${v.impact})`)).toEqual([]);
       // A new tab has its own session storage, so it shows the Guide.

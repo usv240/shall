@@ -96,6 +96,7 @@ test.describe("R31: browser checks", () => {
         // Revision 5 (R47): the night set is chosen by the Theme_Flag, not by the system setting.
         if (scheme === "night") await page.addInitScript(() => sessionStorage.setItem("shall.theme", "night"));
         await page.goto(path);
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
         const runs = [await new AxeBuilder({ page }).analyze()];
         if (path !== "/") {
           await page.click("#sample");
