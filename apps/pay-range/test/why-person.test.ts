@@ -24,6 +24,8 @@ describe("R5.4: Why this needs a person", () => {
       forYou: "the post shows a pay range, but it does not say whether this Seattle job reports to a boss or an office in New York.",
       forBusiness: "the post says the job is in Seattle, and the New York rule only covers a job outside the state if it reports to someone or somewhere in New York.",
     });
+    // Judge round 3: the 2 sides take the place of the generic reason lines.
+    expect(ny.reviewLines).toEqual([]);
     for (const c of cards.filter((x) => x !== ny)) expect(c.whyPerson, c.checkId).toBeNull();
   });
 

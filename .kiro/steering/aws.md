@@ -7,8 +7,9 @@ fileMatchPattern: ["amplify/**", "**/amplify/**", "**/amplify.yml", "infra/**", 
 
 ## Services
 
-- Each app is hosted separately on AWS Amplify Hosting: two apps, two URLs, one repo.
-- Amazon Textract transcribes photos and scanned PDFs into text with word confidences and bounding boxes. Use the synchronous `DetectDocumentText` API only, one page per call, so no document goes to S3.
+- Shipped for Dec 4 (spec 09): the public API, one CloudFormation template in `infra/api/template.json`: Amazon API Gateway (REST, API keys, a usage plan), 2 AWS Lambda functions on Node.js 24, one Amazon DynamoDB on-demand table for key counts. The site is on GitHub Pages. Each function has its own role, reserved concurrency 2 and 1-day logs; the stage logs no request data. Spec 09's design gives the reason for each service.
+- Planned: each app hosted separately on AWS Amplify Hosting: two apps, two URLs, one repo.
+- Planned (spec 02 tasks 14 to 38): Amazon Textract transcribes photos and scanned PDFs into text with word confidences and bounding boxes. Use the synchronous `DetectDocumentText` API only, one page per call, so no document goes to S3.
 - Field extraction uses one model on Amazon Bedrock, reading text. The model never transcribes images.
 - Add no other AWS service without a stated reason in the spec's design.
 

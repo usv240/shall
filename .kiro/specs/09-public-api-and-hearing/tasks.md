@@ -37,8 +37,13 @@ This plan runs in the Kiro CLI without `--mode spec`, so the PostTaskExec hook d
     - The funeral sample has no needs human review card. The pay-range sample has 1 (New York). The arbiter ruled on it as a ninth document and wrote the 2 sides; the App shows them word for word after "For you:" and "For the employer:", on the sample only (`apps/pay-range/test/why-person.test.ts`, 3 tests).
   - _Requirements: R5._
 
-- [ ] 4. The round 3 judge loop and the submission text
+- [x] 4. The round 3 judge loop and the submission text
   - [x] 4.1 The opening order on the Root_Page (R6.2).
-  - [ ] 4.2 Judge rounds, saved in `docs/agent-runs/judge-r3-<n>-2026-12-04.md`, and their fixes.
-  - [ ] 4.3 README, write-up and demo script; `docs/kiro-feedback.md`.
+    - The owner's line, the FTC figure, the field study, the scale, then the title and the actions; side by side from 1024 px. At 390 px the actions moved from within 1.6 screens to within 2 (`e2e/visual.spec.ts`, changed with a note), because the owner's order puts them fourth.
+  - [x] 4.2 Judge rounds, saved in `docs/agent-runs/judge-r3-<n>-2026-12-04.md`, and their fixes.
+    - Pass 1 (Kiro CLI sub-agent, 40 screenshots): 3.9, 4.6, 3.7, 4.3, 3.0. Fixed: forward wording on the pages ("Scope", "Outside this check", "Every result carries its proof", "Web pages, PDFs and photos come next."); source dates inside their links at 390 px; a shorter app band at 1024 px and up; sentence-case funeral headings; link underline offset; a 2-column Key_Page with the engine's own sample answer; the README test-first and body-cap sentences; the write-up and demo script rewritten.
+    - Pass 2 (a fresh sub-agent, 42 screenshots, 41 script strings checked live): 4.0, 4.6, 3.8, 4.3, 3.2. Fixed: tagline count; script row 1:30; README Kiro lines in forward words and "All 5 agents"; `product.md` and `aws.md` steering name the API and GitHub Pages; a shorter Claude Code paragraph; `::selection`, `caret-color`, `text-wrap`, lining numerals, "Source:" joined to its link; the sample JSON in a keyboard-scrollable region; the 2 sides replace the generic reason line on the sample card (test in `apps/pay-range/test/why-person.test.ts`).
+    - Kept, with the reason: the 4 px verdict rule on the left of each card is the design system's second signal beside the verdict name (`.kiro/steering/design-system.md`, spec 03 tests); the actions stay fourth on the root page by the owner's order; system fonts, because the pages load no file from another origin.
+  - [x] 4.3 README, write-up and demo script; `docs/kiro-feedback.md`.
+    - IDE hooks that do not fire in the CLI: none was needed by hand in this spec; the PostFileSave hooks fired on their own (`docs/agent-runs/hook-runs.tsv`). The PostTaskExec hook does not fire outside `--mode spec`, so `node scripts/evidence.mjs tasks --via hook` was run by hand after these boxes were ticked.
   - _Requirements: R6._

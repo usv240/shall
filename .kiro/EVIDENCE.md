@@ -2341,3 +2341,30 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: README, demo script and write-up synced with the live site; green CI and Pages.
 - spec: .kiro/specs/08-field-study-and-two-products/tasks.md
 - prev: c6b86a412c93680d1adfdf73c60f286769be362069cdf65760589752dea7bef6
+
+## 2026-12-04T10:21:01.001Z task_completed
+
+- head: 4e034db
+- via: hook
+- task: 4
+- title: The round 3 judge loop and the submission text
+- spec: .kiro/specs/09-public-api-and-hearing/tasks.md
+- prev: e50bd66aba17eb02f9abb55e724a146c4407bf92b105874ebd04318dd7beb161
+
+## 2026-12-04T10:21:01.006Z task_completed
+
+- head: 4e034db
+- via: hook
+- task: 4.2
+- title: Judge rounds, saved in `docs/agent-runs/judge-r3-<n>-2026-12-04.md`, and their fixes.
+- spec: .kiro/specs/09-public-api-and-hearing/tasks.md
+- prev: f72887abd242ff591afe1c00afadb939f4dec24a6f417164a7fab72ca581da34
+
+## 2026-12-04T10:21:01.010Z task_completed
+
+- head: 4e034db
+- via: hook
+- task: 4.3
+- title: README, write-up and demo script; `docs/kiro-feedback.md`.
+- spec: .kiro/specs/09-public-api-and-hearing/tasks.md
+- prev: 156fb94f6042821a6a714f255032df5109edcd41bd0ee86851e3f04cb52e69a0

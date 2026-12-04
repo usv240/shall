@@ -1254,3 +1254,27 @@ a {
     grid-column: 1 / -1;
   }
 }
+
+/* Spec 09 (judge round 3): browser surfaces and line breaks. */
+::selection {
+  background: var(--focus);
+  color: var(--bg);
+}
+textarea {
+  caret-color: var(--focus);
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
+}
+/* The sample answer keeps its JSON lines whole, in a region the keyboard can scroll. */
+.api-page pre.answer {
+  white-space: pre;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}

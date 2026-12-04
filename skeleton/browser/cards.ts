@@ -278,7 +278,9 @@ export function buildResultsScreen(sections: readonly ScreenSection[], pastedTex
   // Spec 08: the Care_Notes and Word_Checks are added after the engine and the order, so they change neither.
   const built = buildSections(sections, pastedText, extras.nextSteps ?? [])
     .sort((a, b) => sectionRank(a) - sectionRank(b))
-    .map((s) => ({ ...s, cards: s.cards.map((c) => { const card = { ...c, number: ++n }; return { ...card, care: careOf(card, rules, pastedText), whyPerson: whyOf(card, extras, pastedText) }; }) }));
+    .map((s) => ({ ...s, cards: s.cards.map((c) => { const card = { ...c, number: ++n }; const why = whyOf(card, extras, pastedText);
+      // Spec 09 R5.4 (judge round 3): where the 2 sides are shown, they take the place of the generic reason lines.
+      return { ...card, care: careOf(card, rules, pastedText), whyPerson: why, ...(why === null ? {} : { reviewLines: [] }) }; }) }));
   const cards = built.flatMap((s) => s.cards);
   return { summary: summaryLine(cards), ...headlineOf(cards), feature: featureOf(extras.feature, cards), module: moduleOf(extras.module, cards, extras.nextSteps ?? []), disclaimer: DISCLAIMER, sections: built };
 }

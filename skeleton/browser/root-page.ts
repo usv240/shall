@@ -144,7 +144,7 @@ function opening(data: RootPageData): ViewNode {
   const leadPart: ViewChild[] = [
     ...(personal === undefined
       ? []
-      : [el("div", { class: "personal" }, el("p", { class: "personal-line" }, personal.text), el("p", { class: "figure-source" }, `${LEAD_SOURCE} `, el("a", { href: personal.sourceHref, rel: "noreferrer" }, personal.source)))]),
+      : [el("div", { class: "personal" }, el("p", { class: "personal-line" }, personal.text), el("p", { class: "figure-source" }, `${LEAD_SOURCE}\u00A0`, el("a", { href: personal.sourceHref, rel: "noreferrer" }, personal.source)))]),
     ...(f === undefined
       ? []
       : [
@@ -153,7 +153,7 @@ function opening(data: RootPageData): ViewNode {
             { class: "lead-figure root-figure" },
             el("p", { class: "figure" }, f.figure),
             el("p", { class: "figure-text" }, f.text),
-            el("p", { class: "figure-source" }, `${LEAD_SOURCE} `, el("a", { href: f.sourceHref, rel: "noreferrer" }, `${f.source}, ${f.date}`)),
+            el("p", { class: "figure-source" }, `${LEAD_SOURCE}\u00A0`, el("a", { href: f.sourceHref, rel: "noreferrer" }, `${f.source}, ${f.date}`)),
             el("p", { class: "figure-beside" }, f.beside),
           ),
         ]),

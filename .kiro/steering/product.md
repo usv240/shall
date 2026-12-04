@@ -9,7 +9,9 @@ What exists in this version:
 - `apps/funeral` runs the 16 CFR 453 pack: 4 required statements of a general price list.
 - `apps/pay-range` runs the California pack (Cal. Lab. Code 432.3), the Washington pack (RCW 49.58.110) and, from spec 07, the New York State pack (N.Y. Lab. Law 194-b), added with the `add-a-law` power in `powers/`.
 - `skeleton/mcp/server.ts` is a stdio MCP server over the same Check_Engine, for Kiro and other MCP clients. No network.
-- Each app builds to a static folder with esbuild.
+- Each app builds to a static folder with esbuild, published with the root page on GitHub Pages.
+- From spec 09, a public API on AWS: `POST /v1/check` runs the same skeleton code in AWS Lambda behind Amazon API Gateway, and `POST /v1/keys` gives a key with no account, counted in Amazon DynamoDB (`api/`, `infra/api/template.json`). The 2 apps still make no network request; only the Key_Page (`api/` of the site) may connect, to the API's origin. No document text is stored or logged.
+- From spec 09, 3 hearing agents (`family-advocate`, `provider-counsel`, `arbiter`) in `.kiro/agents/`.
 
 Spec 03 is now 03-checks-on-pasted-text, so deeds move to a later spec. Next.js, AWS Amplify, Amazon Textract, Amazon Bedrock and the server come later, with spec 02 tasks 14 to 38. The rest of this file describes the full plan.
 

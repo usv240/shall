@@ -25,7 +25,7 @@ export function renderLead(l: LeadFigure): ViewNode {
     el("p", { class: "figure" }, l.figure),
     el("p", { class: "figure-text" }, l.text),
     el("p", { class: "figure-beside" }, l.beside),
-    el("p", { class: "figure-source" }, `${LEAD_SOURCE} `, // Spec 09: the date sits inside the link, so no punctuation is left alone on a line at 390 px.
+    el("p", { class: "figure-source" }, `${LEAD_SOURCE}\u00A0`, // Spec 09: the date sits inside the link, so no punctuation is left alone on a line at 390 px.
     el("a", { href: l.sourceHref, rel: "noreferrer" }, `${l.source}, ${l.date}`)),
   );
 }

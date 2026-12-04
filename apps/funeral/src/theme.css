@@ -101,3 +101,8 @@ button {
     margin-top: 0.5rem;
   }
 }
+
+/* Spec 09 (judge round 3): lining figures in prices and dates. */
+body {
+  font-variant-numeric: lining-nums;
+}

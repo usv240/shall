@@ -96,7 +96,7 @@ export function renderApiPage(d: ApiPageData): ViewNode {
         el("p", {}, "POST ", el("code", {}, "/v1/check"), " with ", el("code", {}, '{"app", "pack", "text"}'), ". ", el("code", {}, "app"), ` is one of ${d.apps.join(" or ")}. `, el("code", {}, "pack"), " is optional and runs one rule pack. The answer has ", el("code", {}, "outcome.screen.summary"), " and one card per check, each with its verdict, reason, evidence and clauses."),
         el("pre", { class: "curl" }, el("code", {}, curlExample(d.baseUrl, "YOUR_KEY"))),
         el("p", { class: "key-label" }, "The answer to this example, cut to the summary and the first card:"),
-        el("pre", { class: "curl" }, el("code", {}, d.sampleAnswer)),
+        el("pre", { class: "curl answer", tabindex: "0", "aria-label": "The sample answer, as JSON" }, el("code", {}, d.sampleAnswer)),
         el("p", {}, "The full description is the OpenAPI 3.1 file ", el("a", { href: `${d.repo}/blob/main/api/openapi.json`, rel: "noreferrer" }, "api/openapi.json"), ", and the code is in ", el("a", { href: `${d.repo}/tree/main/api`, rel: "noreferrer" }, "api/"), "."),
       ),
       el("p", { class: "disclaimer" }, DISCLAIMER),
