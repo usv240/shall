@@ -2,7 +2,7 @@
 // read it in Node and dom.ts turns it into DOM nodes. Text is always a text node, never HTML.
 export type ViewTag =
   | "header" | "main" | "section" | "article" | "div" | "h1" | "h2" | "h3" | "h4" | "p"
-  | "ul" | "li" | "blockquote" | "details" | "summary" | "label" | "textarea" | "button" | "span" | "a" | "footer" | "ol" | "mark" | "pre" | "code";
+  | "ul" | "li" | "blockquote" | "details" | "summary" | "label" | "textarea" | "button" | "span" | "a" | "footer" | "ol" | "mark" | "pre" | "code" | "input";
 
 export interface ViewNode {
   readonly tag: ViewTag;

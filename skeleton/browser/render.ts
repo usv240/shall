@@ -3,7 +3,7 @@ import type { AppConfig, LeadFigure } from "./app-config.ts";
 import { requiredItem, type ClauseView, type EvidenceView, type FeatureView, type ModuleView, type NextStepView, type VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  WHY_FOR_YOU, WHY_PERSON_HEADING, CARD_LABEL, CARD_MORE, CARE_LABEL, EXCERPT_NOTE, KIROWEEN_LINE, LEAD_SOURCE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PAY_BAR_LABEL, PAY_BAR_SPREAD, REQUIRED_PREFIX,
+  PDF_BUTTON, PDF_HINT, WHY_FOR_YOU, WHY_PERSON_HEADING, CARD_LABEL, CARD_MORE, CARE_LABEL, EXCERPT_NOTE, KIROWEEN_LINE, LEAD_SOURCE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PAY_BAR_LABEL, PAY_BAR_SPREAD, REQUIRED_PREFIX,
   REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_TAIL, SCOPE_CHECKS, SCOPE_SUMMARY, WORD_CHECK_DOC, WORD_CHECK_LABEL, WORD_CHECK_LAW, WORD_CHECK_NOTE, WORDMARK, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
 import { featuredOf, renderFeatured } from "./featured.ts";
@@ -98,6 +98,9 @@ export function renderPage(config: AppConfig, state: ShellState, options: { read
             el("button", { id: "sample", class: "secondary", type: "button" }, SAMPLE_BUTTON),
           ),
           el("p", { class: "sample-prompt" }, config.samplePrompt, " ", SAMPLE_TAIL),
+          // Spec 09 R7.1: a PDF is read in this page; dom.ts loads pdf.js only when this button is pressed.
+          el("div", { class: "pdf-row" }, el("button", { id: "pdf-open", class: "secondary", type: "button", "aria-describedby": "pdf-hint" }, PDF_BUTTON), el("input", { id: "pdf-file", type: "file", accept: "application/pdf,.pdf", hidden: "", tabindex: "-1", "aria-hidden": "true" })),
+          el("p", { id: "pdf-hint", class: "pdf-hint" }, PDF_HINT),
         ),
         el("p", { id: "status", role: "status", "aria-live": "polite" }, ...(failed ? [LOAD_FAILED] : [])),
       ),

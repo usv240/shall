@@ -92,6 +92,7 @@ const MAP: Record<string, Record<string, Entry>> = {
     P1: { file: "api/test/check.test.ts", title: /^P1 \(spec 09\):/ },
     P2: { file: "api/test/check.test.ts", title: /^P2 \(spec 09\):/ },
     P3: { file: "api/test/keys.test.ts", title: /^P3 \(spec 09\):/ },
+    P4: { file: "skeleton/test/unit/pdf-text.test.ts", title: /^P4 \(spec 09\):/ },
   },
 };
 

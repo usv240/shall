@@ -24,6 +24,7 @@ Spec 09 adds a second door to the same engine. The 2 Apps stay as they are: stat
 - P1: for any App and any text, the Check_API's outcome equals `runCheckRun` on the page's own config. (`api/test/check.test.ts`)
 - P2: the Check_API's log never holds any of the document's text. (`api/test/check.test.ts`)
 - P3: over any sequence of requests, no IP gets more than 3 keys a day and no more than 200 keys go out. (`api/test/keys.test.ts`)
+- P4: every non-blank text item of a PDF appears in the text put in the box, in its order. (`skeleton/test/unit/pdf-text.test.ts`)
 
 ## Test map
 

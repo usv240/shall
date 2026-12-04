@@ -33,7 +33,7 @@ When no card is a possible violation but a card needs a person, the result opens
 
 When a required statement is close to the law's words but not the same, the card shows "Word by word": the law's words and the closest words in your text, with each word that differs marked.
 
-You can also paste your own text: a funeral home's price list on the funeral app, or a job posting on the pay-range app.
+You can also paste your own text: a funeral home's price list on the funeral app, or a job posting on the pay-range app. Or press "Open a PDF": the page reads the PDF's text with pdf.js, in your browser, and puts it in the box; the file is not sent anywhere.
 
 New to the page? A short "New here?" guide above the text box gives 3 steps of one sentence each. You can close it, and it stays closed until you close the tab. The legal terms, the check button, the result count and the first card of each verdict have a small "i" button, at most 18 on a checked page. Rest the pointer on it for a moment, move to it with the Tab key, or click or tap it for a plain explanation of one or two sentences. Escape, or a click or tap anywhere else, closes it. Every page opens in light colours. "Night reading", at the top of each page, switches to darker colours on every page until you close the tab; it then reads "Day reading", and pressing it switches back.
 
@@ -59,7 +59,8 @@ Nothing you paste leaves the page. The pages make no network request, store noth
 | The 2 sample documents on the pages | Labelled examples, made up, "Sample document, not a real business" | the "Use the sample" button |
 | The opposing-counsel and hearing documents | Labelled synthetic examples, written by Kiro agents | `docs/agent-runs/`, `docs/hearing/documents.json` |
 | The negative control: 1,338 generated documents | Labelled synthetic examples, seed fixed | `npm run negative-control`, `docs/negative-control.json` |
-| Reading a web address, a PDF or a photo; Amazon Textract and Amazon Bedrock | Next: spec 02 tasks 14 to 38 | `.kiro/specs/02-intake-and-extraction/` |
+| Opening a PDF with a text layer, read in your browser | Runs live today | "Open a PDF" on each app |
+| Reading a web address or a photo; Amazon Textract and Amazon Bedrock | Next: spec 02 tasks 14 to 38 | `.kiro/specs/02-intake-and-extraction/` |
 | Pre-filled requests and complaints (deeds) | Next | `.kiro/specs/03-checks-on-pasted-text/requirements.md` |
 | Scope questions such as headcount, answered by you | Next | the same |
 
@@ -177,7 +178,7 @@ Rerun it in one line, with your own list of boards or price list addresses: `nod
 
 These come next, in this order of the plan:
 
-- spec 02 tasks 14 to 38: reading a web address, a PDF or a photo, with Amazon Textract for photos and scans and one model on Amazon Bedrock for field extraction, in the server package (`server/`), and their live tests;
+- spec 02 tasks 14 to 38: reading a web address, a scanned PDF or a photo, with Amazon Textract for photos and scans and one model on Amazon Bedrock for field extraction, in the server package (`server/`), and their live tests;
 - Next.js and hosting on AWS Amplify;
 - deeds, the pre-filled requests and complaints you review and send yourself;
 - scope questions, so you can confirm facts such as headcount;
@@ -189,7 +190,7 @@ All code in this repository was written from Nov 15, 2026, the date of the first
 
 ### Packages
 
-The built apps hold no third-party code: the build refuses any bundled file under `node_modules` (spec 03 R20.4). These packages are used to build and test, or by the server package that comes next. Their own dependencies are listed in `package-lock.json`.
+`app.js` holds no third-party code: the build refuses any bundled file under `node_modules` (spec 03 R20.4). Each app folder also holds `pdf/`, with pdf.js 6.5.438 (Apache-2.0) copied as published with its licence, loaded only when you press "Open a PDF". These packages are used to build and test, or by the server package that comes next. Their own dependencies are listed in `package-lock.json`.
 
 | Package | Installed version | Licence | Used for |
 |---|---|---|---|
@@ -206,7 +207,7 @@ The built apps hold no third-party code: the build refuses any bundled file unde
 | `@aws-sdk/client-bedrock-runtime` | 3.1172.0 | Apache-2.0 | The server package that comes next; not in the apps |
 | `@aws-sdk/client-textract` | 3.1172.0 | Apache-2.0 | The server package that comes next; not in the apps |
 | `pdf-lib` | 1.17.1 | MIT | The server package that comes next; not in the apps |
-| `pdfjs-dist` | 6.5.438 | Apache-2.0 | The server package that comes next; not in the apps |
+| `pdfjs-dist` | 6.5.438 | Apache-2.0 | "Open a PDF" in each app (copied to `pdf/`, loaded on demand), the field study, and the server package that comes next |
 | `server-only` | 0.0.1 | MIT | The server package that comes next; not in the apps |
 
 ### Legal sources

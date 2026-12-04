@@ -6,7 +6,8 @@ import { loadShell, localIsoDate, runCheckRun, type ShellState } from "./check-r
 import { renderDocument } from "./document-view.ts";
 import { bindGuide, bindInfo, bindTheme, guideClosed } from "./help-dom.ts";
 import { renderChecklist, renderPage, renderResults } from "./render.ts";
-import { COPIED, COPY_FALLBACK, STATUS_CHECKING, STATUS_READY } from "./shell-text.ts";
+import { MAX_PDF_BYTES, MAX_PDF_PAGES, pdfText, type PdfTextItem } from "./pdf-text.ts";
+import { COPIED, COPY_FALLBACK, PDF_DONE, PDF_FAILED, PDF_NO_TEXT, PDF_READING, PDF_TOO_BIG, STATUS_CHECKING, STATUS_READY } from "./shell-text.ts";
 import type { ViewChild } from "./view.ts";
 
 /** The part of a Document that toDom uses: create elements and text nodes only. */
@@ -59,6 +60,48 @@ export function onSample(els: ShellElements, config: AppConfig): void {
   els.paste.value = config.sampleDocument;
   clear(els);
   els.check.focus();
+}
+
+/** The pdf.js files beside app.js, loaded only when a PDF is opened (spec 09 R7.2). Not a literal, so esbuild leaves it. */
+const PDF_MODULE = ["./pdf/", "pdf.min.mjs"].join("");
+const PDF_WORKER = "./pdf/pdf.worker.min.mjs";
+/** The address of app.js, read while it runs, so the pdf.js files are found beside it. */
+const APP_SCRIPT = typeof document === "undefined" ? "" : document.currentScript instanceof HTMLScriptElement ? document.currentScript.src : document.baseURI;
+
+interface PdfJs {
+  GlobalWorkerOptions: { workerSrc: string };
+  getDocument(src: { data: Uint8Array; isEvalSupported: boolean; disableFontFace: boolean; useSystemFonts: boolean; stopAtErrors: boolean }): {
+    promise: Promise<{ numPages: number; getPage(n: number): Promise<{ getTextContent(): Promise<{ items: PdfTextItem[] }> }> }>;
+    /** In pdf.js 6 the loading task, not the document, is destroyed (the field study met the same change). */
+    destroy(): Promise<void>;
+  };
+}
+
+/** Spec 09 R7.2, R7.3: reads the text layer of one PDF into the box, or says plainly why not. */
+export async function onPdf(els: ShellElements, file: { size: number; arrayBuffer(): Promise<ArrayBuffer> }): Promise<void> {
+  if (file.size > MAX_PDF_BYTES) return setStatus(els, PDF_TOO_BIG);
+  setStatus(els, PDF_READING);
+  try {
+    const pdfjs = (await import(new URL(PDF_MODULE, APP_SCRIPT).href)) as PdfJs;
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL(PDF_WORKER, APP_SCRIPT).href;
+    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, stopAtErrors: false });
+    const doc = await task.promise;
+    if (doc.numPages > MAX_PDF_PAGES) {
+      await task.destroy();
+      return setStatus(els, PDF_TOO_BIG);
+    }
+    const pages: PdfTextItem[][] = [];
+    for (let n = 1; n <= doc.numPages; n++) pages.push((await (await doc.getPage(n)).getTextContent()).items.filter((i) => typeof i.str === "string"));
+    await task.destroy();
+    const text = pdfText(pages);
+    if (!/\p{L}/u.test(text)) return setStatus(els, PDF_NO_TEXT);
+    els.paste.value = text;
+    clear(els);
+    setStatus(els, PDF_DONE);
+    els.check.focus();
+  } catch {
+    setStatus(els, PDF_FAILED);
+  }
 }
 
 /** R53.4: screen readers hear every status; only the 2 routine ones are hidden from sight. */
@@ -190,6 +233,14 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
   };
   get("paste").addEventListener("input", () => onInput(els));
   get("sample").addEventListener("click", () => onSample(els, config));
+  // Spec 09 R7: the button opens the file chooser; the file is read here and never sent.
+  const pdfInput = get<HTMLInputElement>("pdf-file");
+  get("pdf-open").addEventListener("click", () => pdfInput.click());
+  pdfInput.addEventListener("change", () => {
+    const file = pdfInput.files?.[0];
+    pdfInput.value = "";
+    if (file !== undefined) void onPdf(els, file);
+  });
   // Spec 08 R15.2: a press from the keyboard (a click with detail 0) starts no animation.
   get("check").addEventListener("click", (ev) => {
     root.toggleAttribute("data-keyboard", ev.detail === 0);

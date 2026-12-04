@@ -68,7 +68,9 @@ describe("R20: the builds", () => {
   });
   it("R20.3: a build writes index.html, app.js and app.css", () => {
     // Changed in revision 5 (R47.3): and the Theme_Script.
-    for (const app of APPS) expect(readdirSync(out[app]!.dir).sort(), app).toEqual(["app.css", "app.js", "index.html", "theme.js"]);
+    // Changed in spec 09 R7.2: and the pdf/ folder with pdf.js and its licence.
+    for (const app of APPS) expect(readdirSync(out[app]!.dir).sort(), app).toEqual(["app.css", "app.js", "index.html", "pdf", "theme.js"]);
+    for (const app of APPS) expect(readdirSync(join(out[app]!.dir, "pdf")).sort(), app).toEqual(["LICENSE.txt", "pdf.min.mjs", "pdf.worker.min.mjs"]);
   });
   it("R20.4: the bundle reads only skeleton/src, skeleton/browser and its App", async () => {
     for (const app of APPS) {
@@ -131,7 +133,11 @@ describe("R20: the builds", () => {
       expect(file(app, "app.css")).not.toMatch(/url\(|@import|https?:|\/\//);
       // Clause records hold their source URL as text, which the page never loads or shows.
       // What the script must not do is load anything.
-      expect(file(app, "app.js")).not.toMatch(/\bimport\(|importScripts|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|createElement\("(script|link|img|iframe)"|\.src\s*=/);
+      // Changed in spec 09 R7.2: the one import() loads pdf.js from ./pdf/ beside app.js, and only when a PDF is opened.
+      const js = file(app, "app.js");
+      expect(js.match(/\bimport\(/gu)).toHaveLength(1);
+      expect(js).toContain('PDF_MODULE=["./pdf/","pdf.min.mjs"].join("")');
+      expect(js.replace("import(new URL(PDF_MODULE,APP_SCRIPT).href)", "")).not.toMatch(/\bimport\(|importScripts|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|createElement\("(script|link|img|iframe)"|\.src\s*=/);
     }
   });
   it("R8.3: each index.html has an inline icon before the CSP, so no /favicon.ico is asked for", () => {

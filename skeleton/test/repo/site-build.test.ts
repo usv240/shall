@@ -222,7 +222,7 @@ describe("R29: the site", () => {
     // Spec 09 R4: and the Key_Page in api/.
     expect(readdirSync(out).sort()).toEqual(["api", "app.css", "funeral", "help.js", "index.html", "pay-range", "theme.js"]);
     expect(readdirSync(join(out, "api")).sort()).toEqual(["index.html", "key.js"]);
-    for (const app of ["funeral", "pay-range"]) expect(readdirSync(join(out, app)).sort()).toEqual(["app.css", "app.js", "index.html", "theme.js"]);
+    for (const app of ["funeral", "pay-range"]) expect(readdirSync(join(out, app)).sort()).toEqual(["app.css", "app.js", "index.html", "pdf", "theme.js"]);
   });
   it("R47.2: the root page header holds the Night reading toggle and loads the Theme_Script first", () => {
     const html = raw("index.html");

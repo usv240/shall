@@ -26,8 +26,18 @@ export async function buildApp(app, options = {}) {
   // Spec 08 R9.1: the App_Theme comes after the shared styles.
   writeFileSync(join(outdir, "app.css"), await shellCss(app));
   copyFileSync(join(ROOT, "apps", app, "index.html"), join(outdir, "index.html"));
-  return { files: ["index.html", "app.js", "app.css", "theme.js"], inputs };
+  // Spec 09 R7.2: pdf.js, copied as published (not bundled into app.js), loaded only when the person opens a PDF.
+  mkdirSync(join(outdir, "pdf"), { recursive: true });
+  for (const [from, to] of PDF_FILES) copyFileSync(join(ROOT, "node_modules", "pdfjs-dist", ...from.split("/")), join(outdir, "pdf", to));
+  return { files: ["index.html", "app.js", "app.css", "theme.js", "pdf"], inputs };
 }
+
+/** Spec 09 R7.2: the pdf.js files each App folder holds, with the licence they come under. */
+export const PDF_FILES = [
+  ["build/pdf.min.mjs", "pdf.min.mjs"],
+  ["build/pdf.worker.min.mjs", "pdf.worker.min.mjs"],
+  ["LICENSE", "LICENSE.txt"],
+];
 
 /** The esbuild options every browser bundle of the site uses. */
 export function browserBuild(entry, outfile) {

@@ -69,3 +69,14 @@ The rules in `.kiro/steering/legal.md`, `copy.md`, `testing.md`, `product.md`, `
 1. Each judge round SHALL be saved in `docs/agent-runs/judge-r3-<n>-<date>.md`.
 2. THE Root_Page, the README's first lines and the demo script's first 20 seconds SHALL open with the owner's personal line with its citation, then the strongest real number at display size, then the scale and what a person can do, then the main action.
 3. THE README SHALL have "What runs live today, what is a labelled example, what comes next", "Safety, law and privacy" and "Use this in your own AWS project" sections, and `docs/kiro-feedback.md` SHALL list each Kiro friction met with steps, message, version, severity and a suggested fix.
+
+### Requirement 7: Open a PDF, read in the page
+
+**User Story:** As a family member with a price list as a PDF, I want to open the file, so that I do not have to copy its text by hand. (71 of the 77 price lists the field study read were PDFs.)
+
+#### Acceptance Criteria
+
+1. THE App page SHALL show an "Open a PDF" button beside the sample row, with a line that says the file is read in the page and not sent anywhere.
+2. WHEN a PDF with a text layer is opened, THE page SHALL read its text with pdf.js, loaded then from the App's own `pdf/` folder, put the text in the box and say so, and SHALL make no request to another origin; the Content-Security-Policy stays as it is.
+3. IF the file is over 10 MB or 50 pages, has no text, or cannot be opened, THEN THE page SHALL say so plainly, with what to do, and leave the box as it was.
+4. `app.js` SHALL load pdf.js with one dynamic import of `./pdf/pdf.min.mjs` and nothing else; pdf.js is copied as published, with its licence.

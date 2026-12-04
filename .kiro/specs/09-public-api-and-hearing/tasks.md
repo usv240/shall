@@ -47,3 +47,8 @@ This plan runs in the Kiro CLI without `--mode spec`, so the PostTaskExec hook d
   - [x] 4.3 README, write-up and demo script; `docs/kiro-feedback.md`.
     - IDE hooks that do not fire in the CLI: none was needed by hand in this spec; the PostFileSave hooks fired on their own (`docs/agent-runs/hook-runs.tsv`). The PostTaskExec hook does not fire outside `--mode spec`, so `node scripts/evidence.mjs tasks --via hook` was run by hand after these boxes were ticked.
   - _Requirements: R6._
+
+- [x] 5. Open a PDF (R7), from judge passes 1 and 2 (Impact: paste only, while 71 of 77 real lists were PDFs)
+  - [x] 5.1 Failing browser checks first: `e2e/pdf.spec.ts` failed 2 of 3 on its first run ("We could not open this PDF..."): the local server sent `.mjs` as application/octet-stream, then pdf.js 6 has no `doc.destroy` (the loading task is destroyed, as the field study found). Both fixed; 4 browser checks pass, including the funeral sample printed to a PDF, which gives the same cards as pasted text.
+  - [x] 5.2 `skeleton/browser/pdf-text.ts` and its tests (P4); the button in `render.ts`, the reader in `dom.ts`, the copy in `scripts/build-app.mjs`; the tests that said app.js has no import, an App folder has 4 files, and the site budget is 310,000 bytes now say why each changed (spec 09 R7.2, R7.4).
+  - _Requirements: R7. Property: P4._

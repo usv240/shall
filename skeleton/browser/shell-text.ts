@@ -12,7 +12,7 @@ export const SCOPE_CHECKS = "What it checks";
 export const SCOPE_NOT_CHECKED = "Outside this check";
 export const SCOPE_YOUR_TEXT = "Your text";
 export const SCOPE_SENTENCES = [
-  "It reads the text you paste. Web pages, PDFs and photos come next.",
+  "It reads the text you paste, or the text of a PDF you open. Web addresses and photos come next.",
   "Your text stays in this page. It is not sent anywhere and not saved.",
   "You decide what to send, and to whom. Shall contacts no one for you.",
 ] as const;
@@ -264,3 +264,12 @@ export const WHY_PERSON_HEADING = "Why this needs a person";
 export const WHY_FOR_YOU = "For you:";
 /** The business is named by its role, as copy.md asks, from the App's own words in its whyPerson. */
 export const WHY_FOR_BUSINESS = "For the other side:";
+
+// ---------- Spec 09 R7: Open a PDF, read in the page. ----------
+export const PDF_BUTTON = "Open a PDF";
+export const PDF_HINT = "Shall reads the PDF's text here, in this page. The file is not sent anywhere.";
+export const PDF_READING = "Reading the PDF";
+export const PDF_DONE = "The PDF's text is in the box. Check it, or edit it first.";
+export const PDF_NO_TEXT = "This PDF has no text to read. It may be a scan. Copy the text from the website, or type the parts you need.";
+export const PDF_TOO_BIG = "This PDF is larger than 10 MB or 50 pages. Open a shorter file, or paste the text.";
+export const PDF_FAILED = "We could not open this PDF. Try another copy of the file, or paste the text.";

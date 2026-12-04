@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildSite } from "../../../scripts/build-site.mjs";
+import { ROOT } from "./shipped-packs.ts";
 
 /** R46.1, in bytes. Spec 08 D14 raises the script, style and total budgets for the Care_Rules, the Word_Check, the
  * App_Modules and the App_Themes; the page, help and theme budgets stay. */
@@ -15,7 +16,8 @@ const BUDGET = {
   helpJs: 8_000,
   /** Revision 5 (R46.1): each Theme_Script. */
   themeJs: 1_000,
-  total: 310_000,
+  /** Spec 09: raised from 310,000 for the Key_Page (api/index.html and api/key.js) and the PDF button. */
+  total: 330_000,
 } as const;
 
 let out = "";
@@ -42,7 +44,11 @@ describe("R46: byte budgets", () => {
     expect(size("index.html")).toBeLessThanOrEqual(BUDGET.rootHtml);
     expect(size("help.js")).toBeLessThanOrEqual(BUDGET.helpJs);
     expect(size("theme.js")).toBeLessThanOrEqual(BUDGET.themeJs);
-    const all = files(out);
+    // Spec 09 R7.2: the pdf/ folders hold pdf.js as published, loaded only when a PDF is opened, so they count apart:
+    // each is exactly the 3 files it copies, and the rest of the site keeps its budget.
+    const pdfSizes = ["build/pdf.min.mjs", "build/pdf.worker.min.mjs", "LICENSE"].reduce((s, f) => s + statSync(join(ROOT, "node_modules", "pdfjs-dist", f)).size, 0);
+    for (const app of ["funeral", "pay-range"]) expect(files(join(out, app, "pdf")).reduce((s, f) => s + statSync(f).size, 0), app).toBe(pdfSizes);
+    const all = files(out).filter((f) => !/[\\/]pdf[\\/]/u.test(relative(out, f)));
     const total = all.reduce((s, f) => s + statSync(f).size, 0);
     expect(total, all.map((f) => relative(out, f)).join(", ")).toBeLessThanOrEqual(BUDGET.total);
   });

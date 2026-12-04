@@ -200,7 +200,9 @@ function breaks(files: readonly string[], rule: ImportRule, refuseComputed: bool
       const reason = rule(spec, file);
       if (reason !== null) out.push(`${repoPath(file)}: "${spec}" (${reason})`);
     }
-    if (refuseComputed && computed > 0) out.push(`${repoPath(file)}: ${computed} dynamic import(s) with a computed specifier`);
+    // Spec 09 R7.2: dom.ts may load pdf.js, from the App's own pdf/ folder, with one computed import.
+    const allowed = repoPath(file) === "skeleton/browser/dom.ts" && /import\(new URL\(PDF_MODULE, APP_SCRIPT\)\.href\)/u.test(readFileSync(file, "utf8")) ? 1 : 0;
+    if (refuseComputed && computed > allowed) out.push(`${repoPath(file)}: ${computed} dynamic import(s) with a computed specifier`);
   }
   return out;
 }

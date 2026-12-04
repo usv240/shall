@@ -75,7 +75,7 @@ describe("The page", () => {
   it("R2.6: buttons, label, headings in order, block quotes and lists", () => {
     // Changed in revision 4: every Info_Button is a button too; the action buttons are the ones without the info-button class.
     // Revision 5 (R47.2): the Theme_Toggle in the header comes first.
-    expect(byTag(page, "button").filter((b) => b.attrs.class !== "info-button").map((b) => b.attrs.id)).toEqual(["theme-toggle", "guide-close", "check", "sample"]);
+    expect(byTag(page, "button").filter((b) => b.attrs.class !== "info-button").map((b) => b.attrs.id)).toEqual(["theme-toggle", "guide-close", "check", "sample", "pdf-open"]);
     expect(byTag(page, "button").filter((b) => b.attrs.class === "info-button").length).toBeGreaterThan(0);
     expect(byTag(page, "label")[0]!.attrs.for).toBe("paste");
     expect(byTag(page, "textarea")[0]!.attrs.id).toBe("paste");

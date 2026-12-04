@@ -29,7 +29,8 @@ describe("The Document_View", () => {
       const area = byId(page, "paste-area")!;
       // Revision 5 (R49.5): the hint under the label sits in the area too.
     // Spec 08 R8.1: the Sample_Button sits beside the Check_Button.
-      expect(ids(area)).toEqual(["paste-area", "paste-hint", "paste", "check", "sample"]);
+      // Changed in spec 09 R7.1: and "Open a PDF", its file input and its hint.
+    expect(ids(area)).toEqual(["paste-area", "paste-hint", "paste", "check", "sample", "pdf-open", "pdf-file", "pdf-hint"]);
       const doc = byId(page, "document")!;
       expect(doc.tag).toBe("section");
       expect(doc.attrs.hidden).toBe("");
