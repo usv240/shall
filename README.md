@@ -17,16 +17,21 @@ There is no login and nothing to install.
 - Funeral app, for a funeral home's general price list: https://usv240.github.io/shall/funeral/
 - Pay-range app, for a job posting: https://usv240.github.io/shall/pay-range/
 
-The start page explains the idea and links to the 2 apps. To see a check:
+The start page opens with the FTC figure above, shows how one clause of law becomes a Kiro requirement, a line of the rule pack and a card, and links to the 2 apps. To see a check:
 
 1. Open one of the 2 apps. You can do both, one after the other.
-2. Press "Use the sample". It puts a made-up document, not a real business, in the text box, in place of anything already there.
-3. Press the check button under the box: "Check the price list" on the funeral app, "Check the posting" on the pay-range app.
-4. Read the cards. The funeral sample gives 1 possible violation and 3 pass. The pay-range sample gives 1 possible violation, 1 needs human review, 1 pass and 1 not applicable.
+2. Press "Use the sample", the button beside the check button. It puts a made-up document, not a real business, in the text box, in place of anything already there.
+3. Press the check button: "Check the price list" on the funeral app, "Check the posting" on the pay-range app.
+4. Read the cards. The funeral sample gives 1 possible violation and 3 pass; one pass card asks you to check one thing yourself (the sample's list of containers is a placeholder). The pay-range sample gives 1 possible violation, 1 needs human review, 1 pass and 1 not applicable.
+5. Under the cards, the funeral app lists "Questions for the arrangement meeting", with a print button, and the pay-range app lists "What to ask the employer", with a copy button. The pay-range app also draws the posting's pay range as a bar.
+
+When no card is a possible violation but a card needs a person, the result opens with "1 needs a person to look" (or the number of such cards) in blue-gray, never in green. Green "No possible violation found" means every card is pass or not applicable and none asks you to look.
+
+When a required statement is close to the law's words but not the same, the card shows "Word by word": the law's words and the closest words in your text, with each word that differs marked.
 
 You can also paste your own text: a funeral home's price list on the funeral app, or a job posting on the pay-range app.
 
-New to the page? A short "New here?" guide above the "Use the sample" button gives 3 steps. You can close it, and it stays closed until you close the tab. Every term, label, verdict, figure and heading has a small "i" button next to it. Hover over it, move to it with the Tab key, or click or tap it for a plain explanation of one or two sentences. Escape, or a click or tap anywhere else, closes it. Every page opens in light colours. "Night reading", at the top of each page, switches to darker colours on every page until you close the tab, and pressing it again switches back.
+New to the page? A short "New here?" guide above the text box gives 3 steps of one sentence each. You can close it, and it stays closed until you close the tab. The legal terms, the check button, the result count and the first card of each verdict have a small "i" button, at most 18 on a checked page. Rest the pointer on it for a moment, move to it with the Tab key, or click or tap it for a plain explanation of one or two sentences. Escape, or a click or tap anywhere else, closes it. Every page opens in light colours. "Night reading", at the top of each page, switches to darker colours on every page until you close the tab; it then reads "Day reading", and pressing it switches back.
 
 Each card gives one of 4 verdicts:
 
@@ -97,6 +102,12 @@ Open the apps from the GitHub Pages address or from a local server, not from dis
 `npm run test:live` is opt-in. It loads the published site at https://usv240.github.io/shall/ in Chromium, checks the sample on both apps and fails on any console error or any request to another origin. It sends nothing.
 
 The GitHub Actions workflow `.github/workflows/ci.yml` runs the type check, every test, the browser checks and the build on every push.
+
+## Field study and negative control
+
+`docs/field-study.md` gives the method, the limits and the rerun command of the field study above: `node scripts/field-study.mjs pay-range` and `node scripts/field-study.mjs funeral`, with your own list of boards or price list addresses. It reads robots.txt first, sends at most one request per second, and writes counts only to `docs/field-study/`. No business, address or sampled address is in the repository.
+
+`npm run negative-control` runs both apps' own checks on 1,338 synthetic documents generated with a fixed seed (338 of them with a statement reworded by one word). It counts 0 possible violations without the clause, its citation and the evidence, 0 forbidden words such as "illegal", and 0 possible violations for a statement that was only reworded. It writes `docs/negative-control.json`, and the root page reads that file when the site is built.
 
 ## Add a law
 
@@ -192,6 +203,8 @@ Everything Kiro did is in `.kiro/`, `powers/` and `docs/agent-runs/`:
 - `.kiro/EVIDENCE.md`: the append-only, hash-chained log of finished tasks and failing property runs, written only by `scripts/evidence.mjs`.
 
 Each Kiro CLI run below was saved with `kiro-cli chat --output-format stream-json` and turned into a Markdown record by `scripts/acp-log.mjs`, so each record shows every tool call Kiro made.
+
+**Spec 08 and Kiro sub-agents.** `.kiro/specs/08-field-study-and-two-products/` answers the second judge review. Its research ran as 4 Kiro sub-agents in parallel from the Kiro CLI on Dec 3, 2026: past winners and competing tools, official figures and the legal texts, and the 2 field study frames. Their notes are in `docs/research/judge-2.md`; the frames were never committed. The spec's tasks note where a test came after the code.
 
 **Kiro IDE and Kiro CLI.** Everything up to spec 03 task 14 was built in the Kiro IDE, from Nov 15 to Dec 2, 2026. Spec 03 tasks 15 to 18, the freeze passes and spec 07 were run from the Kiro CLI 3.8.1 on Dec 2 and 3, 2026. Spec 07's design records the CLI's help and the Kiro doc pages it was built from.
 
