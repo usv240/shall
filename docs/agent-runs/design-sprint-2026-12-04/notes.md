@@ -30,3 +30,13 @@ Not done: a self-hosted display face for the big numbers (craft floor: "A system
 ## Screenshots
 
 `before/` and `after/`: the root, both apps and the Key_Page at 390, 768 and 1440 px, light and dark, first screen and results. Full-page shots are kept at 1440 px light only.
+
+## Judge after the sprint, and its top 3
+
+A fresh general-task-execution sub-agent judged Design only from the `after/` screenshots and the same 3 skill files: 3.9 (was 3.8). Its report is `judge-design.md`, written against commit 985fbcb.
+
+1. Empty left column on the results pages: the document column was already sticky at 1024 px and wider; it now also has a max height of one screen and scrolls inside, so it stays beside the cards. A full-page screenshot still shows the column ending early, because sticky placement only shows while scrolling.
+2. One button shape across the site: not done. Pill buttons are part of the pay-range App_Theme (spec 08 R9.3), which gives each App its own look.
+3. Empty corner on the root's first screen and section gaps: at 1024 px and wider the FTC figure now fills the left column under the actions, beside the drawing, and the root's sections are 7.5rem apart. The browser checks found one focused link covered by its paragraph after the move; the figure's source link wraps in its own box again (R43.3).
+
+After these: `npx playwright test` 118 passed, axe zero; shell-css, site-build and repository tests pass. The `after/` screenshots were taken again.

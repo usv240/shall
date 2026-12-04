@@ -1329,25 +1329,24 @@ li {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
 }
+/* Judge after the sprint, fix 3: at 1024 px and wider the FTC figure fills the left column under the actions, beside
+   the drawing, and the root's sections are set further apart (taste: 120 to 240 px between sections). */
 @media (min-width: 1024px) {
-  .opening-figure {
-    grid-column: 1 / -1;
-    display: grid;
-  }
-  .opening-figure .lead-figure {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 2rem;
-    align-items: baseline;
-  }
-  .opening-figure .figure {
-    grid-row: 1 / span 3;
-  }
-  .opening-figure .figure-text,
-  .opening-figure .figure-source,
-  .opening-figure .figure-beside {
+  .opening-rest {
     grid-column: 2;
-    max-width: 48rem;
+    grid-row: 1 / span 2;
+  }
+  .opening-figure {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 1rem;
+  }
+  .root > section {
+    margin-top: 7.5rem;
+  }
+  .document-column {
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
   }
 }
 @media (max-width: 599px) {
@@ -1358,4 +1357,9 @@ li {
 /* Design sprint: inside a verdict tag the icon takes the tag's own text colour, so it shows on a filled pill. */
 .verdict-tag .info-button {
   color: inherit;
+}
+/* A figure's source link wraps inside its own box, so a focused link is never covered by its paragraph (R43.3). */
+.lead-figure .figure-source a {
+  display: inline-block;
+  max-width: 100%;
 }
