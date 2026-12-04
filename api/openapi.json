@@ -1,0 +1,150 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shall API",
+    "version": "1.0.0",
+    "summary": "Check a funeral price list or a job posting against named clauses of US law, with each clause quoted and cited.",
+    "description": "The same check the Shall pages run, from the same skeleton code. Each card gives one of 4 verdicts: pass, possible violation, needs human review, not applicable. A possible violation always carries the clause text, its citation and the evidence. The document text is never stored or logged. This is information, not legal advice. Limits as deployed: each key 100 requests a day and 1 request a second (burst 1); each client network 3 keys a day; 200 keys in all; a body of at most 262,144 bytes.",
+    "license": { "name": "Apache-2.0", "identifier": "Apache-2.0" }
+  },
+  "servers": [{ "url": "https://dbnm2qdxe0.execute-api.us-east-1.amazonaws.com/prod" }],
+  "paths": {
+    "/v1/keys": {
+      "post": {
+        "operationId": "createKey",
+        "summary": "Get an API key, with no account and no email. The key is shown once.",
+        "responses": {
+          "201": {
+            "description": "A new key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["key", "limits", "header", "shownOnce"],
+                  "properties": {
+                    "key": { "type": "string" },
+                    "header": { "const": "x-api-key" },
+                    "shownOnce": { "const": true },
+                    "limits": {
+                      "type": "object",
+                      "properties": { "requestsPerDay": { "const": 100 }, "requestsPerSecond": { "const": 1 }, "burst": { "const": 1 } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "description": "A browser on another origin asked. Ask from https://usv240.github.io/shall/api/ or with no Origin header.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "description": "This network has had 3 keys today, or all 200 keys are out.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "502": { "description": "The key could not be made. Try again in a minute.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/v1/check": {
+      "post": {
+        "operationId": "checkDocument",
+        "summary": "Check one document against an App's rule packs.",
+        "security": [{ "apiKey": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["app", "text"],
+                "properties": {
+                  "app": { "enum": ["funeral", "pay-range"], "description": "funeral for a general price list, pay-range for a job posting." },
+                  "pack": { "enum": ["ftc-funeral-rule", "ca-lab-432-3", "wa-rcw-49-58-110", "ny-lab-194-b"], "description": "Optional. Runs one pack of the App only." },
+                  "text": { "type": "string", "maxLength": 200000, "description": "The document text, as a person would paste it." }
+                }
+              },
+              "example": { "app": "funeral", "text": "General Price List\nThese prices are effective as of January 1, 2026." }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The page's own result: a summary, the disclaimer, and one section per pack with one card per check.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["app", "packs", "today", "outcome"],
+                  "properties": {
+                    "app": { "type": "string" },
+                    "packs": { "type": "array", "items": { "type": "string" } },
+                    "today": { "type": "string", "format": "date" },
+                    "outcome": {
+                      "type": "object",
+                      "properties": {
+                        "kind": { "const": "results" },
+                        "screen": {
+                          "type": "object",
+                          "properties": {
+                            "summary": { "type": "string", "examples": ["1 possible violation, 3 pass"] },
+                            "disclaimer": { "const": "This is information, not legal advice." },
+                            "sections": { "type": "array", "items": { "$ref": "#/components/schemas/Section" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "The body is not JSON, the App or pack is unknown, or the text is missing or too long.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "403": { "description": "No key, or a key that is turned off." },
+          "413": { "description": "The body is larger than 262,144 bytes.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "description": "The key has used its 100 requests today, or sent more than 1 a second." }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "apiKey": { "type": "apiKey", "in": "header", "name": "x-api-key" } },
+    "schemas": {
+      "Error": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" } } },
+      "Section": {
+        "type": "object",
+        "properties": {
+          "heading": { "type": "string" },
+          "cards": { "type": "array", "items": { "$ref": "#/components/schemas/Card" } }
+        }
+      },
+      "Card": {
+        "type": "object",
+        "description": "One check. Every field the page shows is here; the main ones are listed.",
+        "properties": {
+          "number": { "type": "integer" },
+          "checkId": { "type": "string" },
+          "verdict": { "enum": ["pass", "possible_violation", "needs_human_review", "not_applicable"] },
+          "verdictLabel": { "enum": ["Pass", "Possible violation", "Needs human review", "Not applicable"] },
+          "required": { "type": "string", "description": "What the law asks for, in plain words." },
+          "reason": { "type": "string" },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "type": "object", "properties": { "kind": { "const": "passage" }, "text": { "type": "string", "description": "Appears word for word in the document." } } },
+                { "type": "object", "properties": { "kind": { "const": "absent" }, "description": { "type": "string" } } }
+              ]
+            }
+          },
+          "clauses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "citation": { "type": "string", "examples": ["16 CFR 453.3(a)(2)(ii)"] },
+                "quotedText": { "type": "string", "description": "Word for word from the saved source in docs/sources/." },
+                "retrieved": { "type": "string" },
+                "source": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

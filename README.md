@@ -77,6 +77,24 @@ Live site: https://usv240.github.io/shall/. The root page, "Hold a document up t
 
 Source: https://github.com/usv240/shall
 
+## API
+
+The same check, from your own code. Get a key at https://usv240.github.io/shall/api/ (one click, no account, no email), or with `curl -s -X POST https://dbnm2qdxe0.execute-api.us-east-1.amazonaws.com/prod/v1/keys`. Then:
+
+```
+curl -s -X POST https://dbnm2qdxe0.execute-api.us-east-1.amazonaws.com/prod/v1/check \
+  -H "x-api-key: YOUR_KEY" -H "content-type: application/json" \
+  -d '{"app": "funeral", "text": "General Price List\nThese prices are effective as of January 1, 2026."}'
+```
+
+`app` is `funeral` or `pay-range`; `pack` is optional and runs one pack. The answer is the page's own result as JSON: `outcome.screen.summary`, then one card per check with its verdict, reason, evidence, and each clause quoted with its citation and retrieval date. `api/openapi.json` is the OpenAPI 3.1 description.
+
+Limits, exactly as deployed in `infra/api/template.json` and `api/src/`: each key 100 requests a day and 1 request a second (burst 1); each client network 3 keys a day; 200 keys in all; a JSON body of at most 262,144 bytes. The stage throttles `POST /v1/keys` to 1 a second (burst 2) and everything else to 5 a second (burst 10). Each function has reserved concurrency 2.
+
+The 2 apps make no network request. The API is a separate door, in us-east-1: API Gateway (REST, API keys, a usage plan), 2 Lambda functions on Node.js 24 and one DynamoDB table. The document text is never stored or logged: the check function logs the route, the status, the app, the number of cards and the time. The key function stores a SHA-256 of the UTC day and the client IP with a count, deleted after 2 days, and never the IP itself. Logs are kept 1 day. The account's monthly cost budget ($10, alerts at 80% and 100%) covers the stack.
+
+`node api/build.mjs` bundles the 2 functions; the deploy commands are in `.kiro/specs/09-public-api-and-hearing/design.md`. `SHALL_LIVE_TESTS=1 npx vitest --run api/test/live.test.ts` makes one key, checks the funeral sample with it, then turns the key off.
+
 ## Run, test and build
 
 You need Node.js 24 or later.
@@ -145,6 +163,8 @@ The built apps hold no third-party code: the build refuses any bundled file unde
 | `typescript` | 7.0.2 | Apache-2.0 | Type check (dev) |
 | `vitest` | 5.1.0 | MIT | Test runner (dev) |
 | `parse5` | 8.1.1 | MIT | HTML reading in `skeleton/html/`, for the deferred web address intake; not in the apps |
+| `@aws-sdk/client-api-gateway` | 3.1172.0 | Apache-2.0 | The Key_API function in `api/`, bundled into it; not in the apps |
+| `@aws-sdk/client-dynamodb` | 3.1172.0 | Apache-2.0 | The Key_API function in `api/`, bundled into it; not in the apps |
 | `@aws-sdk/client-bedrock-runtime` | 3.1172.0 | Apache-2.0 | Deferred server package; not in the apps |
 | `@aws-sdk/client-textract` | 3.1172.0 | Apache-2.0 | Deferred server package; not in the apps |
 | `pdf-lib` | 1.17.1 | MIT | Deferred server package; not in the apps |

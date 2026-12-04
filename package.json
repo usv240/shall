@@ -27,6 +27,8 @@
     "field-study": "node scripts/field-study.mjs"
   },
   "devDependencies": {
+    "@aws-sdk/client-api-gateway": "3.1172.0",
+    "@aws-sdk/client-dynamodb": "3.1172.0",
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
     "@types/node": "^24.19.2",

@@ -124,6 +124,7 @@ export type InfoKey = keyof typeof INFO;
 
 /** The Root_Page's own Info_Texts, apart so that the App bundles leave them out (R46). */
 export const ROOT_INFO = {
+  api: { term: "the API", text: "Your code can send a document to the Shall API and get these cards as JSON. The apps here make no network request." },
   obligation: { term: "the marked words", text: "The words \"shall\" and \"must\" say what a business has to do. Each check tests one such duty." },
   apps: { term: "one skeleton, two apps", text: "The skeleton is the shared code. Each app adds only its own rules and page settings." },
   app: { term: "this app", text: "One app built on the skeleton. It checks one kind of document against the laws listed here." },
@@ -254,3 +255,7 @@ export const CONTROL_HEADING = "What it refuses to say";
 export const CONTROL_TEXT = "On <documents> synthetic documents generated for the <packs> rule packs, the check engine gave <unsupported> possible violations without the clause, its citation and the evidence, used a forbidden word <forbidden> times, and gave <reworded> possible violations for a statement that was only reworded.";
 export const CONTROL_RERUN = "Run it yourself: npm run negative-control";
 export const SCALE_HEADING = "How many people this reaches";
+/** Spec 09 R6.2: the field study line of the opening. */
+export const MEASURED_HEADING = "What Shall measured on real documents";
+/** Spec 09 R4.5: the link from the Root_Page to the Key_Page. */
+export const API_LINK = "Use the API";

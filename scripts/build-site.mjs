@@ -58,7 +58,7 @@ export async function buildSite(options = {}) {
     // Spec 08 R4.5: so must every Lead_Figure's and scale line's.
     const c = configs[app];
     const docs = readFileSync(join(ROOT, "docs", "brief.md"), "utf8") + readFileSync(join(ROOT, "docs", "sources.md"), "utf8");
-    for (const f of [c.fact, c.lead, c.rootPanel.figure, c.rootPanel.scale]) {
+    for (const f of [c.fact, c.lead, c.rootPanel.figure, c.rootPanel.scale, c.rootPanel.personal]) {
       if (f !== undefined && !docs.includes(f.sourceHref)) throw new Error(`the ${app} App_Config has a figure whose source is not in docs/brief.md or docs/sources.md`);
     }
   }
@@ -78,6 +78,7 @@ export async function buildSite(options = {}) {
         ...(c.lead === undefined ? {} : { lead: c.lead }),
         ...(c.rootPanel.figure === undefined ? {} : { figure: c.rootPanel.figure }),
         ...(c.rootPanel.scale === undefined ? {} : { scale: c.rootPanel.scale }),
+        ...(c.rootPanel.personal === undefined ? {} : { personal: c.rootPanel.personal }),
         href: `${app}/`,
         packs: c.packs.map(({ pack }) => ({ name: pack.name, citations: pack.clauses.filter((x) => x.kind === "law").map((x) => x.citation) })),
         featured: c.featured.map((f, i) => {
@@ -104,6 +105,14 @@ export async function buildSite(options = {}) {
   // The Root_Page has no App_Theme of its own; each Panel takes its App's accent.
   writeFileSync(join(outdir, "app.css"), `${await shellCss()}/* Generated from the App_Configs */\n${accents}\n`);
   writeFileSync(join(outdir, "index.html"), rootPageHtml(data));
+  // Spec 09 R4: the Key_Page, with the API address from api/endpoint.json.
+  const endpoint = JSON.parse(readFileSync(join(ROOT, "api", "endpoint.json"), "utf8"));
+  const { apiPageHtml } = await import(pathToFileURL(join(ROOT, "skeleton", "browser", "api-page.ts")).href);
+  mkdirSync(join(outdir, "api"), { recursive: true });
+  const keyBuild = await build(browserBuild("skeleton/browser/api-main.ts", join(outdir, "api", "key.js")));
+  const keyOutside = Object.keys(keyBuild.metafile.inputs).map((k) => k.replaceAll("\\", "/")).filter((k) => !k.startsWith("skeleton/browser/"));
+  if (keyOutside.length > 0) throw new Error(`the Key_Page script reads files outside skeleton/browser/: ${keyOutside.join(", ")}`);
+  writeFileSync(join(outdir, "api", "index.html"), apiPageHtml({ baseUrl: endpoint.baseUrl, apps: APPS, repo: "https://github.com/usv240/shall" }));
   return { outdir, apps: built, help: { inputs: helpInputs }, theme: { inputs: themeInputs } };
 }
 

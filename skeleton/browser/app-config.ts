@@ -128,6 +128,8 @@ export interface RootPanel {
   readonly figure?: LeadFigure;
   /** Spec 08 R4.2: how many people face this each year, from an official source. */
   readonly scale?: Fact;
+  /** Spec 09 R6.2: the owner's own line, quoted from submission/personal-lines.md, with the source it rests on. It opens the Root_Page. */
+  readonly personal?: Fact;
 }
 export const ACCENT_RE = /^#[0-9A-Fa-f]{6}$/;
 /** The words the Root_Page marks in a Featured_Clause (D25). */

@@ -1,0 +1,6 @@
+{
+  "baseUrl": "https://dbnm2qdxe0.execute-api.us-east-1.amazonaws.com/prod",
+  "region": "us-east-1",
+  "stack": "shall-api",
+  "deployed": "2026-12-04"
+}

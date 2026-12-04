@@ -90,6 +90,12 @@ export const config: AppConfig = {
       sourceHref: FTC_REPORT,
       date: "Nov 20, 2024",
     },
+    // Spec 09 R6.2: the owner's line, word for word from personal-lines.md (line 2, recommended); its first sentence is the FTC's.
+    personal: {
+      text: "No state law requires routine embalming for every death. Grieving families should not have to know that already to avoid paying for it.",
+      source: "FTC Consumer Advice, \"The FTC Funeral Rule\"",
+      sourceHref: "https://consumer.ftc.gov/articles/ftc-funeral-rule",
+    },
     scale: { text: "3,072,666 people died in the United States in 2024.", source: "CDC NCHS FastStats, Deaths and Mortality", sourceHref: "https://www.cdc.gov/nchs/fastats/deaths.htm" },
   },
   // Each quote is word for word from a clause its check implements (spec 03 R51.2).

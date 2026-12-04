@@ -1,0 +1,269 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Shall public API (spec 09): POST /v1/check runs the skeleton Check_Engine on a document and returns the same cards as the page; POST /v1/keys issues one API key with no account. Stores no document text; logs counts only.",
+  "Parameters": {
+    "CodeBucket": { "Type": "String", "Description": "S3 bucket that holds the 2 bundled functions." },
+    "CheckCodeKey": { "Type": "String", "Description": "S3 key of api/dist/check as a zip." },
+    "KeysCodeKey": { "Type": "String", "Description": "S3 key of api/dist/keys as a zip." }
+  },
+  "Resources": {
+    "CheckLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/shall-api-check",
+        "RetentionInDays": 1,
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    },
+    "KeysLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/shall-api-keys",
+        "RetentionInDays": 1,
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    },
+    "KeyCountTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "TableName": "shall-api-key-counts",
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [{ "AttributeName": "id", "AttributeType": "S" }],
+        "KeySchema": [{ "AttributeName": "id", "KeyType": "HASH" }],
+        "TimeToLiveSpecification": { "AttributeName": "expires", "Enabled": true },
+        "SSESpecification": { "SSEEnabled": true },
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    },
+    "CheckRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": { "Service": "lambda.amazonaws.com" },
+              "Action": "sts:AssumeRole",
+              "Condition": { "StringEquals": { "aws:SourceAccount": { "Ref": "AWS::AccountId" } } }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "write-own-logs",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [{ "Sid": "WriteOwnLogs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": { "Fn::Sub": "${CheckLogGroup.Arn}" } }]
+            }
+          }
+        ],
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    },
+    "KeysRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": { "Service": "lambda.amazonaws.com" },
+              "Action": "sts:AssumeRole",
+              "Condition": { "StringEquals": { "aws:SourceAccount": { "Ref": "AWS::AccountId" } } }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "count-and-make-keys",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                { "Sid": "WriteOwnLogs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": { "Fn::Sub": "${KeysLogGroup.Arn}" } },
+                { "Sid": "CountKeys", "Effect": "Allow", "Action": ["dynamodb:UpdateItem"], "Resource": { "Fn::GetAtt": ["KeyCountTable", "Arn"] } }
+              ]
+            }
+          }
+        ],
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    },
+    "KeysMakeKeysPolicy": {
+      "Type": "AWS::IAM::RolePolicy",
+      "Properties": {
+        "RoleName": { "Ref": "KeysRole" },
+        "PolicyName": "make-keys-in-this-plan",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "MakeKeysInThisPlan",
+              "Effect": "Allow",
+              "Action": ["apigateway:POST"],
+              "Resource": [
+                { "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}::/apikeys" },
+                { "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}::/usageplans/${UsagePlan}/keys" }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "CheckFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "shall-api-check",
+        "Description": "Shall Check_API (spec 09 R1): api/src/lambda-check.ts, the skeleton Check_Engine and the 2 Apps' packs.",
+        "Code": { "S3Bucket": { "Ref": "CodeBucket" }, "S3Key": { "Ref": "CheckCodeKey" } },
+        "Handler": "index.handler",
+        "Runtime": "nodejs24.x",
+        "Architectures": ["arm64"],
+        "MemorySize": 512,
+        "Timeout": 10,
+        "ReservedConcurrentExecutions": 2,
+        "Role": { "Fn::GetAtt": ["CheckRole", "Arn"] },
+        "LoggingConfig": { "LogGroup": { "Ref": "CheckLogGroup" } },
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    },
+    "KeysFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "shall-api-keys",
+        "Description": "Shall Key_API (spec 09 R2): api/src/lambda-keys.ts. Stores a hash of the day and IP, never the IP.",
+        "Code": { "S3Bucket": { "Ref": "CodeBucket" }, "S3Key": { "Ref": "KeysCodeKey" } },
+        "Handler": "index.handler",
+        "Runtime": "nodejs24.x",
+        "Architectures": ["arm64"],
+        "MemorySize": 256,
+        "Timeout": 10,
+        "ReservedConcurrentExecutions": 2,
+        "Role": { "Fn::GetAtt": ["KeysRole", "Arn"] },
+        "LoggingConfig": { "LogGroup": { "Ref": "KeysLogGroup" } },
+        "Environment": { "Variables": { "KEY_COUNT_TABLE": { "Ref": "KeyCountTable" }, "USAGE_PLAN_ID": { "Ref": "UsagePlan" } } },
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    },
+    "Api": {
+      "Type": "AWS::ApiGateway::RestApi",
+      "Properties": {
+        "Name": "shall-api",
+        "Description": "Shall public API (spec 09).",
+        "EndpointConfiguration": { "Types": ["REGIONAL"] },
+        "ApiKeySourceType": "HEADER",
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    },
+    "V1Resource": { "Type": "AWS::ApiGateway::Resource", "Properties": { "RestApiId": { "Ref": "Api" }, "ParentId": { "Fn::GetAtt": ["Api", "RootResourceId"] }, "PathPart": "v1" } },
+    "CheckResource": { "Type": "AWS::ApiGateway::Resource", "Properties": { "RestApiId": { "Ref": "Api" }, "ParentId": { "Ref": "V1Resource" }, "PathPart": "check" } },
+    "KeysResource": { "Type": "AWS::ApiGateway::Resource", "Properties": { "RestApiId": { "Ref": "Api" }, "ParentId": { "Ref": "V1Resource" }, "PathPart": "keys" } },
+    "CheckPost": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "Api" },
+        "ResourceId": { "Ref": "CheckResource" },
+        "HttpMethod": "POST",
+        "AuthorizationType": "NONE",
+        "ApiKeyRequired": true,
+        "Integration": { "Type": "AWS_PROXY", "IntegrationHttpMethod": "POST", "Uri": { "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${CheckFunction.Arn}/invocations" } }
+      }
+    },
+    "KeysPost": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "Api" },
+        "ResourceId": { "Ref": "KeysResource" },
+        "HttpMethod": "POST",
+        "AuthorizationType": "NONE",
+        "ApiKeyRequired": false,
+        "Integration": { "Type": "AWS_PROXY", "IntegrationHttpMethod": "POST", "Uri": { "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:shall-api-keys/invocations" } }
+      }
+    },
+    "KeysOptions": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "Api" },
+        "ResourceId": { "Ref": "KeysResource" },
+        "HttpMethod": "OPTIONS",
+        "AuthorizationType": "NONE",
+        "ApiKeyRequired": false,
+        "Integration": {
+          "Type": "MOCK",
+          "RequestTemplates": { "application/json": "{\"statusCode\": 204}" },
+          "IntegrationResponses": [
+            {
+              "StatusCode": "204",
+              "ResponseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'https://usv240.github.io'",
+                "method.response.header.Access-Control-Allow-Methods": "'POST, OPTIONS'",
+                "method.response.header.Access-Control-Allow-Headers": "'content-type'",
+                "method.response.header.Access-Control-Max-Age": "'600'"
+              }
+            }
+          ]
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": "204",
+            "ResponseParameters": {
+              "method.response.header.Access-Control-Allow-Origin": true,
+              "method.response.header.Access-Control-Allow-Methods": true,
+              "method.response.header.Access-Control-Allow-Headers": true,
+              "method.response.header.Access-Control-Max-Age": true
+            }
+          }
+        ]
+      }
+    },
+    "CheckPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": { "Action": "lambda:InvokeFunction", "FunctionName": { "Ref": "CheckFunction" }, "Principal": "apigateway.amazonaws.com", "SourceArn": { "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/v1/check" } }
+    },
+    "KeysPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": { "Action": "lambda:InvokeFunction", "FunctionName": { "Ref": "KeysFunction" }, "Principal": "apigateway.amazonaws.com", "SourceArn": { "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/v1/keys" } }
+    },
+    "Deployment": {
+      "Type": "AWS::ApiGateway::Deployment",
+      "DependsOn": ["CheckPost", "KeysPost", "KeysOptions", "Gateway4xx", "Gateway5xx"],
+      "Properties": { "RestApiId": { "Ref": "Api" }, "Description": "spec 09, with CORS on gateway errors" }
+    },
+    "Stage": {
+      "Type": "AWS::ApiGateway::Stage",
+      "Properties": {
+        "RestApiId": { "Ref": "Api" },
+        "DeploymentId": { "Ref": "Deployment" },
+        "StageName": "prod",
+        "MethodSettings": [
+          { "ResourcePath": "/*", "HttpMethod": "*", "ThrottlingRateLimit": 5, "ThrottlingBurstLimit": 10, "MetricsEnabled": true, "LoggingLevel": "OFF", "DataTraceEnabled": false },
+          { "ResourcePath": "/~1v1~1keys", "HttpMethod": "POST", "ThrottlingRateLimit": 1, "ThrottlingBurstLimit": 2, "MetricsEnabled": true, "LoggingLevel": "OFF", "DataTraceEnabled": false }
+        ],
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    },
+    "Gateway4xx": {
+      "Type": "AWS::ApiGateway::GatewayResponse",
+      "Properties": { "RestApiId": { "Ref": "Api" }, "ResponseType": "DEFAULT_4XX", "ResponseParameters": { "gatewayresponse.header.Access-Control-Allow-Origin": "'https://usv240.github.io'" } }
+    },
+    "Gateway5xx": {
+      "Type": "AWS::ApiGateway::GatewayResponse",
+      "Properties": { "RestApiId": { "Ref": "Api" }, "ResponseType": "DEFAULT_5XX", "ResponseParameters": { "gatewayresponse.header.Access-Control-Allow-Origin": "'https://usv240.github.io'" } }
+    },
+    "UsagePlan": {
+      "Type": "AWS::ApiGateway::UsagePlan",
+      "Properties": {
+        "UsagePlanName": "shall-api-free",
+        "Description": "Every key from POST /v1/keys: 100 requests a day, 1 a second, burst 1.",
+        "ApiStages": [{ "ApiId": { "Ref": "Api" }, "Stage": { "Ref": "Stage" } }],
+        "Quota": { "Limit": 100, "Period": "DAY" },
+        "Throttle": { "RateLimit": 1, "BurstLimit": 1 },
+        "Tags": [{ "Key": "project", "Value": "shall" }, { "Key": "spec", "Value": "09" }]
+      }
+    }
+  },
+  "Outputs": {
+    "BaseUrl": { "Description": "The API base address.", "Value": { "Fn::Sub": "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/prod" } }
+  }
+}

@@ -4,7 +4,7 @@
 import type { Fact, LeadFigure } from "./app-config.ts";
 import { markObligations, renderFeatured, type FeaturedView } from "./featured.ts";
 import {
-  ADD_LAW_HEADING, ADD_LAW_STEPS, CARD_LABEL, CONTROL_HEADING, CONTROL_RERUN, CONTROL_TEXT, DIAGRAM_HEADING, DIAGRAM_SENTENCE, DISCLAIMER, FACT_SOURCE, FOOTER_TEXT, HERO_LINE, KIROWEEN_LINE, LEAD_SOURCE,
+  ADD_LAW_HEADING, ADD_LAW_STEPS, API_LINK, MEASURED_HEADING, CARD_LABEL, CONTROL_HEADING, CONTROL_RERUN, CONTROL_TEXT, DIAGRAM_HEADING, DIAGRAM_SENTENCE, DISCLAIMER, FACT_SOURCE, FOOTER_TEXT, HERO_LINE, KIROWEEN_LINE, LEAD_SOURCE,
   PART_ENGINE, PART_EXTRACTOR, ROOT_GUIDE_STEPS, PART_PACKS, PART_SETTINGS, PART_SHELL, REQUIRED_PREFIX, ROOT_APPS_HEADING, ROOT_DOC_TITLE, ROOT_HEADLINE,
   ROOT_LEAD, SCALE_HEADING, SCOPE_HEADING, SCOPE_SENTENCES, SEQUENCE_HEADING, SEQUENCE_NOTE, SEQUENCE_STEPS, SHARED_LABEL, WORDMARK,
 } from "./shell-text.ts";
@@ -34,6 +34,8 @@ export interface RootPageApp {
   readonly figure?: LeadFigure;
   /** Spec 08 R4.2. */
   readonly scale?: Fact;
+  /** Spec 09 R6.2. */
+  readonly personal?: Fact;
   /** Relative to the Root_Page, such as "<app>/". */
   readonly href: string;
   readonly packs: readonly { readonly name: string; readonly citations: readonly string[] }[];
@@ -128,14 +130,23 @@ function limb(a: RootPageApp, side: "left" | "right"): ViewNode {
   );
 }
 
-/** Spec 08 R4.1: the opening figure, then who it hurts and what Shall does, then the Moment and the main action. */
+/**
+ * Spec 09 R6.2 (replaces the order of spec 08 R4.1): the owner's line first, then the strongest figure at display
+ * size, then what Shall measured on real documents, then how many people this reaches, then the main action.
+ */
 function opening(data: RootPageData): ViewNode {
   const source = data.apps.find((a) => a.figure !== undefined);
   const f = source?.figure;
+  const personal = data.apps.find((a) => a.personal !== undefined)?.personal;
+  const leads = data.apps.flatMap((a) => (a.lead === undefined ? [] : [a.lead]));
+  const scale = data.apps.flatMap((a) => (a.scale === undefined ? [] : [a.scale]));
   const lead = ROOT_LEAD.replace("<documents>", data.apps.map((a) => a.document).join(" or "));
   return el(
     "div",
     { class: "band-words" },
+    ...(personal === undefined
+      ? []
+      : [el("div", { class: "personal" }, el("p", { class: "personal-line" }, personal.text), el("p", { class: "figure-source" }, `${LEAD_SOURCE} `, el("a", { href: personal.sourceHref, rel: "noreferrer" }, personal.source), "."))]),
     ...(f === undefined
       ? []
       : [
@@ -148,13 +159,23 @@ function opening(data: RootPageData): ViewNode {
             el("p", { class: "figure-beside" }, f.beside),
           ),
         ]),
+    ...(leads.length === 0
+      ? []
+      : [
+          el(
+            "section",
+            { class: "measured", "aria-labelledby": "measured-heading" },
+            el("h2", { id: "measured-heading" }, MEASURED_HEADING),
+            ...leads.map((l) => el("p", { class: "measured-line" }, el("span", { class: "measured-number" }, l.figure), ` ${l.text} `, el("a", { href: l.sourceHref, rel: "noreferrer" }, `${l.source}, ${l.date}`), ".")),
+          ),
+        ]),
+    ...(scale.length === 0 ? [] : [el("section", { class: "scale", "aria-labelledby": "scale-heading" }, el("h2", { id: "scale-heading" }, SCALE_HEADING), ...scale.map((s) => factLine(s, "scale-line")))]),
     el("h1", {}, ROOT_HEADLINE),
     ...(source === undefined ? [] : [el("p", { class: "moment" }, source.moment)]),
     el("p", { class: "root-lead" }, lead),
-    el("p", { class: "root-actions" }, ...data.apps.map((a) => el("a", { class: "action", href: a.href, "data-app": a.slug }, a.action))),
+    el("p", { class: "root-actions" }, ...data.apps.map((a) => el("a", { class: "action", href: a.href, "data-app": a.slug }, a.action)), el("a", { class: "api-link", href: "api/" }, API_LINK), rootInfoFor("api")),
   );
 }
-
 /** Spec 08 R12: the word "shall" in a real clause, its EARS line, its pack line and its card, read from the files. */
 function sequence(s: SequenceData): ViewNode {
   const [lawLabel, earsLabel, codeLabel, cardLabel] = SEQUENCE_STEPS;
@@ -197,7 +218,6 @@ function control(c: ControlData): ViewNode {
 export function renderRootPage(data: RootPageData): ViewNode {
   const shared = data.shared.extractor + data.shared.engine + data.shared.shell;
   const [first, ...rest] = data.apps;
-  const scale = data.apps.flatMap((a) => (a.scale === undefined ? [] : [a.scale]));
   return el(
     "div",
     { class: "shell" },
@@ -208,7 +228,7 @@ export function renderRootPage(data: RootPageData): ViewNode {
         "div",
         { class: "frame" },
         el("div", { class: "band-top" }, el("span", { class: "wordmark" }, WORDMARK), themeToggle()),
-        el("div", { class: "band-body" }, opening(data), ...(scale.length === 0 ? [] : [el("section", { class: "scale", "aria-labelledby": "scale-heading" }, el("h2", { id: "scale-heading" }, SCALE_HEADING), ...scale.map((f) => factLine(f, "scale-line")))])),
+        el("div", { class: "band-body" }, opening(data)),
       ),
     ),
     el(

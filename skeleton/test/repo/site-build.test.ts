@@ -58,7 +58,8 @@ describe("R29: the site", () => {
     expect([...html.matchAll(/<script[^>]*>/g)].map((m) => m[0])).toEqual(['<script src="theme.js">', '<script src="help.js">']);
     // Changed in revision 5 (R48.1): the only address to another site is the Fact's source, a plain link that makes no request.
     // Spec 08 R4: and the sources of the opening figure and the scale lines.
-    const facts = apps.flatMap((a) => [a.fact, a.rootPanel.figure, a.rootPanel.scale].flatMap((f) => (f === undefined ? [] : [f.sourceHref])));
+    // Spec 09 R6.2: and the owner's line and the field study lines.
+    const facts = apps.flatMap((a) => [a.fact, a.rootPanel.figure, a.rootPanel.scale, a.rootPanel.personal, a.lead].flatMap((f) => (f === undefined ? [] : [f.sourceHref])));
     const withoutFacts = facts.reduce((h, f) => h.replaceAll(`<a href="${toHtml(f)}" rel="noreferrer">`, "<a>"), html);
     expect(withoutFacts.replace('<script src="theme.js"></script>', "").replace('<script src="help.js"></script>', "")).not.toMatch(/<script|\sstyle=|https?:|\/\//);
     expect(existsSync(join(out, "theme.js"))).toBe(true);
@@ -154,9 +155,10 @@ describe("R29: the site", () => {
     const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
     expect(header).toMatch(/^<header class="band" data-voice="ui"><div class="frame"><div class="band-top"><span class="wordmark">Shall<\/span><button id="theme-toggle"/);
     // Spec 08 R4.1, R12, R14: the figure opens the page; the sequence and the refusal counts follow the Panels.
+    // Changed in spec 09 R6.2: the owner's line, the figure, the field study, the scale, then the title and the actions.
     const fig = apps.find((a) => a.rootPanel.figure !== undefined)!;
     const order = [
-      at('<span class="wordmark">Shall</span>'), at('id="theme-toggle"'), at(`<p class="figure">${toHtml(fig.rootPanel.figure!.figure)}</p>`), at(`<h1>${ROOT_HEADLINE}</h1>`), at(`<p class="moment">${toHtml(fig.rootPanel.moment)}</p>`), at(`<p class="root-lead">${toHtml(LEAD)}</p>`), at('<p class="root-actions">'), at('<section class="scale"'),
+      at('<span class="wordmark">Shall</span>'), at('id="theme-toggle"'), at(`<p class="personal-line">${toHtml(fig.rootPanel.personal!.text)}</p>`), at(`<p class="figure">${toHtml(fig.rootPanel.figure!.figure)}</p>`), at('<section class="measured"'), at('<section class="scale"'), at(`<h1>${ROOT_HEADLINE}</h1>`), at(`<p class="moment">${toHtml(fig.rootPanel.moment)}</p>`), at(`<p class="root-lead">${toHtml(LEAD)}</p>`), at('<p class="root-actions">'), at('<a class="api-link" href="api/">'),
       at('<main class="root">'), at('id="guide"'), at("<h2>One skeleton, two apps</h2>"), at('<article class="panel" data-app="funeral">'), at('<article class="panel" data-app="pay-range">'),
       at('<h2 id="sequence-heading">'), at(toHtml(HERO_LINE)), at('<section class="control">'), at(`<h2>${DIAGRAM_HEADING}</h2>`), at("<h2>Add a law in four steps</h2>"), at(toHtml(SCOPE_SENTENCES[0])), at(toHtml(DISCLAIMER)), at("<footer"),
     ];    expect([...order].sort((a, b) => a - b)).toEqual(order);
@@ -217,7 +219,9 @@ describe("R29: the site", () => {
   it("R29.4: each App is written to dist/<app> with its three files", () => {
     // Changed in revision 4 (D28): the Help_Script sits beside the Root_Page.
     // Changed in revision 5 (R47.3): the Theme_Script sits beside the Root_Page and in each App folder.
-    expect(readdirSync(out).sort()).toEqual(["app.css", "funeral", "help.js", "index.html", "pay-range", "theme.js"]);
+    // Spec 09 R4: and the Key_Page in api/.
+    expect(readdirSync(out).sort()).toEqual(["api", "app.css", "funeral", "help.js", "index.html", "pay-range", "theme.js"]);
+    expect(readdirSync(join(out, "api")).sort()).toEqual(["index.html", "key.js"]);
     for (const app of ["funeral", "pay-range"]) expect(readdirSync(join(out, app)).sort()).toEqual(["app.css", "app.js", "index.html", "theme.js"]);
   });
   it("R47.2: the root page header holds the Night reading toggle and loads the Theme_Script first", () => {

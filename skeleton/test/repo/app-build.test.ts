@@ -24,7 +24,8 @@ describe("R20: static build", () => {
       const deps = Object.keys(pkg.dependencies ?? {}).sort();
       const dev = Object.keys(pkg.devDependencies ?? {}).sort();
       expect(deps, `${file} dependencies`).toEqual([...before.dependencies].sort());
-      const added = ["esbuild", "@playwright/test", "@axe-core/playwright"];
+      // Spec 09: the 2 AWS SDK clients the Key_API bundles.
+      const added = ["esbuild", "@playwright/test", "@axe-core/playwright", "@aws-sdk/client-api-gateway", "@aws-sdk/client-dynamodb"];
       const expectedDev = file === "package.json" ? [...before.devDependencies, ...added].sort() : [...before.devDependencies].sort();
       expect(dev, `${file} devDependencies`).toEqual(expectedDev);
     }
