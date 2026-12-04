@@ -38,8 +38,11 @@ test.describe("R44: Info_Buttons in the browser", () => {
         // The last button, so the open tip of the first does not cover it.
         const b = buttons.last();
         const textOf = async (l: typeof a) => (await l.getAttribute("data-info"))!;
-        // Hover opens, leaving closes.
+        // Spec 08 R8.2: a resting pointer opens the tip after 300 ms, not before; leaving closes.
         await a.hover();
+        await page.waitForTimeout(150);
+        expect(await openText(page)).toBeNull();
+        await page.waitForTimeout(300);
         expect(await openText(page)).toBe(await textOf(a));
         await page.mouse.move(1, 1);
         expect(await openText(page)).toBeNull();
@@ -322,8 +325,11 @@ test.describe("R53: one clear primary action in the browser", () => {
       });
       expect(size.check).toBeGreaterThanOrEqual(48);
       expect(size.sample).toBeGreaterThanOrEqual(44);
-      expect(size.border).toBe(0);
-      expect(size.underline).toContain("underline");
+      // Spec 08 R8.1: a secondary button with its own border, in the Check_Button's row.
+      expect(size.border).toBeGreaterThan(0);
+      expect(size.underline).not.toContain("underline");
+      const rows = await page.evaluate(() => [document.querySelector("#check")!, document.querySelector("#sample")!].map((e) => e.getBoundingClientRect()));
+      expect(Math.abs(rows[0]!.top - rows[1]!.top) < 8 || rows[1]!.top - rows[0]!.bottom < 24).toBe(true);
       // An empty box: the message is shown.
       await page.click("#check");
       await expect(page.locator("#status")).toHaveText("Paste the text of a document first.");

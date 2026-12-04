@@ -2089,3 +2089,192 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Build both Frames in `.field-study/`; run both Field_Studies; publish `docs/field-study.md` and the JSON files; delete the raw files and the Frames.
 - spec: .kiro/specs/08-field-study-and-two-products/tasks.md
 - prev: a971d7da3b068229594981538daa5eab025bd81e4d66777469e0519618978a40
+
+## 2026-12-04T07:54:55.146Z property_failure
+
+- head: 5605b1a
+- via: reporter
+- test: P18: info buttons add help and no words
+- file: skeleton/test/property/shell-info.property.test.ts
+- seed: 170418210
+- prev: cf0f202d5803d7386f098aab8876fe47846e8f7698d2b4683d301e3c6ab71049
+
+## 2026-12-04T07:54:56.377Z property_failure
+
+- head: 5605b1a
+- via: reporter
+- test: P13: every text under From the document is in the paste, and every text under The law says is in its source file
+- file: skeleton/test/property/shell-evidence-law.property.test.ts
+- seed: 1944538689
+- prev: e0dfa820f1792fe077d91fadac86bead30bc02a39ca87937a7dab1f0163f4a13
+
+## 2026-12-04T07:55:15.252Z property_failure
+
+- head: 5605b1a
+- via: reporter
+- test: P11: the results screen holds the disclaimer once, before the first pack
+- file: skeleton/test/property/shell-disclaimer.property.test.ts
+- seed: 351324978
+- prev: 958422d91fed3340e655212c72185ccbec1c4a8d0be0c1a0b8b7e0b14c8d461a
+
+## 2026-12-04T07:55:20.926Z property_failure
+
+- head: 5605b1a
+- via: reporter
+- test: P16: the Headline counts the possible violation cards, and the line under it counts the others
+- file: skeleton/test/property/shell-headline.property.test.ts
+- seed: -1981369800
+- prev: e4763670d1df0c3f60349ac2efeb72ddb5ea7e37350718d436776905ea3d8dc6
+
+## 2026-12-04T07:56:17.203Z property_failure
+
+- head: 5605b1a
+- via: reporter
+- test: P13: every text under From the document is in the paste, and every text under The law says is in its source file
+- file: skeleton/test/property/shell-evidence-law.property.test.ts
+- seed: 573112649
+- prev: 4b3ec50c79277bfaaa665f2e47ca2751a7c23bd1b138ecb27e47be68047c7687
+
+## 2026-12-04T07:58:42.774Z property_failure
+
+- head: 5605b1a
+- via: reporter
+- test: P2 (spec 08): for any text on either App, the verdicts, reasons and evidence are the same with and without the Care_Rules and the Word_Check
+- file: skeleton/test/property/honest-summary.property.test.ts
+- seed: 1321424595
+- prev: 06b1181499db32cd0a8637de93639e2d8a8f6af8660051230aa0799cb756c9f1
+
+## 2026-12-04T08:15:01.033Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 1
+- title: Research, the Field_Studies and their publication
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 96d45ad73105ead02e7da018dbd2f8a3322acf7881a55fc02b58c28c145d00fd
+
+## 2026-12-04T08:15:01.038Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 2.1
+- title: Failing tests: the Root_Page opens with the FTC figure, its source and date; each App page opens with its Field_Study counts, equal to the JSON.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: e1710b342ccacc77f9576c9fc6add41b0fadad1292fee7b5647132db2b4eadea
+
+## 2026-12-04T08:15:01.040Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 2.2
+- title: Build the Root_Page opening and the App Lead_Figures; README first lines.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 576053e7515daa1955b57d015db958c718bb99afd06c189a46319e82059e0920
+
+## 2026-12-04T08:15:01.044Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 3.1
+- title: Failing tests: P1, P2, the 8 recorded documents, the headline wording.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: b9297db8a3eaeccdb6089da2382db86238c0c31cb989992a297aa2c29468d98d
+
+## 2026-12-04T08:15:01.047Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 3.2
+- title: The review tone; `careRules` in the App_Config; the funeral and pay-range Care_Rules.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 41e15fba8ac0e9db3ef435cc21431ff766eb50ba6207995dfade9d61bfe2a030
+
+## 2026-12-04T08:15:01.050Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 4.1
+- title: Failing tests: at most 18 Info_Buttons (P6), the guide's 3 steps, the sample button row, the tip delay, the toggle label, the closed scope block.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 2bd6b9f36c6b0adcd2f968ffa8c11ecc2628b77e6260a125e47a8d84037003b8
+
+## 2026-12-04T08:15:01.053Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 4.2
+- title: The changes, and spec 03's revision row for R41 and R42.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: fc5b9b7cad5c131f2a5bce169b798eb27501f4daf03bd9275967c4f0d0329b04
+
+## 2026-12-04T08:15:01.056Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 5.1
+- title: App_Themes for both Apps; the build adds them.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: e3c964f64eda54b9bd4a6763d7ab43247b2a962c48e5569efcfc6fed6c44537d
+
+## 2026-12-04T08:15:01.059Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 5.2
+- title: The funeral band clause and the FTC call finding; "Questions for the arrangement meeting" and its print.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 6a342a52cf05d3a668a83360ea90165f65b4892473facb7dfa96feed04e3de71
+
+## 2026-12-04T08:15:01.062Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 5.3
+- title: "What to ask the employer" with copy and its fallback; the pay bar.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 1d6318cb874761e70d5770961eaf240c5dd242666b693596d8f330930843639c
+
+## 2026-12-04T08:15:01.065Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 6.1
+- title: The Root_Sequence from the files, with its repo test.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 7ac1922fde354431b53e80c548bd5b3ef961a6f17d16618ebb22aa1515662f44
+
+## 2026-12-04T08:15:01.067Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 6.2
+- title: The Word_Check (P3).
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 56132e80a0740783f1fcb253ba9c1bbaec1a6a7e9f2372bad61b615783aecdce
+
+## 2026-12-04T08:15:01.070Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 6.3
+- title: The Negative_Control script, its JSON, and its counts on the Root_Page and in the README.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 08b707ee7cdc7c047ea5cbd2a1949c620390b6cacbe33b41f8698f1b0cd161d2
+
+## 2026-12-04T08:15:01.072Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 7.1
+- title: Press scale, ease-out curves, the shorter landing, no motion on keys.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 488a29087ee659333f882af58954ae6c61482afb34b00a61cfcdd6e962ff0ebf
+
+## 2026-12-04T08:15:01.075Z task_completed
+
+- head: 5605b1a
+- via: hook
+- task: 7.2
+- title: Browser checks at 390, 768 and 1440 px in both colour sets, with axe.
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: cae0a03c34a78764c7badefc8f9017e0867bf30bf93ae1b6cc217886e119916d

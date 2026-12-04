@@ -41,16 +41,22 @@ describe("The page", () => {
       if (n.tag === "footer") order.push("footer");
     });
     // Changed in revision 4: the Guide sits between the sentence and the sample prompt.
-    expect(order).toEqual(["title", "sentence", "guide", "prompt", "sample", "paste", "check", "status", "results", "scope", "footer"]);
+    // Spec 08 R8.1: the Sample_Button sits beside the Check_Button, with the prompt under them.
+    expect(order).toEqual(["title", "sentence", "guide", "paste", "check", "sample", "prompt", "status", "results", "scope", "footer"]);
     expect(byTag(page, "h1").map(textOf)).toEqual([config.title]);
     // Changed in revision 5 (R49.5): the label is the App_Config's.
   });
   it("R2.4: the scope section lists packs, citations, Not_Checked_Lines and the 3 sentences", () => {
-    const scope = all(page, (n) => n.attrs.class === "scope")[0]!;
-    expect(textOf(byTag(scope, "h2")[0]!)).toBe("What this checks and what it does not");
+    const section = all(page, (n) => n.attrs.class === "scope")[0]!;
+    expect(textOf(byTag(section, "h2")[0]!)).toBe("What this checks and what it does not");
+    // Spec 08 R8.4: the block sits in a disclosure, open before a Check_Run.
+    const scope = byId(section, "scope-details")!;
+    expect(scope.tag).toBe("details");
+    expect(scope.attrs.open).toBe("");
     // Changed in revision 3 (R39.2): 3 groups under level 3 headings; a pack's name is a paragraph above its citations.
     const parts = scope.children.filter((c): c is typeof scope => typeof c !== "string").map((c) => (c.tag === "ul" ? `ul:${byTag(c, "li").map(textOf).join("|")}` : `${c.tag}:${textOf(c)}`));
     expect(parts).toEqual([
+      "summary:What this checks and what it does not",
       "h2:What this checks and what it does not",
       "h3:What it checks",
       ...config.packs.flatMap((s) => [`p:${s.pack.name}`, `ul:${s.pack.clauses.filter((c) => c.kind === "law").map((c) => c.citation).join("|")}`]),
@@ -68,7 +74,7 @@ describe("The page", () => {
   it("R2.6: buttons, label, headings in order, block quotes and lists", () => {
     // Changed in revision 4: every Info_Button is a button too; the action buttons are the ones without the info-button class.
     // Revision 5 (R47.2): the Theme_Toggle in the header comes first.
-    expect(byTag(page, "button").filter((b) => b.attrs.class !== "info-button").map((b) => b.attrs.id)).toEqual(["theme-toggle", "guide-close", "sample", "check"]);
+    expect(byTag(page, "button").filter((b) => b.attrs.class !== "info-button").map((b) => b.attrs.id)).toEqual(["theme-toggle", "guide-close", "check", "sample"]);
     expect(byTag(page, "button").filter((b) => b.attrs.class === "info-button").length).toBeGreaterThan(0);
     expect(byTag(page, "label")[0]!.attrs.for).toBe("paste");
     expect(byTag(page, "textarea")[0]!.attrs.id).toBe("paste");
@@ -153,11 +159,12 @@ describe("The page, revision 2", () => {
     for (const q of insideClass(funeralLike, "full-clause", (n) => n.attrs.class === "law-says")) expect(q.ok).toBe(true);
     for (const c of all(funeralLike, (n) => n.attrs.class === "required")) expect(textOf(c)).toMatch(/^What the law asks for: \S/);
   });
-  it("R27.1: the sample prompt sits above the paste box", () => {
+  it("R27.1, spec 08 R8.1: the Sample_Button is a secondary button in the Check_Button's row, with the prompt under the row", () => {
+    const row = all(page, (n) => (n.attrs.class ?? "").includes("action-row"))[0]!;
+    expect(byTag(row, "button").filter((b) => b.attrs.class !== "info-button").map((b) => [b.attrs.id, textOf(b)])).toEqual([["check", config.checkLabel], ["sample", "Use the sample"]]);
+    expect(byId(page, "sample")!.attrs.class).toBe("secondary");
     const prompt = all(page, (n) => n.attrs.class === "sample-prompt")[0]!;
-    // Changed in revision 5 (R49.5): the prompt is the App_Config's.
-    // Revision 4: the Info_Button beside it is not an action button.
-    expect(byTag(prompt, "button").filter((b) => b.attrs.class !== "info-button").map((b) => [b.attrs.id, textOf(b)])).toEqual([["sample", "Use the sample"]]);
+    expect(textOf(prompt)).toBe(`${config.samplePrompt} ${TEXT.SAMPLE_TAIL}`);
   });
   it("R27.2: the sample button is a button", () => {
     expect(byId(page, "sample")!.attrs.type).toBe("button");
@@ -251,7 +258,9 @@ describe("The page, revision 5: Night reading", () => {
     const toggles = all(page, (n) => n.attrs.id === "theme-toggle");
     expect(toggles).toHaveLength(1);
     expect(all(header, (n) => n.attrs.id === "theme-toggle")).toHaveLength(1);
-    expect(toggles[0]).toEqual(el("button", { id: "theme-toggle", class: "theme-toggle", type: "button", "aria-pressed": "false" }, "Night reading"));
+    // Spec 08 R8.3: the toggle names the set it switches to; help-dom.ts swaps the words from its 2 labels.
+    expect(toggles[0]).toEqual(el("button", { id: "theme-toggle", class: "theme-toggle", type: "button", "data-night": "false", "data-label-night": "Night reading", "data-label-day": "Day reading" }, "Night reading"));
+    expect(TEXT.THEME_TOGGLE_DAY).toBe("Day reading");
     expect(TEXT.THEME_TOGGLE).toBe("Night reading");
   });
 });
@@ -273,7 +282,8 @@ describe("The page, revision 5: the person's moment", () => {
         if (n.attrs.class === "fact") order.push("fact");
         if (n.tag === "blockquote") order.push("clause");
       });
-      expect(order).toEqual(["top", "h1", "moment", ...(c.fact === undefined ? [] : ["fact"]), ...c.featured.map(() => "clause")]);
+      // Spec 08 R4.3, R10.3: the figure first (it has no class this list counts), then the clauses and the fact beside them.
+      expect(order).toEqual(["top", "h1", "moment", ...c.featured.map(() => "clause"), ...(c.fact === undefined ? [] : ["fact"])]);
       expect(textOf(all(h, (n) => n.attrs.class === "moment")[0]!)).toBe(c.moment.join(" "));
       if (c.fact !== undefined) {
         const fact = all(h, (n) => n.attrs.class === "fact")[0]!;
@@ -287,7 +297,8 @@ describe("The page, revision 5: the person's moment", () => {
         expect(q.attrs["data-quote"]).toBe("law");
         expect(textOf(q)).toBe(f.excerpt ?? clause.quotedText);
         expect(all(q, (n) => n.tag === "mark").map(textOf).every((m) => /^(shall|must)$/i.test(m))).toBe(true);
-        if (c !== config) expect(all(q, (n) => n.tag === "mark").length).toBeGreaterThan(0);
+        // Spec 08 R10.4: marked when the clause itself says shall or must.
+        if (c !== config && /\b(shall|must)\b/i.test(clause.quotedText)) expect(all(q, (n) => n.tag === "mark").length).toBeGreaterThan(0);
       });
       expect(all(h, (n) => n.attrs.class === "citation").map(textOf)).toEqual(c.featured.map((f, i) => c.packs[i]!.pack.clauses.find((x) => x.id === f.clauseId)!.citation));
       expect(all(h, (n) => n.attrs.class === "meta").map(textOf).filter((t) => t.startsWith("Text retrieved "))).toHaveLength(c.featured.length);
@@ -309,7 +320,7 @@ describe("The page, revision 5: the person's moment", () => {
     expect(byId(page, "paste-hint")).toEqual(el("p", { id: "paste-hint" }, config.pasteHint));
     expect(byId(page, "paste")!.attrs["aria-describedby"]).toBe("paste-hint");
     const prompt = all(page, (n) => n.attrs.class === "sample-prompt")[0]!;
-    expect(prompt.children[0]).toBe(`${config.samplePrompt} `);
+    expect(prompt.children[0]).toBe(config.samplePrompt);
     expect(byId(page, "check")!.children).toEqual([config.checkLabel]);
     // The Guide names the Check_Button by its label.
     expect(textOf(byId(page, "guide")!)).toContain(`"${config.checkLabel}"`);
@@ -327,7 +338,6 @@ describe("The page, revision 5: checklist and scope", () => {
     expect(c.tag).toBe("section");
     expect(byTag(c, "h2").map(textOf)).toEqual([TEXT.CHECKLIST_HEADING]);
     expect(TEXT.CHECKLIST_HEADING).toBe("What the law asks the document to show");
-    expect(hasInfoAt(c, byTag(c, "h2")[0]!)).toBe(true);
     expect(all(c, (n) => n.attrs.class === "pack-name").map(textOf)).toEqual(config.packs.map((s) => s.pack.name));
     const lists = all(c, (n) => n.attrs.class === "checklist-items");
     expect(lists.map((l) => l.tag)).toEqual(config.packs.map(() => "ol"));
@@ -411,15 +421,20 @@ describe("The page, revision 5: results order", () => {
 describe("The page, revision 5: App_Features", () => {
   const appsP = loadApps5(fileURLToPath5(new URL("../../../", import.meta.url)));
   const feature = (tree: ViewNode) => all(tree, (n) => n.attrs.class === "feature");
-  it("R49.3: the print feature is a secondary button after the Headline", async () => {
+  it("R49.3, spec 08 R10.1, R10.2: after the cards, the funeral questions carry the print button; with no question, the print feature does", async () => {
     const funeral = (await appsP).find((a) => a.feature.kind === "print")!;
     const tree = renderResults(runCheckRun(loadShell(funeral, "2026-12-03" as IsoDate), funeral.sampleDocument));
-    const f = feature(tree);
-    expect(f).toHaveLength(1);
+    expect(feature(tree)).toHaveLength(0);
     const kids = tree.children.filter((c): c is ViewNode => typeof c !== "string");
-    expect(kids.indexOf(f[0]!)).toBe(kids.findIndex((k) => k.attrs.id === "summary") + 1);
-    expect(byTag(f[0]!, "button")).toEqual([el("button", { id: "print", class: "secondary", type: "button" }, funeral.feature.kind === "print" ? funeral.feature.label : "")]);
+    const m = kids.findIndex((k) => k.attrs.id === "module");
+    expect(m).toBe(kids.length - 1);
+    expect(kids[m - 1]!.attrs.class).toBe("pack");
+    expect(kids[m]!.attrs["data-module"]).toBe("questions");
+    expect(byTag(kids[m]!, "button")).toEqual([el("button", { id: "print", class: "secondary", type: "button" }, funeral.module?.kind === "questions" ? funeral.module.printLabel : "")]);
     expect(all(tree, (n) => n.attrs.class === "lead")).toHaveLength(0);
+    // A list with nothing to ask: no module, and the print feature after the Headline.
+    const none = renderResults({ kind: "results", screen: { ...(runCheckRun(loadShell(funeral, "2026-12-03" as IsoDate), funeral.sampleDocument) as { kind: "results"; screen: import("../../browser/cards.ts").ResultsScreen }).screen, module: null } });
+    expect(byTag(feature(none)[0]!, "button")).toEqual([el("button", { id: "print", class: "secondary", type: "button" }, funeral.feature.kind === "print" ? funeral.feature.label : "")]);
   });
   it("R49.4: the lead quotes a pass card, says no pay range found, gives the review reason, or is absent", async () => {
     const pay = (await appsP).find((a) => a.feature.kind === "lead")!;

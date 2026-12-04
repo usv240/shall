@@ -22,7 +22,9 @@
     "test:live": "playwright test -c playwright.live.config.ts",
     "check:repo": "vitest --run skeleton/test/repo/repository.test.ts",
     "check:pack-spec": "vitest --run skeleton/test/repo/repository.test.ts -t \"pack spec\"",
-    "evidence": "node scripts/evidence.mjs"
+    "evidence": "node scripts/evidence.mjs",
+    "negative-control": "node scripts/negative-control.mjs",
+    "field-study": "node scripts/field-study.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

@@ -204,13 +204,13 @@ describe("The DOM binding, revision 5: quiet status", () => {
 import { instantOpen } from "../../browser/toggletip.ts";
 describe("The DOM binding, revision 5: motion", () => {
   afterEach(() => vi.useRealTimers());
-  it("R56.5: a jump marks its target as landed for 900ms", () => {
+  it("R56.5: a jump marks its target as landed for 400ms (spec 08 R15.1)", () => {
     vi.useFakeTimers();
     const attrs = new Map<string, string>();
     const target = { setAttribute: (k: string, v: string) => void attrs.set(k, v), removeAttribute: (k: string) => void attrs.delete(k) };
     markLanded(target);
     expect(attrs.has("data-landed")).toBe(true);
-    vi.advanceTimersByTime(899);
+    vi.advanceTimersByTime(399);
     expect(attrs.has("data-landed")).toBe(true);
     vi.advanceTimersByTime(1);
     expect(attrs.has("data-landed")).toBe(false);
@@ -220,5 +220,26 @@ describe("The DOM binding, revision 5: motion", () => {
     expect(instantOpen(1000, 1200)).toBe(true);
     expect(instantOpen(1000, 1299)).toBe(true);
     expect(instantOpen(1000, 1300)).toBe(false);
+  });
+});
+// Spec 08 R11.1, R11.2: the copy of the questions.
+import { onCopy } from "../../browser/dom.ts";
+import { COPIED, COPY_FALLBACK } from "../../browser/shell-text.ts";
+describe("Spec 08: copying the questions", () => {
+  it("R11.1: copies the text with the Clipboard API and says so", async () => {
+    let got = "";
+    const status = { textContent: "" as string | null };
+    await onCopy({ innerText: " Q1\nQ2 " }, status, { writeText: async (t: string) => void (got = t) }, () => undefined);
+    expect(got).toBe("Q1\nQ2");
+    expect(status.textContent).toBe(COPIED);
+  });
+  it("R11.2: when copying fails or there is no clipboard, selects the text and says how to copy", async () => {
+    for (const clip of [undefined, { writeText: () => Promise.reject(new Error("denied")) }]) {
+      let selected = false;
+      const status = { textContent: "" as string | null };
+      await onCopy({ innerText: "Q1" }, status, clip, () => void (selected = true));
+      expect(selected).toBe(true);
+      expect(status.textContent).toBe(COPY_FALLBACK);
+    }
   });
 });

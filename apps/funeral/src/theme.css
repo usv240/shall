@@ -1,0 +1,103 @@
+/* The funeral App_Theme (spec 08 R9.2): calm and paper-like, set like a printed General Price List. Added after
+   the shared styles by scripts/build-app.mjs. Every text colour here meets 4.5 to 1 on its own background. */
+:root {
+  --accent: #3B5B7A;
+  --bg: #FBF8F1;
+  --fg: #221E18;
+  --muted: #574F45;
+  --border: #574F45;
+  --surface: #F1EBDE;
+  --paper: #FFFFFF;
+  --pv-tint: #FBF0DC;
+  --mark-bg: #F6E7B0;
+  --size-figure: clamp(3rem, 2rem + 4.5vw, 5rem);
+}
+/* Night colours on screen only: a printout uses the light set (spec 03 R49.3). */
+@media screen {
+  html[data-theme="night"] {
+    --bg: #16130F;
+    --fg: #ECE6DC;
+    --muted: #C2B8A8;
+    --border: #A89E8F;
+    --surface: #221E18;
+    --paper: #1C1814;
+    --pv-tint: #2B2216;
+    --mark-bg: #4D3B00;
+  }
+}
+body {
+  font-family: var(--font-law);
+}
+/* The band reads like the head of a printed list: a serif title on a quiet ink-blue strip. */
+.band .figure,
+.band .figure-text {
+  font-family: var(--font-law);
+}
+.band .figure {
+  font-weight: 600;
+}
+.checklist h2,
+.results-column > div > h2,
+.pack h3,
+.module h3 {
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+}
+/* The checklist is a price list: each item, a dotted leader, then its state where a price would be. */
+.checklist-items {
+  padding-left: 1.5rem;
+}
+.checklist-items li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  margin: 0.25rem 0;
+}
+.checklist-items .checklist-cites {
+  color: var(--muted);
+}
+.checklist-items .pending {
+  flex: 1 0 8rem;
+  text-align: right;
+  border-bottom: 2px dotted var(--muted);
+  color: var(--muted);
+}
+/* Each card is a sheet of paper on the desk, with the verdict rule down its left edge. */
+.card,
+.module,
+.lead-figure-card {
+  background: var(--paper);
+}
+.card[data-verdict="possible_violation"] {
+  background: var(--pv-tint);
+}
+.card {
+  padding: 1.25rem 1.5rem;
+}
+.module {
+  border-top: 4px double var(--muted);
+  border-bottom: 4px double var(--muted);
+  padding: 1rem 1.5rem;
+}
+.module-lines blockquote {
+  margin: 0.25rem 0 0;
+}
+button {
+  font-family: var(--font-ui);
+}
+@media print {
+  :root,
+  html[data-theme="night"] {
+    --bg: #FFFFFF;
+    --paper: #FFFFFF;
+    --surface: #FFFFFF;
+  }
+  .module {
+    padding: 0;
+    border: 0;
+  }
+  .module-lines li + li {
+    margin-top: 0.5rem;
+  }
+}

@@ -28,7 +28,8 @@ describe("The Document_View", () => {
       const page = renderPage(app, loadShell(app, TODAY));
       const area = byId(page, "paste-area")!;
       // Revision 5 (R49.5): the hint under the label sits in the area too.
-    expect(ids(area)).toEqual(["paste-area", "sample", "paste-hint", "paste", "check"]);
+    // Spec 08 R8.1: the Sample_Button sits beside the Check_Button.
+      expect(ids(area)).toEqual(["paste-area", "paste-hint", "paste", "check", "sample"]);
       const doc = byId(page, "document")!;
       expect(doc.tag).toBe("section");
       expect(doc.attrs.hidden).toBe("");

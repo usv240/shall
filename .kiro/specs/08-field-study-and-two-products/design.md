@@ -28,6 +28,7 @@ New features stop at 10:00 am PT on Dec 4, 2026.
 | D11 | The Word_Check uses a word-level longest common subsequence between the statement's words and a window of the text that starts near a shared word. It shows the window's exact characters. | Deterministic, fast for a 20,000 character text, and every shown word is verbatim. |
 | D12 | The Lead_Figure of the Root_Page is the FTC's 221 of 278 (fees not mentioned until asked). | It is the moment Shall is for: a family learns of a fee only when they know to ask. It is official, dated and on p. 20 of the report. |
 | D13 | The App pages lead with their own Field_Study counts. | The owner asked for each App's own real number. |
+| D14 | The byte budgets of spec 03 R46 for each App script (100,000 to 115,000), each style sheet (14,000 to 22,000) and the whole site (260,000 to 310,000) are raised; the page, help and theme budgets stay. | The Care_Rules, the Word_Check, the App_Modules and the App_Themes add about 3 KB of script and 3 KB of styles per App. The approval of this spec does not keep the budgets, and a budget still fails the build if the site grows past it. |
 
 ## Field_Study
 
@@ -67,7 +68,7 @@ The funeral sample's list of containers is "[List of containers]", so its contai
 
 ## Root_Sequence
 
-`scripts/build-site.mjs` reads: the sentence of `docs/sources/16-cfr-453_2026-11-15.txt` that holds "Place the following disclosure ... embalming"; the criterion of `.kiro/specs/04-funeral-pack/requirements.md` tagged `[clause:16-cfr-453.3-a-2-ii]`; the line of `apps/funeral/packs/ftc-funeral-rule/index.ts` that declares the embalming check; and the embalming card of a Check_Run of the funeral sample. A test checks each equals its file.
+The pay-range App_Config names the clause and the example: Cal. Lab. Code 432.3(c)(3), "An employer with 15 or more employees shall include the pay scale for a position in any job posting.", the only shipped clause whose own text says "shall" in its first sentence, and a 3 line synthetic posting in Los Angeles with 40 employees and no pay. `scripts/build-site.mjs` reads: the clause line of its saved source (`docs/sources/ca-lab-432.3_2026-11-15.txt`); the first criterion of the pack's Pack_Spec tagged `[clause:ca-lab-432.3-c3]` that says "Possible_Violation"; the line of the pack module that declares the Check; and the card a Check_Run of the example gives. A test checks each equals its file. The funeral embalming clause has no "shall" or "must" of its own, so it leads the funeral band instead (R10.4).
 
 ## Negative_Control
 

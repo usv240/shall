@@ -28,6 +28,10 @@
   --size-moment: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-law: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  /* Spec 08 R12: the Root_Sequence shows lines of the repository in a monospace face. */
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* Spec 08 R4: the Lead_Figure, the largest step. An App_Theme may set its own. */
+  --size-figure: clamp(3rem, 2rem + 5vw, 5.5rem);
 }
 /* Revision 5 (R47, D34): the Night_Set, chosen by the Theme_Toggle, never by the system setting. */
 html[data-theme="night"] {
@@ -148,15 +152,17 @@ button {
   font-size: var(--size-h4);
   font-weight: 600;
 }
-/* Revision 5 (R53.2): the Sample_Button is a text button. */
+/* Spec 08 R8.1: the Sample_Button is a secondary button beside the Check_Button. */
 #sample {
-  border: 0;
-  min-height: 44px;
-  padding: 0.25rem 0.25rem;
-  background: transparent;
-  color: var(--focus);
-  text-decoration: underline;
+  min-height: 48px;
   font-weight: 600;
+}
+.action-row {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.action-row .info {
+  margin-left: -0.5rem;
 }
 button[disabled] {
   cursor: not-allowed;
@@ -164,11 +170,8 @@ button[disabled] {
   border-color: var(--muted);
 }
 .sample-prompt {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  font-weight: 600;
+  margin: 0 0 1rem;
+  color: var(--muted);
 }
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -258,6 +261,16 @@ summary {
 }
 .headline[data-tone="pass"] {
   color: var(--pass);
+}
+/* Spec 08 R5.2, D6: when a person must look, the Headline is in the needs human review colour, never green. */
+.headline[data-tone="review"],
+.headline-sub {
+  color: var(--nhr);
+}
+.headline-sub {
+  margin: 0;
+  font-size: var(--size-h4);
+  font-weight: 600;
 }
 .headline-count {
   font-size: var(--size-display);
@@ -472,6 +485,7 @@ a.action {
     padding: 0 0.75rem;
   }
 }@media (min-width: 1024px) {
+  .band .band-body:has(> .band-clauses),
   .band[data-voice="ui"] .band-body:has(> .band-clauses) {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -625,7 +639,7 @@ a.action {
   background: transparent;
   color: var(--band-fg);
 }
-.theme-toggle[aria-pressed="true"] {
+.theme-toggle[data-night="true"] {
   box-shadow: inset 0 0 0 2px var(--band-fg);
 }
 /* Revision 5 (R48, R49.2): the Header_Band. Its text is var(--band-fg) on the accent. */
@@ -651,8 +665,10 @@ a.home {
   font-size: var(--size-moment);
   line-height: 1.5;
 }
-.band[data-voice="law"] .band-body {
-  max-width: 44rem;
+@media (max-width: 1023px) {
+  .band[data-voice="law"] .band-body {
+    max-width: 44rem;
+  }
 }
 .band[data-voice="law"] h1,
 .band[data-voice="law"] .moment {
@@ -769,7 +785,7 @@ button.secondary {
   white-space: nowrap;
 }
 /* Revision 5 (R56.5): a jump target lands with a mark layer behind its text. Under reduced motion it simply
-   shows for the 900ms that data-landed is set. */
+   shows for the 400ms that data-landed is set (spec 08 R15.1). */
 [data-landed] {
   position: relative;
   z-index: 0;
@@ -783,7 +799,7 @@ button.secondary {
   opacity: 1;
   pointer-events: none;
 }
-/* Revision 5 (R56): motion that serves. Transform and opacity only, 200ms or less, 900ms for the landing. */
+/* Revision 5 (R56), spec 08 R15: motion that serves. Transform and opacity only, ease-out, under 300ms, 400ms for the landing. */
 @keyframes shall-tip {
   from {
     opacity: 0;
@@ -813,9 +829,16 @@ button.secondary {
   a.action {
     transition: transform 120ms var(--ease-out);
   }
-  button:active,
-  a.action:active {
+  /* Spec 08 R15.2: a key press shows no motion; a keyboard press keeps :focus-visible. */
+  button:active:not(:focus-visible),
+  a.action:active:not(:focus-visible) {
     transform: scale(0.97);
+  }
+  .info-button:focus-visible + .info-tip[data-open],
+  [data-keyboard] .results-column .summary,
+  [data-keyboard] .results-column .pack,
+  [data-keyboard] [data-landed]::after {
+    animation: none;
   }
   .info-tip[data-open] {
     transform-origin: top left;
@@ -838,7 +861,7 @@ button.secondary {
     animation-delay: 180ms;
   }
   [data-landed]::after {
-    animation: shall-land 900ms var(--ease-out) forwards;
+    animation: shall-land 400ms var(--ease-out) forwards;
   }
 }
 /* R56.6: hover styles only where a fine pointer can hover. */
@@ -847,4 +870,259 @@ button.secondary {
   a:hover {
     text-decoration-thickness: 2px;
   }
+}
+/* ---------- Spec 08. Shared parts only: each App's look is in its own App_Theme (apps/<app>/src/theme.css). ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* R4: the Lead_Figure, the one dominant thing of the first screen. */
+.lead-figure {
+  margin: 0.5rem 0 1rem;
+}
+.lead-figure p {
+  margin: 0;
+}
+.figure {
+  font-size: var(--size-figure);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.figure-text {
+  font-size: var(--size-moment);
+  font-weight: 600;
+  max-width: 40rem;
+}
+.figure-beside,
+.figure-source {
+  margin-top: 0.5rem;
+  max-width: 40rem;
+}
+.figure-source {
+  margin-top: 0.25rem;
+}
+.lead-figure + h1 {
+  font-size: var(--size-h2);
+}
+.root-lead {
+  margin: 0 0 1rem;
+  max-width: 44rem;
+}
+.root-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+}
+.root-actions a.action {
+  color: var(--accent);
+}
+.scale {
+  margin: 1.5rem 0;
+}
+.scale h2 {
+  margin: 0 0 0.25rem;
+}
+.scale-line {
+  margin: 0 0 0.25rem;
+  font-size: var(--size-h4);
+}
+.panel-figure {
+  margin: 0 0 0.5rem;
+}
+.panel-figure-number {
+  font-size: var(--size-h1);
+  font-weight: 700;
+}
+/* R6: a Care_Note on a pass card. */
+.care {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--nhr);
+  background: var(--surface);
+}
+.care p {
+  margin: 0.25rem 0;
+}
+.card[data-care] .care .label {
+  color: var(--nhr);
+}
+/* R13: the Word_Check. A marked word differs; it is underlined as well as tinted, so colour is not the only signal. */
+.word-check {
+  margin: 1rem 0;
+}
+.word-check-name {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+mark.differs {
+  background: var(--mark-bg);
+  color: var(--fg);
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+.word-check-note {
+  margin: 0.5rem 0 0;
+}
+/* R10, R11: the App_Module. */
+.module {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+}
+.module h3 {
+  margin: 0;
+}
+.module-lines {
+  padding-left: 1.5rem;
+}
+.module-lines li + li {
+  margin-top: 0.75rem;
+}
+.module-lines p {
+  margin: 0;
+}
+.module-status:empty {
+  display: none;
+}
+/* R11.3: the pay bar. dom.ts places the fill from its data attributes. */
+.pay-bar {
+  margin: 0.75rem 0;
+}
+.pay-bar p {
+  margin: 0;
+}
+.pay-bar-label {
+  color: var(--muted);
+}
+.pay-bar-track {
+  position: relative;
+  display: block;
+  height: 1rem;
+  margin: 0.375rem 0;
+  background: var(--surface);
+  border-radius: 0.5rem;
+}
+.pay-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: var(--accent);
+  border-radius: 0.5rem;
+}
+.pay-bar-ends {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* R8.4: the scope block's disclosure. */
+#scope-details > summary {
+  font-size: var(--size-h2);
+  margin: 1.5rem 0 0.5rem;
+}
+/* R12: the Root_Sequence. Static under reduced motion; one step after another otherwise, each under 300 ms. */
+.sequence-section {
+  margin: 2rem 0;
+}
+.sequence {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.seq-step {
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+}
+.seq-label {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.seq-code {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-code);
+  font-size: var(--size-body);
+  overflow-wrap: anywhere;
+}
+.code-line {
+  display: block;
+}
+.seq-card {
+  margin: 0;
+  background: var(--bg);
+}
+.seq-reading {
+  margin: 0;
+  font-size: var(--size-h4);
+  font-weight: 700;
+}
+.seq-note {
+  margin: 0.5rem 0 0.25rem;
+}
+.seq-example {
+  margin: 0;
+}
+.control {
+  margin: 2rem 0;
+}
+@media (min-width: 1024px) {
+  .sequence {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@keyframes shall-step {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seq-step {
+    animation: shall-step 240ms var(--ease-out) backwards;
+  }
+  .seq-step[data-step="2"] {
+    animation-delay: 240ms;
+  }
+  .seq-step[data-step="3"] {
+    animation-delay: 480ms;
+  }
+  .seq-step[data-step="4"] {
+    animation-delay: 720ms;
+  }
+}
+@media print {
+  .module {
+    break-inside: avoid;
+  }
+  /* R10.2: with the questions on screen, the printout is the questions, the summary and the disclaimer. */
+  body:has(#module[data-module="questions"]) .band-top,
+  body:has(#module[data-module="questions"]) .band-clauses,
+  body:has(#module[data-module="questions"]) .band .lead-figure,
+  body:has(#module[data-module="questions"]) .band .moment,
+  body:has(#module[data-module="questions"]) .input-column,
+  body:has(#module[data-module="questions"]) .document-column,
+  body:has(#module[data-module="questions"]) .scope,
+  body:has(#module[data-module="questions"]) .site-footer,
+  body:has(#module[data-module="questions"]) .results-column .pack,
+  body:has(#module[data-module="questions"]) .results-column .feature {
+    display: none;
+  }
+}/* A link in a band line that wraps stays one target, so focus and a pointer land on it (spec 03 R43.3). */
+.band .fact a,
+.figure-source a,
+.scale-line a {
+  display: inline-block;
 }

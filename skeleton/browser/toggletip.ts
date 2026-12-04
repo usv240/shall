@@ -35,3 +35,6 @@ export function nextTip(s: TipState, e: TipEvent): TipState {
 export function instantOpen(lastClose: number | null, now: number): boolean {
   return lastClose !== null && now - lastClose < 300;
 }
+
+/** Spec 08 R8.2: how long a resting pointer waits before the first tip opens. */
+export const HOVER_DELAY_MS = 300;

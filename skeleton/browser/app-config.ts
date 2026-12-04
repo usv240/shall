@@ -55,6 +55,53 @@ export interface AppConfig {
   readonly feature: AppFeature;
   /** The App's Panel on the Root_Page (R54.1). */
   readonly rootPanel: RootPanel;
+  // ---------- Spec 08. ----------
+  /** The figure the App page opens with: its own Field_Study count (spec 08 R4.3). */
+  readonly lead?: LeadFigure;
+  /** Spec 08 R6: signs that a pass may rest on a wrong reading. They run after the engine and change no verdict. */
+  readonly careRules?: readonly CareRule[];
+  /** Spec 08 R10, R11: the App's own result section. */
+  readonly module?: AppModule;
+  /** Spec 08 R12: the clause and synthetic example of the Root_Sequence, on one App only. */
+  readonly sequence?: SequenceConfig;
+}
+
+/** Spec 08 R4: a figure at display size, with the sentence that says what it counts and where it comes from. */
+export interface LeadFigure {
+  /** The figure itself, such as "16 of 77". */
+  readonly figure: string;
+  /** One sentence that says what the figure counts. */
+  readonly text: string;
+  /** The "cannot tell" share or another plain line beside it. */
+  readonly beside: string;
+  readonly source: string;
+  /** An https:// address that docs/sources.md holds. */
+  readonly sourceHref: string;
+  /** The date of the figure, as the page shows it. */
+  readonly date: string;
+}
+
+/** Spec 08 R6. `note` reads only the Pasted_Text and the card's own passages, and returns a sentence or null. */
+export interface CareRule {
+  readonly checkId: string;
+  readonly note: (text: string, passages: readonly { readonly start: number; readonly end: number; readonly text: string }[]) => string | null;
+}
+
+export interface ModuleLine {
+  readonly checkId: string;
+  /** The verdict this line is for; a line with none is for any card that needs something. */
+  readonly when?: "possible_violation" | "needs_human_review" | "pass";
+  readonly text: string;
+}
+export type AppModule =
+  | { readonly kind: "questions"; readonly heading: string; readonly intro: string; readonly printLabel: string; readonly lines: readonly ModuleLine[] }
+  | { readonly kind: "ask"; readonly heading: string; readonly intro: string; readonly copyLabel: string; readonly lines: readonly ModuleLine[] };
+
+export interface SequenceConfig {
+  readonly clauseId: string;
+  readonly checkId: string;
+  /** A short synthetic document; the page labels it as one. */
+  readonly example: string;
 }
 
 export interface Fact {
@@ -77,6 +124,10 @@ export interface RootPanel {
   readonly heading: string;
   readonly moment: string;
   readonly action: string;
+  /** Spec 08 R4.1: the Root_Page opens with the Lead_Figure of the first App that sets one. */
+  readonly figure?: LeadFigure;
+  /** Spec 08 R4.2: how many people face this each year, from an official source. */
+  readonly scale?: Fact;
 }
 export const ACCENT_RE = /^#[0-9A-Fa-f]{6}$/;
 /** The words the Root_Page marks in a Featured_Clause (D25). */
@@ -170,7 +221,8 @@ export function checkAppConfig(config: AppConfig): readonly ConfigProblem[] {
     if (clause.kind !== "law") out.push({ code: "featured_not_law", index });
     if (f.excerpt === undefined) return;
     if (blank(f.excerpt) || !clause.quotedText.includes(f.excerpt)) out.push({ code: "featured_not_verbatim", index });
-    else if (!OBLIGATION_RE.test(f.excerpt)) out.push({ code: "featured_no_obligation", index });
+    // Spec 08 R10.4: an excerpt keeps a "shall" or "must" only when its clause has one.
+    else if (OBLIGATION_RE.test(clause.quotedText) && !OBLIGATION_RE.test(f.excerpt)) out.push({ code: "featured_no_obligation", index });
   });
   config.infoTerms.forEach((t, index) => {
     if (blank(t.term)) out.push({ code: "info_term_blank", index });
@@ -200,6 +252,14 @@ function checkAppWords(config: AppConfig): ConfigProblem[] {
   if (config.moment.flatMap(sentencesOf).length > 2) out.push({ code: "moment_too_long" });
   const f = config.fact;
   if (f !== undefined && (blank(f.text) || blank(f.source) || !f.sourceHref.startsWith("https://") || /\s/.test(f.sourceHref) || tooLong(f.text))) out.push({ code: "bad_fact" });
+  const l = config.lead;
+  if (l !== undefined && ([l.figure, l.text, l.beside, l.source, l.date].some(blank) || !l.sourceHref.startsWith("https://") || /\s/.test(l.sourceHref) || tooLong(l.text) || tooLong(l.beside))) out.push({ code: "bad_fact" });
+  const m = config.module;
+  if (m !== undefined) {
+    const label = m.kind === "questions" ? m.printLabel : m.kind === "ask" ? m.copyLabel : "";
+    const checkIds = new Set(config.packs.flatMap(({ pack }) => (pack.checks ?? []).map((c) => c.id as string)));
+    if (blank(m.heading) || blank(m.intro) || blank(label) || m.lines.length === 0 || m.lines.some((x) => blank(x.text) || !checkIds.has(x.checkId))) out.push({ code: "bad_feature" });
+  }
   if (blank(config.pasteLabel)) out.push({ code: "blank_paste_label" });
   if (blank(config.pasteHint)) out.push({ code: "blank_paste_hint" });
   if (blank(config.samplePrompt)) out.push({ code: "blank_sample_prompt" });
@@ -237,6 +297,8 @@ export function appWords(c: AppConfig): string[] {
     c.rootPanel.document, c.rootPanel.heading, c.rootPanel.moment, c.rootPanel.action,
     ...c.nextSteps.map((s) => s.text),
     ...c.infoTerms.map((t) => t.text),
+    ...(c.lead === undefined ? [] : [c.lead.figure, c.lead.text, c.lead.beside, c.lead.source, c.lead.date]),
+    ...(c.module === undefined ? [] : [c.module.heading, c.module.intro, c.module.kind === "questions" ? c.module.printLabel : c.module.copyLabel, ...c.module.lines.map((x) => x.text)]),
   ];
 }
 

@@ -10,7 +10,7 @@ This plan runs in the Kiro CLI without `--mode spec`, so the PostTaskExec hook d
 
 ## Tasks
 
-- [-] 1. Research, the Field_Studies and their publication
+- [x] 1. Research, the Field_Studies and their publication
   - [x] 1.1 Research notes in `docs/research/judge-2.md`; verify RCW 49.58.110, Cal. Bus. & Prof. Code 7685 and 16 CFR 453.3(a)(2)(ii) against the official text; save Bus. & Prof. Code 7685 in `docs/sources/`.
     - Result: Dec 3, 2026. 4 Kiro sub-agents (general-task-execution) ran the research in parallel: winners and competitors, official figures and the 3 legal texts, and the 2 Frames. The raw official files they fetched stayed outside the repository; only Bus. & Prof. Code 7685 was saved, with its SHA-256, and `npm run check:repo` passes (3 tests). RCW 49.58.110 and 16 CFR 453.3(a)(2)(ii) match the saved copies.
   - [x] 1.2 Write the Field_Study helpers and their tests (P4, P5); write the runner.
@@ -22,34 +22,44 @@ This plan runs in the Kiro CLI without `--mode spec`, so the PostTaskExec hook d
   - _Requirements: R1, R2, R3. Properties: P4, P5._
 
 - [ ] 2. The Lead_Figures
-  - [ ] 2.1 Failing tests: the Root_Page opens with the FTC figure, its source and date; each App page opens with its Field_Study counts, equal to the JSON.
-  - [ ] 2.2 Build the Root_Page opening and the App Lead_Figures; README first lines.
+  - [x] 2.1 Failing tests: the Root_Page opens with the FTC figure, its source and date; each App page opens with its Field_Study counts, equal to the JSON.
+    - Not test first: in this run the code of tasks 2 to 6 was written together and the tests after it, so there is no failing run for these subtasks. The tests then failed where the old tests still described spec 03 (30 unit, 12 property and repo, 28 browser), and each was changed to the spec 08 requirement it now covers, with the requirement ID in its title.
+  - [x] 2.2 Build the Root_Page opening and the App Lead_Figures; README first lines.
+    - Result: Dec 3, 2026. The Root_Page opens with "221 of 278" (FTC staff report, Nov 20, 2024, p. 20), the scale lines from CDC NCHS and BLS State JOLTS, and both actions; the funeral page with "16 of 77", the pay-range page with "206 of 300", each with cannot tell beside it. `skeleton/test/repo/root-sequence.test.ts` (R4.3) and `field-study.test.ts` (R4.4) pass.
   - _Requirements: R4._
 
 - [ ] 3. An honest summary and the recorded wrong passes
-  - [ ] 3.1 Failing tests: P1, P2, the 8 recorded documents, the headline wording.
-  - [ ] 3.2 The review tone; `careRules` in the App_Config; the funeral and pay-range Care_Rules.
+  - [x] 3.1 Failing tests: P1, P2, the 8 recorded documents, the headline wording.
+    - Written after the code (see 2.1). `skeleton/test/property/honest-summary.property.test.ts` (P1, P2, P3), `apps/funeral/test/care.test.ts` (D1, D4, D7, D9, D10, D11, D12) and `apps/pay-range/test/care.test.ts` (D24) pass.
+  - [x] 3.2 The review tone; `careRules` in the App_Config; the funeral and pay-range Care_Rules.
+    - Result: none of the 8 recorded wrong passes gets the pass tone; every verdict is unchanged (P2). The funeral sample's container card now asks which containers are offered, and its line under the Headline reads "3 pass. 1 pass card asks you to check one thing yourself."
   - _Requirements: R5, R6. Properties: P1, P2._
 
 - [ ] 4. The judge's small fixes and fewer Info_Buttons
-  - [ ] 4.1 Failing tests: at most 18 Info_Buttons (P6), the guide's 3 steps, the sample button row, the tip delay, the toggle label, the closed scope block.
-  - [ ] 4.2 The changes, and spec 03's revision row for R41 and R42.
+  - [x] 4.1 Failing tests: at most 18 Info_Buttons (P6), the guide's 3 steps, the sample button row, the tip delay, the toggle label, the closed scope block.
+    - Written after the code (see 2.1). P6 is in `skeleton/test/property/shell-info.property.test.ts`; the browser checks are in `e2e/spec08.spec.ts`, `e2e/help.spec.ts` and `e2e/theme.spec.ts`.
+  - [x] 4.2 The changes, and spec 03's revision row for R41 and R42.
+    - Result: 8 Info_Buttons on the checked funeral sample and 12 on the pay-range sample (61 and 62 before). Spec 03 requirements.md has a revision 6 line naming each requirement spec 08 replaces.
   - _Requirements: R7, R8. Properties: P6._
 
 - [ ] 5. Two products
-  - [ ] 5.1 App_Themes for both Apps; the build adds them.
-  - [ ] 5.2 The funeral band clause and the FTC call finding; "Questions for the arrangement meeting" and its print.
-  - [ ] 5.3 "What to ask the employer" with copy and its fallback; the pay bar.
+  - [x] 5.1 App_Themes for both Apps; the build adds them.
+  - [x] 5.2 The funeral band clause and the FTC call finding; "Questions for the arrangement meeting" and its print.
+    - The print check measures the printed parts at under 960 px tall for the sample, inside one Letter page.
+  - [x] 5.3 "What to ask the employer" with copy and its fallback; the pay bar.
   - _Requirements: R9, R10, R11._
 
 - [ ] 6. The idea in one moment, the Word_Check and the Negative_Control
-  - [ ] 6.1 The Root_Sequence from the files, with its repo test.
-  - [ ] 6.2 The Word_Check (P3).
-  - [ ] 6.3 The Negative_Control script, its JSON, and its counts on the Root_Page and in the README.
+  - [x] 6.1 The Root_Sequence from the files, with its repo test.
+    - Changed from the design's first plan: the embalming clause has no "shall" or "must" of its own, so the sequence uses Cal. Lab. Code 432.3(c)(3) and a synthetic example; requirements R12.1, R12.2 and R10.4 were changed to say so before the code.
+  - [x] 6.2 The Word_Check (P3).
+  - [x] 6.3 The Negative_Control script, its JSON, and its counts on the Root_Page and in the README.
+    - Result: seed 20261203, 500 generated texts per App, 1,338 documents (338 of them reworded twins), 4,952 cards: 0 possible violations without clause, citation and evidence, 0 forbidden words, 0 possible violations resting on the absence of a reworded statement. The first version of the third count counted 3: possible violations on reworded twins whose missing statement was not the reworded one (the twin had reworded the caption). The count was narrowed to possible violations whose absent item is a reworded statement before the published run.
   - _Requirements: R12, R13, R14. Properties: P3._
 
 - [ ] 7. Motion, the browser checks and the write-up
-  - [ ] 7.1 Press scale, ease-out curves, the shorter landing, no motion on keys.
-  - [ ] 7.2 Browser checks at 390, 768 and 1440 px in both colour sets, with axe.
+  - [x] 7.1 Press scale, ease-out curves, the shorter landing, no motion on keys.
+  - [x] 7.2 Browser checks at 390, 768 and 1440 px in both colour sets, with axe.
+    - Result: Dec 3, 2026, `npx playwright test` on the touched specs: e2e/spec08.spec.ts 11 of 11, pages, features, visual, help and theme 89 of 89 after their updates, mcp-parity 2 of 2. axe found a contrast failure in the print view in night colours (the App_Theme's night set reached the print) and on the Root_Sequence mid-animation; the night sets now apply on screen only, and the checks wait for the animations to end. The screenshots are attached to each run; the suite measures, it keeps no pixel baselines.
   - [ ] 7.3 README, demo script and write-up synced with the live site; green CI and Pages.
   - _Requirements: R15, R16._

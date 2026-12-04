@@ -59,7 +59,9 @@ describe("Styles", () => {
         // Revision 3 (R37.4): a font-size is a custom property of the type scale, resolved here.
         if (d.startsWith("font-size")) expect(remOf(d.slice(d.indexOf(":") + 1)), `${r.sel} ${d}`).toBeGreaterThanOrEqual(1);
         const lh = /^line-height:\s*([0-9.]+)$/.exec(d);
-        if (lh) expect(Number(lh[1]), `${r.sel} ${d}`).toBeGreaterThanOrEqual(1.5);
+        // Spec 08 R4: the Lead_Figure is a number at display size, not body text, so it sets tighter.
+        if (lh && r.sel === ".figure") expect(Number(lh[1])).toBeGreaterThanOrEqual(1);
+        else if (lh) expect(Number(lh[1]), `${r.sel} ${d}`).toBeGreaterThanOrEqual(1.5);
         else if (d.startsWith("line-height")) throw new Error(`line-height not unitless: ${d}`);
       }
     }
@@ -83,7 +85,8 @@ describe("Styles", () => {
       for (const d of r.decls.filter((x) => /^(transition|animation)/.test(x))) {
         const value = d.slice(d.indexOf(":") + 1).trim();
         if (value === "none") continue;
-        for (const ms of [...value.matchAll(/(\d+)ms/g)].map((m) => Number(m[1]))) expect(ms === 900 ? r.sel.includes("[data-landed]") : ms <= 200, `${r.sel} ${d}`).toBe(true);
+        // Spec 08 R15.1: each motion under 300ms and the landing at most 400ms; a delay only staggers the steps.
+        if (!d.startsWith("animation-delay")) for (const ms of [...value.matchAll(/(\d+)ms/g)].map((m) => Number(m[1]))) expect(r.sel.includes("[data-landed]") ? ms <= 400 : ms < 300, `${r.sel} ${d}`).toBe(true);
         if (d.startsWith("transition")) for (const part of value.split(",")) expect(["transform", "opacity"], `${r.sel} ${d}`).toContain(part.trim().split(/\s+/)[0]);
         if (d.startsWith("animation:")) {
           const name = value.split(/\s+/)[0]!;
@@ -163,7 +166,9 @@ describe("Styles, revision 3: type", () => {
     for (const sel of ['blockquote[data-quote="law"]', 'blockquote[data-quote="guidance"]', ".law-words", ".hero-clause"]) expect(declOf(sel, "font-family") ?? "", sel).toMatch(LAW_SERIF);
     expect(declOf('blockquote[data-quote="document"]', "font-family")).toBe("var(--font-ui)");
     const families = RULES.flatMap((r) => r.decls.filter((d) => d.startsWith("font-family:")).map((d) => d.slice(12).trim()));
-    for (const f of families) expect(["var(--font-ui)", "var(--font-law)"], f).toContain(f);
+    for (const f of families) expect(["var(--font-ui)", "var(--font-law)", "var(--font-code)"], f).toContain(f);
+    // Spec 08 R12: the monospace face only for the lines of the repository on the Root_Sequence.
+    expect(RULES.filter((r) => r.decls.includes("font-family: var(--font-code)")).map((r) => r.sel)).toEqual([".seq-code"]);
   });
   it("R37.2: the styles load no font", () => {
     expect(CSS).not.toMatch(/@font-face|url\(/i);
@@ -175,9 +180,9 @@ describe("Styles, revision 3: type", () => {
     const root = RULES.filter((r) => r.sel === ":root");
     const scale = root.flatMap((r) => r.decls).filter((d) => d.startsWith("--size-"));
     // Changed in revision 5 (R48.1): 2 fluid steps for the Header_Band, each at least 1.25rem.
-    expect(scale.map((d) => d.split(":")[0]).sort()).toEqual(["--size-band-h1", "--size-body", "--size-display", "--size-h1", "--size-h2", "--size-h3", "--size-h4", "--size-moment"]);
+    expect(scale.map((d) => d.split(":")[0]).sort()).toEqual(["--size-band-h1", "--size-body", "--size-display", "--size-figure", "--size-h1", "--size-h2", "--size-h3", "--size-h4", "--size-moment"]);
     expect(root.filter((r) => r.media !== null).flatMap((r) => r.decls).some((d) => d.startsWith("--size-"))).toBe(false);
-    for (const r of RULES) for (const d of r.decls) if (d.startsWith("font-size")) expect(d, r.sel).toMatch(/^font-size: var\(--size-(body|h4|h3|h2|h1|display|band-h1|moment)\)$/);
+    for (const r of RULES) for (const d of r.decls) if (d.startsWith("font-size")) expect(d, r.sel).toMatch(/^font-size: var\(--size-(body|h4|h3|h2|h1|display|band-h1|moment|figure)\)$/);
   });
 });
 describe("Styles, revision 4", () => {
@@ -239,11 +244,11 @@ describe("Styles, revision 5: one clear primary action", () => {
     expect(vars(null)["--size-h4"]).toBe("1.125rem");
     expect(d("#check", "font-weight")).toBe("600");
   });
-  it("R53.2: the sample button is an underlined text button at least 44 px tall", () => {
-    expect(d("#sample", "border")).toBe("0");
-    expect(d("#sample", "text-decoration")).toBe("underline");
+  it("R53.2, spec 08 R8.1: the sample button is a secondary button with a border, at least 44 px tall, in a wrapping row", () => {
+    expect(d("#sample", "border")).toBeUndefined();
+    expect(d("#sample", "text-decoration")).toBeUndefined();
     expect(parseFloat(d("#sample", "min-height") ?? "0")).toBeGreaterThanOrEqual(44);
-    expect(d(".sample-prompt", "gap")).toBe("0.75rem");
+    expect(d(".action-row", "flex-wrap")).toBe("wrap");
   });
   it("R53.3: the paste box has 10 rows and a clamped height", () => {
     expect(d("textarea", "height")).toBe("clamp(12rem, 40vh, 22rem)");
@@ -300,7 +305,8 @@ describe("Styles, revision 5: motion", () => {
   it("R56.2: buttons and button-styled links scale to 0.97 when pressed, over 120ms", () => {
     for (const s of ["button", "a.action"]) {
       expect(inPref(s, "transition"), s).toBe("transform 120ms var(--ease-out)");
-      expect(inPref(`${s}:active`, "transform"), s).toBe("scale(0.97)");
+      // Spec 08 R15.2: not on a keyboard press, which keeps :focus-visible.
+      expect(inPref(`${s}:active:not(:focus-visible)`, "transform"), s).toBe("scale(0.97)");
     }
   });
   it("R56.3: an open Info_Tip grows from its button over 125ms, and an instant one does not", () => {
@@ -313,15 +319,15 @@ describe("Styles, revision 5: motion", () => {
   it("R56.4: the Summary_Line and each Pack_Section enter over 200ms, 60ms apart, with at most 4 delays and nothing left hidden", () => {
     expect(inPref(".results-column .summary", "animation")).toBe("shall-enter 200ms var(--ease-out) backwards");
     expect(inPref(".results-column .pack", "animation")).toBe("shall-enter 200ms var(--ease-out) backwards");
-    const delays = RULES.filter((r) => r.media === NO_PREF).flatMap((r) => r.decls.filter((x) => x.startsWith("animation-delay:")).map((x) => x.slice(16).trim()));
+    const delays = RULES.filter((r) => r.media === NO_PREF && r.sel.startsWith(".results-column")).flatMap((r) => r.decls.filter((x) => x.startsWith("animation-delay:")).map((x) => x.slice(16).trim()));
     expect(delays).toEqual(["60ms", "120ms", "180ms"]);
     // backwards fill: before and after the animation the element keeps its own opacity of 1.
     expect(RULES.filter((r) => r.media === "@keyframes shall-enter").flatMap((r) => r.decls)).toEqual(["opacity: 0", "transform: translateY(8px)"]);
   });
-  it("R56.5: a landed target shows a mark layer that fades over 900ms, and shows without a fade under reduced motion", () => {
+  it("R56.5, spec 08 R15.1: a landed target shows a mark layer that fades over 400ms, and shows without a fade under reduced motion", () => {
     const base = RULES.filter((r) => r.media === null && r.sel === "[data-landed]::after").flatMap((r) => r.decls);
     expect(base).toEqual(expect.arrayContaining(["background: var(--mark-bg)", "opacity: 1", "z-index: -1"]));
-    expect(inPref("[data-landed]::after", "animation")).toBe("shall-land 900ms var(--ease-out) forwards");
+    expect(inPref("[data-landed]::after", "animation")).toBe("shall-land 400ms var(--ease-out) forwards");
     expect(RULES.filter((r) => r.media === "@keyframes shall-land").flatMap((r) => r.decls)).toEqual(["opacity: 1", "opacity: 0"]);
   });
   it("R56.6: every hover style sits in the hover and fine pointer query", () => {

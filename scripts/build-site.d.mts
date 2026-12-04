@@ -4,3 +4,5 @@ export function skeletonParts(inputsByApp: Record<string, readonly string[]>): {
   shared: { extractor: number; engine: number; shell: number };
   apps: Record<string, { packs: number; settings: number }>;
 };
+export function sequenceData(configs: Record<string, unknown>): Promise<Record<string, unknown>>;
+export function controlData(): Record<string, unknown>;

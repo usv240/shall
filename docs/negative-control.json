@@ -1,0 +1,12 @@
+{
+  "seed": 20261203,
+  "runs_per_app": 500,
+  "documents": 1338,
+  "reworded_documents": 338,
+  "packs": 4,
+  "cards": 4952,
+  "possible_violations": 438,
+  "unsupported_possible_violations": 0,
+  "forbidden_words": 0,
+  "reworded_possible_violations": 0
+}

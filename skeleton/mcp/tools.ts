@@ -13,6 +13,9 @@ const text = (t: string, isError: boolean, structuredContent?: unknown): ToolRes
 function cardText(c: VerdictCardView): string {
   const lines = [`${c.number}. ${c.verdictLabel}. ${c.reading}: ${c.required}`, c.reason];
   for (const e of c.evidence) lines.push(e.kind === "passage" ? `From the document: "${e.text}"` : `Not found in the document: ${e.description}`);
+  // Spec 08 R6.1, R13: the Care_Note and the Word_Check, as the page shows them.
+  if (c.care !== null) lines.push(`Check this yourself: ${c.care}`);
+  if (c.wordCheck !== null) lines.push(`Word by word, ${c.wordCheck.shared} of the ${c.wordCheck.words} words match. Closest words in the text: "${c.wordCheck.doc.map((s) => s.text).join("")}"`);
   for (const r of c.reviewLines) lines.push(r);
   for (const k of c.clauses) lines.push(`The law, ${k.citation}: "${k.quotedText}" (${k.retrieved}. ${k.source})`);
   for (const g of c.guidance) lines.push(`Guidance, not law, ${g.citation}: "${g.quotedText}" (${g.retrieved}. ${g.source})`);

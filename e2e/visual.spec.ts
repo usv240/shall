@@ -92,10 +92,15 @@ test.describe("R39: visual checks", () => {
   }
 });
 
-test("R54: the panel action links are in the first screen at 1440 px", async ({ page }) => {
+test("R54, spec 08 R4.1: the main action links are in the first screen at 1440 and 390 px, after the figure", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  for (const b of await page.locator(".root-actions a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom))) expect(b).toBeLessThanOrEqual(844 * 1.6);
+  const fig = await page.locator(".root-figure .figure").evaluate((e) => e.getBoundingClientRect().top);
+  expect(fig).toBeLessThan(200);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const links = await page.locator("a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom));
+  const links = await page.locator(".root-actions a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom));
   expect(links).toHaveLength(2);
   for (const b of links) expect(b).toBeLessThanOrEqual(900);
 });

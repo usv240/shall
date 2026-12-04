@@ -1,4 +1,4 @@
-// Spec 03 revision 4, P18: Info_Buttons add help and no words (R41.1, R41.2, R41.6, R41.7).
+// Spec 03 revision 4, P18: Info_Buttons add help and no words (R41.1, R41.2, R41.6, R41.7). Spec 08 P6: at most 18 (R7.1).
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { infoTextProblem } from "../../browser/app-config.ts";
@@ -10,7 +10,7 @@ import { el, type ViewNode } from "../../browser/view.ts";
 import { VERDICT_LINE } from "../../src/reasons.ts";
 import type { IsoDate } from "../../src/types.ts";
 import { arbAppOrLoaded, arbAppText } from "../arbitraries-shell.ts";
-import { all, byTag, hasInfoAt, infoButtons, textOf, walk, withoutInfo } from "../unit/view-helpers.ts";
+import { all, hasInfoAt, infoButtons, textOf, walk, withoutInfo } from "../unit/view-helpers.ts";
 
 const SHELL_TEXTS = new Set([...Object.values(INFO).map((x) => x.text), ...Object.values(VERDICT_INFO), ...Object.values(READING_INFO)]);
 const cls = (root: ViewNode, k: string) => all(root, (n) => (n.attrs.class ?? "").split(" ").includes(k));
@@ -40,13 +40,31 @@ describe("P18", () => {
           expect(textOf(withoutInfo(tree))).toBe(textOf(tree));
         }
         if (out.kind !== "results") return;
-        for (const k of ["headline", "disclaimer", "card-number", "verdict", "required", "label", "citation", "meta", "absent"]) {
-          for (const p of cls(results, k)) expect(hasInfoAt(results, p), `${k}: ${textOf(p)}`).toBe(true);
-        }
-        for (const h of [...byTag(results, "h2"), ...byTag(results, "h3"), ...byTag(results, "h4"), ...byTag(doc, "h2")]) expect(hasInfoAt(results, h) || hasInfoAt(doc, h), textOf(h)).toBe(true);
+        // Spec 08 R7.2 replaces "every place has one": the Headline keeps its button, and a verdict's button, when shown, explains that verdict.
+        for (const p of cls(results, "headline")) expect(hasInfoAt(results, p), textOf(p)).toBe(true);
         for (const v of cls(results, "verdict")) {
           const verdict = (Object.keys(VERDICT_LINE) as (keyof typeof VERDICT_LINE)[]).find((k) => VERDICT_LINE[k] === textOf(v))!;
-          expect(infoButtons(v)[0]?.attrs["data-info"]).toBe(VERDICT_INFO[verdict]);
+          const b = infoButtons(v)[0];
+          if (b !== undefined) expect(b.attrs["data-info"]).toBe(VERDICT_INFO[verdict]);
+        }
+      }),
+    );
+  });
+
+  it("P6 (spec 08): for any text on any App, the checked page has at most 18 Info_Buttons, each verdict's on its first card only", async () => {
+    const arb = await arbAppOrLoaded();
+    fc.assert(
+      fc.property(arb.chain((c) => arbAppText(c).map((text) => ({ c, text }))), ({ c, text }) => {
+        const state = loadShell(c, "2026-12-03" as IsoDate);
+        const out = runCheckRun(state, text);
+        const results = renderResults(out);
+        const doc = out.kind === "results" ? renderDocument(out.screen, text) : el("div", {});
+        const total = [renderPage(c, state), results, doc].reduce((n, t) => n + infoButtons(t).length, 0);
+        expect(total).toBeLessThanOrEqual(18);
+        const seen = new Set<string>();
+        for (const v of cls(results, "verdict")) {
+          expect(infoButtons(v).length, textOf(v)).toBe(seen.has(textOf(v)) ? 0 : 1);
+          seen.add(textOf(v));
         }
       }),
     );

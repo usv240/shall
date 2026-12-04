@@ -140,7 +140,7 @@ The rules in `.kiro/steering/legal.md`, `copy.md`, `testing.md`, `product.md` an
 1. AFTER a Check_Run, THE funeral page SHALL show "Questions for the arrangement meeting", with one question per possible violation, needs human review or Care_Note card, each with the clause's own words in quotation marks and its citation.
 2. WHEN the person presses its print button, THE printout SHALL hold the questions, the summary and "This is information, not legal advice." and SHALL fit one Letter page for the sample.
 3. THE funeral page SHALL show the FTC's 2023 call finding with its source and date, from `docs/sources.md`.
-4. THE funeral Header_Band SHALL feature the embalming clause, word for word, with "shall" or "must" marked.
+4. THE funeral Header_Band SHALL feature the embalming clause, word for word; a Featured_Clause SHALL hold "shall" or "must", marked, only when its clause does (the embalming clause's duty word, "must", sits in the lead-in of 16 CFR 453.3(a)(2), outside the pack's clause).
 
 ### Requirement 11: The pay-range App's own module
 
@@ -158,8 +158,8 @@ The rules in `.kiro/steering/legal.md`, `copy.md`, `testing.md`, `product.md` an
 
 #### Acceptance Criteria
 
-1. THE Root_Page SHALL show the Root_Sequence for the funeral embalming clause in 4 steps: the clause sentence with "shall" or "must" marked, its EARS criterion with its clause tag, its pack line, and the card it produces on the sample.
-2. THE Site_Build SHALL read the 4 texts from `docs/sources/`, `.kiro/specs/04-funeral-pack/requirements.md`, the pack module and a Check_Run of the sample, and SHALL fail if one is not found.
+1. THE Root_Page SHALL show the Root_Sequence in 4 steps, for a clause an App_Config names that holds the word "shall": the clause with "shall" marked, its EARS criterion with its clause tag, its Check's line in the pack module, and the card the Check gives on a short example the App_Config sets, labelled as a synthetic example.
+2. THE Site_Build SHALL read the 4 texts from the clause's saved source in `docs/sources/`, the pack's Pack_Spec, the pack module and a Check_Run of the example, and SHALL fail if one is not found.
 3. WHILE `prefers-reduced-motion` is `no-preference`, THE steps SHALL appear one after another, each in under 300 ms with an ease-out curve; otherwise all 4 SHALL show at once with no motion.
 
 ### Requirement 13: Word_Check

@@ -5,7 +5,7 @@ fileMatchPattern: ["apps/**", "skeleton/browser/**", "**/*.tsx", "**/*.jsx", "**
 
 # Design system
 
-Both apps share one skeleton and one visual system. Each App sets, through its App_Config only, its title, accent colour, voice (the law serif or the UI sans), moment, optional fact with its source, paste label and hint, sample prompt, Check label, next steps and one App_Feature. Everything else is shared and lives in `skeleton/browser/`.
+Both apps share one skeleton and one visual system. Each App sets, through its App_Config only, its title, accent colour, voice (the law serif or the UI sans), moment, optional fact with its source, paste label and hint, sample prompt, Check label, next steps and one App_Feature. Since spec 08, each App also has its own look in `apps/<app>/src/theme.css` (its App_Theme: colours, type and shapes), which the build adds after the shared styles. Everything else is shared and lives in `skeleton/browser/`.
 
 This is a starting point. Change it in this file, not ad hoc in components.
 
@@ -14,7 +14,9 @@ This is a starting point. Change it in this file, not ad hoc in components.
 - Calm and readable over clever. A grieving person or a tired job seeker should understand the screen in one read.
 - The evidence is the interface. Each verdict shows the quoted clause, the citation, the retrieval date and the quoted passage from the document, in that order.
 - Nothing looks like an accusation. No red alarm banners, no warning icons on business names.
-- Open on the person's moment, then the answer. Plain, warm and in second person; never a testimonial; any figure is sourced on the page.
+- Open on one strong, sourced figure, then the person's moment, then the answer. Plain, warm and in second person; never a testimonial; any figure is sourced on the page (spec 08 R4).
+- One dominant thing per screen: the figure on the first screen, the Headline on the results.
+- The Headline is never in the pass colour while a card needs a person (spec 08 R5).
 
 ## Verdicts
 
@@ -50,7 +52,7 @@ Order results: possible violation, needs human review, pass, not applicable.
 - Meet WCAG 2.2 AA: contrast, focus visible, full keyboard use, labels on every input.
 - Use semantic HTML: headings in order, lists for lists, `blockquote` for quotes, `button` for actions.
 - Status changes such as "Checking..." are announced to screen readers.
-- Motion is transform and opacity only, 200ms or less (900ms for the landing highlight), and only under `prefers-reduced-motion: no-preference`. Nothing needs motion to be understood.
+- Motion is transform and opacity only, under 300ms with an ease-out curve (400ms for the landing highlight), and only under `prefers-reduced-motion: no-preference`. A pressed button scales to 0.97; a key press starts no animation. Nothing needs motion to be understood (spec 08 R15).
 
 ## Intake
 

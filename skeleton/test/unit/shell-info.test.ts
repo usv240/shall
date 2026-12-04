@@ -65,7 +65,7 @@ describe("Info buttons, revision 4", () => {
       if (f.endsWith("/info.ts") || f.endsWith("/help-dom.ts")) continue;
       expect(src, f).not.toMatch(/info-button|info-tip/);
     }
-    for (const f of ["render.ts", "document-view.ts", "root-page.ts"]) expect(readFileSync(ROOT + "skeleton/browser/" + f, "utf8"), f).toMatch(/from "\.\/info\.ts"/);
+    for (const f of ["render.ts", "root-page.ts"]) expect(readFileSync(ROOT + "skeleton/browser/" + f, "utf8"), f).toMatch(/from "\.\/info\.ts"/);
   });
 
   it("R41.2: an Info_Button is a button with an About name, its text in data-info, no text and no title, followed by an empty status tip", () => {
@@ -109,55 +109,42 @@ describe("Info buttons, revision 4", () => {
     expect(infoTextProblem("A possible violation is a reason to look.")).toBeNull();
   });
 
-  it("R41.7: every place on the App page and the results holds an Info_Button", () => {
+  // Spec 08 R7.1, R7.2 replace R41.7: Info_Buttons only where a newcomer needs them, at most 18 on a checked page.
+  it("R41.7, spec 08 R7.1, R7.2: the App page and the results hold Info_Buttons only at the keep list places, at most 18 once checked", () => {
     for (const c of [...apps, generated]) {
       const { page, results, doc } = screens(c);
-      // Page.
-      for (const h of [...byTag(page, "h2"), ...byTag(page, "h3")]) expect(hasInfoAt(page, h), textOf(h)).toBe(true);
       const forWhom = all(page, (n) => n.attrs.class === "for-whom")[0]!;
       expect(textOf(forWhom)).toBe(c.forWhom);
       expect(infoButtons(forWhom).map((b) => b.attrs["aria-label"])).toEqual(c.infoTerms.map((t) => `About ${t.term}`));
-      for (const id of ["sample", "check"]) expect(hasInfoAt(page, byId(page, id)!), id).toBe(true);
-      expect(hasInfoAt(page, byTag(page, "label")[0]!)).toBe(true);
-      expect(textOf(byTag(page, "label")[0]!)).toBe(c.pasteLabel);
-      // Results.
-      const cls = (k: string) => all(results, (n) => (n.attrs.class ?? "").split(" ").includes(k));
-      const places = [...cls("headline"), ...cls("summary-rest"), ...byTag(results, "h2"), ...byTag(results, "h3"), ...byTag(results, "h4"), ...cls("disclaimer"), ...cls("card-number"), ...cls("verdict"), ...cls("reading"), ...cls("required"), ...cls("absent"), ...cls("label"), ...cls("citation"), ...cls("meta")];
-      expect(places.length).toBeGreaterThan(10);
-      for (const p of places) expect(hasInfoAt(results, p), `${p.tag}.${p.attrs.class}: ${textOf(p)}`).toBe(true);
-      for (const u of all(results, (n) => n.attrs.class === "reasons")) {
-        let ok = false;
-        walk(results, (n) => {
-          const i = n.children.indexOf(u);
-          const before = n.children[i - 1];
-          if (i > 0 && typeof before !== "string" && before !== undefined && before.attrs.class === "label" && textOf(before) === TEXT.REASONS_LABEL && all(before, isInfo).length === 1) ok = true;
-        });
-        expect(ok).toBe(true);
+      expect(hasInfoAt(page, byId(page, "check")!)).toBe(true);
+      const cls = (tree: ViewNode, k: string) => all(tree, (n) => (n.attrs.class ?? "").split(" ").includes(k));
+      for (const h of cls(results, "headline")) expect(hasInfoAt(results, h)).toBe(true);
+      // The verdict's button only on the first card of each verdict.
+      const seen = new Set<string>();
+      for (const v of cls(results, "verdict")) {
+        const first = !seen.has(textOf(v));
+        seen.add(textOf(v));
+        expect(infoButtons(v).length, textOf(v)).toBe(first ? 1 : 0);
+        if (first) expect(infoButtons(v)[0]?.attrs["aria-label"]).toBe(`About ${textOf(v)}`);
       }
-      // A verdict and a reading carry the button of their own words.
-      for (const v of cls("verdict")) expect(infoButtons(v)[0]?.attrs["aria-label"]).toBe(`About ${textOf(v)}`);
-      // Document_View.
-      if (doc.children.length > 0) {
-        for (const h of byTag(doc, "h2")) expect(hasInfoAt(doc, h)).toBe(true);
-        for (const l of all(doc, (n) => n.attrs.class === "label")) expect(hasInfoAt(doc, l)).toBe(true);
-        expect(hasInfoAt(doc, byId(doc, "edit")!)).toBe(true);
-      }
+      // None on card numbers, readings, headings of the results, metadata lines or the Document_View.
+      for (const p of [...cls(results, "card-number"), ...byTag(results, "h4"), ...byTag(results, "h2"), ...byTag(results, "h3"), ...cls(results, "meta"), ...cls(results, "disclaimer")]) expect(infoButtons(p), `${p.tag}: ${textOf(p)}`).toEqual([]);
+      expect(infoButtons(doc)).toEqual([]);
+      const total = infoButtons(page).length + infoButtons(results).length + infoButtons(doc).length;
+      expect(total, c.title).toBeLessThanOrEqual(18);
     }
   });
 
-  // Changed in revision 5 (R54.2): the Panel action links take the place of the "Open" links.
-  it("R41.8: every place on the Root_Page holds an Info_Button", () => {
+  // Spec 08 R7.2 replaces R41.8 on the Root_Page: the terms of adding a law and of the skeleton keep theirs.
+  it("R41.8, spec 08 R7.2: the Root_Page keeps the Info_Buttons of the skeleton and of adding a law, at most 18", () => {
     const root = renderRootPage(rootData);
-    const cls = (k: string) => all(root, (n) => (n.attrs.class ?? "").split(" ").includes(k));
-    const places = [...byTag(root, "h2"), ...byTag(root, "h3"), ...cls("citation"), ...cls("meta"), ...cls("hero-line"), ...cls("pack-name"), ...cls("part-name"), ...cls("part-lines"), ...cls("diagram-label"), ...cls("disclaimer"), ...cls("action")];
-    expect(places.length).toBeGreaterThan(15);
-    for (const p of places) expect(hasInfoAt(root, p), `${p.tag}.${p.attrs.class}: ${textOf(p)}`).toBe(true);
     const steps = byTag(all(root, (n) => n.attrs.class === "add-law")[0]!, "li");
     expect(steps.map(textOf)).toEqual([...TEXT.ADD_LAW_STEPS]);
     const labels = steps.flatMap((s) => infoButtons(s).map((b) => b.attrs["aria-label"]));
     expect(labels).toEqual(["About Pack_Spec", "About EARS requirement", "About extraction plan"]);
+    expect(infoButtons(root).length).toBeLessThanOrEqual(18);
+    expect(infoButtons(root).length).toBeGreaterThan(5);
   });
-
   it("R41.9: checkAppConfig reports a blank Info_Term, one not in the sentence, and a bad Info_Text", () => {
     const base = apps[0]!;
     expect(checkAppConfig(base)).toEqual([]);
@@ -170,12 +157,13 @@ describe("Info buttons, revision 4", () => {
 });
 
 describe("The Guide, revision 4", () => {
-  it("R42.1: the Guide sits above the main action, with a heading, 3 steps and a close button", () => {
+  it("R42.1, spec 08 R7.3: the Guide sits above the main action, with a heading, 3 one-sentence steps and a close button", () => {
     const check = (tree: ViewNode, steps: readonly string[]) => {
       const g = byId(tree, "guide")!;
       expect(g.tag).toBe("section");
       expect(byTag(g, "h2").map(textOf)).toEqual(["New here?"]);
-      expect(hasInfoAt(g, byTag(g, "h2")[0]!)).toBe(true);
+      // Spec 08 R7.2: the guide has no Info_Button of its own.
+      expect(infoButtons(g)).toEqual([]);
       expect(byTag(g, "ol")).toHaveLength(1);
       expect(byTag(byTag(g, "ol")[0]!, "li").map(textOf)).toEqual([...steps]);
       expect(byId(g, "guide-close")).toMatchObject({ tag: "button", attrs: { type: "button" }, children: ["Close the guide"] });
@@ -183,7 +171,11 @@ describe("The Guide, revision 4", () => {
     };
     expect(TEXT.GUIDE_STEPS).toHaveLength(3);
     expect(TEXT.ROOT_GUIDE_STEPS).toHaveLength(3);
-    for (const s of [...TEXT.GUIDE_STEPS, ...TEXT.ROOT_GUIDE_STEPS, ...apps.flatMap((a) => guideSteps(a.checkLabel))]) expect(infoTextProblem(s), s).toBeNull();
+    // Spec 08 R7.3: 3 plain steps of 1 sentence each.
+    for (const s of [...TEXT.GUIDE_STEPS, ...TEXT.ROOT_GUIDE_STEPS, ...apps.flatMap((a) => guideSteps(a.checkLabel))]) {
+      expect(infoTextProblem(s), s).toBeNull();
+      expect(s.trim().split(/(?<=[.?])\s+/u), s).toHaveLength(1);
+    }
     for (const c of [...apps, generated]) {
       const page = renderPage(c, loadShell(c, "2026-12-03" as IsoDate));
       // Changed in revision 5 (R49.5): the steps name the Check_Button by its label.

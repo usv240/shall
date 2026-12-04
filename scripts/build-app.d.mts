@@ -14,4 +14,4 @@ export function browserBuild(entry: string, outfile: string): Record<string, unk
 /** Bundles skeleton/browser/theme-boot.ts to outfile and returns its inputs (spec 03 revision 5, R47.3). */
 export function buildTheme(outfile: string): Promise<string[]>;
 /** The shared styles as every built page loads them: white space and comments removed (spec 03 revision 5). */
-export function shellCss(): Promise<string>;
+export function shellCss(app?: string): Promise<string>;

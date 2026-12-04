@@ -27,6 +27,8 @@ export const NOT_FOUND = "Not found in the document:";
 export const GUIDANCE_LABEL = "Agency guidance, not law";
 export const LAW_LABEL = "The law says";
 export const SAMPLE_PROMPT = "No document at hand?";
+/** Spec 08 R8.1: the line under the action row. */
+export const SAMPLE_TAIL = "\"Use the sample\" puts in a made-up one, not a real business.";
 export const REQUIRED_PREFIX = "What the law asks for: ";
 export const SHOW_FULL_CLAUSE = "Show the full clause";
 export const NO_CHECK_RAN = "No check could run.";
@@ -164,21 +166,22 @@ export const READING_INFO: Readonly<Record<CardReading, string>> = {
 export const GUIDE_HEADING = "New here?";
 export const GUIDE_CLOSE = "Close the guide";
 export const GUIDE_CLOSED = "The guide is closed. It stays closed until you close this tab.";
-/** The 3 steps of an App page: what it does, what to press, how to read the result. The Shell fills in <checkLabel> (R49.5). */
+/** Spec 08 R7.3: 3 plain steps of 1 sentence each. The Shell fills in <checkLabel> (R49.5). */
 export const GUIDE_STEPS = [
-  "What this page does: it reads the text of a document and checks it against the exact words of a law.",
-  "What to press: \"Use the sample\", then \"<checkLabel>\". You can also paste your own text first.",
-  "How to read the result: each card gives a verdict and the reason for it. Press \"i\" next to any word to learn more.",
+  "Press \"Use the sample\" to fill the box with a made-up document, or paste your own text.",
+  "Press \"<checkLabel>\".",
+  "Read each card: it gives a verdict, quotes the law and shows the words it rests on.",
 ] as const;
 /** The 3 steps of the Root_Page. */
 export const ROOT_GUIDE_STEPS = [
-  "What this site does: it checks a document a business gave you against the exact words of a consumer law.",
-  "What to press: the button on one of the 2 apps below, then \"Use the sample\" and the check button.",
-  "How to read the result: each card gives a verdict and the reason for it. Press \"i\" next to any word to learn more.",
+  "Choose one of the 2 apps below.",
+  "Press \"Use the sample\", then the check button.",
+  "Read each card: it gives a verdict, quotes the law and shows the words it rests on.",
 ] as const;
-
 // ---------- Revision 5 (R47): Night reading. ----------
 export const THEME_TOGGLE = "Night reading";
+/** Spec 08 R8.3: the label while night colours are on. */
+export const THEME_TOGGLE_DAY = "Day reading";
 
 // ---------- Revision 5 (R48): the Header_Band. ----------
 export const WORDMARK = "Shall";
@@ -208,3 +211,46 @@ export const ROOT_HEADLINE = "Hold a document up to the law";
  * word may sit in skeleton/browser/ (R1.6). The result is the approved sentence. */
 export const ROOT_LEAD = "Paste <documents>. Shall reads it against named clauses of the law, quotes the words each result rests on, and keeps your text in this page.";
 export const KIROWEEN_LINE = "Made for Kiroween 2026, in the Skeleton Crew category.";
+
+// ---------- Spec 08 R5, R6: an honest Headline and the Care_Notes. ----------
+/** R5.2: the review Headline. */
+export function lookHeadline(n: number): string {
+  return n === 1 ? "1 needs a person to look" : `${n} need a person to look`;
+}
+/** R5.4: the line about pass cards that carry a Care_Note. */
+export function careLine(n: number): string {
+  return n === 1 ? "1 pass card asks you to check one thing yourself." : `${n} of the pass cards ask you to check one thing yourself.`;
+}
+export const CARE_LABEL = "Check this yourself";
+
+// ---------- Spec 08 R13: the Word_Check. ----------
+export const WORD_CHECK_LABEL = "Word by word";
+export const WORD_CHECK_LAW = "The words the law asks for";
+export const WORD_CHECK_DOC = "The closest words in your text";
+/** The Shell fills in <shared> and <words>. */
+export const WORD_CHECK_NOTE = "<shared> of the <words> words match, in order. The marked words are not in both, so a person needs to decide whether the difference matters.";
+
+// ---------- Spec 08 R4: the Lead_Figure. ----------
+export const LEAD_METHOD = "How this was counted";
+export const LEAD_SOURCE = "Source:";
+
+// ---------- Spec 08 R8.4: the scope block after a Check_Run. ----------
+export const SCOPE_SUMMARY = "What this checks and what it does not";
+
+// ---------- Spec 08 R11: copying and the pay bar. ----------
+export const COPIED = "The questions are copied. You can paste them into your own message.";
+export const COPY_FALLBACK = "Press Ctrl+C or Command+C to copy.";
+/** The Shell fills in <p>. */
+export const PAY_BAR_SPREAD = "The top of the range is <p>% above the bottom.";
+export const PAY_BAR_LABEL = "The range on a scale from $0";
+
+// ---------- Spec 08 R12, R14: the Root_Sequence and the Negative_Control. ----------
+export const SEQUENCE_HEADING = "How a law becomes a check";
+export const SEQUENCE_STEPS = ["The law says", "The Kiro requirement says", "The rule pack says", "The card says"] as const;
+export const SEQUENCE_NOTE = "Each line above is read from its file in this project when the site is built. The card comes from this short synthetic example:";
+export const SEQUENCE_REPLAY = "Show it again";
+export const CONTROL_HEADING = "What it refuses to say";
+/** The Shell fills in <documents>, <packs>, <unsupported>, <forbidden> and <reworded>. */
+export const CONTROL_TEXT = "On <documents> synthetic documents generated for the <packs> rule packs, the check engine gave <unsupported> possible violations without the clause, its citation and the evidence, used a forbidden word <forbidden> times, and gave <reworded> possible violations for a statement that was only reworded.";
+export const CONTROL_RERUN = "Run it yourself: npm run negative-control";
+export const SCALE_HEADING = "How many people this reaches";

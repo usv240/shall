@@ -50,6 +50,20 @@ describe("The Field_Study", () => {
     expect(pay.pay_range_field.total).toBe(pay.sample);
   });
 
+  it("R4.4, R3.2: the README opens with the FTC figure and its source, and gives each study's figures with cannot tell beside them", () => {
+    const readme = read("README.md");
+    const top = readme.slice(0, readme.indexOf("## Judges: try it"));
+    expect(top.indexOf("**221 of 278**")).toBeLessThan(top.indexOf("Shall lets a person"));
+    expect(top).toContain("https://www.ftc.gov/system/files/ftc_gov/pdf/staff-report_-calling-for-funeral-services.pdf");
+    expect(read("docs/sources.md")).toContain("221 funeral providers");
+    const p = payFigures();
+    const f = funeralFigures();
+    expect(top).toContain(`word for word in ${f.found} price lists`);
+    expect(top).toContain(`cannot tell in ${f.unsure}`);
+    expect(top).toContain(`not found in ${f.absent}`);
+    expect(top).toContain(`A pay range was found in ${p.found} public Washington job postings; cannot tell in ${p.unsure}; no pay range found in ${p.absent}`);
+  });
+
   it("R3.5: no Frame or raw download is tracked, and the JSON holds no address", () => {
     const tracked = execFileSync("git", ["ls-files", ".field-study"], { cwd: ROOT, encoding: "utf8" });
     expect(tracked.trim()).toBe("");

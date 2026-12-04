@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 const ORIGIN = "https://usv240.github.io";
 const PAGES = [
   { path: "", summary: null },
-  { path: "funeral/", summary: ["1 possible violation", "3 pass"] },
+  { path: "funeral/", summary: ["1 possible violation", "3 pass. 1 pass card asks you to check one thing yourself."] },
   { path: "pay-range/", summary: ["1 possible violation", "1 needs human review, 1 pass, 1 not applicable"] },
 ] as const;
 

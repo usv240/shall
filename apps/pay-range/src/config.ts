@@ -2,6 +2,10 @@
 import type { AppConfig } from "../../../skeleton/browser/app-config.ts";
 import { shipped } from "../packs/index.ts";
 import { sampleDocument } from "./sample.ts";
+import { careRules } from "./care.ts";
+
+/** The field study page and the BLS table, both listed in docs/sources.md ("Facts shown on the pages"). */
+const STUDY = "https://github.com/usv240/shall/blob/main/docs/field-study.md";
 
 export const config: AppConfig = {
   packs: shipped,
@@ -14,7 +18,7 @@ export const config: AppConfig = {
     "It does not check the job description or the commission statement that New York State law also asks for.",
     "It does not check whether the pay range is a good faith estimate.",
     "It does not check whether a single fixed pay amount meets the Washington rule. A person needs to look at that.",
-    "It reads pay only as a range of amounts with a $ sign. It does not read pay written in words, or tell the pay of this job from other pay figures in the posting.",
+    "It reads pay only as a range of amounts with a $ sign. It does not read pay written in words. It does not decide whether a range is the pay of this job, but when other words nearby suggest it may not be, the card asks you to look.",
     "It reads the employer's size only from a labelled line, such as \"Company size: 250 employees\".",
   ],
   links: [
@@ -33,8 +37,43 @@ export const config: AppConfig = {
     { clauseId: "ny-lab-194-b-1-a-i", excerpt: "No employer, employment agency, employee, or agent thereof shall advertise a job, promotion, or transfer opportunity" },
   ],
   // Revision 5 (spec 03 R49.1): the App's own words. A job seeker wants the pay line first, so it leads with it (D37).
-  // No figure here: the brief marks its pay figures "to verify before use".
   voice: "ui",
+  // Spec 08 R4.3: the App's own Field_Study figure, equal to docs/field-study/pay-range.json (a repository test checks it).
+  lead: {
+    figure: "206 of 300",
+    text: "public Washington job postings showed one clear pay range when Shall read them.",
+    beside: "Cannot tell: 87 of 300 (29%), most of them with more than one range. No pay range found: 7 of 300 (2%).",
+    source: "Shall field study of 300 public postings",
+    sourceHref: STUDY,
+    date: "Dec 3, 2026",
+  },
+  fact: {
+    text: "0 of those 300 postings said on a labelled line how many people the employer has, so for each one a person needs to confirm the law applies.",
+    source: "Shall field study, Dec 3, 2026",
+    sourceHref: STUDY,
+  },
+  careRules,
+  module: {
+    kind: "ask",
+    heading: "What to ask the employer",
+    intro: "You can send these yourself, by email or with your application. Shall sends nothing.",
+    copyLabel: "Copy the questions",
+    lines: [
+      { checkId: "wa-pay-range", when: "possible_violation", text: "What is the wage scale or salary range for this job?" },
+      { checkId: "wa-pay-range", text: "Can you confirm the pay range for this job, and how many employees you have?" },
+      { checkId: "wa-benefits", text: "Can you describe all of the benefits and other pay that come with this job?" },
+      { checkId: "pay-scale-in-posting", when: "possible_violation", text: "What is the pay scale for this position?" },
+      { checkId: "pay-scale-in-posting", text: "Is this job in California, and what is its pay scale?" },
+      { checkId: "ny-compensation", when: "possible_violation", text: "What is the pay or pay range for this job?" },
+      { checkId: "ny-compensation", text: "Does this job report to a site in New York State, and what is its pay range?" },
+    ],
+  },
+  // Spec 08 R12: the clause, Check and synthetic example of the Root_Sequence.
+  sequence: {
+    clauseId: "ca-lab-432.3-c3",
+    checkId: "pay-scale-in-posting",
+    example: ["Synthetic example, not a real business", "[Business name] is hiring a bookkeeper.", "Location: Los Angeles, California", "Company size: 40 employees"].join("\n"),
+  },
   moment: [
     "You may have found a job you want, in a posting that does not say what it pays.",
     "You have to decide whether to spend an evening on the application.",
@@ -54,6 +93,7 @@ export const config: AppConfig = {
     heading: "Job postings",
     moment: "A posting for a job you want does not say what it pays. You have to decide whether to apply anyway.",
     action: "Check a job posting",
+    scale: { text: "Employers made 62,972,000 hires in the United States in 2025.", source: "BLS State Job Openings and Labor Turnover, Table 13, Jul 22, 2026", sourceHref: "https://www.bls.gov/news.release/jltst.t13.htm" },
   },
   // Each quote is word for word from a clause its check implements (spec 03 R51.2).
   nextSteps: [

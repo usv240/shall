@@ -34,7 +34,7 @@ export function loadShell(config: AppConfig, today: IsoDate): ShellState {
     if (!v.ok) return { kind: "load_failed" };
     packs.push({ pack: v.pack, plan: s.plan });
   }
-  return { kind: "ready", packs, extras: { nextSteps: config.nextSteps, feature: config.feature } };
+  return { kind: "ready", packs, extras: { nextSteps: config.nextSteps, feature: config.feature, ...(config.careRules === undefined ? {} : { careRules: config.careRules }), ...(config.module === undefined ? {} : { module: config.module }) } };
 }
 
 export interface CheckRunDeps {
@@ -50,6 +50,7 @@ export function runCheckRun(state: ShellState, pastedText: string, deps: CheckRu
   const index = indexText(pastedText);
   const sections = state.packs.map(({ pack, plan }) => ({
     pack,
+    plan,
     run: deps.runPack(pack, doc, extractFields(doc, pack, plan, index), { mode: "person" }),
   }));
   return { kind: "results", screen: buildResultsScreen(sections, pastedText, state.extras) };

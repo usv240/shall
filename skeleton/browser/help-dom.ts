@@ -2,7 +2,7 @@
 // One set of listeners on the document drives the pure state of toggletip.ts. It never parses HTML and never
 // touches the network, the console, cookies or the address bar. Its flags go through prefs.ts (D35).
 import { readGuideClosed, readTheme, writeGuideClosed, writeTheme } from "./prefs.ts";
-import { CLOSED_TIP, instantOpen, nextTip, type TipEvent, type TipState } from "./toggletip.ts";
+import { CLOSED_TIP, HOVER_DELAY_MS, instantOpen, nextTip, type TipEvent, type TipState } from "./toggletip.ts";
 
 /** The space an open Info_Tip keeps from each side of the viewport, in CSS pixels (R41.5). */
 const EDGE = 8;
@@ -62,15 +62,28 @@ export function bindInfo(doc: Document): void {
     return box === null ? null : box.querySelector<HTMLButtonElement>(".info-button");
   };
 
+  // Spec 08 R8.2: a resting pointer opens a tip after 300 ms, or at once right after another tip closed or while one is open.
+  let hoverTimer: ReturnType<typeof setTimeout> | null = null;
+  const cancelHover = () => {
+    if (hoverTimer !== null) clearTimeout(hoverTimer);
+    hoverTimer = null;
+  };
   doc.addEventListener("pointerover", (e) => {
     if (e.pointerType !== "mouse") return;
     const b = buttonIn(e.target);
-    if (b !== null) send({ kind: "hover", tip: idOf(b) });
+    if (b === null) return;
+    cancelHover();
+    const id = idOf(b);
+    if (state.open !== null || instantOpen(lastClose, performance.now())) return send({ kind: "hover", tip: id });
+    hoverTimer = setTimeout(() => { hoverTimer = null; send({ kind: "hover", tip: id }); }, HOVER_DELAY_MS);
   });
   doc.addEventListener("pointerout", (e) => {
     if (e.pointerType !== "mouse") return;
     const from = buttonIn(e.target);
-    if (from !== null && buttonIn(e.relatedTarget) !== from) send({ kind: "leave", tip: idOf(from) });
+    if (from !== null && buttonIn(e.relatedTarget) !== from) {
+      cancelHover();
+      send({ kind: "leave", tip: idOf(from) });
+    }
   });
   doc.addEventListener("focusin", (e) => {
     if (e.target instanceof HTMLButtonElement && e.target.classList.contains("info-button")) send({ kind: "focus", tip: idOf(e.target) });
@@ -133,10 +146,15 @@ export function bindGuide(doc: Document): void {
 
 // ---------- Night reading (R47, D34, D35). ----------
 
-/** Sets aria-pressed of the Theme_Toggle from html[data-theme]. */
+/** Spec 08 R8.3: the Theme_Toggle names the set a press switches to, so its state shows in its words. */
 function syncTheme(doc: Document): void {
   const night = doc.documentElement.dataset.theme === "night";
-  doc.getElementById("theme-toggle")?.setAttribute("aria-pressed", String(night));
+  const t = doc.getElementById("theme-toggle");
+  if (t === null) return;
+  // The 2 labels travel on the button, so the Help_Script of the Root_Page imports no Shell text.
+  const label = t.getAttribute(night ? "data-label-day" : "data-label-night");
+  if (label !== null) t.textContent = label;
+  t.setAttribute("data-night", String(night));
 }
 
 /** Binds the Theme_Toggle. A press switches the set at once and keeps the choice for the tab. */

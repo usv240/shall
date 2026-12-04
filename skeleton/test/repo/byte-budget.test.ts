@@ -5,16 +5,17 @@ import { join, relative } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildSite } from "../../../scripts/build-site.mjs";
 
-/** R46.1, in bytes. */
+/** R46.1, in bytes. Spec 08 D14 raises the script, style and total budgets for the Care_Rules, the Word_Check, the
+ * App_Modules and the App_Themes; the page, help and theme budgets stay. */
 const BUDGET = {
   appHtml: 1_000,
-  appJs: 100_000,
-  css: 14_000,
+  appJs: 115_000,
+  css: 22_000,
   rootHtml: 20_000,
   helpJs: 8_000,
   /** Revision 5 (R46.1): each Theme_Script. */
   themeJs: 1_000,
-  total: 260_000,
+  total: 310_000,
 } as const;
 
 let out = "";

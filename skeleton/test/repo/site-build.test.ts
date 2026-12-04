@@ -57,7 +57,8 @@ describe("R29: the site", () => {
     // Changed in revision 5 (R47.3): the Theme_Script comes first.
     expect([...html.matchAll(/<script[^>]*>/g)].map((m) => m[0])).toEqual(['<script src="theme.js">', '<script src="help.js">']);
     // Changed in revision 5 (R48.1): the only address to another site is the Fact's source, a plain link that makes no request.
-    const facts = apps.flatMap((a) => (a.fact === undefined ? [] : [a.fact.sourceHref]));
+    // Spec 08 R4: and the sources of the opening figure and the scale lines.
+    const facts = apps.flatMap((a) => [a.fact, a.rootPanel.figure, a.rootPanel.scale].flatMap((f) => (f === undefined ? [] : [f.sourceHref])));
     const withoutFacts = facts.reduce((h, f) => h.replaceAll(`<a href="${toHtml(f)}" rel="noreferrer">`, "<a>"), html);
     expect(withoutFacts.replace('<script src="theme.js"></script>', "").replace('<script src="help.js"></script>', "")).not.toMatch(/<script|\sstyle=|https?:|\/\//);
     expect(existsSync(join(out, "theme.js"))).toBe(true);
@@ -111,7 +112,8 @@ describe("R29: the site", () => {
     }
     for (const [app, files] of inputs) {
       const packs = files.filter((f) => f.startsWith(`apps/${app}/packs/`));
-      const settings = [...files.filter((f) => f.startsWith(`apps/${app}/src/`)), `apps/${app}/index.html`];
+      // Spec 08 R9.1: the App_Theme counts as page settings.
+      const settings = [...files.filter((f) => f.startsWith(`apps/${app}/src/`)), `apps/${app}/index.html`, `apps/${app}/src/theme.css`];
       expect(packs.length, app).toBeGreaterThan(0);
       expect(html, app).toContain(`<span class="part-name">Rule packs</span><span class="part-lines">${fmt(count(packs))} lines</span>`);
       expect(html, app).toContain(`<span class="part-name">Page settings</span><span class="part-lines">${fmt(count(settings))} lines</span>`);
@@ -133,7 +135,11 @@ describe("R29: the site", () => {
     // Revision 5 (task 18.8): every page loads the shared styles with white space and comments removed.
     const css = await shellCss();
     expect(read("app.css").startsWith(css)).toBe(true);
-    for (const app of ["funeral", "pay-range"]) expect(read(`${app}/app.css`)).toBe(css);
+    // Spec 08 R9.1: each App's copy is the shared styles with its App_Theme after them.
+    for (const app of ["funeral", "pay-range"]) {
+      expect(read(`${app}/app.css`)).toBe(await shellCss(app));
+      expect(read(`${app}/app.css`).startsWith(css.slice(0, -1))).toBe(true);
+    }
     expect(css).toContain("--size-display:");
     expect(read("app.css")).toMatch(/--size-display:/);
   });
@@ -147,12 +153,13 @@ describe("R29: the site", () => {
     };
     const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
     expect(header).toMatch(/^<header class="band" data-voice="ui"><div class="frame"><div class="band-top"><span class="wordmark">Shall<\/span><button id="theme-toggle"/);
+    // Spec 08 R4.1, R12, R14: the figure opens the page; the sequence and the refusal counts follow the Panels.
+    const fig = apps.find((a) => a.rootPanel.figure !== undefined)!;
     const order = [
-      at('<span class="wordmark">Shall</span>'), at('id="theme-toggle"'), at(`<h1>${ROOT_HEADLINE}</h1>`), at(`<p class="moment">${toHtml(LEAD)}</p>`),
+      at('<span class="wordmark">Shall</span>'), at('id="theme-toggle"'), at(`<p class="figure">${toHtml(fig.rootPanel.figure!.figure)}</p>`), at(`<h1>${ROOT_HEADLINE}</h1>`), at(`<p class="moment">${toHtml(fig.rootPanel.moment)}</p>`), at(`<p class="root-lead">${toHtml(LEAD)}</p>`), at('<p class="root-actions">'), at('<section class="scale"'),
       at('<main class="root">'), at('id="guide"'), at("<h2>One skeleton, two apps</h2>"), at('<article class="panel" data-app="funeral">'), at('<article class="panel" data-app="pay-range">'),
-      at(toHtml(HERO_LINE)), at(`<h2>${DIAGRAM_HEADING}</h2>`), at("<h2>Add a law in four steps</h2>"), at(toHtml(SCOPE_SENTENCES[0])), at(toHtml(DISCLAIMER)), at("<footer"),
-    ];
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
+      at('<h2 id="sequence-heading">'), at(toHtml(HERO_LINE)), at('<section class="control">'), at(`<h2>${DIAGRAM_HEADING}</h2>`), at("<h2>Add a law in four steps</h2>"), at(toHtml(SCOPE_SENTENCES[0])), at(toHtml(DISCLAIMER)), at("<footer"),
+    ];    expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(ROOT_HEADLINE).toBe("Hold a document up to the law");
     // The lead sentence as approved, built from ROOT_LEAD and each App's rootPanel.document (R1.6 keeps App words out of the skeleton).
     expect(ROOT_LEAD.replace("<documents>", apps.map((a) => a.rootPanel.document).join(" or "))).toBe(LEAD);
@@ -160,18 +167,21 @@ describe("R29: the site", () => {
     for (const m of html.matchAll(/<article class="panel" data-app="([a-z-]+)">([\s\S]*?)<\/article>/g)) {
       const a = apps.find((x) => x.packs[0].pack.id === (m[1] === "funeral" ? "ftc-funeral-rule" : "ca-lab-432-3"))!;
       const p = m[2]!;
-      const pos = [p.indexOf("<h3>"), p.indexOf('<p class="moment">'), ...(a.fact === undefined ? [] : [p.indexOf('<p class="fact">')]), p.indexOf('<a class="action"'), p.indexOf("<blockquote"), p.indexOf('<p class="pack-name">')];
+      const pos = [p.indexOf("<h3>"), ...(a.lead === undefined ? [] : [p.indexOf('<p class="panel-figure">')]), p.indexOf('<p class="moment">'), p.indexOf('<a class="action"'), p.indexOf("<blockquote"), p.indexOf('<p class="pack-name">')];
       for (const x of pos) expect(x, m[1]).toBeGreaterThan(-1);
       expect([...pos].sort((x, y) => x - y)).toEqual(pos);
-      if (a.fact !== undefined) expect(p).toContain(`${toHtml(a.fact.text)} Source: <a href="${toHtml(a.fact.sourceHref)}" rel="noreferrer">${toHtml(a.fact.source)}</a>`);
-      else expect(p).not.toContain('class="fact"');
+      // Spec 08 R4.3: the Panel shows its App's own figure; the App's fact stays on the App page.
+      if (a.lead !== undefined) expect(p).toContain(`<p class="panel-figure"><span class="panel-figure-number">${toHtml(a.lead.figure)}</span> ${toHtml(a.lead.text)}</p>`);
+      expect(p).not.toContain('class="fact"');
     }
   });
   it("R54.2: the root page title and the panel action links", () => {
     expect(raw("index.html")).toContain(`<title>${toHtml(ROOT_DOC_TITLE)}</title>`);
     expect(ROOT_DOC_TITLE).toBe("Shall: hold a document up to the law");
     // Each action link is followed by its Info_Button (R41.8).
-    expect([...raw("index.html").matchAll(/<a class="action" href="[a-z-]+\/">[^<]+<\/a><span class="info">/g)]).toHaveLength(2);
+    // Spec 08 R4.1, R7.2: one action link per App in the opening and one on each Panel, with no Info_Button.
+    expect([...raw("index.html").matchAll(/<p class="panel-action"><a class="action" href="[a-z-]+\/">[^<]+<\/a><\/p>/g)]).toHaveLength(2);
+    expect([...raw("index.html").matchAll(/<a class="action" href="[a-z-]+\/" data-app="[a-z-]+">[^<]+<\/a>/g)]).toHaveLength(2);
   });
   it("R54.3: the panel accents are generated from the App_Configs", () => {
     const css = read("app.css");
@@ -213,7 +223,7 @@ describe("R29: the site", () => {
   it("R47.2: the root page header holds the Night reading toggle and loads the Theme_Script first", () => {
     const html = raw("index.html");
     const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
-    expect(header).toContain('<button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Night reading</button>');
+    expect(header).toContain('<button id="theme-toggle" class="theme-toggle" type="button" data-night="false" data-label-night="Night reading" data-label-day="Day reading">Night reading</button>');
     expect(html.split('id="theme-toggle"').length - 1).toBe(1);
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head.indexOf('<script src="theme.js"></script>')).toBeGreaterThan(-1);

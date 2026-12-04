@@ -34,6 +34,11 @@ describe("P13", () => {
             expect(text.includes(textOf(n))).toBe(true);
             return;
           }
+          // Spec 08 R13.2: the Word_Check shows the closest words of the paste, exactly as pasted.
+          if (q === "document" && box.attrs.class === "word-check") {
+            expect(text.includes(textOf(n))).toBe(true);
+            return;
+          }
           if (q === "document") {
             expect(box.attrs.class).toBe("from-document");
             expect(textOf(box.children[0]!)).toBe("From the document");

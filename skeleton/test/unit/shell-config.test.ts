@@ -80,10 +80,13 @@ describe("Featured clauses, revision 3", () => {
     expect(checkAppConfig({ ...one, featured: [{ clauseId: law.id, excerpt: "words that are not in the clause shall" }] })).toContainEqual({ code: "featured_not_verbatim", index: 0 });
     const plain = law.quotedText.replace(/\b(shall|must)\b/gi, "x").slice(0, 12);
     const withoutObligation = law.quotedText.includes(plain) && !/\b(shall|must)\b/i.test(plain) && plain.trim() !== "";
-    if (withoutObligation) expect(checkAppConfig({ ...one, featured: [{ clauseId: law.id, excerpt: plain }] })).toContainEqual({ code: "featured_no_obligation", index: 0 });
+    // Spec 08 R10.4: an excerpt must keep "shall" or "must" only when its clause has one.
+    const clauseHasDuty = /\b(shall|must)\b/i.test(law.quotedText);
+    if (withoutObligation && clauseHasDuty) expect(checkAppConfig({ ...one, featured: [{ clauseId: law.id, excerpt: plain }] })).toContainEqual({ code: "featured_no_obligation", index: 0 });
+    if (withoutObligation && !clauseHasDuty) expect(checkAppConfig({ ...one, featured: [{ clauseId: law.id, excerpt: plain }] })).not.toContainEqual({ code: "featured_no_obligation", index: 0 });
     expect(checkAppConfig({ ...one, featured: [{ clauseId: law.id, excerpt: "" }] })).toContainEqual({ code: "featured_not_verbatim", index: 0 });
   });
-  it("R38.2: each App features one law clause per pack, and each featured text says shall or must", async () => {
+  it("R38.2, spec 08 R10.4: each App features one law clause per pack, and each featured text says shall or must when its clause does", async () => {
     const apps = await loadApps8(fileURLToPath8(new URL("../../../", import.meta.url)));
     expect(apps).toHaveLength(2);
     for (const a of apps) {
@@ -94,7 +97,7 @@ describe("Featured clauses, revision 3", () => {
         expect(clause.kind).toBe("law");
         const shown = f.excerpt ?? clause.quotedText;
         expect(clause.quotedText.includes(shown)).toBe(true);
-        expect(shown).toMatch(/\b(shall|must)\b/i);
+        if (/\b(shall|must)\b/i.test(clause.quotedText)) expect(shown).toMatch(/\b(shall|must)\b/i);
       });
     }
   });
@@ -143,21 +146,20 @@ describe("App_Config, revision 5", () => {
     expect(codes({ ...base, fact: { text: "A figure.", source: "A report", sourceHref: "https://example.test/" } })).toEqual([]);
     expect(sentencesOf("One. Two? Three.")).toEqual(["One.", "Two?", "Three."]);
   });
-  it("R48.4: each fact address appears in docs/brief.md or docs/sources.md", async () => {
+  it("R48.4, spec 08 R4.5: each fact and figure address appears in docs/brief.md or docs/sources.md", async () => {
     const apps = await loadApps8(ROOT5);
     const docs = readFileSync5(ROOT5 + "docs/brief.md", "utf8") + readFileSync5(ROOT5 + "docs/sources.md", "utf8");
-    const facts = apps.flatMap((a) => (a.fact === undefined ? [] : [a.fact]));
+    const facts = apps.flatMap((a) => [a.fact, a.lead, a.rootPanel.figure, a.rootPanel.scale].filter((f) => f !== undefined));
     expect(facts.length).toBeGreaterThan(0);
     for (const f of facts) {
       expect(f.sourceHref.startsWith("https://")).toBe(true);
       expect(docs, f.sourceHref).toContain(f.sourceHref);
       expect(readFileSync5(ROOT5 + "docs/sources.md", "utf8"), f.sourceHref).toContain(f.sourceHref);
     }
-    // The figures shown are the FTC's, as docs/sources.md records them (addendum of Dec 3, 2026).
+    // Spec 08 R10.3: the FTC's call finding, as p. 20 of the report and docs/sources.md give it.
     const funeral = apps.find((a) => a.packs[0].pack.id === "ftc-funeral-rule")!;
-    expect(funeral.fact?.text).toBe("In the FTC's 2023 phone sweep of 278 funeral providers, 26% gave no price information after hours. At least 33% quoted packages without itemized prices.");
-    expect(funeral.fact?.source).toBe("FTC staff report, Nov 20, 2024");
-    expect(apps.find((a) => a.packs[0].pack.id === "ca-lab-432-3")!.fact).toBeUndefined();
+    expect(funeral.fact?.text).toBe("In 2023, FTC staff called 278 funeral homes. 221 of them did not tell the caller about at least one extra fee until the caller asked.");
+    expect(readFileSync5(ROOT5 + "docs/sources.md", "utf8")).toContain("A total of 221 funeral providers (79.5% of all funeral providers called) did not tell the caller about at least one additional fee until the caller asked");
   });
   it("R48.3: every moment, fact and panel line is plain and each sentence has fewer than 30 words", async () => {
     const apps = await loadApps8(ROOT5);

@@ -1,0 +1,101 @@
+/* The pay-range App_Theme (spec 08 R9.3): crisp, like a job board. White cards on a cool page, pill tags, a sans
+   for everything but the law's own words. Added after the shared styles by scripts/build-app.mjs. Every text colour
+   here meets 4.5 to 1 on its own background. */
+:root {
+  --accent: #2F5D50;
+  --bg: #F4F6F8;
+  --fg: #16202A;
+  --muted: #4A5866;
+  --border: #4A5866;
+  --surface: #E8EDF2;
+  --paper: #FFFFFF;
+  --radius: 0.75rem;
+  --size-figure: clamp(3rem, 2rem + 5vw, 5.5rem);
+}
+/* Night colours on screen only: a printout uses the light set (spec 03 R49.3). */
+@media screen {
+  html[data-theme="night"] {
+    --bg: #0F1418;
+    --fg: #E3E9EE;
+    --muted: #AAB6C1;
+    --border: #93A1AE;
+    --surface: #1A222A;
+    --paper: #161D23;
+  }
+}
+.band .figure {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+textarea,
+button,
+.card,
+.module,
+.guide,
+.doc-text,
+.care {
+  border-radius: var(--radius);
+}
+button {
+  border-radius: 999px;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+.theme-toggle {
+  border-radius: 999px;
+}
+.card {
+  background: var(--paper);
+  border-left-width: 6px;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08), 0 1px 3px rgb(16 24 40 / 0.06);
+}
+.card[data-verdict="possible_violation"] {
+  background: var(--paper);
+}
+html[data-theme="night"] .card {
+  box-shadow: none;
+}
+/* Pill tags, filled in the verdict colour; the verdict name is always in the text. */
+.verdict-tag {
+  border-radius: 999px;
+  padding: 0.125rem 0.75rem;
+}
+.card[data-verdict="possible_violation"] .verdict-tag {
+  background: var(--pv);
+  border-color: var(--pv);
+  color: var(--paper);
+}
+.card[data-verdict="needs_human_review"] .verdict-tag {
+  background: var(--nhr);
+  border-color: var(--nhr);
+  color: var(--paper);
+}
+.card[data-verdict="pass"] .verdict-tag {
+  background: var(--pass);
+  border-color: var(--pass);
+  color: var(--paper);
+}
+.card[data-verdict="not_applicable"] .verdict-tag {
+  background: var(--na);
+  border-color: var(--na);
+  color: var(--paper);
+}
+.checklist-items li,
+.module-lines li {
+  padding: 0.25rem 0;
+}
+.module {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--surface);
+}
+.lead {
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border-radius: var(--radius);
+}
+.pay-bar-fill {
+  background: var(--accent);
+}
+html[data-theme="night"] .pay-bar-fill {
+  background: #7FC4AE;
+}

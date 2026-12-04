@@ -6,7 +6,7 @@ import { loadShell, localIsoDate, runCheckRun, type ShellState } from "./check-r
 import { renderDocument } from "./document-view.ts";
 import { bindGuide, bindInfo, bindTheme, guideClosed } from "./help-dom.ts";
 import { renderChecklist, renderPage, renderResults } from "./render.ts";
-import { STATUS_CHECKING, STATUS_READY } from "./shell-text.ts";
+import { COPIED, COPY_FALLBACK, STATUS_CHECKING, STATUS_READY } from "./shell-text.ts";
 import type { ViewChild } from "./view.ts";
 
 /** The part of a Document that toDom uses: create elements and text nodes only. */
@@ -30,6 +30,8 @@ export interface ShellElements {
   readonly checklist: () => unknown;
   /** Scrolls the Summary_Line into view and moves focus to it (R24.2). */
   readonly showResults: () => void;
+  /** Spec 08 R8.4: closes the scope block after a Check_Run. */
+  readonly closeScope?: () => void;
 }
 
 export function toDom(node: ViewChild, doc: DomLike): unknown {
@@ -79,7 +81,10 @@ export function onCheck(els: ShellElements, state: ShellState, doc: DomLike, sch
       els.setMode("edit");
     }
     setStatus(els, outcome.kind === "results" ? STATUS_READY : outcome.text);
-    if (outcome.kind === "results") els.showResults();
+    if (outcome.kind === "results") {
+      els.closeScope?.();
+      els.showResults();
+    }
   }, 0);
 }
 
@@ -99,6 +104,32 @@ export function onPrint(
   win.addEventListener("afterprint", () => { for (const d of opened) d.open = false; }, { once: true });
   win.print();
 }
+/** Spec 08 R11.3: places each pay bar from its data attributes. CSSOM, which the CSP allows; no style attribute is parsed. */
+export function placeBars(root: { querySelectorAll(selector: string): Iterable<{ getAttribute(k: string): string | null; style: { left: string; width: string } }> }): void {
+  for (const b of root.querySelectorAll(".pay-bar-fill")) {
+    b.style.left = `${Number(b.getAttribute("data-left") ?? 0)}%`;
+    b.style.width = `${Number(b.getAttribute("data-width") ?? 0)}%`;
+  }
+}
+
+/** Spec 08 R11.1, R11.2: copies the module's lines with the Clipboard API only; on failure selects them and says how. */
+export async function onCopy(
+  lines: { innerText: string } | null,
+  status: { textContent: string | null } | null,
+  clip: { writeText(t: string): Promise<void> } | undefined,
+  select: () => void,
+): Promise<void> {
+  if (lines === null || status === null) return;
+  try {
+    if (clip === undefined) throw new Error("no clipboard");
+    await clip.writeText(lines.innerText.trim());
+    status.textContent = COPIED;
+  } catch {
+    select();
+    status.textContent = COPY_FALLBACK;
+  }
+}
+
 /** R36.6: back to the paste box with the text kept; the results no longer match an edited text (D24). */
 export function onEdit(els: ShellElements): void {
   clear(els);
@@ -110,16 +141,19 @@ export function onEdit(els: ShellElements): void {
 function jumpTo(root: HTMLElement, id: string): void {
   const target = [...root.querySelectorAll<HTMLElement>("[id]")].find((e) => e.id === id);
   if (target === undefined) return;
+  // Spec 08 R8.4: "What is not checked" opens the closed scope block.
+  const inner = target.querySelector("details");
+  if (inner instanceof HTMLDetailsElement && target.id === "scope") inner.open = true;
   const focusable = target.tagName === "DETAILS" ? (target.querySelector<HTMLElement>("summary") ?? target) : target;
   focusable.focus({ preventScroll: true });
   focusable.scrollIntoView({ block: "center" });
   markLanded(target);
 }
 
-/** R56.5: the target of a jump shows its landing mark for 900ms. */
+/** R56.5, spec 08 R15.1: the target of a jump shows its landing mark for 400ms. */
 export function markLanded(target: { setAttribute(k: string, v: string): void; removeAttribute(k: string): void }, schedule: (f: () => void, ms: number) => unknown = setTimeout): void {
   target.setAttribute("data-landed", "");
-  schedule(() => target.removeAttribute("data-landed"), 900);
+  schedule(() => target.removeAttribute("data-landed"), 400);
 }
 
 export function mountShell(config: AppConfig, root: HTMLElement): void {
@@ -145,18 +179,39 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
     },
     checklist: () => toDom(renderChecklist(config), document),
     showResults: () => {
+      placeBars(root as unknown as Parameters<typeof placeBars>[0]);
       const summary = root.querySelector<HTMLElement>("#summary");
       if (summary !== null) revealSummary(summary, window.matchMedia("(min-width: 1024px)").matches);
+    },
+    closeScope: () => {
+      const d = root.querySelector<HTMLDetailsElement>("#scope-details");
+      if (d !== null) d.open = false;
     },
   };
   get("paste").addEventListener("input", () => onInput(els));
   get("sample").addEventListener("click", () => onSample(els, config));
-  get("check").addEventListener("click", () => onCheck(els, state, document));
+  // Spec 08 R15.2: a press from the keyboard (a click with detail 0) starts no animation.
+  get("check").addEventListener("click", (ev) => {
+    root.toggleAttribute("data-keyboard", ev.detail === 0);
+    onCheck(els, state, document);
+  });
   root.addEventListener("click", (ev) => {
     const t = ev.target instanceof Element ? ev.target : null;
     if (t === null) return;
     if (t.closest("#print") !== null) {
       onPrint(root as unknown as Parameters<typeof onPrint>[0], window);
+      return;
+    }
+    if (t.closest("#copy-ask") !== null) {
+      const lines = root.querySelector<HTMLElement>("#module-lines");
+      void onCopy(lines, root.querySelector("#module-status"), navigator.clipboard, () => {
+        if (lines === null) return;
+        const range = document.createRange();
+        range.selectNodeContents(lines);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      });
       return;
     }
     if (t.closest("#edit") !== null) {
@@ -166,6 +221,7 @@ export function mountShell(config: AppConfig, root: HTMLElement): void {
     const a = t.closest("a[data-jump]");
     if (a === null) return;
     ev.preventDefault();
+    root.toggleAttribute("data-keyboard", ev.detail === 0);
     jumpTo(root, (a.getAttribute("href") ?? "").slice(1));
   });
 }

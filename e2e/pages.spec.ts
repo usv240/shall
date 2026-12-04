@@ -79,7 +79,9 @@ test.describe("R31: browser checks", () => {
       await page.goto(path);
       const before = await tabThrough(page);
       for (const id of ["#sample", "#paste", "#check"]) expect(before, id).toContain(id);
-      expect(before.indexOf("#sample")).toBeLessThan(before.indexOf("#paste"));
+      // Spec 08 R8.1: the box, then the Check_Button, then the Sample_Button beside it.
+      expect(before.indexOf("#paste")).toBeLessThan(before.indexOf("#check"));
+      expect(before.indexOf("#check")).toBeLessThan(before.indexOf("#sample"));
     });
   }
   test("R31.2: the root page links work by keyboard alone, with visible focus", async ({ page }) => {
@@ -204,7 +206,8 @@ test.describe("R31: browser checks", () => {
         // Changed in revision 5 (R27.2, R53.1, R53.2): the Check_Button is the one filled control; the Sample_Button is a text button.
         expect(buttons.check).toBeGreaterThanOrEqual(48);
         expect(buttons.sample).toBeGreaterThanOrEqual(44);
-        expect(buttons.sampleBorder).toBe(0);
+        // Spec 08 R8.1: a secondary button with a border.
+        expect(buttons.sampleBorder).toBeGreaterThan(0);
       });
     }
   }

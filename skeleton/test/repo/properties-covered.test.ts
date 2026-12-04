@@ -80,6 +80,14 @@ const MAP: Record<string, Record<string, Entry>> = {
     P4: { file: "scripts/test/hook-log.test.ts", title: /^P4 \(toolbox\):/ },
     P5: { file: "apps/pay-range/test/ny-lab-194-b.test.ts", title: /^P5 \(toolbox\):/ },
   },
+  "08-field-study-and-two-products": {
+    P1: { file: T + "honest-summary.property.test.ts", title: /^P1 \(spec 08\):/ },
+    P2: { file: T + "honest-summary.property.test.ts", title: /^P2 \(spec 08\):/ },
+    P3: { file: T + "honest-summary.property.test.ts", title: /^P3 \(spec 08\):/ },
+    P4: { file: "scripts/test/field-study.test.ts", title: /^P4 \(spec 08\):/ },
+    P5: { file: "scripts/test/field-study.test.ts", title: /^P5 \(spec 08\):/ },
+    P6: { file: T + "shell-info.property.test.ts", title: /^P6 \(spec 08\):/ },
+  },
 };
 
 const read = (rel: string) => readFileSync(ROOT + rel, "utf8");

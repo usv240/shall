@@ -23,7 +23,8 @@ export async function buildApp(app, options = {}) {
   const bad = inputs.filter((k) => !allowed(app, k));
   if (bad.length > 0) throw new Error(`the ${app} bundle reads files outside its allowed folders: ${bad.join(", ")}`);
   await buildTheme(join(outdir, "theme.js"));
-  writeFileSync(join(outdir, "app.css"), await shellCss());
+  // Spec 08 R9.1: the App_Theme comes after the shared styles.
+  writeFileSync(join(outdir, "app.css"), await shellCss(app));
   copyFileSync(join(ROOT, "apps", app, "index.html"), join(outdir, "index.html"));
   return { files: ["index.html", "app.js", "app.css", "theme.js"], inputs };
 }
@@ -71,7 +72,8 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
 
 /** Spec 03 revision 5, decision recorded in tasks.md (task 18.8): the shared styles with their white space and
  * comments removed, as the scripts are. Selectors, properties and values stay as written. */
-export async function shellCss() {
-  const source = readFileSync(join(ROOT, "skeleton/browser/shell.css"), "utf8");
+export async function shellCss(app) {
+  const theme = app === undefined ? "" : `\n${readFileSync(join(ROOT, "apps", app, "src", "theme.css"), "utf8")}`;
+  const source = readFileSync(join(ROOT, "skeleton/browser/shell.css"), "utf8") + theme;
   return (await transform(source, { loader: "css", minifyWhitespace: true, charset: "ascii", legalComments: "none", logLevel: "silent" })).code;
 }

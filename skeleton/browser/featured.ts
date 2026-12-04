@@ -36,13 +36,14 @@ export function markObligations(text: string): ViewChild[] {
 }
 
 /** One Featured_Clause: the marked text, its citation, its retrieval line and, for an excerpt, the excerpt note. */
-export function renderFeatured(f: FeaturedView): ViewNode {
+export function renderFeatured(f: FeaturedView, citationInfo = false): ViewNode {
   return el(
     "div",
     { class: "hero-item" },
     el("blockquote", { class: "hero-clause", "data-quote": "law" }, ...markObligations(f.text)),
-    el("p", { class: "citation" }, f.citation, infoFor("citation")),
-    el("p", { class: "meta" }, `${RETRIEVED_PREFIX}${f.retrievalDate}`, infoFor("retrieved")),
-    ...(f.excerpt ? [el("p", { class: "meta" }, EXCERPT_NOTE, infoFor("excerpt"))] : []),
+    // Spec 08 R7.2: only the first citation of a page has an Info_Button.
+    el("p", { class: "citation" }, f.citation, ...(citationInfo ? [infoFor("citation")] : [])),
+    el("p", { class: "meta" }, `${RETRIEVED_PREFIX}${f.retrievalDate}`),
+    ...(f.excerpt ? [el("p", { class: "meta" }, EXCERPT_NOTE)] : []),
   );
 }

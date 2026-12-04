@@ -13,22 +13,27 @@ async function checkSample(page: Page, path: string): Promise<void> {
 const shown = (page: Page, s: string) => page.locator(s).evaluateAll((es) => es.filter((e) => getComputedStyle(e).display !== "none" && e.getClientRects().length > 0).length);
 
 test.describe("R49: App_Features", () => {
-  test("R49.3: the funeral print button prints once and the print styles show the right parts", async ({ page }) => {
+  test("R49.3, spec 08 R10.2: the funeral print button prints the questions once, and the print styles show the questions, the summary and the disclaimer", async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { printed: number };
       w.printed = 0;
       window.print = () => void w.printed++;
     });
     await checkSample(page, "/funeral/");
-    await expect(page.locator("#print")).toHaveText("Print for your meeting");
+    await expect(page.locator("#print")).toHaveText("Print the questions");
     await page.click("#print");
     expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
     // Every disclosure is open for the print.
     expect(await page.locator("#results details:not([open])").count()).toBe(0);
     await page.emulateMedia({ media: "print" });
     for (const s of ["#theme-toggle", "a.home", ".info-button", "#print", "#edit", ".site-footer a"]) expect(await shown(page, s), s).toBe(0);
-    for (const s of [".band h1", ".headline", ".disclaimer", "#document", ".scope"]) expect(await shown(page, s), s).toBeGreaterThan(0);
-    expect(await shown(page, ".card")).toBe(await page.locator(".card").count());
+    for (const s of [".headline", ".disclaimer", "#module", ".module-lines li"]) expect(await shown(page, s), s).toBeGreaterThan(0);
+    for (const s of [".band-top", ".band-clauses", "#document", ".scope", ".card", ".input-column"]) expect(await shown(page, s), s).toBe(0);
+    expect(await shown(page, ".band h1")).toBe(1);
+    // The questions fit on one Letter page (11 in at 96 px, less 2 margins of 0.5 in): the printed parts end within it.
+    const bottom = await page.evaluate(() => Math.max(...[...document.querySelectorAll<HTMLElement>("#summary, .disclaimer, #module")].map((e) => e.getBoundingClientRect().bottom + window.scrollY)));
+    const top = await page.evaluate(() => Math.min(...[...document.querySelectorAll<HTMLElement>("#summary, .results-column h2")].map((e) => e.getBoundingClientRect().top + window.scrollY)));
+    expect(bottom - top).toBeLessThan(960);
     // The print uses the light set, also when Night reading is on.
     await page.evaluate(() => (document.documentElement.dataset.theme = "night"));
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(255, 255, 255)");

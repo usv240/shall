@@ -1,11 +1,14 @@
 # Shall
 
-Shall lets a person hold a document a business gave them up against a consumer law. It shows each clause the document may not meet, quotes the law word for word, and shows the exact words in the document that the result rests on.
+**221 of 278** funeral homes that FTC staff called in 2023 did not tell the caller about at least one extra fee until the caller asked. Source: FTC staff report "Calling for Information About Funeral Pricing", Nov 20, 2024, p. 20, https://www.ftc.gov/system/files/ftc_gov/pdf/staff-report_-calling-for-funeral-services.pdf.
+
+A family often does not know what to ask. Shall lets a person hold a document a business gave them up against a consumer law: a funeral home's general price list against the FTC Funeral Rule, or a job posting against the California, Washington and New York State pay laws. It quotes the law word for word and shows the exact words in the document each result rests on. 3,072,666 people died in the United States in 2024 (CDC NCHS FastStats, https://www.cdc.gov/nchs/fastats/deaths.htm), and employers made 62,972,000 hires in 2025 (BLS State JOLTS, Table 13, https://www.bls.gov/news.release/jltst.t13.htm).
+
+On real documents (field study, Dec 3, 2026, `docs/field-study.md`): the FTC's embalming statement was found word for word in 16 of 77 (21%) price lists that California funeral homes post online; cannot tell in 47 of 77 (61%), where the words were close but not exact; not found in 14 of 77 (18%). A pay range was found in 206 of 300 (69%) public Washington job postings; cannot tell in 87 of 300 (29%); no pay range found in 7 of 300 (2%). These counts measure how Shall read the text. They are not findings about any business.
 
 This version, shipped for Dec 4, 2026, checks text you paste into a page in your browser. Nothing you paste leaves the page, and nothing is saved.
 
 This is information, not legal advice.
-
 ## Judges: try it
 
 There is no login and nothing to install.
@@ -139,12 +142,14 @@ The built apps hold no third-party code: the build refuses any bundled file unde
 
 ### Legal sources
 
-Every file was retrieved on 2026-11-15. Statutes, regulations and enacted local laws are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)); federal works are also public domain under 17 U.S.C. 105. Agency guidance is a government agency's publication, quoted with attribution; it names no licence. These 2 legal citations explain the copyright status of the sources; they are not clauses Shall checks or shows, so they have no file in `docs/sources/`. `docs/sources.md` gives the method and SHA-256 of each file. The California and New York State legislature sites show a browser check before the page, so an automated link checker gets a 403 from them; the addresses open in a normal browser. The eCFR address answers 406 to a client that sends no `Accept-Encoding` header; a browser, or curl with `Accept-Encoding: gzip, deflate`, gets the file.
+Every file was retrieved on 2026-11-15, except the 2 files of Cal. Bus. & Prof. Code 7685, retrieved on 2026-12-03. Statutes, regulations and enacted local laws are edicts of government, which copyright does not cover (Georgia v. Public.Resource.Org, 590 U.S. 255 (2020)); federal works are also public domain under 17 U.S.C. 105. Agency guidance is a government agency's publication, quoted with attribution; it names no licence. These 2 legal citations explain the copyright status of the sources; they are not clauses Shall checks or shows, so they have no file in `docs/sources/`. `docs/sources.md` gives the method and SHA-256 of each file. The California and New York State legislature sites show a browser check before the page, so an automated link checker gets a 403 from them; the addresses open in a normal browser. The eCFR address answers 406 to a client that sends no `Accept-Encoding` header; a browser, or curl with `Accept-Encoding: gzip, deflate`, gets the file.
 
 | File | URL | Retrieved | Status |
 |---|---|---|---|
 | `16-cfr-453_2026-11-15.xml` | https://www.ecfr.gov/api/versioner/v1/full/2026-11-12/title-16.xml?part=453 | 2026-11-15 | Federal regulation, public domain |
 | `16-cfr-453_2026-11-15.txt` | same, text derived from the XML | 2026-11-15 | Federal regulation, public domain |
+| `ca-bpc-7685_2026-12-03.html` | https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=7685 | 2026-12-03 | State statute, not covered by copyright; frames the funeral field study, not a clause of any pack |
+| `ca-bpc-7685_2026-12-03.txt` | same, text derived from the HTML | 2026-12-03 | State statute, not covered by copyright |
 | `ca-lab-432.3_2026-11-15.txt` | https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3 | 2026-11-15 | State statute, not covered by copyright |
 | `ny-lab-194-b_2026-11-15.txt` | https://www.nysenate.gov/legislation/laws/LAB/194-B | 2026-11-15 | State statute, not covered by copyright |
 | `wa-rcw-49.58.110_2026-11-15.html` | https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110 | 2026-11-15 | State statute, not covered by copyright |

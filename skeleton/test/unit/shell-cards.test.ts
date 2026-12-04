@@ -39,7 +39,7 @@ describe("Verdict_Cards", () => {
   // Changed in revision 5 (R51.1): a card also carries its Next_Step, or null.
   it("R4.2: a card shows its parts in order", () => {
     const c = buildCard(PV, pack, PASTE);
-    expect(Object.keys(c)).toEqual(["number", "checkId", "verdict", "reading", "verdictLabel", "required", "reason", "evidence", "reviewLines", "clauses", "guidance", "collapsed", "nextStep"]);
+    expect(Object.keys(c)).toEqual(["number", "checkId", "verdict", "reading", "verdictLabel", "required", "reason", "evidence", "reviewLines", "clauses", "guidance", "collapsed", "nextStep", "care", "wordCheck"]);
     expect(c.evidence.map((e) => e.kind)).toEqual(["absent", "passage"]);
   });
   it("R4.3: each law clause shows text, citation, retrieval date and source file", () => {
@@ -139,12 +139,15 @@ describe("Verdict_Cards, revision 2", () => {
 describe("Verdict_Cards, revision 3", () => {
   const screen = (...rs: CheckResult[]) => buildResultsScreen([{ pack, run: run(...rs) }], PASTE);
   it("R35.1: with a possible violation the Headline is its count and the words possible violation", () => {
-    expect(screen(PASS, PV, { ...PV, checkId: "y" as CheckId }).headline).toEqual({ tone: "possible_violation", count: 2, text: "2 possible violation" });
-    expect(screen(PV).headline).toEqual({ tone: "possible_violation", count: 1, text: "1 possible violation" });
+    expect(screen(PASS, PV, { ...PV, checkId: "y" as CheckId }).headline).toEqual({ tone: "possible_violation", count: 2, text: "2 possible violation", sub: null });
+    expect(screen(PV).headline).toEqual({ tone: "possible_violation", count: 1, text: "1 possible violation", sub: null });
   });
-  it("R35.2: with cards and no possible violation the Headline is No possible violation found, and with no card No check could run.", () => {
-    expect(screen(PASS, NHR).headline).toEqual({ tone: "pass", count: null, text: "No possible violation found" });
-    expect(buildResultsScreen([{ pack, run: { ok: false, errors: [{ code: "field_status_missing", message: "x" }] } }], PASTE).headline).toEqual({ tone: "none", count: null, text: "No check could run." });
+  it("R35.2, spec 08 R5.2, R5.3: with no possible violation the Headline leads with the cards a person must look at, is No possible violation found only when all is settled, and with no card No check could run.", () => {
+    expect(screen(PASS, NHR).headline).toEqual({ tone: "review", count: 1, text: "1 needs a person to look", sub: "No possible violation found" });
+    expect(screen(PASS, NHR, { ...NHR, checkId: "z" as CheckId }).headline.text).toBe("2 need a person to look");
+    expect(screen(PASS).headline).toEqual({ tone: "pass", count: null, text: "No possible violation found", sub: null });
+    expect(screen(NA).headline).toEqual({ tone: "none", count: null, text: "No possible violation found", sub: null });
+    expect(buildResultsScreen([{ pack, run: { ok: false, errors: [{ code: "field_status_missing", message: "x" }] } }], PASTE).headline).toEqual({ tone: "none", count: null, text: "No check could run.", sub: null });
   });
   it("R35.3: the line under the Headline lists the other verdicts in the order of D5, and is absent when there are none", () => {
     expect(screen(PASS, NA, PV, NHR, { ...PASS, checkId: "x" as CheckId }).rest).toBe("1 needs human review, 2 pass, 1 not applicable");
