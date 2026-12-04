@@ -24,8 +24,10 @@ for (const p of PAGES) {
     if (p.summary === null) {
       // Revision 5 (R54.1): the front door heading and the 2 Panel action links.
       await expect(page.locator("h1")).toHaveText("Hold a document up to the law");
-      await expect(page.locator('a[href="funeral/"]')).toHaveCount(1);
-      await expect(page.locator('a[href="pay-range/"]')).toHaveCount(1);
+      // Spec 08 R4.1: one action per App in the opening and one on each Panel.
+      await expect(page.locator('a[href="funeral/"]')).toHaveCount(2);
+      await expect(page.locator('a[href="pay-range/"]')).toHaveCount(2);
+      await expect(page.locator(".root-figure .figure")).toHaveText("221 of 278");
     } else {
       await page.click("#sample");
       await page.click("#check");

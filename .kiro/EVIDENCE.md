@@ -2278,3 +2278,48 @@ Each entry records `prev`, the SHA-256 of the file before it. Check the chain wi
 - title: Browser checks at 390, 768 and 1440 px in both colour sets, with axe.
 - spec: .kiro/specs/08-field-study-and-two-products/tasks.md
 - prev: cae0a03c34a78764c7badefc8f9017e0867bf30bf93ae1b6cc217886e119916d
+
+## 2026-12-04T08:19:51.301Z task_completed
+
+- head: 49e7488
+- via: hook
+- task: 2
+- title: The Lead_Figures
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: ad3e4d36775f4fd5917d8d7d812d2898b29504b959f1c67f11c97dd56690137a
+
+## 2026-12-04T08:19:51.306Z task_completed
+
+- head: 49e7488
+- via: hook
+- task: 3
+- title: An honest summary and the recorded wrong passes
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: f7c2c5c2a41a642b97450234eb62be1c4504d8d49c41228e6aaf970d3acf7c0c
+
+## 2026-12-04T08:19:51.309Z task_completed
+
+- head: 49e7488
+- via: hook
+- task: 4
+- title: The judge's small fixes and fewer Info_Buttons
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 0381bc093836637ea6f4ae9d031b15d4d85b361fd8b01d91ef530a2e30d847ad
+
+## 2026-12-04T08:19:51.312Z task_completed
+
+- head: 49e7488
+- via: hook
+- task: 5
+- title: Two products
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 85f5f5e42587d6a20edbe0f952c48c81c1183f27d1f6f767ace79f1728a27c51
+
+## 2026-12-04T08:19:51.316Z task_completed
+
+- head: 49e7488
+- via: hook
+- task: 6
+- title: The idea in one moment, the Word_Check and the Negative_Control
+- spec: .kiro/specs/08-field-study-and-two-products/tasks.md
+- prev: 39f8bc3be2dcfd43bc5e02150b9802e6e44b2775c52880a1b665cbd471ea27b1
