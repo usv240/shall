@@ -12,12 +12,13 @@ describe("known limits", () => {
     expect(limitsRows(design)).toEqual(["| a | pass | needs human review | x |"]);
     expect(limitsRows("no table")).toEqual([]);
   });
-  it("R5.3: the hook prints each App's It does not check list and the limits", () => {
+  // Changed in spec 09 R6.3: each list is now "Outside this check", written as the items themselves.
+  it("R5.3: the hook prints each App's Outside this check list and the limits", () => {
     const r = spawnSync(process.execPath, ["scripts/known-limits.mjs"], { cwd: ROOT, encoding: "utf8" });
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain("Known limits of the checker");
-    expect(r.stdout).toContain("funeral: It does not check state funeral law.");
-    expect(r.stdout).toContain("pay-range: It does not check whether the pay range is a good faith estimate.");
+    expect(r.stdout).toContain("funeral: State funeral law.");
+    expect(r.stdout).toContain("pay-range: Whether the pay range is a good faith estimate.");
     expect(r.stdout).toContain("Limits found by opposing-counsel so far:");
   });
 });
