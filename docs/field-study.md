@@ -8,19 +8,19 @@ No business, person, address, board name or sampled address is in this repositor
 
 ## Results
 
-| App | Documents | Found | Not found | Cannot tell | Could not read |
+| App | Documents | Found | Not found | Needs a look | Could not read |
 |---|---|---|---|---|---|
 | Pay range: a pay range in a Washington job posting | 300 postings | 206 of 300 (69%) | 7 of 300 (2%) | 87 of 300 (29%) | 0 |
 | Funeral: the FTC's embalming statement on a California price list | 100 price lists | 16 of 77 read (21%) | 14 of 77 read (18%) | 47 of 77 read (61%) | 23 of 100 |
 
-"Found" means Shall found exactly what it looks for: one pay range with 2 amounts, or the statement word for word. "Not found" means it found nothing like it ("no pay range found"). "Cannot tell" means the text has something close that a person needs to read.
+"Found" means Shall found exactly what it looks for: one pay range with 2 amounts, or the statement word for word. "Not found" means it found nothing like it ("no pay range found"). "Needs a look" means the text has something close that a person needs to read.
 
 ### Pay range
 
 - Law: RCW 49.58.110(1)(a)(i) asks each posting for "The wage scale or salary range" (or a fixed wage when that is all the employer offers). Text checked against https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110 on Dec 3, 2026; it matches the saved `docs/sources/wa-rcw-49.58.110_2026-11-15.txt`.
 - A pay range was found in 206 of 300 postings (69%). No pay range was found in 7 of 300 (2%). Shall could not tell in 87 of 300 (29%).
-- Of the 87 "cannot tell", by a plain pattern on the text: 46 show more than one range (often one per city or zone), 6 use a shorthand amount such as "$85k", 31 show a dollar amount but no range Shall could read, and 4 show none of these.
-- By board: Greenhouse 149 found, 7 not found, 58 cannot tell, of 214; Lever 57 found, 0 not found, 29 cannot tell, of 86.
+- Of the 87 "needs a look", by a plain pattern on the text: 46 show more than one range (often one per city or zone), 6 use a shorthand amount such as "$85k", 31 show a dollar amount but no range Shall could read, and 4 show none of these.
+- By board: Greenhouse 149 found, 7 not found, 58 needs a look, of 214; Lever 57 found, 0 not found, 29 needs a look, of 86.
 - 0 of 300 postings stated the employer's size on a labelled line. The law covers employers with 15 or more employees (RCW 49.58.110(3)), so for every posting the Washington pay card said "needs human review": 300 of 300. The App asks a person to confirm the size because the posting does not show it.
 
 ### Funeral
@@ -51,12 +51,12 @@ No business, person, address, board name or sampled address is in this repositor
 4. Text: PDF text with `pdfjs-dist`, page text with the tags removed. A document with fewer than 200 letters or digits counts as "could not read".
 5. Check: the funeral App's own extractor and pack, in headline scan mode.
 
-## Limits
+## Scope
 
 - Small convenience samples, from what two job boards and one search tool showed on one day. They are not a random sample of all postings or all funeral homes, and the shares may not hold elsewhere.
 - The counts measure Shall's reading of the text. "Not found" can mean the words are on the page in a form Shall does not read, such as an image, a table that breaks the sentence apart in PDF text, or a range in words.
 - California's law asks a website for the list of goods and services and a statement that the price list is available on request. It does not say the online copy must carry every federal statement. A statement missing from an online list does not show it is missing from the printed list the home gives a family.
-- Many postings list one range per city. Shall sends those to a person, so "cannot tell" is large by design.
+- Many postings list one range per city. Shall sends those to a person, so "needs a look" is large by design.
 - Duplicate documents are possible where 2 homes of one owner post the same list.
 
 ## Rerun

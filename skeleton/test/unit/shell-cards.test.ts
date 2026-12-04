@@ -77,7 +77,7 @@ describe("Verdict_Cards", () => {
   });
   it("R5.1: Found", () => expect(cardReading(PASS)).toBe("Found"));
   it("R5.2: Missing", () => expect(cardReading(PV)).toBe("Missing"));
-  it("R5.3: Cannot tell", () => expect(cardReading(NHR)).toBe("Cannot tell"));
+  it("R5.3: Needs a look", () => expect(cardReading(NHR)).toBe("Needs a look"));
   it("R5.4: Does not apply", () => expect(cardReading(NA)).toBe("Does not apply"));
   it("R5.5: See the clause", () => {
     expect(cardReading(result("pass"))).toBe("See the clause");
@@ -101,7 +101,7 @@ describe("Verdict_Cards", () => {
   });
   it("R18.3: verdicts are named only by their 4 names and the 5 readings", () => {
     const readings = [PASS, PV, NHR, NA, result("pass")].map(cardReading);
-    expect(new Set(readings)).toEqual(new Set(["Found", "Missing", "Cannot tell", "Does not apply", "See the clause"]));
+    expect(new Set(readings)).toEqual(new Set(["Found", "Missing", "Needs a look", "Does not apply", "See the clause"]));
     for (const s of allShellText()) expect(/\b(fail(ed|s)?|violat(es|ed|ing)|compliant|illegal|unlawful)\b/i.test(s), s).toBe(false);
   });
 });

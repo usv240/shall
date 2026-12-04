@@ -1,4 +1,4 @@
-// Spec 03 P10: an unsure Field gives Cannot tell with its reason line.
+// Spec 03 P10: an unsure Field gives Needs a look with its reason line.
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { buildResultsScreen, reasonLine } from "../../browser/cards.ts";
@@ -9,7 +9,7 @@ import { arbPackText, arbShippedOrPlanned } from "../arbitraries-shell.ts";
 import { mustValidate } from "../arbitraries.ts";
 
 describe("P10", () => {
-  it("P10: an unsure Field gives Cannot tell with its reason line", async () => {
+  it("P10: an unsure Field gives Needs a look with its reason line", async () => {
     const arb = await arbShippedOrPlanned();
     fc.assert(
       fc.property(arb.chain((s) => arbPackText(s).map((text) => ({ s, text }))), ({ s, text }) => {
@@ -21,7 +21,7 @@ describe("P10", () => {
           const unsure = check.reads.filter((id) => ex[id]?.status === "unsure");
           if (unsure.length === 0) continue;
           const card = cards.get(check.id)!;
-          expect(card.reading).toBe("Cannot tell");
+          expect(card.reading).toBe("Needs a look");
           expect(card.verdictLabel).toBe("Needs human review");
           for (const id of unsure) expect(card.reviewLines).toContain(reasonLine({ code: "unsure_field", field: id }, s.pack));
         }

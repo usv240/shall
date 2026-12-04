@@ -74,7 +74,7 @@ export interface LeadFigure {
   readonly figure: string;
   /** One sentence that says what the figure counts. */
   readonly text: string;
-  /** The "cannot tell" share or another plain line beside it. */
+  /** The "needs a look" share or another plain line beside it. */
   readonly beside: string;
   readonly source: string;
   /** An https:// address that docs/sources.md holds. */

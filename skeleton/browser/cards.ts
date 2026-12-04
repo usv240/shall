@@ -84,7 +84,7 @@ export interface ResultsScreen {
 
 /** D2. */
 export function cardReading(r: CheckResult): CardReading {
-  if (r.verdict === "needs_human_review") return "Cannot tell";
+  if (r.verdict === "needs_human_review") return "Needs a look";
   if (r.verdict === "not_applicable") return "Does not apply";
   if (r.verdict === "pass" && r.evidence.some((e) => e.type === "passage")) return "Found";
   if (r.verdict === "possible_violation" && r.evidence.some((e) => e.type === "absence")) return "Missing";

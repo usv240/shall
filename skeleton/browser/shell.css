@@ -902,6 +902,11 @@ button.secondary {
   margin: 0 0 0.25rem;
   max-width: 44rem;
 }
+/* A source link wraps inside its own box, so a focused link is never covered by its paragraph (R43.3). */
+.measured-line a {
+  display: inline-block;
+  max-width: 100%;
+}
 .measured-number {
   font-weight: 700;
   font-variant-numeric: tabular-nums;

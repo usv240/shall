@@ -42,7 +42,7 @@ export const config: AppConfig = {
   lead: {
     figure: "206 of 300",
     text: "public Washington job postings showed one clear pay range when Shall read them.",
-    beside: "Cannot tell: 87 of 300 (29%), most of them with more than one range. No pay range found: 7 of 300 (2%).",
+    beside: "Needs a look: 87 of 300 (29%), most of them with more than one range. No pay range found: 7 of 300 (2%).",
     source: "Shall field study of 300 public postings",
     sourceHref: STUDY,
     date: "Dec 3, 2026",

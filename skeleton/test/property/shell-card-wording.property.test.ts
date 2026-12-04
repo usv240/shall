@@ -13,7 +13,7 @@ function oracle(c: VerdictCardView): string {
   const absent = c.evidence.some((e) => e.kind === "absent");
   if (c.verdict === "pass") return passage ? "Found" : "See the clause";
   if (c.verdict === "possible_violation") return absent ? "Missing" : "See the clause";
-  if (c.verdict === "needs_human_review") return "Cannot tell";
+  if (c.verdict === "needs_human_review") return "Needs a look";
   return "Does not apply";
 }
 

@@ -190,7 +190,7 @@ export function share(n, total) {
 
 const RANGE = /(?:\$|USD\s?)\s?\d[\d,]*(?:\.\d+)?\s?[kK]?\s*(?:-|\u2013|\u2014|to)\s*(?:\$|USD\s?)?\s?\d[\d,]*(?:\.\d+)?\s?[kK]?/g;
 
-/** How many dollar ranges a text shows, by a plain pattern (used only to describe "cannot tell" postings). */
+/** How many dollar ranges a text shows, by a plain pattern (used only to describe "needs a look" postings). */
 export function rangeCount(text) {
   return (String(text).match(RANGE) ?? []).length;
 }

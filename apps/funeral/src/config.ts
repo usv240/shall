@@ -53,7 +53,7 @@ export const config: AppConfig = {
   lead: {
     figure: "16 of 77",
     text: "price lists that California funeral homes post online print the FTC's embalming statement word for word.",
-    beside: "Cannot tell: 47 of 77 (61%) are close but not word for word, so a person needs to look. Not found: 14 of 77 (18%).",
+    beside: "Needs a look: 47 of 77 (61%) are close to the law's words, so a person reads them. Not found: 14 of 77 (18%).",
     source: "Shall field study of 100 posted price lists",
     sourceHref: STUDY,
     date: "Dec 3, 2026",

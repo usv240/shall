@@ -1,12 +1,16 @@
 # Shall
 
+> No state law requires routine embalming for every death. Grieving families should not have to know that already to avoid paying for it.
+
+The owner's line; its first sentence is the FTC's own, from FTC Consumer Advice, "The FTC Funeral Rule", https://consumer.ftc.gov/articles/ftc-funeral-rule.
+
 **221 of 278** funeral homes that FTC staff called in 2023 did not tell the caller about at least one extra fee until the caller asked. Source: FTC staff report "Calling for Information About Funeral Pricing", Nov 20, 2024, p. 20, https://www.ftc.gov/system/files/ftc_gov/pdf/staff-report_-calling-for-funeral-services.pdf.
 
-A family often does not know what to ask. Shall lets a person hold a document a business gave them up against a consumer law: a funeral home's general price list against the FTC Funeral Rule, or a job posting against the California, Washington and New York State pay laws. It quotes the law word for word and shows the exact words in the document each result rests on. 3,072,666 people died in the United States in 2024 (CDC NCHS FastStats, https://www.cdc.gov/nchs/fastats/deaths.htm), and employers made 62,972,000 hires in 2025 (BLS State JOLTS, Table 13, https://www.bls.gov/news.release/jltst.t13.htm).
+Measured by Shall on real documents (field study, Dec 3, 2026, `docs/field-study.md`): the FTC's embalming statement was found word for word in 16 of 77 (21%) price lists that California funeral homes post online; needs a look in 47 of 77 (61%), where the words are close to the law's; not found in 14 of 77 (18%). A pay range was found in 206 of 300 (69%) public Washington job postings; needs a look in 87 of 300 (29%); no pay range found in 7 of 300 (2%). These counts measure how Shall read the text. They are not findings about any business.
 
-On real documents (field study, Dec 3, 2026, `docs/field-study.md`): the FTC's embalming statement was found word for word in 16 of 77 (21%) price lists that California funeral homes post online; cannot tell in 47 of 77 (61%), where the words were close but not exact; not found in 14 of 77 (18%). A pay range was found in 206 of 300 (69%) public Washington job postings; cannot tell in 87 of 300 (29%); no pay range found in 7 of 300 (2%). These counts measure how Shall read the text. They are not findings about any business.
+Who it can help: 3,072,666 people died in the United States in 2024 (CDC NCHS FastStats, https://www.cdc.gov/nchs/fastats/deaths.htm), and employers made 62,972,000 hires in 2025 (BLS State JOLTS, Table 13, https://www.bls.gov/news.release/jltst.t13.htm). A family often does not know what to ask. Shall lets a person hold a document a business gave them up against a consumer law: a funeral home's general price list against the FTC Funeral Rule, or a job posting against the California, Washington and New York State pay laws. It quotes the law word for word and shows the exact words in the document each result rests on.
 
-This version, shipped for Dec 4, 2026, checks text you paste into a page in your browser. Nothing you paste leaves the page, and nothing is saved.
+Try it now: https://usv240.github.io/shall/, then "Check a price list" or "Check a job posting". Nothing you paste leaves the page, and nothing is saved. Developers can call the same check from their own code: https://usv240.github.io/shall/api/.
 
 This is information, not legal advice.
 ## Judges: try it
@@ -22,7 +26,7 @@ The start page opens with the FTC figure above, shows how one clause of law beco
 1. Open one of the 2 apps. You can do both, one after the other.
 2. Press "Use the sample", the button beside the check button. It puts a made-up document, not a real business, in the text box, in place of anything already there.
 3. Press the check button: "Check the price list" on the funeral app, "Check the posting" on the pay-range app.
-4. Read the cards. The funeral sample gives 1 possible violation and 3 pass; one pass card asks you to check one thing yourself (the sample's list of containers is a placeholder). The pay-range sample gives 1 possible violation, 1 needs human review, 1 pass and 1 not applicable.
+4. Read the cards. The funeral sample gives 1 possible violation and 3 pass; one pass card asks you to check one thing yourself (the sample's list of containers is a placeholder). The pay-range sample gives 1 possible violation, 1 needs human review, 1 pass and 1 not applicable; its needs human review card shows "Why this needs a person", with the 2 sides the hearing's arbiter wrote.
 5. Under the cards, the funeral app lists "Questions for the arrangement meeting", with a print button, and the pay-range app lists "What to ask the employer", with a copy button. The pay-range app also draws the posting's pay range as a bar.
 
 When no card is a possible violation but a card needs a person, the result opens with "1 needs a person to look" (or the number of such cards) in blue-gray, never in green. Green "No possible violation found" means every card is pass or not applicable and none asks you to look.
@@ -44,13 +48,45 @@ After the check, your text appears read-only beside the cards, or below them on 
 
 Nothing you paste leaves the page. The pages make no network request, store nothing you type and use no cookies. The only things kept are 2 flags in the tab's session storage: one says you closed the "New here?" guide, and one says you turned on "Night reading". They hold no text and are gone when you close the tab. A Content-Security-Policy in each page blocks any connection.
 
+## What runs live today, what is a labelled example, what comes next
+
+| Part | Status | Where to see it |
+|---|---|---|
+| The 2 apps, checking pasted text in the browser | Runs live today | https://usv240.github.io/shall/funeral/ and https://usv240.github.io/shall/pay-range/ |
+| The public API, `POST /v1/check` and `POST /v1/keys`, on AWS | Runs live today, in us-east-1 | https://usv240.github.io/shall/api/ and `api/openapi.json` |
+| The MCP server for Kiro and other MCP clients | Runs live today, on your own computer | `skeleton/mcp/server.ts`, `.kiro/settings/mcp.json` |
+| The field study: 300 Washington postings and 77 California price lists | Measured on real public documents, Dec 3, 2026 | `docs/field-study.md` |
+| The 2 sample documents on the pages | Labelled examples, made up, "Sample document, not a real business" | the "Use the sample" button |
+| The opposing-counsel and hearing documents | Labelled synthetic examples, written by Kiro agents | `docs/agent-runs/`, `docs/hearing/documents.json` |
+| The negative control: 1,338 generated documents | Labelled synthetic examples, seed fixed | `npm run negative-control`, `docs/negative-control.json` |
+| Reading a web address, a PDF or a photo; Amazon Textract and Amazon Bedrock | Next: spec 02 tasks 14 to 38 | `.kiro/specs/02-intake-and-extraction/` |
+| Pre-filled requests and complaints (deeds) | Next | `.kiro/specs/03-checks-on-pasted-text/requirements.md` |
+| Scope questions such as headcount, answered by you | Next | the same |
+
+## Safety, law and privacy
+
+- This is information about what a document shows next to the words of a law. Shall gives no legal advice and says nothing about what an agency or a court would decide.
+- The laws, each quoted word for word from a saved official copy in `docs/sources/` with its SHA-256 in `docs/sources.md`: the FTC Funeral Rule, 16 CFR Part 453; Cal. Lab. Code 432.3; RCW 49.58.110; N.Y. Lab. Law 194-b. Agency guidance is shown as guidance, never as law, and never supports a possible violation.
+- A possible violation always carries the clause, its citation and the evidence: words that appear in the document, or a plain statement that a required item is absent. Anything less is needs human review.
+- The pages store nothing you paste, send nothing and set no cookie; a Content-Security-Policy in each page blocks every connection. The 2 flags the pages keep (the "New here?" guide closed, and "Night reading" on) are gone when you close the tab.
+- The API stores no document text and logs none: each check logs its route, status, app, number of cards and time. Key requests keep a SHA-256 of the UTC day and the network address, deleted after 2 days, never the address. Logs are kept 1 day.
+- Shall never contacts a business or an agency for you.
+- The field study keeps counts only: no business, address or sampled address is in this repository.
+
+## Use this in your own AWS project
+
+Two parts are built to be reused.
+
+**The add-a-law power and the clause-tag spec pattern.** `powers/add-a-law/` is a Kiro power in the Agent Plugins format. Install it with `kiro-cli powers install ./powers/add-a-law` in a copy of this repository, then ask Kiro to "add a law". Its skill walks 7 steps: fetch the clause once from its official source, save it with its SHA-256, write a Pack_Spec with one EARS requirement per clause, each quoting the clause word for word and tagged `[clause:<id>]`, then the pack module, its extraction plan and its tests. A repository check fails when a pack and its Pack_Spec cite different clauses. The same pattern fits any rule-checking work on AWS where each finding must cite its rule: a policy, a contract term or a service quota. The New York pack was added this way on Dec 3, 2026 (`docs/agent-runs/add-a-law-power-2026-12-03.md`).
+
+**The guarded API template.** `infra/api/template.json` is a plain CloudFormation template for a public API with self-serve keys: API Gateway REST with API keys and a usage plan (100 requests a day, 1 a second), 2 Lambda functions on Node.js 24 with one role each (logs of their own group only; the key function adds one DynamoDB table and the 2 API key paths), reserved concurrency 2, request bodies capped at 262,144 bytes, key creation capped per network per day and in all, CORS to one origin, no stage execution or data logging, and 1-day log retention. Change the 2 handlers in `api/src/` and the origin, then deploy with the commands in `.kiro/specs/09-public-api-and-hearing/design.md`. Add a monthly cost budget with an alert to the account, as this one has.
 ## The skeleton
 
 `skeleton/` is the engine. It knows nothing about funerals or jobs.
 
 - `skeleton/src/` holds the rule-pack format, the pack validator and the Check_Engine of spec 01, the normalization and Quote search of spec 02, and the deterministic extractor of spec 03. The extractor takes from the pasted text only what the text proves: a required statement found word for word, a labelled line such as a location, or a pay range read with its exact numbers. When it cannot decide, the field is unsure. It never calls a model.
 - Each check returns one of 4 verdicts: pass, possible violation, needs human review, or not applicable. A possible violation always carries the clause text, its citation, and either a passage that appears in the document or a plain statement that a required item is absent. Anything less becomes needs human review.
-- `skeleton/browser/` is the shared page: a paste box, a check button that each app names in its own words, a "Use the sample" button, one card per check, and the read-only view of your text with each quoted passage marked. Each card says "Found", "Missing", "Cannot tell" or "Does not apply", names the verdict, quotes the clause, and shows its citation, source file and retrieval date.
+- `skeleton/browser/` is the shared page: a paste box, a check button that each app names in its own words, a "Use the sample" button, one card per check, and the read-only view of your text with each quoted passage marked. Each card says "Found", "Missing", "Needs a look" or "Does not apply", names the verdict, quotes the clause, and shows its citation, source file and retrieval date.
 
 ## The two apps
 
@@ -89,7 +125,7 @@ curl -s -X POST https://dbnm2qdxe0.execute-api.us-east-1.amazonaws.com/prod/v1/c
 
 `app` is `funeral` or `pay-range`; `pack` is optional and runs one pack. The answer is the page's own result as JSON: `outcome.screen.summary`, then one card per check with its verdict, reason, evidence, and each clause quoted with its citation and retrieval date. `api/openapi.json` is the OpenAPI 3.1 description.
 
-Limits, exactly as deployed in `infra/api/template.json` and `api/src/`: each key 100 requests a day and 1 request a second (burst 1); each client network 3 keys a day; 200 keys in all; a JSON body of at most 262,144 bytes. The stage throttles `POST /v1/keys` to 1 a second (burst 2) and everything else to 5 a second (burst 10). Each function has reserved concurrency 2.
+Usage, exactly as deployed in `infra/api/template.json` and `api/src/`: each key 100 requests a day and 1 request a second (burst 1); each client network 3 keys a day; 200 keys in all; a JSON body of at most 262,144 bytes. The stage throttles `POST /v1/keys` to 1 a second (burst 2) and everything else to 5 a second (burst 10). Each function has reserved concurrency 2.
 
 The 2 apps make no network request. The API is a separate door, in us-east-1: API Gateway (REST, API keys, a usage plan), 2 Lambda functions on Node.js 24 and one DynamoDB table. The document text is never stored or logged: the check function logs the route, the status, the app, the number of cards and the time. The key function stores a SHA-256 of the UTC day and the client IP with a count, deleted after 2 days, and never the IP itself. Logs are kept 1 day. The account's monthly cost budget ($10, alerts at 80% and 100%) covers the stack.
 
@@ -123,10 +159,13 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs the type check, ever
 
 ## Field study and negative control
 
-`docs/field-study.md` gives the method, the limits and the rerun command of the field study above: `node scripts/field-study.mjs pay-range` and `node scripts/field-study.mjs funeral`, with your own list of boards or price list addresses. It reads robots.txt first, sends at most one request per second, and writes counts only to `docs/field-study/`. No business, address or sampled address is in the repository.
+The field study is a held-out evaluation. It ran on Dec 3, 2026, at commit 5605b1a, on real public documents that were never used to write the extractor or the packs: `skeleton/src/` and the packs did not change between the run and Dec 4, when the hearing moved 7 kinds of pass to needs human review (spec 09 task 3), which can lower the pass counts and changes no found, not found or needs a look count. The whole result is in `docs/field-study.md`, with every share it measured: found, not found, needs a look, and not read (23 of 100 price lists, with the reason for each). What it teaches: a reworded statement is the most common case on real price lists (47 of 77), so the Word_Check shows a person which words differ; most postings that need a look list one range per city (46 of 87).
+
+Rerun it in one line, with your own list of boards or price list addresses: `node scripts/field-study.mjs pay-range` or `node scripts/field-study.mjs funeral`. It reads robots.txt first, sends at most one request per second, and writes counts to `docs/field-study/`. No business, address or sampled address is in the repository.
 
 `npm run negative-control` runs both apps' own checks on 1,338 synthetic documents generated with a fixed seed (338 of them with a statement reworded by one word). It counts 0 possible violations without the clause, its citation and the evidence, 0 forbidden words such as "illegal", and 0 possible violations for a statement that was only reworded. It writes `docs/negative-control.json`, and the root page reads that file when the site is built.
 
+**The hearing.** 3 read-only Kiro agents heard the 8 synthetic documents that opposing-counsel found the checker passed and a careful reader doubted: `family-advocate` argued each falls short of its clause, `provider-counsel` argued each meets it, and `arbiter` ruled from the quoted clause and the document text only. The arbiter agreed with the checker on 1 and ruled differently on 7. All 7 now give needs human review, each with a test (`apps/*/test/hearing.test.ts`). Records: `docs/agent-runs/hearing-*-2026-12-04.md`.
 ## Add a law
 
 1. Save the law's text in `docs/sources/` and list it with its hash in `docs/sources.md`.
@@ -134,24 +173,23 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs the type check, ever
 3. Write the pack module and its extraction plan under `apps/<app>/packs/<pack>/`.
 4. Add the pack to `apps/<app>/packs/index.ts`. The test suite then runs every shared property on the new pack.
 
-## Deferred
+## Next
 
-These are planned and not in this version:
+These come next, in this order of the plan:
 
-- spec 02 tasks 14 to 38: model output, OCR, PDF, photo and HTML intake, Amazon Bedrock and Amazon Textract, the server package and the live tests;
+- spec 02 tasks 14 to 38: reading a web address, a PDF or a photo, with Amazon Textract for photos and scans and one model on Amazon Bedrock for field extraction, in the server package (`server/`), and their live tests;
 - Next.js and hosting on AWS Amplify;
-- the server and any network request from the apps;
-- deeds, the pre-filled requests and complaints;
-- scope questions, which would let you confirm facts such as headcount;
-- the New York State job description and commission statement, which are in the saved source `docs/sources/ny-lab-194-b_2026-11-15.txt` but are not clauses of any pack yet, and New York City and Colorado.
-
+- deeds, the pre-filled requests and complaints you review and send yourself;
+- scope questions, so you can confirm facts such as headcount;
+- the New York State job description and commission statement, already saved in `docs/sources/ny-lab-194-b_2026-11-15.txt`, as clauses of the New York pack, then New York City and Colorado;
+- possible violation, in place of needs human review, for the 3 layout cases the hearing found plain (a statement after the prices, a blank container list, a range the posting takes back), once a person can confirm what the text shows.
 ## Third-party material and pre-existing work
 
 All code in this repository was written from Nov 15, 2026, the date of the first commit, inside the Oct 30 to Dec 4, 2026 submission period. There is no pre-existing code beyond the packages listed below.
 
 ### Packages
 
-The built apps hold no third-party code: the build refuses any bundled file under `node_modules` (spec 03 R20.4). These packages are used to build and test, or by the deferred server package. Their own dependencies are listed in `package-lock.json`.
+The built apps hold no third-party code: the build refuses any bundled file under `node_modules` (spec 03 R20.4). These packages are used to build and test, or by the server package that comes next. Their own dependencies are listed in `package-lock.json`.
 
 | Package | Installed version | Licence | Used for |
 |---|---|---|---|
@@ -162,14 +200,14 @@ The built apps hold no third-party code: the build refuses any bundled file unde
 | `fast-check` | 4.10.2 | MIT | Property-based tests (dev) |
 | `typescript` | 7.0.2 | Apache-2.0 | Type check (dev) |
 | `vitest` | 5.1.0 | MIT | Test runner (dev) |
-| `parse5` | 8.1.1 | MIT | HTML reading in `skeleton/html/`, for the deferred web address intake; not in the apps |
+| `parse5` | 8.1.1 | MIT | HTML reading in `skeleton/html/`, for the web address intake that comes next; not in the apps |
 | `@aws-sdk/client-api-gateway` | 3.1172.0 | Apache-2.0 | The Key_API function in `api/`, bundled into it; not in the apps |
 | `@aws-sdk/client-dynamodb` | 3.1172.0 | Apache-2.0 | The Key_API function in `api/`, bundled into it; not in the apps |
-| `@aws-sdk/client-bedrock-runtime` | 3.1172.0 | Apache-2.0 | Deferred server package; not in the apps |
-| `@aws-sdk/client-textract` | 3.1172.0 | Apache-2.0 | Deferred server package; not in the apps |
-| `pdf-lib` | 1.17.1 | MIT | Deferred server package; not in the apps |
-| `pdfjs-dist` | 6.5.438 | Apache-2.0 | Deferred server package; not in the apps |
-| `server-only` | 0.0.1 | MIT | Deferred server package; not in the apps |
+| `@aws-sdk/client-bedrock-runtime` | 3.1172.0 | Apache-2.0 | The server package that comes next; not in the apps |
+| `@aws-sdk/client-textract` | 3.1172.0 | Apache-2.0 | The server package that comes next; not in the apps |
+| `pdf-lib` | 1.17.1 | MIT | The server package that comes next; not in the apps |
+| `pdfjs-dist` | 6.5.438 | Apache-2.0 | The server package that comes next; not in the apps |
+| `server-only` | 0.0.1 | MIT | The server package that comes next; not in the apps |
 
 ### Legal sources
 
@@ -216,13 +254,15 @@ None. The pages use the fonts already on your computer (a system sans and a syst
 
 Everything Kiro did is in `.kiro/`, `powers/` and `docs/agent-runs/`:
 
-- `.kiro/specs/`: one folder per spec, each with requirements in EARS form, a design and a task list; each rule pack has its own Pack_Spec. Spec 07, `07-full-kiro-toolbox`, covers the work below.
+- `.kiro/specs/`: one folder per spec, each with requirements in EARS form, a design and a task list; each rule pack has its own Pack_Spec. Spec 07, `07-full-kiro-toolbox`, covers the work below; spec 09, `09-public-api-and-hearing`, the API and the hearing.
 - `.kiro/hooks/`: the hooks that guard the evidence log, log finished tasks and run the pack-to-spec and source checks on save.
 - `.kiro/steering/`: the product, legal, copy, testing, design, AWS and adversarial-documents rules.
-- `.kiro/agents/`: the clause-auditor and opposing-counsel custom agents, each with an agent hook.
+- `.kiro/agents/`: 5 read-only custom agents: clause-auditor and opposing-counsel, each with an agent hook, and the 3 hearing agents, family-advocate, provider-counsel and arbiter.
 - `.kiro/EVIDENCE.md`: the append-only, hash-chained log of finished tasks and failing property runs, written only by `scripts/evidence.mjs`.
 
 Each Kiro CLI run below was saved with `kiro-cli chat --output-format stream-json` and turned into a Markdown record by `scripts/acp-log.mjs`, so each record shows every tool call Kiro made.
+
+**Spec 09: the API and the hearing.** `.kiro/specs/09-public-api-and-hearing/` adds the public API on AWS (`api/`, `infra/api/template.json`) and the hearing of 3 agents. `family-advocate` and `provider-counsel` ran from the Kiro CLI 3.8.1 in parallel (`--agent <name> --v3 --no-interactive --output-format stream-json`); the arbiter ran as a Kiro CLI sub-agent. Kiro friction met on the way, with steps, messages and a suggested fix for each, is in `docs/kiro-feedback.md`.
 
 **Spec 08 and Kiro sub-agents.** `.kiro/specs/08-field-study-and-two-products/` answers the second judge review. Its research ran as 4 Kiro sub-agents in parallel from the Kiro CLI on Dec 3, 2026: past winners and competing tools, official figures and the legal texts, and the 2 field study frames. Their notes are in `docs/research/judge-2.md`; the frames were never committed. The spec's tasks note where a test came after the code.
 
@@ -242,9 +282,9 @@ Each Kiro CLI run below was saved with `kiro-cli chat --output-format stream-jso
 
 **Property-based testing.** Every correctness property in every spec is a fast-check property. `skeleton/test/repo/properties-covered.test.ts` maps each spec's properties to their test files and fails if one is missing. It found that spec 03 P5 had only an example test, which now has a property over every date. 12 properties of spec 02 belong to deferred tasks and are listed with them. When a property fails, the Vitest reporter logs it to the evidence log by itself.
 
-**Kiro cloud sessions.** `kiro-cli chat --cloud --repo` needs a connected GitHub account, which this account does not have. 4 cloud sessions without `--repo` ran, but the sandbox could reach neither GitHub nor the live site. A fifth reviewed the exact text of "Judges: try it" as a first-time judge, and its points were fixed in this README. Record: `docs/agent-runs/cloud-judge-2026-12-03.md`. Kiro Web and Kiro Crew were not used.
+**Kiro cloud sessions.** `kiro-cli chat --cloud --repo` asks for a connected GitHub account (`docs/kiro-feedback.md`, entry 3). 4 cloud sessions ran without `--repo`; their sandbox answered 403 for GitHub and the live site (entry 2). A fifth reviewed the exact text of "Judges: try it" as a first-time judge, and its points were fixed in this README. Record: `docs/agent-runs/cloud-judge-2026-12-03.md`. Kiro Web and Kiro Crew were not used.
 
-**AWS.** The apps make no network request, and the Content-Security-Policy blocks every connection, so no AWS service is called. That is a deliberate choice: nothing a person pastes leaves the page.
+**AWS.** The apps make no network request, and the Content-Security-Policy blocks every connection: nothing a person pastes leaves the page. The public API is the AWS door: API Gateway, 2 Lambda functions and one DynamoDB table in us-east-1, from `infra/api/template.json` (see "API").
 
 ## Licence
 

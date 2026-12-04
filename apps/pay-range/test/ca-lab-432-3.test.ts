@@ -56,7 +56,7 @@ describe("R15: the California pack", () => {
     expect(result.verdict).toBe("needs_human_review");
     expect(result.reason).toContain("That is guidance, not law");
     expect(result.guidance.map((c) => c.id)).toEqual(["ca-dlse-faq-remote"]);
-    expect(card.reading).toBe("Cannot tell");
+    expect(card.reading).toBe("Needs a look");
     expect(card.guidance[0]!.citation).toContain("Pay Transparency FAQ");
   });
   it("R15.7: a location with no state and no remote gives Needs human review", () => {

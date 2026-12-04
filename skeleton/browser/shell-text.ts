@@ -65,7 +65,7 @@ export const ADD_LAW_STEPS = [
 export const RETRIEVED_PREFIX = "Text retrieved ";
 export const SOURCE_PREFIX = "Source file: ";
 
-export type CardReading = "Found" | "Missing" | "Cannot tell" | "Does not apply" | "See the clause";
+export type CardReading = "Found" | "Missing" | "Needs a look" | "Does not apply" | "See the clause";
 
 /** R6.1. The check_error line is the engine's own text (R6.3). */
 export const REASON_LINES: Readonly<Record<ReviewCode, string>> = {
@@ -158,7 +158,7 @@ export const VERDICT_INFO: Readonly<Record<Verdict, string>> = {
 export const READING_INFO: Readonly<Record<CardReading, string>> = {
   Found: "The text shows the item this rule asks for. The card quotes the exact words.",
   Missing: "The rule asks for an item and the text does not show it. The card names the item.",
-  "Cannot tell": "The page could not decide from the text alone. The card says why, so a person can look.",
+  "Needs a look": "The text alone does not settle this. The card says why, so a person can look.",
   "Does not apply": "The text shows this rule does not apply to it. The card says why.",
   "See the clause": "This result has no quoted words. Read the full clause and the text to check it yourself.",
 };

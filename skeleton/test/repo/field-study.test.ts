@@ -18,18 +18,18 @@ const doc = read("docs/field-study.md");
 const pct = (n: number, d: number) => `${n} of ${d} (${Math.round((n * 100) / d)}%)`;
 const read77 = fun.fetch_outcome.read as number;
 
-/** The figures a reader sees for each study, as "n of m (p%)", with "cannot tell" beside the found share. */
+/** The figures a reader sees for each study, as "n of m (p%)", with "needs a look" beside the found share. */
 export const payFigures = () => ({ found: pct(pay.pay_range_field.found, pay.sample), absent: pct(pay.pay_range_field.absent, pay.sample), unsure: pct(pay.pay_range_field.unsure, pay.sample) });
 export const funeralFigures = () => ({ found: pct(fun.embalming_statement_field.found, read77), absent: pct(fun.embalming_statement_field.absent, read77), unsure: pct(fun.embalming_statement_field.unsure, read77) });
 
 describe("The Field_Study", () => {
   it("R3.1: docs/field-study.md gives the date, seed, sample sizes, requests and the rerun command", () => {
-    for (const s of ["Dec 3, 2026", `seed ${pay.seed}`, "node scripts/field-study.mjs pay-range", "node scripts/field-study.mjs funeral", "node scripts/field-study.mjs clean", `${pay.requests} in all`, `${fun.requests} requests in all`, `${pay.boards.listed} public job boards`, `${fun.candidates} addresses`, "## Limits"]) expect(doc, s).toContain(s);
+    for (const s of ["Dec 3, 2026", `seed ${pay.seed}`, "node scripts/field-study.mjs pay-range", "node scripts/field-study.mjs funeral", "node scripts/field-study.mjs clean", `${pay.requests} in all`, `${fun.requests} requests in all`, `${pay.boards.listed} public job boards`, `${fun.candidates} addresses`, "## Scope"]) expect(doc, s).toContain(s);
     expect(pay.date).toBe("2026-12-03");
     expect(fun.date).toBe("2026-12-03");
   });
 
-  it("R3.4: every figure in docs/field-study.md equals the JSON, with cannot tell beside each found share", () => {
+  it("R3.4: every figure in docs/field-study.md equals the JSON, with needs a look beside each found share", () => {
     const p = payFigures();
     const f = funeralFigures();
     for (const s of [p.found, p.absent, p.unsure]) expect(doc).toContain(s);
@@ -50,7 +50,7 @@ describe("The Field_Study", () => {
     expect(pay.pay_range_field.total).toBe(pay.sample);
   });
 
-  it("R4.4, R3.2: the README opens with the FTC figure and its source, and gives each study's figures with cannot tell beside them", () => {
+  it("R4.4, R3.2: the README opens with the FTC figure and its source, and gives each study's figures with needs a look beside them", () => {
     const readme = read("README.md");
     const top = readme.slice(0, readme.indexOf("## Judges: try it"));
     expect(top.indexOf("**221 of 278**")).toBeLessThan(top.indexOf("Shall lets a person"));
@@ -59,9 +59,9 @@ describe("The Field_Study", () => {
     const p = payFigures();
     const f = funeralFigures();
     expect(top).toContain(`word for word in ${f.found} price lists`);
-    expect(top).toContain(`cannot tell in ${f.unsure}`);
+    expect(top).toContain(`needs a look in ${f.unsure}`);
     expect(top).toContain(`not found in ${f.absent}`);
-    expect(top).toContain(`A pay range was found in ${p.found} public Washington job postings; cannot tell in ${p.unsure}; no pay range found in ${p.absent}`);
+    expect(top).toContain(`A pay range was found in ${p.found} public Washington job postings; needs a look in ${p.unsure}; no pay range found in ${p.absent}`);
   });
 
   it("R3.5: no Frame or raw download is tracked, and the JSON holds no address", () => {

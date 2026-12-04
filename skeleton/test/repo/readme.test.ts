@@ -19,9 +19,10 @@ describe("The root README", () => {
     for (const s of ["npm install", "npx vitest --run", "npm run test:browser", "npm run build:funeral", "npm run build:pay-range", "npm run build:site", "npm run build", "npm run serve", "http://127.0.0.1:4173/"]) expect(README, s).toContain(s);
     expect(README).toContain("not from disk");
   });
+  // Changed in spec 09 R6.3: the section is "## Next", in forward words.
   it("R21.3: the README lists every deferred item", () => {
-    const deferred = README.slice(README.indexOf("## Deferred"));
-    expect(README.indexOf("## Deferred")).toBeGreaterThan(0);
+    const deferred = README.slice(README.indexOf("## Next"));
+    expect(README.indexOf("## Next")).toBeGreaterThan(0);
     for (const s of ["spec 02 tasks 14 to 38", "Next.js", "AWS Amplify", "Amazon Textract", "Amazon Bedrock", "server", "deeds", "scope questions", "New York State"]) expect(deferred, s).toContain(s);
   });
   it("R21.4: the README holds the disclaimer and follows the copy rules", () => {
