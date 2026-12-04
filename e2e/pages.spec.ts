@@ -181,6 +181,7 @@ test.describe("R31: browser checks", () => {
           sample: document.querySelector("#sample")!.getBoundingClientRect().height,
           check: document.querySelector("#check")!.getBoundingClientRect().height,
           sampleBorder: parseFloat(getComputedStyle(document.querySelector("#sample")!).borderTopWidth),
+        sampleFill: getComputedStyle(document.querySelector("#sample")!).backgroundColor,
         }));
         await page.click("#check");
         await page.waitForSelector("#summary");
@@ -207,8 +208,9 @@ test.describe("R31: browser checks", () => {
         // Changed in revision 5 (R27.2, R53.1, R53.2): the Check_Button is the one filled control; the Sample_Button is a text button.
         expect(buttons.check).toBeGreaterThanOrEqual(48);
         expect(buttons.sample).toBeGreaterThanOrEqual(44);
-        // Spec 08 R8.1: a secondary button with a border.
-        expect(buttons.sampleBorder).toBeGreaterThan(0);
+        // Spec 08 R8.1, changed in the design sprint (taste: no outlined boxes): a secondary button filled with a tone step.
+        expect(buttons.sampleBorder).toBe(0);
+        expect(buttons.sampleFill).not.toBe("rgba(0, 0, 0, 0)");
       });
     }
   }

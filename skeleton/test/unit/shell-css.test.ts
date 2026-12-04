@@ -60,7 +60,8 @@ describe("Styles", () => {
         if (d.startsWith("font-size")) expect(remOf(d.slice(d.indexOf(":") + 1)), `${r.sel} ${d}`).toBeGreaterThanOrEqual(1);
         const lh = /^line-height:\s*([0-9.]+)$/.exec(d);
         // Spec 08 R4: the Lead_Figure is a number at display size, not body text, so it sets tighter.
-        if (lh && r.sel === ".figure") expect(Number(lh[1])).toBeGreaterThanOrEqual(1);
+        // Design sprint (taste: display leading 0.85 to 1.05): the root title and the field study figure are display type too.
+        if (lh && [".figure", ".measured-figure", ".opening h1"].includes(r.sel)) expect(Number(lh[1])).toBeGreaterThanOrEqual(1);
         else if (lh) expect(Number(lh[1]), `${r.sel} ${d}`).toBeGreaterThanOrEqual(1.5);
         else if (d.startsWith("line-height")) throw new Error(`line-height not unitless: ${d}`);
       }
@@ -173,8 +174,10 @@ describe("Styles, revision 3: type", () => {
   it("R37.2: the styles load no font", () => {
     expect(CSS).not.toMatch(/@font-face|url\(/i);
   });
-  it("R37.3: quotes from the document keep their left rule", () => {
-    expect(declOf('blockquote[data-quote="document"]', "border-left")).toBe("4px solid var(--border)");
+  // Changed in the design sprint (taste: a tone step, never a line): the passage sits on the surface tone.
+  it("R37.3: quotes from the document sit on the surface tone, with no left rule", () => {
+    expect(declOf('blockquote[data-quote="document"]', "border-left")).toBeUndefined();
+    expect(declOf('blockquote[data-quote="document"]', "background")).toBe("var(--surface)");
   });
   it("R37.4: every font-size is one step of one type scale defined once in :root", () => {
     const root = RULES.filter((r) => r.sel === ":root");
@@ -187,9 +190,12 @@ describe("Styles, revision 3: type", () => {
 });
 describe("Styles, revision 4", () => {
   const decl = (sel: string, prop: string) => RULES.filter((r) => r.media === null && r.sel.split(",").map((s) => s.trim()).includes(sel)).flatMap((r) => r.decls).filter((d) => d.startsWith(`${prop}:`)).map((d) => d.slice(prop.length + 1).trim()).at(-1);
-  it("R41.2: the Info_Button is at least 24 by 24 px, draws its i with CSS, and its tip is hidden until open, below the button", () => {
+  // Changed in the design sprint (craft floor: icons are drawn): the ring and the stem are drawn shapes with no text.
+  it("R41.2: the Info_Button is at least 24 by 24 px, draws its icon with CSS and no text, and its tip is hidden until open, below the button", () => {
     for (const p of ["width", "height", "min-width", "min-height"]) expect(parseFloat(decl(".info-button", p) ?? "0"), p).toBeGreaterThanOrEqual(24);
-    expect(decl(".info-button::before", "content")).toBe('"i"');
+    expect(decl(".info-button::before", "content")).toBe('""');
+    expect(decl(".info-button::after", "content")).toBe('""');
+    expect(decl(".info-button::before", "border-radius")).toBe("50%");
     expect(decl(".info-tip", "display")).toBe("none");
     expect(decl(".info-tip[data-open]", "display")).toBe("block");
     expect(decl(".info-tip[data-open]", "position")).toBe("absolute");
@@ -273,12 +279,13 @@ describe("Styles, revision 5: surfaces and the plate", () => {
     expect(d(".guide", "background")).toBe("var(--surface)");
     expect(CSS).not.toMatch(/\.app-card/);
   });
-  it("R55.2: cards have a 4 px verdict rule and the possible violation tint", () => {
+  // Changed in the design sprint (craft floor: no coloured border-left above 1px): a tone step and the verdict tag.
+  it("R55.2: cards are a step in tone with no left rule, and the possible violation tint", () => {
     expect(d(".card", "border")).toBe("0");
-    expect(d(".card", "border-left")).toBe("4px solid var(--border)");
+    expect(d(".card", "border-left")).toBeUndefined();
+    expect(d(".card", "background")).toBe("var(--surface)");
     expect(d(".card", "padding")).toBe("1rem 1.25rem");
     for (const [v, c] of [["possible_violation", "--pv"], ["needs_human_review", "--nhr"], ["pass", "--pass"], ["not_applicable", "--na"]] as const) {
-      expect(d(`.card[data-verdict="${v}"]`, "border-left-color"), v).toBe(`var(${c})`);
       expect(d(`.card[data-verdict="${v}"] .verdict`, "color"), v).toBe(`var(${c})`);
     }
     expect(d('.card[data-verdict="possible_violation"]', "background")).toBe("var(--pv-tint)");

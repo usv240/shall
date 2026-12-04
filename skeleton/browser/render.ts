@@ -3,7 +3,7 @@ import type { AppConfig, LeadFigure } from "./app-config.ts";
 import { requiredItem, type ClauseView, type EvidenceView, type FeatureView, type ModuleView, type NextStepView, type VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  PDF_BUTTON, PDF_HINT, WHY_FOR_YOU, WHY_PERSON_HEADING, CARD_LABEL, CARD_MORE, CARE_LABEL, EXCERPT_NOTE, KIROWEEN_LINE, LEAD_SOURCE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PAY_BAR_LABEL, PAY_BAR_SPREAD, REQUIRED_PREFIX,
+  PDF_BUTTON, PDF_HINT, WHY_FOR_YOU, WHY_PERSON_HEADING, CARD_MORE, CARE_LABEL, EXCERPT_NOTE, KIROWEEN_LINE, LEAD_SOURCE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PAY_BAR_LABEL, PAY_BAR_SPREAD, REQUIRED_PREFIX,
   REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_TAIL, SCOPE_CHECKS, SCOPE_SUMMARY, WORD_CHECK_DOC, WORD_CHECK_LABEL, WORD_CHECK_LAW, WORD_CHECK_NOTE, WORDMARK, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
 import { featuredOf, renderFeatured } from "./featured.ts";
@@ -215,12 +215,11 @@ function quoteLink(n: number, k: number): ViewNode {
 
 function renderCard(c: VerdictCardView, once: Once): ViewNode {
   const id = `card-${c.number}`;
-  const number = `${CARD_LABEL} ${c.number}`;
-  // R52.3: the number above, then the reading as the heading with the verdict as a tag on the same line.
+  // R52.3, changed in the design sprint (craft floor: no eyebrow above a heading): the number opens the heading,
+  // "1. Missing", with the verdict as a tag on the same line. The number still matches the marks in the document.
   // Spec 08 R7.2: the verdict's Info_Button only on the first card of each verdict.
   const lead = [
-    el("p", { class: "card-number" }, number),
-    el("div", { class: "card-head" }, el("h4", {}, c.reading), el("span", { class: "verdict verdict-tag" }, c.verdictLabel, ...once(`verdict:${c.verdict}`, () => verdictInfo(c.verdict, c.verdictLabel)))),
+    el("div", { class: "card-head" }, el("h4", {}, el("span", { class: "card-number" }, `${c.number}.`), " ", c.reading), el("span", { class: "verdict verdict-tag" }, c.verdictLabel, ...once(`verdict:${c.verdict}`, () => verdictInfo(c.verdict, c.verdictLabel)))),
   ];
   const attrs = { class: "card", id, tabindex: "-1", "data-verdict": c.verdict, ...(c.care === null ? {} : { "data-care": "" }) };
   // R4.8, D31: a collapsed card shows its number, reading and label, and keeps the rest in a closed disclosure.

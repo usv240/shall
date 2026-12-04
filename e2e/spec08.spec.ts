@@ -111,7 +111,8 @@ test.describe("Spec 08", () => {
       expect(d).toBeLessThan(300);
       expect(f).toContain("cubic-bezier");
     }
-    expect(anims.map((a) => a[1])).toEqual([0, 240, 480, 720]);
+    // Changed in spec 09 (judge round 3): a 60 ms stagger.
+    expect(anims.map((a) => a[1])).toEqual([0, 60, 120, 180]);
     await page.waitForTimeout(1100);
     expect(await page.locator(".seq-step").evaluateAll((es) => es.map((e) => getComputedStyle(e).opacity))).toEqual(["1", "1", "1", "1"]);
   });

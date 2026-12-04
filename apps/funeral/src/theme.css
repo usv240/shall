@@ -43,7 +43,7 @@ body {
 .module h3 {
   font-family: var(--font-law);
 }
-/* The checklist is a price list: each item, a dotted leader, then its state where a price would be. */
+/* The checklist is a price list: each item, then its state where a price would be (design sprint: no dotted leader, taste: no thin rules). */
 .checklist-items {
   padding-left: 1.5rem;
 }
@@ -60,10 +60,9 @@ body {
 .checklist-items .pending {
   flex: 1 0 8rem;
   text-align: right;
-  border-bottom: 2px dotted var(--muted);
   color: var(--muted);
 }
-/* Each card is a sheet of paper on the desk, with the verdict rule down its left edge. */
+/* Each card is a sheet of paper on the desk, one step in tone from the page. */
 .card,
 .module,
 .lead-figure-card {
@@ -75,9 +74,9 @@ body {
 .card {
   padding: 1.25rem 1.5rem;
 }
+/* Design sprint (taste: no thin rules): the questions sit on the surface tone, not between double rules. */
 .module {
-  border-top: 4px double var(--muted);
-  border-bottom: 4px double var(--muted);
+  background: var(--surface);
   padding: 1rem 1.5rem;
 }
 .module-lines blockquote {

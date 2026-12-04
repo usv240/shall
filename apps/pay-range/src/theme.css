@@ -44,16 +44,12 @@ button {
 .theme-toggle {
   border-radius: 999px;
 }
+/* Design sprint (craft floor: no coloured left rule; taste: no shadows at rest): a white sheet on the cool page. */
 .card {
   background: var(--paper);
-  border-left-width: 6px;
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08), 0 1px 3px rgb(16 24 40 / 0.06);
 }
 .card[data-verdict="possible_violation"] {
   background: var(--paper);
-}
-html[data-theme="night"] .card {
-  box-shadow: none;
 }
 /* Pill tags, filled in the verdict colour; the verdict name is always in the text. */
 .verdict-tag {
@@ -86,7 +82,6 @@ html[data-theme="night"] .card {
 }
 .module {
   background: var(--paper);
-  box-shadow: inset 0 0 0 2px var(--surface);
 }
 .lead {
   padding: 0.75rem 1rem;

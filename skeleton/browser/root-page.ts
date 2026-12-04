@@ -4,7 +4,7 @@
 import type { Fact, LeadFigure } from "./app-config.ts";
 import { markObligations, renderFeatured, type FeaturedView } from "./featured.ts";
 import {
-  ADD_LAW_HEADING, ADD_LAW_STEPS, API_LINK, MEASURED_HEADING, CARD_LABEL, CONTROL_HEADING, CONTROL_RERUN, CONTROL_TEXT, DIAGRAM_HEADING, DIAGRAM_SENTENCE, DISCLAIMER, FACT_SOURCE, FOOTER_TEXT, HERO_LINE, KIROWEEN_LINE, LEAD_SOURCE,
+  ADD_LAW_HEADING, ADD_LAW_STEPS, API_LINK, MEASURED_HEADING, CONTROL_HEADING, CONTROL_RERUN, CONTROL_TEXT, DIAGRAM_HEADING, DIAGRAM_SENTENCE, DISCLAIMER, FACT_SOURCE, FOOTER_TEXT, HERO_LINE, KIROWEEN_LINE, LEAD_SOURCE,
   PART_ENGINE, PART_EXTRACTOR, ROOT_GUIDE_STEPS, PART_PACKS, PART_SETTINGS, PART_SHELL, REQUIRED_PREFIX, ROOT_APPS_HEADING, ROOT_DOC_TITLE, ROOT_HEADLINE,
   ROOT_LEAD, SCALE_HEADING, SCOPE_HEADING, SCOPE_SENTENCES, SEQUENCE_HEADING, SEQUENCE_NOTE, SEQUENCE_STEPS, SHARED_LABEL, WORDMARK,
 } from "./shell-text.ts";
@@ -141,11 +141,36 @@ function opening(data: RootPageData): ViewNode {
   const leads = data.apps.flatMap((a) => (a.lead === undefined ? [] : [a.lead]));
   const scale = data.apps.flatMap((a) => (a.scale === undefined ? [] : [a.scale]));
   const lead = ROOT_LEAD.replace("<documents>", data.apps.map((a) => a.document).join(" or "));
+  // Design sprint (taste: one dominant image covering at least half the first screen; a clear title on the first
+  // screen): the owner's line, the title, the moment, the lead and the actions on one side, and on the other the
+  // field study drawn as one filled square per price list it read. The FTC figure and its source follow both.
   const leadPart: ViewChild[] = [
     ...(personal === undefined
       ? []
       : [el("div", { class: "personal" }, el("p", { class: "personal-line" }, personal.text), el("p", { class: "figure-source" }, `${LEAD_SOURCE}\u00A0`, el("a", { href: personal.sourceHref, rel: "noreferrer" }, personal.source)))]),
-    ...(f === undefined
+    el("h1", {}, ROOT_HEADLINE),
+    ...(source === undefined ? [] : [el("p", { class: "moment" }, source.moment)]),
+    el("p", { class: "root-lead" }, lead),
+    el("p", { class: "root-actions" }, ...data.apps.map((a) => el("a", { class: "action", href: a.href, "data-app": a.slug }, a.action)), el("a", { class: "api-link", href: "api/" }, API_LINK), rootInfoFor("api")),
+  ];
+  const [chartLead, ...otherLeads] = leads;
+  const restPart: ViewChild[] = [
+    ...(chartLead === undefined
+      ? []
+      : [
+          el(
+            "section",
+            { class: "measured", "aria-labelledby": "measured-heading" },
+            el("h2", { id: "measured-heading" }, MEASURED_HEADING),
+            el("p", { class: "measured-figure" }, chartLead.figure),
+            unitChart(chartLead),
+            ...[chartLead, ...otherLeads].map((l, i) => el("p", { class: "measured-line" }, ...(i === 0 ? [] : [el("span", { class: "measured-number" }, l.figure), " "]), `${i === 0 ? capital(l.text) : l.text} `, el("a", { href: l.sourceHref, rel: "noreferrer" }, `${l.source}, ${l.date}`))),
+          ),
+        ]),
+    ...(scale.length === 0 ? [] : [el("section", { class: "scale", "aria-labelledby": "scale-heading" }, el("h2", { id: "scale-heading" }, SCALE_HEADING), ...scale.map((s) => factLine(s, "scale-line")))]),
+  ];
+  const figurePart: ViewChild[] =
+    f === undefined
       ? []
       : [
           el(
@@ -156,29 +181,19 @@ function opening(data: RootPageData): ViewNode {
             el("p", { class: "figure-source" }, `${LEAD_SOURCE}\u00A0`, el("a", { href: f.sourceHref, rel: "noreferrer" }, `${f.source}, ${f.date}`)),
             el("p", { class: "figure-beside" }, f.beside),
           ),
-        ]),
-  ];
-  const restPart: ViewChild[] = [
-    ...(leads.length === 0
-      ? []
-      : [
-          el(
-            "section",
-            { class: "measured", "aria-labelledby": "measured-heading" },
-            el("h2", { id: "measured-heading" }, MEASURED_HEADING),
-            ...leads.map((l) => el("p", { class: "measured-line" }, el("span", { class: "measured-number" }, l.figure), ` ${l.text} `, el("a", { href: l.sourceHref, rel: "noreferrer" }, `${l.source}, ${l.date}`))),
-          ),
-        ]),
-    ...(scale.length === 0 ? [] : [el("section", { class: "scale", "aria-labelledby": "scale-heading" }, el("h2", { id: "scale-heading" }, SCALE_HEADING), ...scale.map((s) => factLine(s, "scale-line")))]),
-    el("h1", {}, ROOT_HEADLINE),
-    ...(source === undefined ? [] : [el("p", { class: "moment" }, source.moment)]),
-    el("p", { class: "root-lead" }, lead),
-    el("p", { class: "root-actions" }, ...data.apps.map((a) => el("a", { class: "action", href: a.href, "data-app": a.slug }, a.action)), el("a", { class: "api-link", href: "api/" }, API_LINK), rootInfoFor("api")),
-  ];
-  // At 1024 px and wider the 2 parts sit side by side, so the main action is in the first screen.
-  return el("div", { class: "band-words opening" }, el("div", { class: "opening-lead" }, ...leadPart), el("div", { class: "opening-rest" }, ...restPart));
+        ];
+  // At 1024 px and wider the 2 parts sit side by side, so the title, the actions and the drawing are in the first screen.
+  return el("div", { class: "band-words opening" }, el("div", { class: "opening-lead" }, ...leadPart), el("div", { class: "opening-rest" }, ...restPart), ...(figurePart.length === 0 ? [] : [el("div", { class: "opening-figure" }, ...figurePart)]));
 }
-/** Spec 08 R12: the word "shall" in a real clause, its EARS line, its pack line and its card, read from the files. */
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** One filled square per document in the field study, the found ones in full ink. Drawn from the "<n> of <total>" figure. */
+function unitChart(l: { figure: string; text: string }): ViewNode {
+  const m = /^(\d+) of (\d+)$/.exec(l.figure);
+  const n = m === null ? 0 : Number(m[1]);
+  const total = m === null ? 0 : Number(m[2]);
+  const units = Array.from({ length: total }, (_, i) => el("span", { class: i < n ? "unit unit-on" : "unit" }));
+  return el("div", { class: "unit-chart", role: "img", "aria-label": `${l.figure} ${l.text}` }, ...units);
+}/** Spec 08 R12: the word "shall" in a real clause, its EARS line, its pack line and its card, read from the files. */
 function sequence(s: SequenceData): ViewNode {
   const [lawLabel, earsLabel, codeLabel, cardLabel] = SEQUENCE_STEPS;
   return el(
@@ -199,8 +214,7 @@ function sequence(s: SequenceData): ViewNode {
         el(
           "div",
           { class: "card seq-card", "data-verdict": s.card.verdict },
-          el("p", { class: "card-number" }, `${CARD_LABEL} 1`),
-          el("div", { class: "card-head" }, el("p", { class: "seq-reading" }, s.card.reading), el("span", { class: "verdict verdict-tag" }, s.card.verdictLabel)),
+          el("div", { class: "card-head" }, el("p", { class: "seq-reading" }, el("span", { class: "card-number" }, "1."), " ", s.card.reading), el("span", { class: "verdict verdict-tag" }, s.card.verdictLabel)),
           el("p", { class: "required" }, REQUIRED_PREFIX, el("span", { class: "law-words" }, s.card.required)),
           el("p", { class: "reason" }, s.card.reason),
         ),

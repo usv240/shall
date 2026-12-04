@@ -156,9 +156,11 @@ describe("R29: the site", () => {
     expect(header).toMatch(/^<header class="band" data-voice="ui"><div class="frame"><div class="band-top"><span class="wordmark">Shall<\/span><button id="theme-toggle"/);
     // Spec 08 R4.1, R12, R14: the figure opens the page; the sequence and the refusal counts follow the Panels.
     // Changed in spec 09 R6.2: the owner's line, the figure, the field study, the scale, then the title and the actions.
+    // Changed in the design sprint (taste: a clear title and one dominant image on the first screen): the owner's line,
+    // the title, the moment, the lead and the actions, then the field study drawing and the scale, then the FTC figure.
     const fig = apps.find((a) => a.rootPanel.figure !== undefined)!;
     const order = [
-      at('<span class="wordmark">Shall</span>'), at('id="theme-toggle"'), at(`<p class="personal-line">${toHtml(fig.rootPanel.personal!.text)}</p>`), at(`<p class="figure">${toHtml(fig.rootPanel.figure!.figure)}</p>`), at('<section class="measured"'), at('<section class="scale"'), at(`<h1>${ROOT_HEADLINE}</h1>`), at(`<p class="moment">${toHtml(fig.rootPanel.moment)}</p>`), at(`<p class="root-lead">${toHtml(LEAD)}</p>`), at('<p class="root-actions">'), at('<a class="api-link" href="api/">'),
+      at('<span class="wordmark">Shall</span>'), at('id="theme-toggle"'), at(`<p class="personal-line">${toHtml(fig.rootPanel.personal!.text)}</p>`), at(`<h1>${ROOT_HEADLINE}</h1>`), at(`<p class="moment">${toHtml(fig.rootPanel.moment)}</p>`), at(`<p class="root-lead">${toHtml(LEAD)}</p>`), at('<p class="root-actions">'), at('<a class="api-link" href="api/">'), at('<section class="measured"'), at('<div class="unit-chart" role="img"'), at('<section class="scale"'), at(`<p class="figure">${toHtml(fig.rootPanel.figure!.figure)}</p>`),
       at('<main class="root">'), at('id="guide"'), at("<h2>One skeleton, two apps</h2>"), at('<article class="panel" data-app="funeral">'), at('<article class="panel" data-app="pay-range">'),
       at('<h2 id="sequence-heading">'), at(toHtml(HERO_LINE)), at('<section class="control">'), at(`<h2>${DIAGRAM_HEADING}</h2>`), at("<h2>Add a law in four steps</h2>"), at(toHtml(SCOPE_SENTENCES[0])), at(toHtml(DISCLAIMER)), at("<footer"),
     ];    expect([...order].sort((a, b) => a - b)).toEqual(order);

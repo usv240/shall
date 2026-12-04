@@ -406,15 +406,17 @@ describe("The page, revision 5: results order", () => {
     expect(order).toEqual(["h2", "summary", "disclaimer", ...config.packs.map(() => "pack")]);
     if (kids.includes("feature")) expect(kids.indexOf("feature")).toBe(2);
   });
-  it("R52.3: an open card shows its number, then its reading as its heading with the verdict tag", () => {
+  // Changed in the design sprint (craft floor: no eyebrow above a heading): the number opens the heading.
+  it("R52.3: an open card opens with its number and reading as its heading, then the verdict tag", () => {
     const cards = all(funeralLike, (n) => n.attrs.class === "card");
     expect(cards.length).toBeGreaterThan(0);
     for (const c of cards) {
-      const [num, head] = c.children.filter((x): x is ViewNode => typeof x !== "string");
-      expect(num!.attrs.class).toBe("card-number");
+      const [head] = c.children.filter((x): x is ViewNode => typeof x !== "string");
       expect(head!.attrs.class).toBe("card-head");
       const parts = head!.children.filter((x): x is ViewNode => typeof x !== "string");
       expect(parts.map((p) => `${p.tag}.${p.attrs.class ?? ""}`)).toEqual(["h4.", "span.verdict verdict-tag"]);
+      const num = parts[0]!.children.find((x): x is ViewNode => typeof x !== "string");
+      expect(num!.attrs.class).toBe("card-number");
     }
   });
 });

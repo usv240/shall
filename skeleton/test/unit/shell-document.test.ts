@@ -48,7 +48,7 @@ describe("The Document_View", () => {
       for (const c of cards) {
         const node = byId(tree, `card-${c.number}`)!;
         expect(node.attrs.class).toBe("card");
-        expect(all(node, (n) => n.attrs.class === "card-number").map(textOf)).toEqual([`Card ${c.number}`]);
+        expect(all(node, (n) => n.attrs.class === "card-number").map(textOf)).toEqual([`${c.number}.`]);
       }
     }
   });

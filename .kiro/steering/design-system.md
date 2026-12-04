@@ -24,9 +24,9 @@ Every verdict shows its name as text. Color is a second signal, never the only o
 
 | Verdict | Label text | Treatment |
 |---|---|---|
-| possible violation | Possible violation | amber left rule and tag, amber tint on the card |
-| needs human review | Needs human review | blue-gray left rule and tag |
-| pass | Pass | green left rule and tag |
+| possible violation | Possible violation | amber tag, amber tint on the card |
+| needs human review | Needs human review | blue-gray tag, card one tone step from the page |
+| pass | Pass | green tag, card one tone step from the page |
 | not applicable | Not applicable | neutral gray, collapsed by default |
 
 Order results: possible violation, needs human review, pass, not applicable.
@@ -45,7 +45,10 @@ Order results: possible violation, needs human review, pass, not applicable.
 - A light and a night colour set. Light on every first visit; night only when the person turns on "Night reading", kept for the tab. Every text, border and focus colour is at least 4.5 to 1 against its own background.
 - Each card leads with its verdict and what the law asks for. The full clause sits under "Show the full clause".
 - Plain headings that say what the section is.
-- Separate surfaces by a tone step. No 1 px rules or boxes outside the paste box and the document's highlight numbers.
+- Separate surfaces by a tone step. No 1 px rules or boxes outside the paste box and the document's highlight numbers. No coloured left rules, no outlined buttons: a secondary button is a filled tone step (design sprint, Dec 4).
+- A card opens with its number in the heading ("1. Missing"), never a label above it.
+- Icons are drawn shapes (the info icon is a CSS ring and stem), never a styled letter.
+- The root opens with the owner's line, the title and the actions, beside the field study drawn as one square per document.
 
 ## Accessibility
 
@@ -56,10 +59,10 @@ Order results: possible violation, needs human review, pass, not applicable.
 
 ## Intake
 
-- One screen with four options: paste text, web address, PDF, photo.
+- Shipped: paste text, or open a PDF with a text layer, read in the page (spec 09 R7). Planned: web address and photo, on the same screen.
 - Say plainly that the document is not stored after the session.
 
-## Deeds
+## Deeds (planned)
 
 - Show the pre-filled request or complaint as editable text.
 - The actions are "Copy", "Download" and a link to the agency's own form. There is no "Send" button.

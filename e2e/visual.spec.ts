@@ -79,6 +79,7 @@ test.describe("R39: visual checks", () => {
           required: cs(".law-words").fontFamily,
           doc: cs('blockquote[data-quote="document"]').fontFamily,
           docRule: cs('blockquote[data-quote="document"]').borderLeftWidth,
+          docFill: cs('blockquote[data-quote="document"]').backgroundColor,
         };
       });
       expect(m.count / m.body).toBeGreaterThanOrEqual(2.5);
@@ -86,7 +87,9 @@ test.describe("R39: visual checks", () => {
       expect(m.law.startsWith("ui-serif")).toBe(true);
       expect(m.required.startsWith("ui-serif")).toBe(true);
       expect(m.doc.startsWith("system-ui")).toBe(true);
-      expect(parseFloat(m.docRule)).toBeGreaterThan(0);
+      // Changed in the design sprint (taste: a tone step, never a line): the passage sits on the surface tone.
+      expect(parseFloat(m.docRule)).toBe(0);
+      expect(m.docFill).not.toBe("rgba(0, 0, 0, 0)");
       // The Document_View's place, the Highlights, both links and "Edit the text" are checked by "R36: ..." in pages.spec.ts.
     });
   }
@@ -95,11 +98,12 @@ test.describe("R39: visual checks", () => {
 test("R54, spec 08 R4.1: the main action links are in the first screen at 1440 and 390 px, after the figure", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  // Changed in spec 09 R6.2: the owner's line, the figure, the field study and the scale come before the actions, so at
-  // 390 px the actions sit within 2 screens (they were within 1.6), and the figure within the first 320 px.
-  for (const b of await page.locator(".root-actions a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom))) expect(b).toBeLessThanOrEqual(844 * 2);
-  const fig = await page.locator(".root-figure .figure").evaluate((e) => e.getBoundingClientRect().top);
-  expect(fig).toBeLessThan(320);
+  // Changed in the design sprint (taste: a clear title on the first screen): at 390 px the owner's line, the title and
+  // both actions are in the first screen, and the field study figure starts within 2 screens.
+  for (const b of await page.locator(".root-actions a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom))) expect(b).toBeLessThanOrEqual(844);
+  expect(await page.locator(".opening h1").evaluate((e) => e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(844);
+  const fig = await page.locator(".measured-figure").evaluate((e) => e.getBoundingClientRect().top);
+  expect(fig).toBeLessThan(844 * 2);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const links = await page.locator(".root-actions a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom));

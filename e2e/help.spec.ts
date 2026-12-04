@@ -324,12 +324,14 @@ test.describe("R53: one clear primary action in the browser", () => {
       const size = await page.evaluate(() => {
         const h = (s: string) => document.querySelector(s)!.getBoundingClientRect().height;
         const sample = getComputedStyle(document.querySelector("#sample")!);
-        return { check: h("#check"), sample: h("#sample"), border: parseFloat(sample.borderTopWidth), underline: sample.textDecorationLine };
+        return { check: h("#check"), sample: h("#sample"), border: parseFloat(sample.borderTopWidth), fill: sample.backgroundColor, underline: sample.textDecorationLine };
       });
       expect(size.check).toBeGreaterThanOrEqual(48);
       expect(size.sample).toBeGreaterThanOrEqual(44);
-      // Spec 08 R8.1: a secondary button with its own border, in the Check_Button's row.
-      expect(size.border).toBeGreaterThan(0);
+      // Spec 08 R8.1, changed in the design sprint (taste: no outlined boxes): a secondary button filled with a tone step,
+      // with no outline, in the Check_Button's row.
+      expect(size.border).toBe(0);
+      expect(size.fill).not.toBe("rgba(0, 0, 0, 0)");
       expect(size.underline).not.toContain("underline");
       const rows = await page.evaluate(() => [document.querySelector("#check")!, document.querySelector("#sample")!].map((e) => e.getBoundingClientRect()));
       expect(Math.abs(rows[0]!.top - rows[1]!.top) < 8 || rows[1]!.top - rows[0]!.bottom < 24).toBe(true);

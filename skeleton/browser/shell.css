@@ -17,6 +17,9 @@
   --pv-tint: #FDF3E1;
   --band-fg: #FFFFFF;
   --band-focus: #FFFFFF;
+  /* Design sprint: tone steps on the accent band, for the theme toggle and the field study drawing. */
+  --band-step: rgb(255 255 255 / 0.16);
+  --band-step-strong: rgb(0 0 0 / 0.3);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --size-body: 1rem;
   --size-h4: 1.125rem;
@@ -133,14 +136,15 @@ textarea {
   gap: 1rem;
   margin: 1rem 0;
 }
+/* Design sprint (taste: no outlined boxes): a secondary button is a filled step in tone, darker than any surface it sits on. */
 button {
   box-sizing: border-box;
   font: inherit;
   font-size: var(--size-body);
   line-height: 1.5;
   padding: 0.5rem 1.25rem;
-  border: 2px solid var(--border);
-  background: var(--bg);
+  border: 0;
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
   color: var(--fg);
   cursor: pointer;
 }
@@ -167,7 +171,6 @@ button {
 button[disabled] {
   cursor: not-allowed;
   color: var(--muted);
-  border-color: var(--muted);
 }
 .sample-prompt {
   margin: 0 0 1rem;
@@ -181,9 +184,11 @@ blockquote {
   margin: 0.5rem 0;
   padding-left: 1rem;
 }
+/* Design sprint (taste: surfaces separated by a tone step, never a line): the passage sits on the surface tone. */
 blockquote[data-quote="document"] {
   font-family: var(--font-ui);
-  border-left: 4px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
 }
 blockquote[data-quote="law"],
 blockquote[data-quote="guidance"],
@@ -192,34 +197,24 @@ blockquote[data-quote="law-excerpt"],
 .hero-clause {
   font-family: var(--font-law);
 }
-/* Revision 5 (R55.2): a card has no box, only a 4 px rule in its verdict colour. */
+/* Design sprint (craft floor: no coloured border-left above 1px on cards): a card is a tone step, and its tag names the verdict. */
 .card {
   border: 0;
-  border-left: 4px solid var(--border);
+  background: var(--surface);
   padding: 1rem 1.25rem;
   margin: 1rem 0;
 }
 .card[data-verdict="possible_violation"] {
-  border-left-color: var(--pv);
   background: var(--pv-tint);
 }
 .card[data-verdict="possible_violation"] .verdict {
   color: var(--pv);
 }
-.card[data-verdict="needs_human_review"] {
-  border-left-color: var(--nhr);
-}
 .card[data-verdict="needs_human_review"] .verdict {
   color: var(--nhr);
 }
-.card[data-verdict="pass"] {
-  border-left-color: var(--pass);
-}
 .card[data-verdict="pass"] .verdict {
   color: var(--pass);
-}
-.card[data-verdict="not_applicable"] {
-  border-left-color: var(--na);
 }
 .card[data-verdict="not_applicable"] .verdict {
   color: var(--na);
@@ -295,9 +290,7 @@ a {
   display: none;
 }
 .card-number {
-  margin: 0;
-  font-weight: 600;
-  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .card:focus-visible,
 .card:focus {
@@ -521,6 +514,11 @@ a.action {
   .scope {
     grid-column: 1 / -1;
   }
+  /* Design sprint (taste: no blank stretch taller than half a screen): the document stays in view beside the cards. */
+  .document-column {
+    position: sticky;
+    top: 1rem;
+  }
 }
 /* Revision 4 (R41): the Info_Button and its Info_Tip. The "i" is CSS content, so the button adds no text. */
 .info {
@@ -536,19 +534,36 @@ a.action {
   min-width: 24px;
   min-height: 24px;
   padding: 0;
-  border: 2px solid var(--focus);
+  border: 0;
   border-radius: 50%;
-  background: var(--bg);
+  background: transparent;
   color: var(--focus);
-  font-family: var(--font-law);
-  font-size: var(--size-body);
-  font-style: italic;
-  font-weight: 700;
   line-height: 1.5;
   vertical-align: middle;
+  position: relative;
+}
+/* Design sprint (craft floor: icons are drawn, not a styled letter): the icon is drawn in CSS, one 2 px stroke in the
+   link colour. ::before is the ring. ::after is the dot (its top border), a 2 px gap (its padding) and the stem. */
+.info-button::before,
+.info-button::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
 }
 .info-button::before {
-  content: "i";
+  inset: 2px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.info-button::after {
+  left: 11px;
+  top: 6px;
+  width: 2px;
+  height: 12px;
+  padding-top: 2px;
+  border-top: 2px solid currentColor;
+  background: currentColor;
+  background-clip: content-box;
 }
 .info-tip {
   display: none;
@@ -635,12 +650,12 @@ a.action {
 .theme-toggle {
   min-height: 44px;
   padding: 0.25rem 1rem;
-  border: 2px solid var(--band-fg);
-  background: transparent;
+  border: 0;
+  background: var(--band-step);
   color: var(--band-fg);
 }
 .theme-toggle[data-night="true"] {
-  box-shadow: inset 0 0 0 2px var(--band-fg);
+  background: var(--band-step-strong);
 }
 /* Revision 5 (R48, R49.2): the Header_Band. Its text is var(--band-fg) on the accent. */
 .band a {
@@ -712,8 +727,8 @@ a.home {
 .verdict-tag {
   display: inline-block;
   padding: 0 0.5rem;
-  border: 2px solid currentColor;
   border-radius: 0.25rem;
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 .summary {
   scroll-margin-top: 1rem;
@@ -903,8 +918,7 @@ button.secondary {
   max-width: 44rem;
 }
 /* A source link wraps inside its own box, so a focused link is never covered by its paragraph (R43.3). */
-.measured-line a,
-.figure-source a {
+.measured-line a {
   display: inline-block;
   max-width: 100%;
 }
@@ -984,8 +998,7 @@ button.secondary {
 .why-person {
   margin: 0.75rem 0;
   padding: 0.5rem 0.75rem;
-  border-left: 4px solid var(--nhr);
-  background: var(--surface);
+  background: var(--bg);
 }
 .care p,
 .why-person p {
@@ -1133,14 +1146,15 @@ mark.differs {
   .seq-step {
     animation: shall-step 240ms var(--ease-out) backwards;
   }
+  /* Spec 09 (judge round 3, emil: stagger 30 to 80 ms): 60 ms apart, so all 4 steps are in place within 420 ms. */
   .seq-step[data-step="2"] {
-    animation-delay: 240ms;
+    animation-delay: 60ms;
   }
   .seq-step[data-step="3"] {
-    animation-delay: 480ms;
+    animation-delay: 120ms;
   }
   .seq-step[data-step="4"] {
-    animation-delay: 720ms;
+    animation-delay: 180ms;
   }
 }
 @media print {
@@ -1162,7 +1176,6 @@ mark.differs {
   }
 }/* A link in a band line that wraps stays one target, so focus and a pointer land on it (spec 03 R43.3). */
 .band .fact a,
-.figure-source a,
 .scale-line a {
   display: inline-block;
 }
@@ -1277,4 +1290,72 @@ li {
   white-space: pre;
   overflow-x: auto;
   overflow-wrap: normal;
+}
+
+/* Design sprint (taste: one dominant image, at least half the first screen; a clear title in the h1): the root's
+   opening. The field study is drawn as one filled square per price list Shall read, found ones in full ink. */
+.opening h1 {
+  font-size: var(--size-band-h1);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.measured-figure {
+  margin: 0.25rem 0 0.5rem;
+  font-size: var(--size-figure);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.unit-chart {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 0.375rem;
+  max-width: 34rem;
+  margin: 0 0 1rem;
+}
+.unit {
+  aspect-ratio: 1;
+  border-radius: 0.125rem;
+  background: var(--band-step);
+}
+.unit-on {
+  background: var(--band-fg);
+}
+.band .info-button {
+  color: var(--band-fg);
+}
+.opening-figure {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .opening-figure {
+    grid-column: 1 / -1;
+    display: grid;
+  }
+  .opening-figure .lead-figure {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: baseline;
+  }
+  .opening-figure .figure {
+    grid-row: 1 / span 3;
+  }
+  .opening-figure .figure-text,
+  .opening-figure .figure-source,
+  .opening-figure .figure-beside {
+    grid-column: 2;
+    max-width: 48rem;
+  }
+}
+@media (max-width: 599px) {
+  .unit-chart {
+    gap: 0.25rem;
+  }
+}
+/* Design sprint: inside a verdict tag the icon takes the tag's own text colour, so it shows on a filled pill. */
+.verdict-tag .info-button {
+  color: inherit;
 }
