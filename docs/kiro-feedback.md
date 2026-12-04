@@ -13,6 +13,7 @@ Severity: high stops the work, medium needs a workaround, low costs minutes.
 | 5 | Custom agents | low | A sub-agent run leaves no stream-json record |
 | 6 | MCP | low | A pack added while the MCP server runs is not seen until a restart |
 | 7 | CLI on Windows | low | A prompt with spaces passed from PowerShell through `Start-Job` must be quoted twice |
+| 8 | Custom agents | medium | A headless run without `--v3` does not find a V3 agent |
 
 ## 1. `kiro-cli.exe` vanished between 2 runs
 
@@ -58,6 +59,13 @@ Severity: high stops the work, medium needs a workaround, low costs minutes.
 - Steps: `Start-Job { & $k chat ... $p }` with `$p` a prompt with spaces, then record the command line in a run record.
 - What happens: the run works, but the command line saved by `scripts/acp-log.mjs` held only the first word of the prompt; the 2 hearing records were corrected by hand.
 - This one is a PowerShell detail, not a Kiro bug. A `--prompt-file` flag on `kiro-cli chat` would avoid it.
+
+## 8. A headless run without `--v3` does not find a V3 agent
+
+- Steps: `kiro-cli chat --agent clause-auditor --no-interactive --trust-workspace "<prompt>"`, Dec 2, 2026.
+- Message: `Mode 'clause-auditor' not found`, exit code 4. With `--v3` the same command ran (`docs/agent-runs/clause-auditor-2026-12-02.md`).
+- Version: 3.8.1.
+- Suggested fix: when `--agent` names an agent that only the v3 engine loads, start v3, or say "this agent needs --v3".
 
 ## What worked well
 
