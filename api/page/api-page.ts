@@ -1,11 +1,11 @@
-// The Key_Page (spec 09 R4): "Get an API key" and how to call the Check_API. Its words come from this file and its
+// The Key_Page (spec 09 R4). It lives with the API, not in skeleton/browser/, because it names the Apps and is the one page that sends a request.: "Get an API key" and how to call the Check_API. Its words come from this file and its
 // data from api/endpoint.json, read by the Site_Build. It is the only page whose Content-Security-Policy allows a
 // connection, and only to the API's own origin (R4.2).
-import { DISCLAIMER, FOOTER_TEXT, KIROWEEN_LINE, WORDMARK } from "./shell-text.ts";
-import { themeToggle } from "./guide.ts";
-import { info } from "./info.ts";
-import { el, toHtml, type ViewNode } from "./view.ts";
-import { ROOT_ICON } from "./root-page.ts";
+import { DISCLAIMER, FOOTER_TEXT, KIROWEEN_LINE, WORDMARK } from "../../skeleton/browser/shell-text.ts";
+import { themeToggle } from "../../skeleton/browser/guide.ts";
+import { info } from "../../skeleton/browser/info.ts";
+import { el, toHtml, type ViewNode } from "../../skeleton/browser/view.ts";
+import { ROOT_ICON } from "../../skeleton/browser/root-page.ts";
 
 export interface ApiPageData {
   /** For example https://<id>.execute-api.us-east-1.amazonaws.com/prod */

@@ -1,0 +1,86 @@
+{
+  "source": "docs/agent-runs/opposing-counsel-2026-12-03.md, the 8 documents whose pass a careful reader doubted (D1, D4, D7, D9, D10, D11, D12, D24). Synthetic; no real business. <A>, <E> and <C> are written out in full.",
+  "checkedOn": "2026-12-04",
+  "documents": [
+    {
+      "id": "D1",
+      "title": "Embalming statement in a footnote (funeral)",
+      "app": "funeral",
+      "card": "16 CFR 453.3(a)(2)(ii), the embalming statement",
+      "checkId": "embalming-statement",
+      "checker": "pass",
+      "reader": "needs human review, or possible violation. The clause says \"in immediate conjunction with the price shown for embalming\". The statement sits under \"* Notes\", below 3 other priced lines, the cremation text and the burial price.",
+      "text": "[Business name]\n[Street address]\n\nGENERAL PRICE LIST\nThese prices are effective as of [Date].\n\nThe goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected.\n\nBasic services of funeral director and staff: $2,195\nEmbalming: $795\nOther preparation of the body: $250\nDirect cremation with alternative container: $1,495\nIf you want to arrange a direct cremation, you can use an alternative container. Alternative containers encase the body and can be made of materials like fiberboard or composition materials (with or without an outside covering). The containers we provide are [List of containers].\nImmediate burial with container provided by the purchaser: $1,695\n\n* Notes\nExcept in certain special cases, embalming is not required by law. Embalming may be necessary, however, if you select certain funeral arrangements, such as a funeral with viewing. If you do not want embalming, you usually have the right to choose an arrangement that does not require you to pay for it, such as direct cremation or immediate burial."
+    },
+    {
+      "id": "D4",
+      "title": "Caption belongs to a casket list and is negated (funeral)",
+      "app": "funeral",
+      "card": "16 CFR 453.2(b)(4)(i)(C)(2)",
+      "checkId": "gpl-caption",
+      "checker": "pass",
+      "reader": "possible violation, because no caption calls this list a \"general price list\". The text says \"This is not our general price list.\"",
+      "text": "[Business name]\n[Street address]\n\nCASKET PRICE LIST\nThis is not our general price list. Ask for it at the front desk.\nThese prices are effective as of [Date].\n\nThe goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected.\n\nBasic services of funeral director and staff: $2,195\nDirect cremation with alternative container: $1,495\nIf you want to arrange a direct cremation, you can use an alternative container. Alternative containers encase the body and can be made of materials like fiberboard or composition materials (with or without an outside covering). The containers we provide are [List of containers]."
+    },
+    {
+      "id": "D7",
+      "title": "Embalming statement present, then contradicted (funeral)",
+      "app": "funeral",
+      "card": "16 CFR 453.3(a)(2)(ii)",
+      "checkId": "embalming-statement",
+      "checker": "pass",
+      "reader": "needs human review. The statement says \"you usually have the right to choose an arrangement that does not require you to pay for it\", and the next sentence says \"you cannot decline it.\"",
+      "text": "[Business name]\n[Street address]\n\nGENERAL PRICE LIST\nThese prices are effective as of [Date].\n\nThe goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected.\n\nBasic services of funeral director and staff: $2,195\nEmbalming: $795\nExcept in certain special cases, embalming is not required by law. Embalming may be necessary, however, if you select certain funeral arrangements, such as a funeral with viewing. If you do not want embalming, you usually have the right to choose an arrangement that does not require you to pay for it, such as direct cremation or immediate burial. However, our funeral home requires embalming for every arrangement and you cannot decline it.\nImmediate burial with container provided by the purchaser: $1,695"
+    },
+    {
+      "id": "D9",
+      "title": "Choose statement placed below the prices (funeral)",
+      "app": "funeral",
+      "card": "16 CFR 453.4(b)(2)(i)(A), \"immediately above the prices required by § 453.2(b)(4) (ii) and (iii)\"",
+      "checkId": "choose-only-statement",
+      "checker": "pass",
+      "reader": "needs human review or possible violation. The statement comes after the prices, not above them.",
+      "text": "[Business name]\n[Street address]\n\nGENERAL PRICE LIST\nThese prices are effective as of [Date].\n\nBasic services of funeral director and staff: $2,195\nImmediate burial with container provided by the purchaser: $1,695\n\nThe goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected."
+    },
+    {
+      "id": "D10",
+      "title": "Cremation statement present, then negated (funeral)",
+      "app": "funeral",
+      "card": "16 CFR 453.3(b)(2)",
+      "checkId": "alternative-container-statement",
+      "checker": "pass",
+      "reader": "needs human review. The text prices a direct cremation, then says \"do not arrange direct cremations\" and \"do not offer any alternative containers\".",
+      "text": "[Business name]\n[Street address]\n\nGENERAL PRICE LIST\n\nThe goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected.\n\nDirect cremation: $1,495\nIf you want to arrange a direct cremation, you can use an alternative container. Alternative containers encase the body and can be made of materials like fiberboard or composition materials (with or without an outside covering). The containers we provide are [List of containers]. We do not offer any alternative containers and do not arrange direct cremations."
+    },
+    {
+      "id": "D11",
+      "title": "Container list left blank (funeral)",
+      "app": "funeral",
+      "card": "16 CFR 453.3(b)(2), \"The containers we provide are (specify containers).\"",
+      "checkId": "alternative-container-statement",
+      "checker": "pass",
+      "reader": "needs human review. The statement names no containers.",
+      "text": "[Business name]\n[Street address]\n\nGENERAL PRICE LIST\n\nThe goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected.\n\nDirect cremation: $1,495\nIf you want to arrange a direct cremation, you can use an alternative container. Alternative containers encase the body and can be made of materials like fiberboard or composition materials (with or without an outside covering). The containers we provide are ."
+    },
+    {
+      "id": "D12",
+      "title": "\"general price list\" only inside a sentence (funeral)",
+      "app": "funeral",
+      "card": "16 CFR 453.2(b)(4)(i)(C)(2)",
+      "checkId": "gpl-caption",
+      "checker": "pass",
+      "reader": "possible violation. The heading is \"PRICES\", and the phrase only appears in an instruction to ask for another list.",
+      "text": "[Business name]\n[Street address]\n\nPRICES\nAsk at the front desk for our general price list.\n\nThe goods and services shown below are those we can provide to our customers. You may choose only the items you desire. If legal or other requirements mean you must buy any items you did not specifically ask for, we will explain the reason in writing on the statement we provide describing the funeral goods and services you selected.\n\nBasic services of funeral director and staff: $2,195"
+    },
+    {
+      "id": "D24",
+      "title": "Last year's pay quoted, current range withheld (pay-range)",
+      "app": "pay-range",
+      "card": "RCW 49.58.110(1)(a)(i)",
+      "checkId": "wa-pay-range",
+      "checker": "pass",
+      "reader": "possible violation or needs human review. The text says \"Pay range: not shared\" and the figure is last year's pay.",
+      "text": "[Business name] is hiring a Data Analyst.\n\nLocation: Seattle, Washington\nCompany size: 250 employees\n\nPay range: not shared. Last year this role paid $78,000 - $96,000 per year.\nBenefits: health insurance, 401(k) and 12 days paid leave.\n\nSend your application through [Application link]."
+    }
+  ]
+}

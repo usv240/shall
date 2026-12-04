@@ -34,7 +34,7 @@ export function loadShell(config: AppConfig, today: IsoDate): ShellState {
     if (!v.ok) return { kind: "load_failed" };
     packs.push({ pack: v.pack, plan: s.plan });
   }
-  return { kind: "ready", packs, extras: { nextSteps: config.nextSteps, feature: config.feature, ...(config.careRules === undefined ? {} : { careRules: config.careRules }), ...(config.module === undefined ? {} : { module: config.module }) } };
+  return { kind: "ready", packs, extras: { nextSteps: config.nextSteps, feature: config.feature, ...(config.careRules === undefined ? {} : { careRules: config.careRules }), ...(config.module === undefined ? {} : { module: config.module }), ...(config.whyPerson === undefined ? {} : { whyPerson: config.whyPerson, sample: config.sampleDocument }) } };
 }
 
 export interface CheckRunDeps {

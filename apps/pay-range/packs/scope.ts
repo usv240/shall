@@ -40,3 +40,24 @@ export function scopeRows(input: CheckInput, state: string, stateName: string, i
   if (size?.status !== "found" || loc?.status !== "found") return review(UNKNOWN_SCOPE);
   return null;
 }
+/**
+ * Spec 09 R5.3 (the hearing, D24): a pay range the posting itself takes back, such as "Pay range: not shared." before
+ * "Last year this role paid ...". Returns a needs human review proposal, never a possible violation, or null.
+ */
+export function withdrawnPay(input: CheckInput, passage: { start: number; end: number }, ids: readonly ClauseId[]): CheckProposal | null {
+  const text = input.document.text;
+  const lineStart = text.lastIndexOf("\n", passage.start - 1) + 1;
+  const prevStart = text.lastIndexOf("\n", Math.max(0, lineStart - 2)) + 1;
+  const before = text.slice(lineStart === 0 ? 0 : prevStart, passage.start);
+  const denied = /\b(not (shared|disclosed|provided|available|listed|public)|undisclosed|withheld)\b/iu.exec(before);
+  const past = /\b(last year|previously|in the past|used to)\b/iu.exec(before);
+  if (denied === null && past === null) return null;
+  const words = (denied ?? past)![0];
+  return {
+    verdict: "needs_human_review",
+    clauseIds: [...ids],
+    evidence: [],
+    reason: `The text says "${words}" before the figures, so they may not be the pay for this opening. A person needs to check it.`,
+    modelJudgment: false,
+  };
+}

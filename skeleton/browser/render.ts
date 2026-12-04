@@ -3,7 +3,7 @@ import type { AppConfig, LeadFigure } from "./app-config.ts";
 import { requiredItem, type ClauseView, type EvidenceView, type FeatureView, type ModuleView, type NextStepView, type VerdictCardView } from "./cards.ts";
 import type { CheckOutcome, ShellState } from "./check-run.ts";
 import {
-  CARD_LABEL, CARD_MORE, CARE_LABEL, EXCERPT_NOTE, KIROWEEN_LINE, LEAD_SOURCE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PAY_BAR_LABEL, PAY_BAR_SPREAD, REQUIRED_PREFIX,
+  WHY_FOR_YOU, WHY_PERSON_HEADING, CARD_LABEL, CARD_MORE, CARE_LABEL, EXCERPT_NOTE, KIROWEEN_LINE, LEAD_SOURCE, NEXT_STEP_LABEL, CHECKLIST_HEADING, CHECKLIST_NOTE, CHECKLIST_PENDING, PACK_SCOPE, PACK_SCOPE_LINK, PACK_SCOPE_ONE, FACT_SOURCE, FOOTER_TEXT, HOME_LABEL, INFO, QUOTE_LINK, FROM_DOCUMENT, GUIDANCE_LABEL, GUIDE_STEPS, LAW_LABEL, LOAD_FAILED, NOT_FOUND, PAY_BAR_LABEL, PAY_BAR_SPREAD, REQUIRED_PREFIX,
   REASONS_LABEL, RESULTS_HEADING, SAMPLE_BUTTON, SAMPLE_TAIL, SCOPE_CHECKS, SCOPE_SUMMARY, WORD_CHECK_DOC, WORD_CHECK_LABEL, WORD_CHECK_LAW, WORD_CHECK_NOTE, WORDMARK, SCOPE_HEADING, SCOPE_NOT_CHECKED, SCOPE_SENTENCES, SCOPE_YOUR_TEXT, SHOW_FULL_CLAUSE,
 } from "./shell-text.ts";
 import { featuredOf, renderFeatured } from "./featured.ts";
@@ -177,6 +177,8 @@ function cardBody(c: VerdictCardView, once: Once): ViewChild[] {
     ...(passages.length > 0 ? [el("div", { class: "from-document" }, el("p", { class: "label" }, FROM_DOCUMENT), ...passages.flatMap((e, i) => [el("blockquote", { "data-quote": "document" }, e.text), quoteLink(c.number, i + 1)]))] : []),
     ...(c.reviewLines.length > 0 ? [el("p", { class: "label" }, REASONS_LABEL, ...once("reasons", () => infoFor("reasons"))), el("ul", { class: "reasons" }, ...c.reviewLines.map((l) => el("li", {}, l)))] : []),
     ...(c.wordCheck === null ? [] : [renderWordCheck(c.wordCheck)]),
+    // Spec 09 R5.4: the 2 sides, on the sample only.
+    ...(c.whyPerson == null ? [] : [el("div", { class: "why-person" }, el("p", { class: "label" }, WHY_PERSON_HEADING), el("p", {}, el("span", { class: "step-name" }, WHY_FOR_YOU), ` ${c.whyPerson.forYou}`), el("p", {}, el("span", { class: "step-name" }, c.whyPerson.businessLabel), ` ${c.whyPerson.forBusiness}`))]),
     // R51.1: after the evidence, before the full clause.
     ...(c.nextStep === null ? [] : [nextStep(c.nextStep, once)]),
     el(

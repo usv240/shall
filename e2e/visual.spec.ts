@@ -95,9 +95,11 @@ test.describe("R39: visual checks", () => {
 test("R54, spec 08 R4.1: the main action links are in the first screen at 1440 and 390 px, after the figure", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  for (const b of await page.locator(".root-actions a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom))) expect(b).toBeLessThanOrEqual(844 * 1.6);
+  // Changed in spec 09 R6.2: the owner's line, the figure, the field study and the scale come before the actions, so at
+  // 390 px the actions sit within 2 screens (they were within 1.6), and the figure within the first 320 px.
+  for (const b of await page.locator(".root-actions a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom))) expect(b).toBeLessThanOrEqual(844 * 2);
   const fig = await page.locator(".root-figure .figure").evaluate((e) => e.getBoundingClientRect().top);
-  expect(fig).toBeLessThan(200);
+  expect(fig).toBeLessThan(320);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const links = await page.locator(".root-actions a.action").evaluateAll((as) => as.map((a) => a.getBoundingClientRect().bottom));

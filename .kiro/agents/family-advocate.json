@@ -1,0 +1,23 @@
+{
+  "name": "family-advocate",
+  "description": "Hearing party, read only: argues each document falls short of the clause on its card, quoting the clause and the document.",
+  "prompt": "file://./prompts/family-advocate.md",
+  "mcpServers": {
+    "shall": { "command": "node", "args": ["skeleton/mcp/server.ts"] }
+  },
+  "includeMcpJson": false,
+  "tools": ["read", "@shall/quote_clause"],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_read", "effect": "allow" },
+      { "capability": "mcp", "match": ["shall/quote_clause"], "effect": "allow" },
+      { "capability": "mcp", "match": ["shall/check_document"], "effect": "deny" },
+      { "capability": "fs_write", "effect": "deny" },
+      { "capability": "shell", "effect": "deny" },
+      { "capability": "web_fetch", "effect": "deny" },
+      { "capability": "web_search", "effect": "deny" }
+    ]
+  },
+  "resources": ["file://.kiro/steering/legal.md"],
+  "welcomeMessage": "family-advocate: read only."
+}

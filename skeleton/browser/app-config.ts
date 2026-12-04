@@ -60,6 +60,8 @@ export interface AppConfig {
   readonly lead?: LeadFigure;
   /** Spec 08 R6: signs that a pass may rest on a wrong reading. They run after the engine and change no verdict. */
   readonly careRules?: readonly CareRule[];
+  /** Spec 09 R5.4: shown only when the pasted text is the App's sampleDocument, on needs human review cards. */
+  readonly whyPerson?: readonly WhyPerson[];
   /** Spec 08 R10, R11: the App's own result section. */
   readonly module?: AppModule;
   /** Spec 08 R12: the clause and synthetic example of the Root_Sequence, on one App only. */
@@ -82,6 +84,16 @@ export interface LeadFigure {
 }
 
 /** Spec 08 R6. `note` reads only the Pasted_Text and the card's own passages, and returns a sentence or null. */
+/** Spec 09 R5.4: the 2 sides of a needs human review card on the App's own sample, from a hearing record. */
+export interface WhyPerson {
+  readonly checkId: string;
+  /** For the person reading the card. */
+  readonly forYou: string;
+  /** For the business, under its own label, which the App names. */
+  readonly businessLabel: string;
+  readonly forBusiness: string;
+}
+
 export interface CareRule {
   readonly checkId: string;
   readonly note: (text: string, passages: readonly { readonly start: number; readonly end: number; readonly text: string }[]) => string | null;

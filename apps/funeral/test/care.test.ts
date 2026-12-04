@@ -1,6 +1,7 @@
 // Spec 08 R6.3, R6.5: the funeral Care_Rules on opposing-counsel's recorded wrong passes D1, D4, D7, D9, D10, D11 and
 // D12 (docs/agent-runs/opposing-counsel-2026-12-03.md), with <A>, <C> and <E> filled in with the statements the run
-// used. The verdicts do not change; the Headline is never the pass tone, and the right card asks the person to look.
+// used. The Headline is never the pass tone. Changed in spec 09 R5.3: after the hearing of Dec 4, 2026, every one of
+// them except D7 is needs human review with the sign as its reason; D7 stays pass and asks the person to look.
 //
 // | Requirement | Test |
 // |---|---|
@@ -39,11 +40,16 @@ const RECORDED: readonly [string, string, string][] = [
 
 describe("Funeral Care_Rules", () => {
   for (const [id, checkId, text] of RECORDED) {
-    it(`R6.5: ${id}: the ${checkId} card stays pass and asks the person to look, and the Headline is not the pass tone`, () => {
+    it(`R6.5, spec 09 R5.3: ${id}: the ${checkId} card ${id === "D7" ? "stays pass and asks the person to look" : "needs human review"}, and the Headline is not the pass tone`, () => {
       const s = check(text);
       const c = card(s, checkId);
-      expect(c.verdict).toBe("pass");
-      expect(c.care, id).not.toBeNull();
+      if (id === "D7") {
+        expect(c.verdict).toBe("pass");
+        expect(c.care, id).not.toBeNull();
+      } else {
+        expect(c.verdict).toBe("needs_human_review");
+        expect(c.evidence).toEqual([]);
+      }
       expect(s.headline.tone).not.toBe("pass");
       expect(s.headline.text === "No possible violation found" && s.headline.tone === "pass").toBe(false);
     });

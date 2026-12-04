@@ -974,13 +974,15 @@ button.secondary {
   font-weight: 700;
 }
 /* R6: a Care_Note on a pass card. */
-.care {
+.care,
+.why-person {
   margin: 0.75rem 0;
   padding: 0.5rem 0.75rem;
   border-left: 4px solid var(--nhr);
   background: var(--surface);
 }
-.care p {
+.care p,
+.why-person p {
   margin: 0.25rem 0;
 }
 .card[data-care] .care .label {
@@ -1185,4 +1187,39 @@ mark.differs {
 .key-label {
   margin: 0.75rem 0 0.25rem;
   font-weight: 600;
+}
+
+/* Spec 09 R6.2: the opening in 2 parts. One column on a narrow screen; side by side from 1024 px. */
+@media (min-width: 1024px) {
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .opening .measured {
+    margin-top: 0.5rem;
+  }
+}
+@media (max-width: 599px) {
+  .opening .figure-text {
+    font-size: var(--size-h4);
+  }
+  .opening .scale-line {
+    font-size: var(--size-body);
+  }
+  .opening .measured,
+  .opening .scale {
+    margin: 1rem 0 0;
+  }
+  .opening h1 {
+    margin-top: 1rem;
+  }
+  .opening .moment,
+  .opening .personal-line {
+    font-size: var(--size-h4);
+  }
+  .opening .personal {
+    margin-bottom: 1rem;
+  }
 }

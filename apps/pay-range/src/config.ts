@@ -53,6 +53,16 @@ export const config: AppConfig = {
     sourceHref: STUDY,
   },
   careRules,
+  // Spec 09 R5.4: word for word after "For you:" and "For the employer:" from the arbiter's ruling on this sample,
+  // docs/agent-runs/hearing-arbiter-2026-12-04.md, "A ninth document".
+  whyPerson: [
+    {
+      checkId: "ny-compensation",
+      forYou: "the post shows a pay range, but it does not say whether this Seattle job reports to a boss or an office in New York.",
+      businessLabel: "For the employer:",
+      forBusiness: "the post says the job is in Seattle, and the New York rule only covers a job outside the state if it reports to someone or somewhere in New York.",
+    },
+  ],
   module: {
     kind: "ask",
     heading: "What to ask the employer",

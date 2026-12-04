@@ -31,11 +31,12 @@ const D24 = [
 ].join("\n");
 
 describe("Pay-range Care_Rule and module", () => {
-  it("R6.5: D24: the Washington pay card stays pass and asks the person to look, and the Headline is not the pass tone", () => {
+  // Changed in spec 09 R5.3: after the hearing of Dec 4, 2026, D24 needs human review with the words as its reason.
+  it("R6.5, spec 09 R5.3: D24: the Washington pay card needs human review, and the Headline is not the pass tone", () => {
     const s = check(D24);
     const c = card(s, "wa-pay-range");
-    expect(c.verdict).toBe("pass");
-    expect(c.care).toBe("Words near this amount may mean it is not the pay for this job. Read the posting yourself.");
+    expect(c.verdict).toBe("needs_human_review");
+    expect(c.reason).toContain("not shared");
     expect(s.headline.tone).not.toBe("pass");
   });
 

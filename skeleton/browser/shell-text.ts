@@ -259,3 +259,8 @@ export const SCALE_HEADING = "How many people this reaches";
 export const MEASURED_HEADING = "What Shall measured on real documents";
 /** Spec 09 R4.5: the link from the Root_Page to the Key_Page. */
 export const API_LINK = "Use the API";
+// ---------- Spec 09 R5.4: the 2 sides of a sample's needs human review card. ----------
+export const WHY_PERSON_HEADING = "Why this needs a person";
+export const WHY_FOR_YOU = "For you:";
+/** The business is named by its role, as copy.md asks, from the App's own words in its whyPerson. */
+export const WHY_FOR_BUSINESS = "For the other side:";

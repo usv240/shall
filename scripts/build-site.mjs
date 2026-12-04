@@ -107,11 +107,11 @@ export async function buildSite(options = {}) {
   writeFileSync(join(outdir, "index.html"), rootPageHtml(data));
   // Spec 09 R4: the Key_Page, with the API address from api/endpoint.json.
   const endpoint = JSON.parse(readFileSync(join(ROOT, "api", "endpoint.json"), "utf8"));
-  const { apiPageHtml } = await import(pathToFileURL(join(ROOT, "skeleton", "browser", "api-page.ts")).href);
+  const { apiPageHtml } = await import(pathToFileURL(join(ROOT, "api", "page", "api-page.ts")).href);
   mkdirSync(join(outdir, "api"), { recursive: true });
-  const keyBuild = await build(browserBuild("skeleton/browser/api-main.ts", join(outdir, "api", "key.js")));
-  const keyOutside = Object.keys(keyBuild.metafile.inputs).map((k) => k.replaceAll("\\", "/")).filter((k) => !k.startsWith("skeleton/browser/"));
-  if (keyOutside.length > 0) throw new Error(`the Key_Page script reads files outside skeleton/browser/: ${keyOutside.join(", ")}`);
+  const keyBuild = await build(browserBuild("api/page/api-main.ts", join(outdir, "api", "key.js")));
+  const keyOutside = Object.keys(keyBuild.metafile.inputs).map((k) => k.replaceAll("\\", "/")).filter((k) => !k.startsWith("skeleton/browser/") && !k.startsWith("api/page/"));
+  if (keyOutside.length > 0) throw new Error(`the Key_Page script reads files outside skeleton/browser/ and api/page/: ${keyOutside.join(", ")}`);
   writeFileSync(join(outdir, "api", "index.html"), apiPageHtml({ baseUrl: endpoint.baseUrl, apps: APPS, repo: "https://github.com/usv240/shall" }));
   return { outdir, apps: built, help: { inputs: helpInputs }, theme: { inputs: themeInputs } };
 }

@@ -41,9 +41,10 @@ test.describe("Spec 08", () => {
     expect(colour).not.toBe("rgb(46, 107, 48)");
   });
 
-  test("R6.5: a recorded wrong pass (D1) shows its Care_Note, and the Headline is not the pass tone", async ({ page }) => {
+  test("R6.5, spec 09 R5.3: a recorded wrong pass (D1) needs human review, and the Headline is not the pass tone", async ({ page }) => {
     await check(page, "/funeral/", D1);
-    await expect(page.locator(".card[data-care] .care")).toHaveCount(1);
+    // Changed in spec 09 R5.3: after the hearing, D1's embalming card needs human review, with the sign as its reason.
+    await expect(page.locator('.card[data-verdict="needs_human_review"]')).toHaveCount(1);
     await expect(page.locator(".headline")).not.toHaveAttribute("data-tone", "pass");
   });
 

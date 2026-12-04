@@ -1,7 +1,7 @@
 // Washington wage or salary range in job postings (RCW 49.58.110). Each Quoted_Text is taken from
 // docs/sources/wa-rcw-49.58.110_2026-11-15.txt, lines 13 and 23. Spec: .kiro/specs/05-pay-range-wa-pack/requirements.md.
 import type { CheckDecl, CheckId, CheckInput, CheckProposal, Clause, ClauseId, FieldDecl, FieldId, IsoDate, RemedyId, RulePack } from "../../../../skeleton/src/types.ts";
-import { LOCATION, LOCATION_TERMS, scopeRows, SIZE, SIZE_TERMS } from "../scope.ts";
+import { LOCATION, LOCATION_TERMS, scopeRows, SIZE, SIZE_TERMS, withdrawnPay } from "../scope.ts";
 
 const RETRIEVED = "2026-11-15" as IsoDate;
 const SOURCE = "docs/sources/wa-rcw-49.58.110_2026-11-15.txt";
@@ -37,7 +37,7 @@ function payCheck(input: CheckInput): CheckProposal {
   const scoped = scopeRows(input, "WA", "Washington", [A_I, SCOPE]);
   if (scoped !== null) return scoped;
   const pay = input.fields[PAY];
-  if (pay?.status === "found") return { verdict: "pass", clauseIds: [A_I, SCOPE], evidence: [{ type: "passage", span: pay.passage }], reason: "The text states a pay range.", modelJudgment: false };
+  if (pay?.status === "found") return withdrawnPay(input, pay.passage, [A_I, SCOPE]) ?? { verdict: "pass", clauseIds: [A_I, SCOPE], evidence: [{ type: "passage", span: pay.passage }], reason: "The text states a pay range.", modelJudgment: false };
   if (pay?.status === "absent") return { verdict: "possible_violation", clauseIds: [A_I, SCOPE], evidence: [{ type: "absence", field: PAY }], reason: "No pay range was found in the text.", modelJudgment: false };
   return {
     verdict: "needs_human_review",

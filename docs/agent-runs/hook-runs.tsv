@@ -20,3 +20,4 @@
 2026-12-04T08:31:42.715Z	evidence-guard	PreToolUse	exit=2	0ms
 2026-12-04T08:44:16.727Z	pack-spec-check-on-save	PostFileSave	exit=0	1629ms
 2026-12-04T08:55:39.590Z	repo-check-on-source-save	PostFileSave	exit=0	1583ms
+2026-12-04T09:13:57.340Z	pack-spec-check-on-save	PostFileSave	exit=0	1681ms

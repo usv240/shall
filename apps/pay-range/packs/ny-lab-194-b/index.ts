@@ -3,7 +3,7 @@
 // The scope rows are written here and not taken from scope.ts, because the law reaches further than the text can show:
 // this Check never proposes not applicable.
 import type { CheckDecl, CheckId, CheckInput, CheckProposal, Clause, ClauseId, FieldDecl, FieldId, IsoDate, RemedyId, RulePack } from "../../../../skeleton/src/types.ts";
-import { LOCATION, LOCATION_TERMS, SIZE, SIZE_TERMS, UNKNOWN_SCOPE } from "../scope.ts";
+import { LOCATION, LOCATION_TERMS, SIZE, SIZE_TERMS, UNKNOWN_SCOPE, withdrawnPay } from "../scope.ts";
 
 const RETRIEVED = "2026-11-15" as IsoDate;
 const SOURCE = "docs/sources/ny-lab-194-b_2026-11-15.txt";
@@ -52,7 +52,7 @@ function compensationCheck(input: CheckInput): CheckProposal {
     return review("The text says the employer has fewer than 4 employees. The law also covers an employment agent or recruiter of any size, so a person needs to check it.");
   }
   const pay = input.fields[PAY];
-  if (pay?.status === "found") return { verdict: "pass", clauseIds: [...IDS], evidence: [{ type: "passage", span: pay.passage }], reason: "The text states a pay range.", modelJudgment: false };
+  if (pay?.status === "found") return withdrawnPay(input, pay.passage, [...IDS]) ?? { verdict: "pass", clauseIds: [...IDS], evidence: [{ type: "passage", span: pay.passage }], reason: "The text states a pay range.", modelJudgment: false };
   if (pay?.status === "absent") return { verdict: "possible_violation", clauseIds: [...IDS], evidence: [{ type: "absence", field: PAY }], reason: "No pay range was found in the text.", modelJudgment: false };
   return review("The pay may be a single amount, a shorthand amount such as \"$85k\", or more than one range. A person needs to check it.");
 }

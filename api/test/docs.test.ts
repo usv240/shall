@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { config as funeral } from "../../apps/funeral/src/config.ts";
 import { config as payRange } from "../../apps/pay-range/src/config.ts";
-import { apiPageCsp, apiPageHtml } from "../../skeleton/browser/api-page.ts";
+import { apiPageCsp, apiPageHtml } from "../page/api-page.ts";
 import { PAGE_CSP } from "../../skeleton/browser/root-page.ts";
 import { MAX_BODY_BYTES } from "../src/check.ts";
 import { KEYS_PER_IP_PER_DAY, MAX_KEYS_IN_ALL } from "../src/keys.ts";

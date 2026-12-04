@@ -2,7 +2,7 @@
 // The 4 Clauses are copies of that pack's, with the same IDs,
 // Citations, Quoted_Text, paths and source URLs. Spec: .kiro/specs/05-pay-range-ca-pack/requirements.md.
 import type { CheckDecl, CheckId, CheckInput, CheckProposal, Clause, ClauseId, FieldDecl, FieldId, IsoDate, RemedyId, RulePack } from "../../../../skeleton/src/types.ts";
-import { LOCATION, LOCATION_TERMS, scopeRows, SIZE, SIZE_TERMS } from "../scope.ts";
+import { LOCATION, LOCATION_TERMS, scopeRows, SIZE, SIZE_TERMS, withdrawnPay } from "../scope.ts";
 
 const RETRIEVED = "2026-11-15" as IsoDate;
 const LAW = "docs/sources/ca-lab-432.3_2026-11-15.txt";
@@ -39,7 +39,7 @@ function payScaleInPosting(input: CheckInput): CheckProposal {
   const scoped = scopeRows(input, "CA", "California", [C3], remote);
   if (scoped !== null) return scoped;
   const pay = input.fields[PAY];
-  if (pay?.status === "found") return { verdict: "pass", clauseIds: [C3, M1], evidence: [{ type: "passage", span: pay.passage }], reason: "The text states a pay scale.", modelJudgment: false };
+  if (pay?.status === "found") return withdrawnPay(input, pay.passage, [C3, M1]) ?? { verdict: "pass", clauseIds: [C3, M1], evidence: [{ type: "passage", span: pay.passage }], reason: "The text states a pay scale.", modelJudgment: false };
   if (pay?.status === "absent") return { verdict: "possible_violation", clauseIds: [C3, M1], evidence: [{ type: "absence", field: PAY }], reason: "No pay scale was found in the text.", modelJudgment: false };
   return { verdict: "needs_human_review", clauseIds: [C3, M1, FAQ_REMOTE, FAQ_LINK], evidence: [], reason: "The pay in the text could not be read as one range. A person needs to check it.", modelJudgment: false };
 }

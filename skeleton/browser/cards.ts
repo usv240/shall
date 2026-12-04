@@ -2,7 +2,7 @@
 import type { RunResult } from "../src/engine.ts";
 import { VERDICT_LINE } from "../src/reasons.ts";
 import type { CheckDecl, CheckResult, Clause, ReviewReason, RulePack, Verdict } from "../src/types.ts";
-import type { AppFeature, AppModule, CareRule, NextStep } from "./app-config.ts";
+import type { AppFeature, AppModule, CareRule, NextStep, WhyPerson } from "./app-config.ts";
 import type { ExtractionPlan } from "../src/extract/plan.ts";
 import { wordCheck, type WordCheck } from "./word-check.ts";
 import { careLine, DISCLAIMER, lookHeadline, NO_CHECK_RAN, NO_PAY_FOUND, NO_PV_FOUND, PACK_INPUT_ERROR, REASON_LINES, RETRIEVED_PREFIX, SOURCE_PREFIX, type CardReading } from "./shell-text.ts";
@@ -39,6 +39,8 @@ export interface VerdictCardView {
   readonly care: string | null;
   /** Spec 08 R13: on a needs human review card whose statement was close, the law's words beside the text's. */
   readonly wordCheck: WordCheck | null;
+  /** Spec 09 R5.4: on a needs human review card of the App's own sample, the 2 sides in plain words, or null. */
+  readonly whyPerson?: { readonly forYou: string; readonly businessLabel: string; readonly forBusiness: string } | null;
 }
 
 export interface NextStepView {
@@ -233,6 +235,9 @@ export interface ScreenExtras {
   readonly feature?: AppFeature;
   readonly careRules?: readonly CareRule[];
   readonly module?: AppModule;
+  readonly whyPerson?: readonly WhyPerson[];
+  /** The App's sampleDocument, so whyPerson shows on the sample only. */
+  readonly sample?: string;
 }
 
 /** The Lead's words (R49.4): the first passage of a pass card, or one line. */
@@ -273,9 +278,16 @@ export function buildResultsScreen(sections: readonly ScreenSection[], pastedTex
   // Spec 08: the Care_Notes and Word_Checks are added after the engine and the order, so they change neither.
   const built = buildSections(sections, pastedText, extras.nextSteps ?? [])
     .sort((a, b) => sectionRank(a) - sectionRank(b))
-    .map((s) => ({ ...s, cards: s.cards.map((c) => { const card = { ...c, number: ++n }; return { ...card, care: careOf(card, rules, pastedText) }; }) }));
+    .map((s) => ({ ...s, cards: s.cards.map((c) => { const card = { ...c, number: ++n }; return { ...card, care: careOf(card, rules, pastedText), whyPerson: whyOf(card, extras, pastedText) }; }) }));
   const cards = built.flatMap((s) => s.cards);
   return { summary: summaryLine(cards), ...headlineOf(cards), feature: featureOf(extras.feature, cards), module: moduleOf(extras.module, cards, extras.nextSteps ?? []), disclaimer: DISCLAIMER, sections: built };
+}
+
+/** Spec 09 R5.4: the 2 sides, only on the App's own sample and only on a needs human review card. */
+function whyOf(c: VerdictCardView, extras: ScreenExtras, pastedText: string): { forYou: string; businessLabel: string; forBusiness: string } | null {
+  if (c.verdict !== "needs_human_review" || extras.sample === undefined || pastedText !== extras.sample) return null;
+  const w = (extras.whyPerson ?? []).find((x) => x.checkId === c.checkId);
+  return w === undefined ? null : { forYou: w.forYou, businessLabel: w.businessLabel, forBusiness: w.forBusiness };
 }
 
 /** The D5 rank of the most serious Verdict of a section; 4 for a section with an error or no card. */

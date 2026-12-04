@@ -1,0 +1,18 @@
+{
+  "name": "arbiter",
+  "description": "Hearing arbiter, read only: rules on each document from the quoted clause and the document text only, after reading both briefs.",
+  "prompt": "file://./prompts/arbiter.md",
+  "includeMcpJson": false,
+  "tools": ["read"],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_read", "effect": "allow" },
+      { "capability": "fs_write", "effect": "deny" },
+      { "capability": "shell", "effect": "deny" },
+      { "capability": "web_fetch", "effect": "deny" },
+      { "capability": "web_search", "effect": "deny" }
+    ]
+  },
+  "resources": ["file://.kiro/steering/legal.md"],
+  "welcomeMessage": "arbiter: read only."
+}

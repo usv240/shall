@@ -25,11 +25,16 @@ This plan runs in the Kiro CLI without `--mode spec`, so the PostTaskExec hook d
   - [x] 2.2 The Root_Page link and its Info_Button; the README "API" section.
   - _Requirements: R4._
 
-- [ ] 3. The hearing
-  - [ ] 3.1 The 3 agents and their prompts in `.kiro/agents/`.
-  - [ ] 3.2 Run the hearing on the 8 Doubted_Pass documents; save the transcripts.
-  - [ ] 3.3 Each disagreement: a failing test and a fix toward needs human review, or a recorded limit.
-  - [ ] 3.4 "Why this needs a person" on the samples' needs human review cards.
+- [x] 3. The hearing
+  - [x] 3.1 The 3 agents and their prompts in `.kiro/agents/`: `family-advocate` and `provider-counsel` may read files and call `shall/quote_clause` only (`check_document` denied); `arbiter` may read files only.
+  - [x] 3.2 Run the hearing on the 8 Doubted_Pass documents (`docs/hearing/documents.json`, written out from the opposing-counsel record with `<A>`, `<E>` and `<C>` filled in; a first extraction missed the inline `<E>` of D7, found when D7 gave possible violation, and was redone). Records: `docs/agent-runs/hearing-family-advocate-2026-12-04.md` and `hearing-provider-counsel-2026-12-04.md` (Kiro CLI 3.8.1, `--v3 --no-interactive`, run in parallel, 82 s and 0.85 credits for the first), and `hearing-arbiter-2026-12-04.md` (a Kiro CLI sub-agent, because `kiro-cli.exe` was gone from its folder when this step began; see `docs/kiro-feedback.md`).
+    - Result: the arbiter agreed with the checker on 1 document (D7, pass) and disagreed on 7: needs human review for D1, D4, D10 and D12, and possible violation for D9, D11 and D24.
+  - [x] 3.3 Each disagreement: a failing test and a fix toward needs human review.
+    - `apps/pay-range/test/hearing.test.ts` failed first (2 of 3, "expected 'pass' to be 'needs_human_review'"), then passed after `withdrawnPay` in `apps/pay-range/packs/scope.ts`, used by all 3 state packs. `apps/funeral/test/hearing.test.ts` was written before the layout signs in `apps/funeral/packs/ftc-funeral-rule/layout.ts`, and its failing state is the hearing itself: all 8 documents gave pass on Dec 4, 2026 (`documents.json`, "checker"); it was not run on its own before the fix.
+    - All 7 now give needs human review, also D9, D11 and D24, where the arbiter ruled possible violation: `legal.md` says never to upgrade a doubt, and the signs rest on layout, which the deterministic extractor reads as a sign, not as proof. Recorded limit: the checker does not give possible violation for a statement placed after the prices (D9), a blank container list (D11) or a range the posting takes back (D24); a person decides.
+    - 6 spec 08 tests that said these cards "stay pass" with a Care_Note now say needs human review, each marked "Changed in spec 09 R5.3". The 2 samples keep their cards. `npm run negative-control` gives the same counts (0, 0, 0).
+  - [x] 3.4 "Why this needs a person" on the samples' needs human review cards.
+    - The funeral sample has no needs human review card. The pay-range sample has 1 (New York). The arbiter ruled on it as a ninth document and wrote the 2 sides; the App shows them word for word after "For you:" and "For the employer:", on the sample only (`apps/pay-range/test/why-person.test.ts`, 3 tests).
   - _Requirements: R5._
 
 - [ ] 4. The round 3 judge loop and the submission text

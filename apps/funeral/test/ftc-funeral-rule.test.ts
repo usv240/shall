@@ -47,7 +47,8 @@ function run(lines: string[]): Map<string, CheckResult> {
   return new Map(r.report.results.map((x) => [x.checkId, x]));
 }
 const verdicts = (lines: string[]) => Object.fromEntries([...run(lines)].map(([k, v]) => [k, v.verdict]));
-const ALL = [CAPTION, CO1, EMBALMING_PRICE, EM1, CREMATION_PRICE, AC1];
+// Spec 09 R5.3 (D11): a blank list of containers needs a person, so the full list names its containers.
+const ALL = [CAPTION, CO1, EMBALMING_PRICE, EM1, CREMATION_PRICE, `${AC1} fiberboard and cardboard.`];
 
 describe("R14: the funeral pack", () => {
   it("R14.1: the pack, plan and spec are where D13 says", () => {

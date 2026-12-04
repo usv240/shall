@@ -4,6 +4,7 @@
 // non-ASCII character written as an escape. The Quote_Forms in extraction-plan.ts are cut from
 // these same constants, so the law text is typed once.
 import type { CheckDecl, CheckId, CheckInput, CheckProposal, Clause, ClauseId, FieldDecl, FieldId, IsoDate, RemedyId, RulePack } from "../../../../skeleton/src/types.ts";
+import { afterFirstPrice, blankContainers, captionInLine, deniesCremation, farFromPrice, firstSign, nearCremation, nearEmbalming, type At } from "./layout.ts";
 
 const RETRIEVED = "2026-11-15" as IsoDate;
 const SOURCE = "docs/sources/16-cfr-453_2026-11-15.txt";
@@ -58,24 +59,40 @@ function review(ids: ClauseId[], reason: string): CheckProposal {
 
 function captionCheck(input: CheckInput): CheckProposal {
   const c = input.fields[CAPTION];
-  if (c?.status === "found") return { verdict: "pass", clauseIds: [C_CAPTION], evidence: [{ type: "passage", span: c.passage }], reason: "The text shows the caption \"general price list\".", modelJudgment: false };
+  if (c?.status === "found") {
+    // Spec 09 R5.3 (D4, D12): the caption inside a sentence does not show that the list is titled this way.
+    const sign = captionInLine(input.document.text, c.passage);
+    if (sign !== null) return review([C_CAPTION], sign);
+    return { verdict: "pass", clauseIds: [C_CAPTION], evidence: [{ type: "passage", span: c.passage }], reason: "The text shows the caption \"general price list\".", modelJudgment: false };
+  }
   return review([C_CAPTION], "The text does not show that it is a general price list.");
 }
 
 function chooseOnlyCheck(input: CheckInput): CheckProposal {
   if (input.fields[CAPTION]?.status !== "found") return review([C_CHOOSE_ONLY], NOT_A_GPL);
   const s = input.fields[CHOOSE_ONLY];
-  if (s?.status === "found") return { verdict: "pass", clauseIds: [C_CHOOSE_ONLY], evidence: [{ type: "passage", span: s.passage }], reason: SHOWN, modelJudgment: false };
+  if (s?.status === "found") {
+    // Spec 09 R5.3 (D9).
+    const sign = afterFirstPrice(input.document.text, s.passage);
+    if (sign !== null) return review([C_CHOOSE_ONLY], sign);
+    return { verdict: "pass", clauseIds: [C_CHOOSE_ONLY], evidence: [{ type: "passage", span: s.passage }], reason: SHOWN, modelJudgment: false };
+  }
   if (s?.status === "absent") return { verdict: "possible_violation", clauseIds: [C_CHOOSE_ONLY], evidence: [{ type: "absence", field: CHOOSE_ONLY }], reason: "This statement was not found in the price list.", modelJudgment: false };
   return review([C_CHOOSE_ONLY], CLOSE);
 }
 
-/** Checks 3 and 4: a statement required next to a price, once that price is shown. */
-function statementNextToPrice(id: ClauseId, statement: FieldId, price: FieldId, what: string): (input: CheckInput) => CheckProposal {
+type Sign = (text: string, p: At) => string | null;
+
+/** Checks 3 and 4: a statement required next to a price, once that price is shown. Spec 09 R5.3: `signs` turn a pass into needs human review. */
+function statementNextToPrice(id: ClauseId, statement: FieldId, price: FieldId, what: string, signs: readonly Sign[]): (input: CheckInput) => CheckProposal {
   return (input) => {
     if (input.fields[CAPTION]?.status !== "found") return review([id], NOT_A_GPL);
     const s = input.fields[statement];
-    if (s?.status === "found") return { verdict: "pass", clauseIds: [id], evidence: [{ type: "passage", span: s.passage }], reason: SHOWN, modelJudgment: false };
+    if (s?.status === "found") {
+      const sign = firstSign(input.document.text, s.passage, signs);
+      if (sign !== null) return review([id], sign);
+      return { verdict: "pass", clauseIds: [id], evidence: [{ type: "passage", span: s.passage }], reason: SHOWN, modelJudgment: false };
+    }
     if (s?.status !== "absent") return review([id], CLOSE);
     const p = input.fields[price];
     if (p?.status === "found") {
@@ -91,11 +108,13 @@ function statementNextToPrice(id: ClauseId, statement: FieldId, price: FieldId, 
   };
 }
 
+const EMBALMING_SIGNS: readonly Sign[] = [farFromPrice(/\bembalming\b/, "embalming", nearEmbalming)];
+const CONTAINER_SIGNS: readonly Sign[] = [(text) => deniesCremation(text), blankContainers, farFromPrice(/\bdirect cremation\b/, "a direct cremation", nearCremation)];
 const checks: CheckDecl[] = [
   { id: "gpl-caption" as CheckId, implements: [C_CAPTION], cites: [], reads: [CAPTION], scopeFields: [], canPropose: ["pass", "needs_human_review"], run: captionCheck },
   { id: "choose-only-statement" as CheckId, implements: [C_CHOOSE_ONLY], cites: [], reads: [CAPTION, CHOOSE_ONLY], scopeFields: [CAPTION], canPropose: ["pass", "possible_violation", "needs_human_review"], run: chooseOnlyCheck },
-  { id: "embalming-statement" as CheckId, implements: [C_EMBALMING], cites: [], reads: [CAPTION, EMBALMING, EMBALMING_PRICE], scopeFields: [CAPTION], canPropose: ["pass", "possible_violation", "needs_human_review"], run: statementNextToPrice(C_EMBALMING, EMBALMING, EMBALMING_PRICE, "embalming") },
-  { id: "alternative-container-statement" as CheckId, implements: [C_CONTAINER], cites: [], reads: [CAPTION, CONTAINER, CREMATION_PRICE], scopeFields: [CAPTION], canPropose: ["pass", "possible_violation", "needs_human_review"], run: statementNextToPrice(C_CONTAINER, CONTAINER, CREMATION_PRICE, "direct cremation") },
+  { id: "embalming-statement" as CheckId, implements: [C_EMBALMING], cites: [], reads: [CAPTION, EMBALMING, EMBALMING_PRICE], scopeFields: [CAPTION], canPropose: ["pass", "possible_violation", "needs_human_review"], run: statementNextToPrice(C_EMBALMING, EMBALMING, EMBALMING_PRICE, "embalming", EMBALMING_SIGNS) },
+  { id: "alternative-container-statement" as CheckId, implements: [C_CONTAINER], cites: [], reads: [CAPTION, CONTAINER, CREMATION_PRICE], scopeFields: [CAPTION], canPropose: ["pass", "possible_violation", "needs_human_review"], run: statementNextToPrice(C_CONTAINER, CONTAINER, CREMATION_PRICE, "direct cremation", CONTAINER_SIGNS) },
 ];
 
 export const ftcFuneralRule: RulePack = {

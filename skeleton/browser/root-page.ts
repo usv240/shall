@@ -141,9 +141,7 @@ function opening(data: RootPageData): ViewNode {
   const leads = data.apps.flatMap((a) => (a.lead === undefined ? [] : [a.lead]));
   const scale = data.apps.flatMap((a) => (a.scale === undefined ? [] : [a.scale]));
   const lead = ROOT_LEAD.replace("<documents>", data.apps.map((a) => a.document).join(" or "));
-  return el(
-    "div",
-    { class: "band-words" },
+  const leadPart: ViewChild[] = [
     ...(personal === undefined
       ? []
       : [el("div", { class: "personal" }, el("p", { class: "personal-line" }, personal.text), el("p", { class: "figure-source" }, `${LEAD_SOURCE} `, el("a", { href: personal.sourceHref, rel: "noreferrer" }, personal.source), "."))]),
@@ -159,6 +157,8 @@ function opening(data: RootPageData): ViewNode {
             el("p", { class: "figure-beside" }, f.beside),
           ),
         ]),
+  ];
+  const restPart: ViewChild[] = [
     ...(leads.length === 0
       ? []
       : [
@@ -174,7 +174,9 @@ function opening(data: RootPageData): ViewNode {
     ...(source === undefined ? [] : [el("p", { class: "moment" }, source.moment)]),
     el("p", { class: "root-lead" }, lead),
     el("p", { class: "root-actions" }, ...data.apps.map((a) => el("a", { class: "action", href: a.href, "data-app": a.slug }, a.action)), el("a", { class: "api-link", href: "api/" }, API_LINK), rootInfoFor("api")),
-  );
+  ];
+  // At 1024 px and wider the 2 parts sit side by side, so the main action is in the first screen.
+  return el("div", { class: "band-words opening" }, el("div", { class: "opening-lead" }, ...leadPart), el("div", { class: "opening-rest" }, ...restPart));
 }
 /** Spec 08 R12: the word "shall" in a real clause, its EARS line, its pack line and its card, read from the files. */
 function sequence(s: SequenceData): ViewNode {

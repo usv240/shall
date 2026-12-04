@@ -1,6 +1,6 @@
 // The Key_Page script (spec 09 R4.1). The one script on the site that sends a request: one POST to the Key_API
 // when the person presses "Get an API key". It sends no document text and stores nothing.
-import { bindInfo, bindTheme } from "./help-dom.ts";
+import { bindInfo, bindTheme } from "../../skeleton/browser/help-dom.ts";
 
 bindInfo(document);
 bindTheme(document);
