@@ -15,7 +15,7 @@ Try it now: https://usv240.github.io/shall/, then "Check a price list" or "Check
 This is information, not legal advice.
 ## Judges: try it
 
-There is no login and nothing to install.
+There is no login and nothing to install: the 3 addresses below run in any current browser. If they do not load, or you want to run the code, see "If the live pages do not load" at the end of this section.
 
 - Start here: https://usv240.github.io/shall/
 - Funeral app, for a funeral home's general price list: https://usv240.github.io/shall/funeral/
@@ -46,7 +46,27 @@ Each card gives one of 4 verdicts:
 
 After the check, your text appears read-only beside the cards, or below them on a narrow screen. Each quoted passage is marked with its card's number. "Edit the text" brings the box back.
 
-Nothing you paste leaves the page. The pages make no network request, store nothing you type and use no cookies. The only things kept are 2 flags in the tab's session storage: one says you closed the "New here?" guide, and one says you turned on "Night reading". They hold no text and are gone when you close the tab. A Content-Security-Policy in each page blocks any connection.
+Nothing you paste leaves the page. The pages make no network request, store nothing you type and use no cookies. The only things kept are 2 flags in the tab's session storage: one says you closed the "New here?" guide, and one says you turned on "Night reading". They hold no text and are gone when you close the tab. A Content-Security-Policy in each page blocks any connection. You can check these claims yourself: the policy is the `Content-Security-Policy` meta tag in each page's source, and `npm run test:browser` fails if any page asks for a file from another origin.
+
+### If the live pages do not load, or you want to run it
+
+You need Node.js 24 or later (`node -v`); `package.json` asks for it in `engines`, and npm only warns on an older version. From a clone of this repository:
+
+```
+npm install
+npm run build
+npm run serve
+```
+
+Then open http://127.0.0.1:4173/ and follow the steps above. `npm run serve` serves only on your own computer.
+
+Without installing anything, you can run the same check through the MCP server with Node.js alone. Run it from the repository root, because the path is relative:
+
+```
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_packs","arguments":{}}}' | node skeleton/mcp/server.ts
+```
+
+It prints `shall mcp: 2 apps, 4 packs, 13 clauses` to stderr and answers with each pack's clauses. `check_document` with `{"app": "funeral", "text": "..."}` returns the same cards as the page.
 
 ## What runs live today, what is a labelled example, what comes next
 
@@ -78,7 +98,7 @@ Nothing you paste leaves the page. The pages make no network request, store noth
 
 Two parts are built to be reused.
 
-**The add-a-law power and the clause-tag spec pattern.** `powers/add-a-law/` is a Kiro power in the Agent Plugins format. Install it with `kiro-cli powers install ./powers/add-a-law` in a copy of this repository, then ask Kiro to "add a law". Its skill walks 7 steps: fetch the clause once from its official source, save it with its SHA-256, write a Pack_Spec with one EARS requirement per clause, each quoting the clause word for word and tagged `[clause:<id>]`, then the pack module, its extraction plan and its tests. A repository check fails when a pack and its Pack_Spec cite different clauses. The same pattern fits any rule-checking work on AWS where each finding must cite its rule: a policy, a contract term or a service quota. The New York pack was added this way on Dec 3, 2026 (`docs/agent-runs/add-a-law-power-2026-12-03.md`).
+**The add-a-law power and the clause-tag spec pattern.** `powers/add-a-law/` is a Kiro power in the Agent Plugins format. Install it with `kiro-cli powers install ./powers/add-a-law` in a copy of this repository, then ask Kiro to "add a law". It was built and installed with Kiro CLI 3.8.1; the install steps for the Kiro CLI are at https://kiro.dev/docs/getting-started/installation/. The power's `mcp.json` starts the `shall` server with the relative path `skeleton/mcp/server.ts`, so start Kiro from the root of the repository. Its skill walks 7 steps: fetch the clause once from its official source, save it with its SHA-256, write a Pack_Spec with one EARS requirement per clause, each quoting the clause word for word and tagged `[clause:<id>]`, then the pack module, its extraction plan and its tests. A repository check fails when a pack and its Pack_Spec cite different clauses. The same pattern fits any rule-checking work on AWS where each finding must cite its rule: a policy, a contract term or a service quota. The New York pack was added this way on Dec 3, 2026 (`docs/agent-runs/add-a-law-power-2026-12-03.md`).
 
 **The guarded API template.** `infra/api/template.json` is a plain CloudFormation template for a public API with self-serve keys: API Gateway REST with API keys and a usage plan (100 requests a day, 1 a second), 2 Lambda functions on Node.js 24 with one role each (logs of their own group only; the key function adds one DynamoDB table and the 2 API key paths), reserved concurrency 2, key creation capped per network per day and in all, CORS to one origin, no stage execution or data logging, and 1-day log retention. The handlers in `api/src/` cap request bodies at 262,144 bytes and stay pure, so their tests run with fakes and no AWS call. Change the 2 handlers in `api/src/` and the origin, then deploy with the commands in `.kiro/specs/09-public-api-and-hearing/design.md`. Add a monthly cost budget with an alert to the account, as this one has.
 ## The skeleton
@@ -145,14 +165,18 @@ npm run build:pay-range
 npm run build:site
 npm run build
 npm run serve
+npx playwright install chromium
 npm run test:browser
+npm run test:live
 ```
+
+`npx playwright install chromium` is needed once, before the first `npm run test:browser`. `npm run test:live` needs network access to GitHub Pages.
 
 `npm run build:funeral` and `npm run build:pay-range` build one app into `apps/<app>/dist`. `npm run build:site` builds the root page and both apps into `dist/`, which the GitHub Pages workflow publishes. `npm run build` runs all three.
 
 Open the apps from the GitHub Pages address or from a local server, not from disk. `npm run serve` serves `dist/` at http://127.0.0.1:4173/ on your own computer only. Open that address, choose an app, press "Use the sample", then the check button.
 
-`npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and night colour sets, reduced motion, page widths of 320, 390, 768 and 1440 pixels, and that no page asks for any file but its own. They also check every "i" button (hover, focus, Enter, tap, Escape and a tap outside), the "New here?" guide (closing it leaves no box and moves nothing else, at 390, 768 and 1440 pixels), targets of at least 24 by 24 pixels, that a focused element is never hidden, and one primary action per screen. `.kiro/specs/03-checks-on-pasted-text/design.md` has a table of each usability and accessibility principle applied and the test that checks it. The first time, run `npx playwright install chromium`.
+`npm run test:browser` builds the site and runs the browser checks in Chromium with Playwright: keyboard use, an axe check in the light and night colour sets, reduced motion, page widths of 320, 390, 768 and 1440 pixels, and that no page asks for any file but its own. They also check every "i" button (hover, focus, Enter, tap, Escape and a tap outside), the "New here?" guide (closing it leaves no box and moves nothing else, at 390, 768 and 1440 pixels), targets of at least 24 by 24 pixels, that a focused element is never hidden, and one primary action per screen. `.kiro/specs/03-checks-on-pasted-text/design.md` has a table of each usability and accessibility principle applied and the test that checks it.
 
 `npm run test:live` is opt-in. It loads the published site at https://usv240.github.io/shall/ in Chromium, checks the sample on both apps and fails on any console error or any request to another origin. It sends nothing.
 
@@ -283,7 +307,7 @@ Each Kiro CLI run below was saved with `kiro-cli chat --output-format stream-jso
 
 **Property-based testing.** Every correctness property in every spec is a fast-check property. `skeleton/test/repo/properties-covered.test.ts` maps each spec's properties to their test files and fails if one is missing. It found that spec 03 P5 had only an example test, which now has a property over every date. 12 properties of spec 02 belong to deferred tasks and are listed with them. When a property fails, the Vitest reporter logs it to the evidence log by itself.
 
-**Kiro cloud sessions.** `kiro-cli chat --cloud --repo` asks for a connected GitHub account (`docs/kiro-feedback.md`, entry 3). 5 cloud sessions ran without `--repo` (their network answers are in entry 2). The fifth reviewed the exact text of "Judges: try it" as a first-time judge, and its points were fixed in this README. Record: `docs/agent-runs/cloud-judge-2026-12-03.md`.
+**Kiro cloud sessions.** `kiro-cli chat --cloud --repo` asks for a connected GitHub account (`docs/kiro-feedback.md`, entry 3). 5 cloud sessions ran without `--repo` (their network answers are in entry 2). The fifth reviewed the exact text of "Judges: try it" as a first-time judge, and its points were fixed in this README. Record: `docs/agent-runs/cloud-judge-2026-12-03.md`. After GitHub was connected, a sixth ran with `kiro-cli chat --cloud --repo usv240/shall` on a fresh clone. Its sandbox proxy answered HTTP 403 for the live site and npm, so it ran the MCP server with Node.js alone; its README points are fixed above. Record: `docs/agent-runs/cloud-judge-shall-2026-12-03.md`.
 
 **AWS.** The apps make no network request, and the Content-Security-Policy blocks every connection: nothing a person pastes leaves the page. The public API is the AWS door: API Gateway, 2 Lambda functions and one DynamoDB table in us-east-1, from `infra/api/template.json` (see "API").
 

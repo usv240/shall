@@ -2,6 +2,8 @@
 
 Brief written Nov 15, 2026 by Claude Code with the entrant, before any Kiro work on this repo. The write-up discloses it. Kiro turns it into steering, specs, code, tests and hooks.
 
+Background only. The pages and the README do not use the figures in this brief. Their figures cite their own sources, and clause text comes only from `docs/sources/`. The 2008 inspection figure under "Facts" has no saved source.
+
 ## One line
 
 Laws are already written as requirements. Shall turns each clause of a consumer law into a Kiro requirement with its citation, so a person can hold a document a business gave them up against the law, see every clause it may not meet with the evidence quoted, and send the complaint the law provides.
